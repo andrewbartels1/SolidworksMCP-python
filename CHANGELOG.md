@@ -91,6 +91,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`create_drawing_view` keeps the sheet's scale.** SolidWorks's "Automatically
+  scale new drawing views" option rescaled an empty sheet to fit its first
+  view: a sheet set to 1:2 read 2:1 after a front view of a 30 mm block. The
+  scale is now set back (the option itself is left alone); the reply gives
+  `sheet_scale`, `sheet_rescale_undone` and `fits_sheet`, and the message
+  says when a view runs off the paper. `fit_sheet_scale: true` keeps
+  SolidWorks's fit. The live test passes on SolidWorks 2026.
 - **Tools after `delete_feature` see the part again.** `list_features` (which
   `delete_feature` runs) and `get_selected_entities` took over SolidWorks's
   active document without flagging its methods, so the next tool read

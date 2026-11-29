@@ -3317,6 +3317,9 @@ class MockSolidWorksAdapter(
                 },
                 "views_before": before,
                 "views_after": len(self._drawing_views),
+                "sheet_scale": "1:1",
+                "sheet_rescale_undone": None,
+                "fits_sheet": True,
             },
             execution_time=self._delays["model_operation"],
         )

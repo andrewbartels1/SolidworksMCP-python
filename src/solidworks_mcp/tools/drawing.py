@@ -35,6 +35,7 @@ class CreateDrawingViewInput(BaseModel):
         scale (float | None): The view's own scale; none uses the sheet's.
         view_type (str): The view type value.
         exploded (bool): Show the assembly's exploded view.
+        fit_sheet_scale (bool): Let SolidWorks rescale the sheet to fit the view.
     """
 
     model_path: str = Field(description="Path to the SolidWorks model file")
@@ -59,6 +60,35 @@ class CreateDrawingViewInput(BaseModel):
         description="Show the assembly's exploded view (create_exploded_view) in "
         "this view",
     )
+    fit_sheet_scale: bool = Field(
+        default=False,
+        description="Let SolidWorks rescale the sheet to fit the first view on it; "
+        "by default the sheet keeps its scale (set_sheet_scale)",
+    )
+
+
+def _view_message(input_data: CreateDrawingViewInput, data: dict[str, Any]) -> str:
+    """The reply message for a placed view, naming a kept scale or an overflow.
+
+    Args:
+        input_data: The view that was asked for.
+        data: The adapter's reply data.
+
+    Returns:
+        str: The message.
+    """
+    message = f"Created {input_data.view_type} view of {input_data.model_path}"
+    if data.get("sheet_rescale_undone"):
+        message += (
+            f"; the sheet kept its scale {data.get('sheet_scale')} (SolidWorks had "
+            f"changed it to {data['sheet_rescale_undone']})"
+        )
+    if data.get("fits_sheet") is False:
+        message += (
+            "; the view runs off the paper: set a smaller scale with "
+            "set_sheet_scale, or place it with fit_sheet_scale"
+        )
+    return message
 
 
 class AddDimensionInput(CompatInput):
@@ -451,8 +481,9 @@ async def register_drawing_tools(
         `create_technical_drawing`, and for a whole drawing from a model, use
         `generate_drawing_package`.
         Needs: an open, active drawing and the model file on disk. Changes: adds a view
-        to the sheet. Returns: `data` with the view's `name`, `orientation`, `position`,
-        `scale` and the view counts before and after.
+        to the sheet; the sheet keeps its scale unless `fit_sheet_scale`. Returns: `data`
+        with the view's `name`, `orientation`, `position`, `scale`, `sheet_scale`,
+        `fits_sheet` and the view counts before and after.
 
         Args:
             input_data: The view. `model_path` and `view_type` (front, back, left, right, top, bottom, isometric (iso), trimetric, dimetric or current) are
@@ -472,7 +503,7 @@ async def register_drawing_tools(
         require_success(result, "Failed to create drawing view")
         return {
             "status": "success",
-            "message": f"Created {input_data.view_type} view of {input_data.model_path}",
+            "message": _view_message(input_data, result.data or {}),
             "data": result.data,
             "execution_time": result.execution_time,
         }
