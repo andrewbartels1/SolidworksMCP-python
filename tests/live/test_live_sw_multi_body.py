@@ -175,7 +175,7 @@ async def _cube_and_sphere(tools: dict[str, Any], adapter: Any) -> tuple[str, st
         call="list_bodies()",
     )
     assert sorted(b["volume_mm3"] for b in bodies) == pytest.approx(
-        [SPHERE_MM3, CUBE_MM3], rel=1e-4
+        sorted([SPHERE_MM3, CUBE_MM3]), rel=1e-4
     )
     cube = next(b["name"] for b in bodies if _is_cube(b))
     sphere = next(b["name"] for b in bodies if b["name"] != cube)
