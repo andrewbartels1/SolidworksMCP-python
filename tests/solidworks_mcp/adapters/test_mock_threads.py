@@ -78,3 +78,38 @@ async def test_no_document() -> None:
     )
 
     assert result.error == "No active model"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("runout", "style", "key"),
+    [("fade", "fade", "length_mm"), ("undercut_b", "undercut_b", "width_mm")],
+)
+async def test_a_runout_is_reported_and_removes_more(
+    runout: str, style: str, key: str
+) -> None:
+    adapter = await _part(True)
+    plain = await adapter.create_thread(
+        ThreadParameters(size="M6x1.0", edge_point=[3, 25, 0], length=12)
+    )
+
+    ended = await adapter.create_thread(
+        ThreadParameters(size="M6x1.0", edge_point=[3, 25, 0], length=12, runout=runout)
+    )
+
+    assert plain.data["runout"] is None
+    assert ended.data["runout"]["style"] == style and key in ended.data["runout"]
+    assert ended.data["volume_change"] < plain.data["volume_change"]
+
+
+@pytest.mark.asyncio
+async def test_an_undercut_wider_than_the_thread_is_refused() -> None:
+    adapter = await _part(True)
+
+    result = await adapter.create_thread(
+        ThreadParameters(
+            size="M6x1.0", edge_point=[3, 25, 0], length=2, runout="undercut_a"
+        )
+    )
+
+    assert "3.5 mm wide" in str(result.error)

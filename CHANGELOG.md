@@ -21,10 +21,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on 1/TPI, labelled a reasoned default). `create_thread` cuts an external
   (die) or internal (tap) thread with SolidWorks's Thread feature at the
   circular edge picked by a point, checks the cylinder's diameter against
-  the size first, and fails and undoes a thread that cuts nothing.
-  `create_hole`'s description points to it for fasteners. 167 tools in
+  the size first, and fails and undoes a thread that cuts nothing. Its
+  `runout` ends the thread as a machined one: `fade` sweeps the groove out
+  of the material over DIN 76-1's x1 (any thread), and `undercut_a` /
+  `undercut_b` cut a DIN 76-1 Form A or B undercut (dg, g2, r from
+  DIN 76-1:2025-10 Table 1, a 30° flank) at the shoulder of an external
+  metric thread. `create_hole`'s description points to it for fasteners. 167 tools in
   all. Beta until the live demo; the live tests pass on SolidWorks 2026
-  (an M6 rod, a 1/4-20 rod, an M6 tapped hole).
+  (an M6 rod, a 1/4-20 rod, an M6 tapped hole, a faded M6 and an M6 with
+  a Form A undercut at a collar).
 - **Multi-body tools** (queue item 35): `list_bodies` names a part's solid
   bodies with each one's volume and bounding box; `combine_bodies` adds,
   subtracts or keeps the common volume of bodies (a mould core: a block

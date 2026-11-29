@@ -12,7 +12,7 @@ For each size the tools give:
 
 - **Coarse or fine.** Metric coarse pitches come from SolidWorks's Hole Wizard library (its plain `M6` rows); elsewhere the coarsest pitch listed at a diameter is coarse and the others fine, and a diameter with one size is `only`.
 - **The basic thread depth**, ISO 68-1: 0.541266 × pitch (5/8 of the 60° profile's fundamental triangle). Inch threads share the profile.
-- **The runout**, the incomplete thread to leave before a shoulder: ISO 3508's normal 2.5 × pitch and short 1.25 × pitch. For inch threads the same rule is applied to the inch pitch (25.4 / TPI), a reasoned default rather than a standard; `runout_basis` says which. The runout is reported, not modelled.
+- **The runout**, the incomplete thread to leave before a shoulder: ISO 3508's normal 2.5 × pitch and short 1.25 × pitch. For inch threads the same rule is applied to the inch pitch (25.4 / TPI), a reasoned default rather than a standard; `runout_basis` says which. `create_thread`'s `runout` models it: a fade or a DIN 76-1 undercut (below).
 
 `add_cosmetic_thread` remains for a thread shown only in drawings; `create_hole` makes the tap drill for an internal thread.
 
@@ -58,9 +58,25 @@ Pick the circular edge where the thread starts with `edge_point`: a rod's end, o
 | `edge_point` | `list[float]` | ✅ |  | [x, y, z] in mm on the circular edge where the thread starts: a rod's end edge, or a hole's edge at its opening |
 | `length` | `float` | ✅ |  | Length of full thread in mm |
 | `hand` | `str` | — | `"right"` | 'right' (the usual) or 'left' hand |
+| `runout` | `str` | — | `"none"` | How the thread ends: 'none' (square), 'fade', 'undercut_a' or 'undercut_b' (see below) |
 
 **Sample call:**
 
 ```json
 {"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 12}
+```
+
+**The runout.** SolidWorks's Thread feature stops square. `runout` ends the thread the way a machined one does:
+
+| `runout` | What it models | Dimensions | For |
+|---|---|---|---|
+| `none` | The square end (the default) | | any thread |
+| `fade` | The groove runs out of the material: its end face is swept along an arc tangent to the helix (a cut) | Over DIN 76-1's normal runout x1 (2.5 mm for P 1); the arc rises 1.1 × the basic depth | any thread, external or internal, metric or inch |
+| `undercut_a` | A DIN 76-1 Form A thread undercut, revolved at the thread's end | dg, g2 and r from DIN 76-1:2025-10 Table 1 (M6: dg 4.4, g2 3.5, r 0.5); a 30° flank on the thread side | external metric threads |
+| `undercut_b` | The short Form B undercut (DIN 76-1 recommends it only where a short undercut is needed, as it needs special tools) | M6: dg 4.4, g2 2.5, r 0.5 | external metric threads |
+
+With an undercut, `length` reaches the shoulder: the undercut's square side is there and it reaches g2 back along the thread, so the full thread is `length` − g2 (`full_thread_mm`). It is sketched on the Front, Top or Right Plane, whichever holds the thread's axis. The reply's `runout` gives the dimensions, the sketch and cut it made and the volume it removed; if SolidWorks builds no runout, the thread is removed too.
+
+```json
+{"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 25, "runout": "undercut_a"}
 ```

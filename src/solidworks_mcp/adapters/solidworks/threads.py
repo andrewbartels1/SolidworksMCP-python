@@ -23,11 +23,12 @@ from pathlib import Path
 from typing import Any, cast
 
 from ...exceptions import InputRefused
-from .. import sw_type_info
+from .. import runout_rules, sw_type_info
 from .. import thread_rules as rules
 from ..base import AdapterResult, AdapterResultStatus, ThreadParameters
 from . import hole_library
 from .features import _null_callout
+from .thread_runout import SolidWorksThreadRunoutMixin, main_plane
 
 #: ``swUserPreferenceStringValue_e.swFileLocationsThreadProfiles``.
 _THREAD_PROFILES_FOLDER = 107
@@ -40,7 +41,7 @@ _BLIND = 0
 _PROFILE_SUFFIX = ".sldlfp"
 
 
-class SolidWorksThreadsMixin:
+class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
     """``list_thread_sizes`` and ``create_thread`` on SolidWorks."""
 
     def _profile_path(self, profile: str) -> Path:
@@ -187,12 +188,22 @@ class SolidWorksThreadsMixin:
 
         def build() -> dict[str, Any]:
             rules.check_inputs(params)
+            runout_rules.check_runout(params)
             profile = rules.PROFILES[(params.standard, params.kind)]
             size = rules.match_size(
                 self._profile_sizes(params.standard, params.kind), params.size
             )
             edge, diameter = self._circular_edge_at(params.edge_point)
             rules.check_diameter(size, params.kind, diameter)
+            # The edge is replaced by the thread's cut, so its axis is read now.
+            start_axis = self._thread_axis(edge)
+            cut = None
+            if params.runout.startswith("undercut"):
+                cut = runout_rules.undercut(
+                    size.pitch_mm, size.diameter_mm, params.runout
+                )
+                runout_rules.check_width(cut, params.length)
+                main_plane(*start_axis)
             model = adapter.currentModel
             manager = sw_type_info.flagged(model.FeatureManager, "IFeatureManager")
             data = sw_type_info.flagged(
@@ -213,7 +224,9 @@ class SolidWorksThreadsMixin:
                     f"{diameter:g} mm edge)."
                 )
             entry = rules.size_entry(size, "")
+            runout = self._runout(feature, start_axis, size, params, diameter, cut)
             return {
+                "runout": runout,
                 "name": str(sw_type_info.flagged(feature, "IFeature").Name),
                 "kind": params.kind,
                 "standard": params.standard,
@@ -229,7 +242,48 @@ class SolidWorksThreadsMixin:
                 "turns": round(params.length / size.pitch_mm, 2),
             }
 
-        return cast(
+        result = cast(
             AdapterResult[dict[str, Any]],
             await adapter._measured("create_thread", build, direction=-1),
         )
+        data = result.data or {}
+        runout = data.get("runout") or {}
+        if not runout.get("error"):
+            return result
+        # The runout failed: the thread goes too, so nothing half-made stays.
+        for name in [*reversed(runout["features"]), data["name"]]:
+            await adapter.delete_feature(name)
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error=f"{runout['error']} The thread was removed again.",
+        )
+
+    def _runout(
+        self,
+        feature: Any,
+        start_axis: tuple[list[float], list[float]],
+        size: rules.ThreadSize,
+        params: ThreadParameters,
+        diameter: float,
+        cut: runout_rules.Undercut | None,
+    ) -> dict[str, Any] | None:
+        """End the thread as ``params.runout`` asks, measured on its own.
+
+        Returns:
+            dict[str, Any] | None: None for ``none``; else the runout's
+            dimensions, the features it made and ``volume_change`` (mm³), or
+            ``error`` when SolidWorks built nothing.
+        """
+        if params.runout == "none":
+            return None
+        before = self._volume_now()
+        if cut is None:
+            made = self._fade(feature, start_axis, size.pitch_mm, params.kind, diameter)
+        else:
+            made = self._undercut(
+                feature, start_axis, cut, size.diameter_mm, params.length
+            )
+        after = self._volume_now()
+        if before is not None and after is not None:
+            made["volume_change"] = round(after - before, 4)
+        return made

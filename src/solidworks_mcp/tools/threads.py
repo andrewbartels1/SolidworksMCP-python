@@ -46,6 +46,7 @@ class CreateThreadInput(CompatInput):
         edge_point (list[float]): ``[x, y, z]`` mm on the circular edge.
         length (float): mm.
         hand (str): ``right`` or ``left``.
+        runout (str): ``none``, ``fade``, ``undercut_a`` or ``undercut_b``.
     """
 
     kind: Literal["external", "internal"] = Field(
@@ -70,6 +71,25 @@ class CreateThreadInput(CompatInput):
     length: float = Field(gt=0, description="Length of full thread in mm")
     hand: Literal["right", "left"] = Field(
         default="right", description="'right' (the usual) or 'left' hand"
+    )
+    runout: Literal["none", "fade", "undercut_a", "undercut_b"] = Field(
+        default="none",
+        description="How the thread ends: 'none' (square), 'fade' (the groove "
+        "runs out over DIN 76-1's x1), 'undercut_a' or 'undercut_b' (a DIN 76-1 "
+        "Form A or short Form B groove at the end; external metric only, and "
+        "`length` then reaches the shoulder)",
+    )
+
+
+def _runout_words(runout: dict[str, Any] | None) -> str:
+    """The message's words for a runout, or nothing for none."""
+    if not runout:
+        return ""
+    if runout["style"] == "fade":
+        return f", fading out over {runout['length_mm']:g} mm"
+    return (
+        f", ending in a DIN 76-1 Form {runout['form']} undercut "
+        f"(dg {runout['diameter_mm']:g} x {runout['width_mm']:g} mm)"
     )
 
 
@@ -131,15 +151,20 @@ async def register_thread_tools(
         (M6: 6 mm); the hole about the tap drill (nominal minus one pitch, M6:
         5 mm). Fails, changing nothing, for a size not in `list_thread_sizes`,
         a point on no circular edge, or a diameter that doesn't suit the size;
-        a thread that cuts nothing is undone. The reply's `runout_mm` is the
-        incomplete thread to leave before a shoulder. Needs: an open part with
-        the cylinder or hole. Changes: adds a Thread feature. Returns: `thread`
-        with `name`, `size`, `pitch_mm`, `basic_depth_mm`, `runout_mm`,
-        `turns` and `volume_change`.
+        a thread that cuts nothing is undone. `runout` ends the thread as a
+        machined one does: `fade` sweeps the groove out of the material over
+        DIN 76-1's x1 (any thread); `undercut_a`/`undercut_b` cut a DIN 76-1
+        Form A or B groove (diameter dg, width g2, 30° flank, radius r) whose
+        shoulder side is `length` from the start (external metric threads, an
+        axis on the Front, Top or Right Plane). Needs: an open part with the
+        cylinder or hole. Changes: adds a Thread feature, and the runout's
+        sketch and cut. Returns: `thread` with `name`, `size`, `pitch_mm`,
+        `basic_depth_mm`, `runout_mm`, `turns`, `volume_change` and `runout`
+        (its dimensions, features and volume).
 
         Args:
-            input_data: `size`, `edge_point` and `length`; `kind`, `standard`
-                and `hand` optional.
+            input_data: `size`, `edge_point` and `length`; `kind`, `standard`,
+                `hand` and `runout` optional.
 
         Returns:
             dict[str, Any]: The thread and its measured change.
@@ -158,6 +183,7 @@ async def register_thread_tools(
             "message": (
                 f"{data.get('name')}: {data.get('size')} {input_data.kind}, "
                 f"{input_data.length:g} mm, {float(data.get('volume_change') or 0):,.1f} mm³"
+                + _runout_words(data.get("runout"))
             ),
             "thread": data,
             "execution_time": result.execution_time,

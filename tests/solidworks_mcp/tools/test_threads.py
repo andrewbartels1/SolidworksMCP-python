@@ -78,3 +78,20 @@ async def test_an_unknown_size_is_an_error_reply(rod: MockSolidWorksAdapter) -> 
 def test_inputs_are_strict(values: dict[str, Any]) -> None:
     with pytest.raises(ValidationError):
         CreateThreadInput(**values)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("runout", "words"),
+    [("fade", "fading out over 2.5 mm"), ("undercut_a", "Form A undercut (dg 4.4")],
+)
+async def test_a_runout_is_named_in_the_message(
+    rod: MockSolidWorksAdapter, runout: str, words: str
+) -> None:
+    tools = await _tools(rod)
+
+    reply = await tools["create_thread"](
+        {"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 12, "runout": runout}
+    )
+
+    assert words in reply["message"]

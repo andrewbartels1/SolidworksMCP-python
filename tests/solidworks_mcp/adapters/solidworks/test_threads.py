@@ -215,3 +215,93 @@ async def test_no_document(folder: str) -> None:
     result = await _Harness(None, folder).create_thread(_params())
 
     assert result.error == "No active model"
+
+
+class _RunoutHarness(_Harness):
+    """``create_thread`` with the runout's COM steps stubbed and recorded."""
+
+    def __init__(self, model: Any, folder: str, made: bool = True) -> None:
+        super().__init__(model, folder)
+        self.made = made
+        self.volumes: list[float | None] = [100.0, 98.5]
+        self.calls: list[tuple[Any, ...]] = []
+        self.deleted: list[str] = []
+
+    def _volume_now(self) -> float | None:
+        return self.volumes.pop(0)
+
+    def _fade(self, *args: Any) -> dict[str, Any]:
+        self.calls.append(("fade", *args[1:]))
+        if not self.made:
+            return {"error": "SolidWorks made no fade: x.", "features": ["3DSketch1"]}
+        return {"style": "fade", "features": ["3DSketch1", "Cut-Sweep1"]}
+
+    def _undercut(self, *args: Any) -> dict[str, Any]:
+        self.calls.append(("undercut", *args[1:]))
+        return {"style": "undercut_a", "features": ["Sketch2", "Cut-Revolve1"]}
+
+    async def delete_feature(self, name: str) -> None:
+        self.deleted.append(name)
+
+
+@pytest.mark.asyncio
+async def test_a_faded_thread_reports_its_runout(folder: str) -> None:
+    harness = _RunoutHarness(_Model(), folder)
+
+    result = await harness.create_thread(_params(runout="fade"))
+
+    assert result.data["runout"]["volume_change"] == pytest.approx(-1.5)
+    kind, start_axis, pitch, *_ = harness.calls[0]
+    assert (kind, start_axis, pitch) == ("fade", ([0, 0, 0], [0, 1, 0]), 1.0)
+
+
+@pytest.mark.asyncio
+async def test_an_undercut_thread_gets_din_76_1_dimensions(folder: str) -> None:
+    harness = _RunoutHarness(_Model(), folder)
+    harness.volumes = [None, None]
+
+    result = await harness.create_thread(_params(runout="undercut_a"))
+
+    assert "volume_change" not in result.data["runout"]
+    cut = harness.calls[0][2]
+    assert (cut.diameter_mm, cut.width_mm, cut.radius_mm) == (4.4, 3.5, 0.5)
+
+
+@pytest.mark.asyncio
+async def test_a_runout_solidworks_does_not_build_removes_the_thread(
+    folder: str,
+) -> None:
+    harness = _RunoutHarness(_Model(), folder, made=False)
+
+    result = await harness.create_thread(_params(runout="fade"))
+
+    assert harness.deleted == ["3DSketch1", "Thread1"]
+    assert result.error == "SolidWorks made no fade: x. The thread was removed again."
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("params", "axis", "words"),
+    [
+        ({"runout": "undercut_a", "length": 3}, None, "3.5 mm wide"),
+        (
+            {"runout": "undercut_b"},
+            ([0.01, 0.01, 0.01], [0, 1, 0]),
+            "none of them holds",
+        ),
+        ({"runout": "undercut_a", "kind": "internal"}, None, "external metric"),
+        ({"runout": "taper"}, None, "runout must be one of"),
+    ],
+)
+async def test_an_undercut_that_cannot_be_built_builds_nothing(
+    folder: str, params: dict[str, Any], axis: Any, words: str
+) -> None:
+    model = _Model()
+    harness = _RunoutHarness(model, folder)
+    if axis is not None:
+        harness._thread_axis = lambda edge: axis  # type: ignore[method-assign]
+
+    result = await harness.create_thread(_params(**params))
+
+    assert words in str(result.error)
+    assert not hasattr(model.data, "Edge")

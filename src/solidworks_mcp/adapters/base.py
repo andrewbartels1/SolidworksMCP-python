@@ -406,8 +406,10 @@ class ThreadParameters(BaseModel):
         size (str): A profile size, e.g. ``M6x1.0`` or ``1/4-20``.
         edge_point (list[float]): ``[x, y, z]`` mm on the circular edge where
             the thread starts.
-        length (float): The thread's length, mm.
+        length (float): The thread's length, mm; with an undercut, to the
+            shoulder.
         hand (str): ``right`` or ``left``.
+        runout (str): ``none``, ``fade``, ``undercut_a`` or ``undercut_b``.
     """
 
     kind: str = "external"
@@ -416,6 +418,7 @@ class ThreadParameters(BaseModel):
     edge_point: list[float]
     length: float
     hand: str = "right"
+    runout: str = "none"
 
 
 class LoftParameters(BaseModel):

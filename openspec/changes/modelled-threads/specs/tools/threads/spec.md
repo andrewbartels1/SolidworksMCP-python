@@ -54,3 +54,34 @@ be deleted and the call SHALL fail with `feature_not_built`.
 #### Scenario: Nothing cut
 - **WHEN** SolidWorks makes the feature but the volume is unchanged
 - **THEN** the feature is deleted and the call fails
+
+### Requirement: The thread's runout, modelled
+`create_thread` SHALL take `runout`: `none` (the default), `fade`,
+`undercut_a` or `undercut_b`. With `fade` the groove SHALL run out over
+DIN 76-1's normal runout x1 for its pitch (2.5P where the table has no row):
+the Thread feature's end face is swept along an arc tangent to the helix that
+leaves the material, as a cut. With `undercut_a` or `undercut_b` an external
+metric thread SHALL end in a DIN 76-1 Form A or Form B undercut: a revolved
+groove at the thread's end, of diameter dg, width g2, a 30° flank on the
+thread side and the radius r at the shoulder, from DIN 76-1 Table 1 for the
+pitch. The reply SHALL give `runout` with the style, its dimensions, the
+feature it made and the volume it removed. An undercut on an internal or an
+inch thread, a pitch the table has no row for, an undercut wider than the
+thread, or an axis that no main plane holds SHALL fail with `invalid_input`
+before anything is built.
+
+#### Scenario: A faded M6 thread
+- **WHEN** `create_thread` cuts M6x1.0 12 mm on a 6 mm rod with `runout`
+  `fade`
+- **THEN** the groove fades out over 2.5 mm and the reply gives the fade's
+  length, its arc radius and the volume it removed
+
+#### Scenario: A DIN 76-1 Form A undercut
+- **WHEN** `create_thread` cuts M6x1.0 12 mm with `runout` `undercut_a`
+- **THEN** the thread ends in a groove of diameter 4.4 mm and width 3.5 mm
+  with r 0.5 mm, and the reply gives those dimensions
+
+#### Scenario: An undercut on a tapped hole
+- **WHEN** `create_thread` is asked for an internal thread with `runout`
+  `undercut_a`
+- **THEN** it fails with `invalid_input` and nothing is built

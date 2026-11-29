@@ -5,7 +5,9 @@ SolidWorks 2026's Die profiles name them, and the coarse pitches its Hole
 Wizard library gives. A thread needs an open part with a body; the edge's
 diameter is taken to be the one the size wants (the mock has no edges), and
 the volume removed is the thread's groove: the basic depth over half the
-circumference, times the length. Refusals use :mod:`thread_rules`.
+circumference, times the length. A runout is sized by :mod:`runout_rules`
+and removes, roughly, a third of the groove over the fade's length, or the
+undercut's ring. Refusals use :mod:`thread_rules` and :mod:`runout_rules`.
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ from collections.abc import Callable
 from typing import Any
 
 from ..exceptions import InputRefused
+from . import runout_rules
 from . import thread_rules as rules
 from .base import AdapterResult, AdapterResultStatus, ThreadParameters
 from .body_rules import BodyState
@@ -88,21 +91,25 @@ class MockThreadsMixin:
             return _error("No active model")
         try:
             rules.check_inputs(params)
+            runout_rules.check_runout(params)
             size = rules.match_size(MOCK_SIZES[params.standard], params.size)
             if not self._bodies():
                 raise InputRefused(
                     f"No edge at {list(params.edge_point)} mm; the part has no body."
                 )
+            runout = _mock_runout(params, size)
         except InputRefused as refused:
             return _error(str(refused))
         diameter = rules.expected_diameter(size, params.kind)
         entry = rules.size_entry(size, "")
         depth = entry["basic_depth_mm"]
         removed = math.pi * diameter * depth / 2 * params.length
+        removed -= runout["volume_change"] if runout else 0.0
         before = sum(body.volume for body in self._bodies())
         return AdapterResult(
             status=AdapterResultStatus.SUCCESS,
             data={
+                "runout": runout,
                 "name": "Thread1",
                 "kind": params.kind,
                 "standard": params.standard,
@@ -121,3 +128,37 @@ class MockThreadsMixin:
                 "volume_change": -removed,
             },
         )
+
+
+def _mock_runout(
+    params: ThreadParameters, size: rules.ThreadSize
+) -> dict[str, Any] | None:
+    """The runout the mock reports, or None for ``none``.
+
+    Raises:
+        InputRefused: An undercut the table has no row for, or one wider than
+            the thread.
+    """
+    if params.runout == "none":
+        return None
+    depth = rules.BASIC_DEPTH * size.pitch_mm
+    if params.runout == "fade":
+        arc = runout_rules.fade_arc(size.pitch_mm)
+        groove = depth * size.pitch_mm / 2
+        return {
+            "style": "fade",
+            "basis": f"{runout_rules.BASIS} (x1)",
+            **arc,
+            "features": ["3DSketch1", "Cut-Sweep1"],
+            "volume_change": -round(groove * arc["length_mm"] / 3, 4),
+        }
+    cut = runout_rules.undercut(size.pitch_mm, size.diameter_mm, params.runout)
+    runout_rules.check_width(cut, params.length)
+    ring = math.pi * ((size.diameter_mm / 2) ** 2 - (cut.diameter_mm / 2) ** 2)
+    return {
+        **runout_rules.undercut_reply(cut),
+        "plane": "Front",
+        "full_thread_mm": round(params.length - cut.width_mm, 4),
+        "features": ["Sketch2", "Cut-Revolve1"],
+        "volume_change": -round(ring * cut.bottom_mm, 4),
+    }

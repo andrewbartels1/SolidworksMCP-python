@@ -159,3 +159,66 @@ async def test_a_tapped_hole(scratch: Any) -> None:
     assert made["thread"]["profile"] == "Metric Tap"
     assert made["thread"]["edge_diameter_mm"] == pytest.approx(5.0, abs=0.2)
     assert made["thread"]["volume_change"] < 0
+
+
+def _close_up(adapter: Any, box_mm: list[float]) -> None:
+    """Zoom the camera onto a box of the part (staging, not a tool call)."""
+    model = adapter.currentModel
+    adapter._attempt(lambda: model.ClearSelection2(True), default=None)
+    adapter._attempt(lambda: model.ShowNamedView2("", _ISO_VIEW), default=None)
+    adapter._attempt(
+        lambda: model.ViewZoomTo2(*(v / 1000 for v in box_mm)), default=None
+    )
+
+
+async def test_thread_runouts(scratch: Any) -> None:
+    """A faded M6 runout, a DIN 76-1 Form A undercut at a collar, a refusal."""
+    adapter = scratch.adapter
+    tools = await _tools(adapter)
+
+    await _rod(tools, "faded-m6", 3, 25)
+    call = {"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 12, "runout": "fade"}
+    faded = await _ok(await tools["create_thread"](call))
+    _close_up(adapter, [-4, 10, -4, 4, 16, 4])
+    evidence("M6x1.0 whose groove fades out", faded["thread"], call=f"create_thread({call})")
+    fade = faded["thread"]["runout"]
+    assert fade["style"] == "fade" and fade["length_mm"] == pytest.approx(2.5)
+    assert fade["volume_change"] < 0
+
+    # A 6 mm rod on a 10 mm collar: the shoulder is at y = 0.
+    await _rod(tools, "undercut-m6", 3, 25)
+    await _ok(await tools["create_sketch"]({"plane": "Top"}))
+    await _ok(await tools["add_circle"]({"center_x": 0, "center_y": 0, "radius": 5}))
+    await _ok(await tools["exit_sketch"]())
+    await _ok(await tools["create_extrusion"]({"depth": 6, "reverse_direction": True}))
+    call = {
+        "size": "M6x1.0",
+        "edge_point": [3, 25, 0],
+        "length": 25,
+        "runout": "undercut_a",
+    }
+    cut = await _ok(await tools["create_thread"](call))
+    _close_up(adapter, [-6, -3, -6, 6, 8, 6])
+    evidence(
+        "M6x1.0 to the collar, ending in a DIN 76-1 Form A undercut",
+        cut["thread"],
+        call=f"create_thread({call})",
+    )
+    undercut = cut["thread"]["runout"]
+    assert undercut["diameter_mm"] == pytest.approx(4.4)
+    assert undercut["width_mm"] == pytest.approx(3.5)
+    assert undercut["radius_mm"] == pytest.approx(0.5)
+    assert undercut["volume_change"] < 0
+
+    # On purpose: an undercut is for external threads.
+    refused = await tools["create_thread"](
+        {
+            "kind": "internal",
+            "size": "M6x1.0",
+            "edge_point": [2.5, 15, 0],
+            "length": 10,
+            "runout": "undercut_a",
+        }
+    )
+    evidence("an undercut in a tapped hole is refused", refused)
+    assert refused["status"] == "error" and refused["error_type"] == "invalid_input"

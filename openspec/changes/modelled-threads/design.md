@@ -32,9 +32,8 @@ threads; depth and runout reported by the agreed rules; checked before and
 measured after.
 
 **Non-Goals:**
-- Modelling the runout as geometry (an ISO 4755 undercut groove or a
-  vanishing thread). The Thread feature has no runout; the runout is
-  computed and reported. Modelling it is a question for the user.
+- DIN 76-1 Forms C and D (internal undercuts) and the short and long
+  runouts x2 and x3 as geometry; the fade uses x1.
 - Extruded (added) threads, multiple starts, offsets, the Bottle profile.
 - Other standards (DIN, JIS ...) and pipe threads.
 - Threads in assemblies.
@@ -61,3 +60,43 @@ measured after.
    drill). Outside, refused before building, naming both diameters.
 7. **Measured.** Through `_measured(direction=-1)`: no change or added
    material deletes the feature and fails.
+
+## The runout, modelled (added after the user's review, 2026-11-28)
+
+The user asked for the runout as geometry, packaged as steps, after two
+videos (a Thread feature's end swept out along a tangent arc; a swept thread
+ended with a boundary to a point) and DIN 76-1 for the dimensions.
+
+**Probe (SolidWorks 2026 SP4, 2026-11-28; an M6x1.0 thread 12 mm on a 6 mm
+rod):** the Thread feature has five faces; two are planar, one at each end
+of the groove (0.304 mm², normal along the helix's tangent, out of the
+material into the groove). A 3D sketch arc from the end face's centre,
+tangent to the helix and rising out of the material, swept as a cut with
+the end face as the profile (mark 1) and the sketch as the path (mark 4,
+`InsertCutSwept5`) removed 0.26 mm³ and left the groove tapering to
+nothing. A DIN 76-1 Form A profile (dg 4.4, g2 3.5, r 0.5, 30° flank)
+sketched on the Front Plane and revolved as a cut (`FeatureRevolve2`,
+IsCut) about a centreline on the axis removed 19.8 mm³.
+
+8. **Two runouts.** `fade` is the videos' method: it works on any thread
+   the Thread feature makes (external, internal, metric, inch).
+   `undercut_a` / `undercut_b` are DIN 76-1's external undercuts, so
+   external metric only.
+9. **Dimensions from DIN 76-1:2025-10 Table 1.** The table is copied as
+   published (zencnc.com's transcription, checked against the rounding
+   note), not computed from the factors (g2 ≈ 3.5P / 2.5P, r ≈ 0.5P,
+   x1 ≈ 2.5P), which differ by rounding.
+10. **The fade's arc.** Its length is x1; it rises 1.1 times the basic depth
+    so the cut leaves the material, so the radius is (x1² + h²) / 2h and
+    the arc turns asin(x1 / R). It starts at the end face's centre,
+    tangent to the helix (the face's inward normal tipped by the lead
+    angle), and rises away from the axis for an external thread, towards
+    it for an internal one.
+11. **Where the undercut goes.** Its shoulder side is at the thread's end
+    (`length` from the start edge) and it reaches g2 back along the thread,
+    so the Thread feature's square end lies inside the groove; the full
+    thread is `length` − g2. `length` is therefore the distance to the
+    shoulder.
+12. **The undercut's plane.** It is sketched on the Front, Top or Right
+    Plane, whichever holds the thread's axis; otherwise it is refused (a
+    plane through any axis is a later step).

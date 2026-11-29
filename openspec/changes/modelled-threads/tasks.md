@@ -32,3 +32,15 @@
 
 - [x] 5.1 Tool-catalog page, counts, skill workflow, CHANGELOG, queue
 - [ ] 5.2 A demo section and GIF once the user has seen it
+
+## 6. The runout, modelled (after the user's review)
+
+- [x] 6.1 Probe the fade and a DIN 76-1 undercut on SolidWorks 2026
+      (design.md)
+- [x] 6.2 `adapters/runout_rules.py`: DIN 76-1 Table 1, the fade's arc, the
+      undercut's profile; input checks
+- [x] 6.3 `adapters/solidworks/thread_runout.py`; `create_thread` takes
+      `runout`; the mock
+- [x] 6.4 Unit tests, 100% coverage; live test: fade and Form A on M6, an
+      internal undercut refused; look at the images
+- [x] 6.5 Catalog page, skill workflow, CHANGELOG
