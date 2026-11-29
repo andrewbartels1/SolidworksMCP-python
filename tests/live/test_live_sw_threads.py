@@ -28,6 +28,7 @@ from tests.live.test_live_sw_material_properties import _tools as _base_tools
 pytestmark = pytest.mark.asyncio
 
 _ISO_VIEW = 7  # swStandardViews_e.swIsometricView
+_FRONT_VIEW = 1  # swStandardViews_e.swFrontView
 
 
 async def _tools(adapter: Any) -> dict[str, Any]:
@@ -65,6 +66,21 @@ async def _rod(tools: dict[str, Any], name: str, radius: float, length: float) -
     )
     await _ok(await tools["exit_sketch"]())
     await _ok(await tools["create_extrusion"]({"depth": length}))
+
+
+def _both_ends(
+    adapter: Any, label: str, radius: float, top: float, length: float
+) -> None:
+    """Side-on close-up of a rod's thread, its start and its end in frame."""
+    _close_up(
+        adapter,
+        [-radius - 2, top - length - 3, -radius, radius + 2, top + 1, radius],
+        view=_FRONT_VIEW,
+    )
+    evidence(
+        f"{label}: the thread's start and end, side on",
+        {"from_y_mm": top - length, "to_y_mm": top},
+    )
 
 
 async def test_a_bolt_like_rod(scratch: Any) -> None:
@@ -107,6 +123,7 @@ async def test_a_bolt_like_rod(scratch: Any) -> None:
     assert thread["volume_change"] < 0
     assert thread["turns"] == pytest.approx(12)
     assert thread["runout_mm"]["normal"] == pytest.approx(2.5)
+    _both_ends(adapter, "M6x1.0", 3, 25, 12)
 
     await _rod(tools, "quarter-twenty", 3.175, 25)
     call = {
@@ -124,6 +141,7 @@ async def test_a_bolt_like_rod(scratch: Any) -> None:
     )
     assert inch["thread"]["size"] == "0.2500-20"
     assert inch["thread"]["volume_change"] < 0
+    _both_ends(adapter, "1/4-20", 3.175, 25, 12.7)
 
 
 async def test_a_tapped_hole(scratch: Any) -> None:
@@ -161,11 +179,11 @@ async def test_a_tapped_hole(scratch: Any) -> None:
     assert made["thread"]["volume_change"] < 0
 
 
-def _close_up(adapter: Any, box_mm: list[float]) -> None:
+def _close_up(adapter: Any, box_mm: list[float], view: int = _ISO_VIEW) -> None:
     """Zoom the camera onto a box of the part (staging, not a tool call)."""
     model = adapter.currentModel
     adapter._attempt(lambda: model.ClearSelection2(True), default=None)
-    adapter._attempt(lambda: model.ShowNamedView2("", _ISO_VIEW), default=None)
+    adapter._attempt(lambda: model.ShowNamedView2("", view), default=None)
     adapter._attempt(
         lambda: model.ViewZoomTo2(*(v / 1000 for v in box_mm)), default=None
     )
@@ -180,7 +198,9 @@ async def test_thread_runouts(scratch: Any) -> None:
     call = {"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 12, "runout": "fade"}
     faded = await _ok(await tools["create_thread"](call))
     _close_up(adapter, [-4, 10, -4, 4, 16, 4])
-    evidence("M6x1.0 whose groove fades out", faded["thread"], call=f"create_thread({call})")
+    evidence(
+        "M6x1.0 whose groove fades out", faded["thread"], call=f"create_thread({call})"
+    )
     fade = faded["thread"]["runout"]
     assert fade["style"] == "fade" and fade["length_mm"] == pytest.approx(2.5)
     assert fade["volume_change"] < 0
