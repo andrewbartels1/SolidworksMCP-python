@@ -35,10 +35,12 @@ async def _tools(adapter: Any) -> dict[str, Any]:
         register_drawing_automation_tools,
     )
     from solidworks_mcp.tools.modeling import register_modeling_tools
+    from solidworks_mcp.tools.sketching import register_sketching_tools
 
     mcp = FastMCP("view-scale-live")
     for register in (
         register_modeling_tools,
+        register_sketching_tools,
         register_drawing_tools,
         register_drawing_automation_tools,
     ):
