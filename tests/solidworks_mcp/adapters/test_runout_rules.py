@@ -130,3 +130,16 @@ def test_the_lead_in_reply_names_its_basis() -> None:
         "end_diameter_mm": 4.7,
         "length_mm": 0.65,
     }
+
+
+@pytest.mark.parametrize(
+    ("pitch", "diameter", "length"), [(1.0, 6.0, 1.72), (4.0, 39.0, 8.93)]
+)
+def test_a_tangent_fade_runs_out_where_the_root_leaves_the_rod(
+    pitch: float, diameter: float, length: float
+) -> None:
+    fade = rules.fade_tangent(pitch, diameter)
+
+    assert fade == {"method": "tangent", "length_mm": length, "path_mm": diameter}
+    root = diameter / 2 - rules.BASIC_DEPTH * pitch
+    assert math.hypot(root, length) == pytest.approx(diameter / 2, abs=0.01)

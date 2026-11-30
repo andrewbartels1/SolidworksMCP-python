@@ -83,7 +83,7 @@ async def test_no_document() -> None:
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("runout", "style", "key"),
-    [("fade", "fade", "length_mm"), ("undercut_b", "undercut_b", "width_mm")],
+    [("fade", "fade", "path_mm"), ("undercut_b", "undercut_b", "width_mm")],
 )
 async def test_a_runout_is_reported_and_removes_more(
     runout: str, style: str, key: str
@@ -146,3 +146,21 @@ async def test_a_lead_in_in_a_tapped_hole_is_refused() -> None:
     )
 
     assert "a countersink" in str(result.error)
+
+
+@pytest.mark.asyncio
+async def test_a_faded_tapped_hole_reports_the_arc() -> None:
+    adapter = await _part(True)
+
+    result = await adapter.create_thread(
+        ThreadParameters(
+            kind="internal",
+            size="M6x1.0",
+            edge_point=[2.5, 15, 0],
+            length=10,
+            runout="fade",
+        )
+    )
+
+    assert result.data["runout"]["method"] == "arc"
+    assert result.data["runout"]["length_mm"] == 2.5

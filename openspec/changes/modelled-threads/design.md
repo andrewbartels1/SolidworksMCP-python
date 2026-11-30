@@ -140,3 +140,28 @@ face, then chamfers the tip 0.5 mm x 45° last.
     and `length` keeps its meaning, from the edge: the runout, undercut,
     turns and lead-in are unchanged. `_end_face` already picks the far end
     cap, which the offset leaves alone.
+
+## The fade, as the user's video makes it (added 2026-11-30)
+
+The user asked that `fade` be exactly the method of a video ("How to make
+the end and start of this thread in Solidworks", Dr. Faust). Read frame by
+frame: a Ø40 rod, chamfered 5 x 45° at its tip; a Thread feature M39x4 from
+the chamfered edge, offset out past it, blind 50 mm; a 3D sketch of one
+line from the thread's end face's outer corner, made tangent to the
+thread's helical edge; a sketch on the end face converting its profile;
+a Cut-Extrude of that profile with the line as its direction, blind
+100 mm. The straight cut leaves the round rod, so the groove tapers to a
+point.
+
+17. **The tangent fade.** On an external thread `fade` sweeps the end face
+    as a cut along a straight 3D-sketch line from the face's middle, along
+    the helix's tangent there (the direction the arc of decision 10
+    started in), as long as the rod's diameter. Sweeping a planar profile
+    along a straight line is the video's extrusion along that line, and
+    reuses the swept cut probed for decision 10. The groove runs out where
+    the line's deepest point leaves the rod: sqrt(r² − (r − h)²), r the
+    edge's radius and h the basic depth (M6: 1.72 mm); the reply gives it
+    as `length_mm`, with `method` `tangent` and the path's length.
+18. **Internal threads keep the arc.** In a hole a straight tangent runs
+    into the wall instead of leaving it, so an internal `fade` stays the
+    arc of decision 10, turning towards the axis over x1 (`method` `arc`).

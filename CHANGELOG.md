@@ -23,7 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   circular edge picked by a point, checks the cylinder's diameter against
   the size first, and fails and undoes a thread that cuts nothing. Its
   `runout` ends the thread as a machined one: `fade` sweeps the groove out
-  of the material over DIN 76-1's x1 (any thread), and `undercut_a` /
+  of the material (any thread: straight along the helix's tangent on a rod,
+  so the round rod tapers it to a point; along an arc over DIN 76-1's x1
+  in a hole), and `undercut_a` /
   `undercut_b` cut a DIN 76-1 Form A or B undercut (dg, g2, r from
   DIN 76-1:2025-10 Table 1, a 30° flank) at the shoulder of an external
   metric thread. Its `lead_in` chamfers the other end, the start, 45° to

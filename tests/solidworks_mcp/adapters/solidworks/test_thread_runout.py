@@ -90,27 +90,43 @@ def test_the_volume_now_unread_is_none() -> None:
     assert _Harness(model)._volume_now() is None
 
 
-@pytest.mark.parametrize(("kind", "outward"), [("external", -1), ("internal", 1)])
-def test_a_fade_sweeps_the_end_face_out_of_the_material(
-    kind: str, outward: int
-) -> None:
+def test_an_external_fade_sweeps_straight_along_the_helix_tangent() -> None:
     model = fakes.Model()
 
-    made = _Harness(model)._fade(fakes.thread(), fakes.START_AXIS, 1.0, kind, 6.0)
+    made = _Harness(model)._fade(fakes.thread(), fakes.START_AXIS, 1.0, "external", 6.0)
 
-    assert made["style"] == "fade" and made["length_mm"] == 2.5
+    assert (made["style"], made["method"]) == ("fade", "tangent")
+    assert made["length_mm"] == 1.72 and made["path_mm"] == 6.0
+    assert made["basis"] == runout_rules.TANGENT_BASIS
     assert made["features"] == ["Sketch9", "Cut-Sweep1"]
     assert fakes.END.selected_with == 1
     assert ("Sketch9", "SKETCH", 4) in model.picked
+    drawn = [name for name, _ in model.SketchManager.calls]
+    assert "Create3PointArc" not in drawn
+    line = next(
+        args for name, args in model.SketchManager.calls if name == "CreateLine"
+    )
+    start, end = line[:3], line[3:6]
+    # From the end face's middle, the rod's diameter down the groove (-z):
+    # a straight line, no turn away from the axis.
+    assert start[0] == pytest.approx(-0.0027295)
+    assert math.dist(start, end) == pytest.approx(0.006)
+    assert end[2] < start[2]
+
+
+def test_an_internal_fade_turns_along_an_arc_towards_the_axis() -> None:
+    model = fakes.Model()
+
+    made = _Harness(model)._fade(fakes.thread(), fakes.START_AXIS, 1.0, "internal", 6.0)
+
+    assert (made["method"], made["length_mm"]) == ("arc", 2.5)
     arc = next(
         args for name, args in model.SketchManager.calls if name == "Create3PointArc"
     )
     start, end = arc[:3], arc[3:6]
-    # From the end face's middle, down the groove (-z) and away from the axis
-    # (-x) for an external thread, towards it for an internal one.
     assert start[0] == pytest.approx(-0.0027295)
     assert end[2] < start[2]
-    assert math.copysign(1, end[0] - start[0]) == outward
+    assert end[0] > start[0]  # towards the axis (+x from this face)
 
 
 def test_a_fade_solidworks_does_not_build_is_reported() -> None:

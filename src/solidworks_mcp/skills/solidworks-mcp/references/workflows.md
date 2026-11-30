@@ -120,7 +120,8 @@ A cut or a `create_hole` hole that already exists can be repeated instead:
    drill; then `create_thread` with `kind` internal and `edge_point` on the
    hole's edge at its opening.
 3. End it as a machined thread with `runout`: `fade` (any thread: the
-   groove runs out over DIN 76-1's x1) or, on an external metric thread
+   groove is swept straight along the helix's tangent out of a rod, or
+   along an arc over DIN 76-1's x1 in a hole) or, on an external metric thread
    up to a shoulder or head, "undercut_a" (DIN 76-1 Form A; "undercut_b"
    is the short form). With an undercut, give `length` up to the
    shoulder. Without a runout, leave the reply's `runout_mm` (normal)

@@ -5,9 +5,11 @@ decisions 8 to 12):
 
 - the Thread feature has two planar faces, one at each end of its groove;
   the one farther along the axis from the start edge is the thread's end;
-- the fade: a 3D sketch arc from that face's centre, tangent to the helix
-  and leaving the material, swept as a cut with the face as the profile
-  (mark 1) and the sketch as the path (mark 4) by ``InsertCutSwept5``;
+- the fade: a 3D sketch from that face's centre, swept as a cut with the
+  face as the profile (mark 1) and the sketch as the path (mark 4) by
+  ``InsertCutSwept5``; on an external thread the sketch is a straight line
+  along the helix's tangent (the user's video, decision 17), on an
+  internal one an arc tangent to the helix turning towards the axis;
 - the undercut: its outline sketched on the main plane that holds the
   thread's axis, with a centreline on the axis, revolved as a cut by
   ``FeatureRevolve2``;
@@ -140,7 +142,11 @@ class SolidWorksThreadRunoutMixin:
         kind: str,
         diameter_mm: float,
     ) -> dict[str, Any]:
-        """Sweep the thread's end face out of the material over x1.
+        """Sweep the thread's end face out of the material.
+
+        External: straight along the helix's tangent, the groove running
+        out of the round rod. Internal: along an arc turning towards the
+        axis over x1.
 
         Args:
             thread: The Thread feature.
@@ -151,7 +157,8 @@ class SolidWorksThreadRunoutMixin:
             diameter_mm: The start edge's diameter.
 
         Returns:
-            dict[str, Any]: The fade's style, arc and the features it made.
+            dict[str, Any]: The fade's style, method, dimensions and the
+            features it made.
 
         On failure the dict has ``error`` and the sketch it made, for the
         caller to remove with the thread.
@@ -173,22 +180,18 @@ class SolidWorksThreadRunoutMixin:
         offset = [s - c for s, c in zip(start, centre, strict=True)]
         radial = _unit(_along(offset, axis, -_dot(offset, axis)))
         out = radial if kind == "external" else [-c for c in radial]
-        arc = runout_rules.fade_arc(pitch_mm)
-        radius = arc["radius_mm"] / 1000.0
-
-        def at(turn: float) -> Vector:
-            ahead = radius * math.sin(turn)
-            up = radius * (1 - math.cos(turn))
-            return [
-                s + ahead * t + up * o
-                for s, t, o in zip(start, tangent, out, strict=True)
-            ]
-
-        turn = math.radians(arc["turn_deg"])
         sketches = model.SketchManager
         sketches.Insert3DSketch(True)
         sketches.AddToDB = True
-        sketches.Create3PointArc(*start, *at(turn), *at(turn / 2))
+        if kind == "external":
+            shape: dict[str, Any] = runout_rules.fade_tangent(pitch_mm, diameter_mm)
+            basis = runout_rules.TANGENT_BASIS
+            end = _along(start, tangent, float(shape["path_mm"]) / 1000.0)
+            sketches.CreateLine(*start, *end)
+        else:
+            shape = {"method": "arc", **runout_rules.fade_arc(pitch_mm)}
+            basis = f"{runout_rules.BASIS} (x1)"
+            self._fade_arc(sketches, start, tangent, out, shape)
         sketches.AddToDB = False
         sketches.Insert3DSketch(True)
         path = self._last_feature_name()
@@ -215,10 +218,32 @@ class SolidWorksThreadRunoutMixin:
             }
         return {
             "style": "fade",
-            "basis": f"{runout_rules.BASIS} (x1)",
-            **arc,
+            "basis": basis,
+            **shape,
             "features": [path, str(sw_type_info.flagged(sweep, "IFeature").Name)],
         }
+
+    @staticmethod
+    def _fade_arc(
+        sketches: Any,
+        start: Vector,
+        tangent: Vector,
+        out: Vector,
+        arc: dict[str, Any],
+    ) -> None:
+        """Draw the internal fade's arc: tangent at ``start``, turning ``out``."""
+        radius = float(arc["radius_mm"]) / 1000.0
+
+        def at(turn: float) -> Vector:
+            ahead = radius * math.sin(turn)
+            up = radius * (1 - math.cos(turn))
+            return [
+                s + ahead * t + up * o
+                for s, t, o in zip(start, tangent, out, strict=True)
+            ]
+
+        turn = math.radians(float(arc["turn_deg"]))
+        sketches.Create3PointArc(*start, *at(turn), *at(turn / 2))
 
     def _revolved_cut(
         self,

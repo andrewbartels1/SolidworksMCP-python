@@ -68,10 +68,15 @@ be deleted and the call SHALL fail with `feature_not_built`.
 
 ### Requirement: The thread's runout, modelled
 `create_thread` SHALL take `runout`: `none` (the default), `fade`,
-`undercut_a` or `undercut_b`. With `fade` the groove SHALL run out over
-DIN 76-1's normal runout x1 for its pitch (2.5P where the table has no row):
-the Thread feature's end face is swept along an arc tangent to the helix that
-leaves the material, as a cut. With `undercut_a` or `undercut_b` an external
+`undercut_a` or `undercut_b`. With `fade` on an external thread the
+Thread feature's end face SHALL be swept as a cut straight along the
+helix's tangent at the thread's end, out past the rod: the line leaves the
+round rod, so the groove gets shallower until it runs out, over
+sqrt(r² − (r − h)²) for the rod's radius r and the basic depth h (M6:
+1.72 mm). On an internal thread a straight line would run into the hole's
+wall, so its end face SHALL be swept along an arc tangent to the helix
+that turns towards the axis and leaves the material over DIN 76-1's
+normal runout x1 (2.5P where the table has no row). With `undercut_a` or `undercut_b` an external
 metric thread SHALL end in a DIN 76-1 Form A or Form B undercut: a revolved
 groove at the thread's end, of diameter dg, width g2, a 30° flank on the
 thread side and the radius r at the shoulder, from DIN 76-1 Table 1 for the
@@ -84,8 +89,14 @@ before anything is built.
 #### Scenario: A faded M6 thread
 - **WHEN** `create_thread` cuts M6x1.0 12 mm on a 6 mm rod with `runout`
   `fade`
-- **THEN** the groove fades out over 2.5 mm and the reply gives the fade's
-  length, its arc radius and the volume it removed
+- **THEN** the end face is swept straight along the helix's tangent, the
+  groove fades out over 1.72 mm, and the reply gives `method` `tangent`,
+  the fade's length and the volume it removed
+
+#### Scenario: A faded tapped hole
+- **WHEN** `create_thread` cuts an internal M6x1.0 with `runout` `fade`
+- **THEN** the end face is swept along an arc towards the axis over 2.5 mm
+  and the reply gives `method` `arc`
 
 #### Scenario: A DIN 76-1 Form A undercut
 - **WHEN** `create_thread` cuts M6x1.0 12 mm with `runout` `undercut_a`

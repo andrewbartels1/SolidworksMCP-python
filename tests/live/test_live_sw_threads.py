@@ -213,7 +213,9 @@ async def test_thread_runouts(scratch: Any) -> None:
         "M6x1.0 whose groove fades out", faded["thread"], call=f"create_thread({call})"
     )
     fade = faded["thread"]["runout"]
-    assert fade["style"] == "fade" and fade["length_mm"] == pytest.approx(2.5)
+    # The video's method: straight along the helix's tangent, tapering out.
+    assert (fade["style"], fade["method"]) == ("fade", "tangent")
+    assert fade["length_mm"] == pytest.approx(1.72)
     assert fade["volume_change"] < 0
 
     # A 6 mm rod on a 10 mm collar: the shoulder is at y = 0.

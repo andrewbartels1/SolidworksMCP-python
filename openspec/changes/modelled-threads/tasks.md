@@ -31,7 +31,7 @@
 ## 5. Docs
 
 - [x] 5.1 Tool-catalog page, counts, skill workflow, CHANGELOG, queue
-- [ ] 5.2 A demo section and GIF once the user has seen it
+- [x] 5.2 A demo section and GIF once the user has seen it
 
 ## 6. The runout, modelled (after the user's review)
 
@@ -51,7 +51,7 @@
       internal thread
 - [x] 7.2 `thread_runout`: the revolved cut shared with the undercut;
       `create_thread` takes `lead_in`, made last; the mock; the tool field
-- [ ] 7.3 Unit tests, 100% coverage; live: the M6 rod and the undercut rod
+- [x] 7.3 Unit tests, 100% coverage; live: the M6 rod and the undercut rod
       with a lead-in, the thread's ends seen side on (Left view)
 - [x] 7.4 Catalog page, skill workflow, CHANGELOG
 
@@ -61,6 +61,14 @@
 - [x] 8.2 `create_thread` starts every thread 2P outside, its length kept;
       unit tests
 - [x] 8.3 Catalog page, CHANGELOG
-- [ ] 8.4 Live: the rods' free ends, side on, show the groove running out
+- [x] 8.4 Live: the rods' free ends, side on, show the groove running out
       through the chamfer
+
+## 9. The fade, as the user's video makes it
+
+- [x] 9.1 Read the video frame by frame (design.md 17, 18)
+- [x] 9.2 `runout_rules.fade_tangent`; an external fade swept along the
+      helix's tangent, an internal one along the arc; the mock; unit tests
+- [x] 9.3 Catalog page, skill workflow, tool description, CHANGELOG
+- [x] 9.4 Live: the faded M6 seen side on, the groove tapering to a point
 

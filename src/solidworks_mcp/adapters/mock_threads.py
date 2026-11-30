@@ -167,14 +167,20 @@ def _mock_runout(
         return None
     depth = rules.BASIC_DEPTH * size.pitch_mm
     if params.runout == "fade":
-        arc = runout_rules.fade_arc(size.pitch_mm)
+        shape: dict[str, Any]
+        if params.kind == "external":
+            shape = runout_rules.fade_tangent(size.pitch_mm, size.diameter_mm)
+            basis = runout_rules.TANGENT_BASIS
+        else:
+            shape = {"method": "arc", **runout_rules.fade_arc(size.pitch_mm)}
+            basis = f"{runout_rules.BASIS} (x1)"
         groove = depth * size.pitch_mm / 2
         return {
             "style": "fade",
-            "basis": f"{runout_rules.BASIS} (x1)",
-            **arc,
+            "basis": basis,
+            **shape,
             "features": ["3DSketch1", "Cut-Sweep1"],
-            "volume_change": -round(groove * arc["length_mm"] / 3, 4),
+            "volume_change": -round(groove * float(shape["length_mm"]) / 3, 4),
         }
     cut = runout_rules.undercut(size.pitch_mm, size.diameter_mm, params.runout)
     runout_rules.check_width(cut, params.length)

@@ -72,7 +72,7 @@ Pick the circular edge where the thread starts with `edge_point`: a rod's end, o
 | `runout` | What it models | Dimensions | For |
 |---|---|---|---|
 | `none` | The square end (the default) | | any thread |
-| `fade` | The groove runs out of the material: its end face is swept along an arc tangent to the helix (a cut) | Over DIN 76-1's normal runout x1 (2.5 mm for P 1); the arc rises 1.1 × the basic depth | any thread, external or internal, metric or inch |
+| `fade` | The groove runs out of the material. External: its end face is swept as a cut straight along the helix's tangent, out past the rod, and the round rod makes the groove shallower until it ends in a point. Internal: swept along an arc tangent to the helix, turning towards the axis | External: where the groove's root leaves the rod, sqrt(r² − (r − h)²) (M6: 1.72 mm). Internal: DIN 76-1's normal runout x1 (2.5 mm for P 1), the arc rising 1.1 × the basic depth | any thread, external or internal, metric or inch |
 | `undercut_a` | A DIN 76-1 Form A thread undercut, revolved at the thread's end | dg, g2 and r from DIN 76-1:2025-10 Table 1 (M6: dg 4.4, g2 3.5, r 0.5); a 30° flank on the thread side | external metric threads |
 | `undercut_b` | The short Form B undercut (DIN 76-1 recommends it only where a short undercut is needed, as it needs special tools) | M6: dg 4.4, g2 2.5, r 0.5 | external metric threads |
 

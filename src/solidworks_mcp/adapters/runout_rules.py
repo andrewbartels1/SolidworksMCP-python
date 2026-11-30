@@ -71,6 +71,11 @@ DIN_76_1: dict[float, tuple[float, float, float, float, float, float, float]] = 
 BASIS = "DIN 76-1:2025-10 Table 1"
 #: The undercut's flank on the thread side, to the axis.
 FLANK_DEG = 30.0
+#: Where an external thread's fade comes from (design.md 17).
+TANGENT_BASIS = (
+    "the thread's end face swept straight along the helix's tangent, out "
+    "past the rod, so the groove runs out of the round rod by itself"
+)
 #: How far the fade rises, over the basic depth, so the cut leaves the material.
 FADE_RISE = 1.1
 #: How far the undercut's outline reaches past the major diameter, mm.
@@ -135,6 +140,30 @@ def fade_length(pitch_mm: float) -> float:
     """DIN 76-1's normal runout x1 for a pitch; 2.5P where it has no row."""
     row = _row(pitch_mm)
     return row[6] if row else round(2.5 * pitch_mm, 2)
+
+
+def fade_tangent(pitch_mm: float, diameter_mm: float) -> dict[str, float | str]:
+    """An external thread's fade: straight along the helix's tangent.
+
+    The groove's deepest point, at r - h from the axis, leaves the rod of
+    radius r after sqrt(r² - (r - h)²); the path runs the rod's diameter,
+    well past that.
+
+    Args:
+        pitch_mm: The thread's pitch.
+        diameter_mm: The start edge's diameter.
+
+    Returns:
+        dict: ``method`` (``tangent``), ``length_mm`` (where the groove runs
+        out) and ``path_mm``.
+    """
+    radius = diameter_mm / 2
+    depth = BASIC_DEPTH * pitch_mm
+    return {
+        "method": "tangent",
+        "length_mm": round(math.sqrt(radius**2 - (radius - depth) ** 2), 2),
+        "path_mm": diameter_mm,
+    }
 
 
 def fade_arc(pitch_mm: float) -> dict[str, float]:

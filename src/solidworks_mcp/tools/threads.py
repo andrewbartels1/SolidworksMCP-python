@@ -76,7 +76,8 @@ class CreateThreadInput(CompatInput):
     runout: Literal["none", "fade", "undercut_a", "undercut_b"] = Field(
         default="none",
         description="How the thread ends: 'none' (square), 'fade' (the groove "
-        "runs out over DIN 76-1's x1), 'undercut_a' or 'undercut_b' (a DIN 76-1 "
+        "runs out: swept straight along the helix's tangent on a rod, along an "
+        "arc over DIN 76-1's x1 in a hole), 'undercut_a' or 'undercut_b' (a DIN 76-1 "
         "Form A or short Form B groove at the end; external metric only, and "
         "`length` then reaches the shoulder)",
     )
@@ -168,9 +169,10 @@ async def register_thread_tools(
         drill, M6: 5 mm). Fails, changing nothing, for a size not in
         `list_thread_sizes`, no circular edge there, or a diameter that
         doesn't suit; a thread that cuts nothing is undone. `runout` ends it at
-        the shoulder end: `fade` sweeps the groove out over DIN 76-1's x1 (any
-        thread); `undercut_a`/`undercut_b` cut a DIN 76-1 Form A or B groove
-        whose shoulder side is `length` from the start (external metric).
+        the shoulder end: `fade` sweeps the groove straight along the helix's
+        tangent out of a rod (in a hole: an arc over x1);
+        `undercut_a`/`undercut_b` cut a DIN 76-1 Form A or B groove whose
+        shoulder side is `length` from the start (external metric).
         `lead_in` chamfers the start 45° to just under the minor diameter, so
         a bolt starts in a nut (external; made last). Undercut and lead-in
         need the axis on the Front, Top or Right Plane. Needs: an open part

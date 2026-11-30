@@ -83,7 +83,7 @@ def test_inputs_are_strict(values: dict[str, Any]) -> None:
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("runout", "words"),
-    [("fade", "fading out over 2.5 mm"), ("undercut_a", "Form A undercut (dg 4.4")],
+    [("fade", "fading out over 1.72 mm"), ("undercut_a", "Form A undercut (dg 4.4")],
 )
 async def test_a_runout_is_named_in_the_message(
     rod: MockSolidWorksAdapter, runout: str, words: str
