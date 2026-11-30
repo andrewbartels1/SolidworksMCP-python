@@ -174,6 +174,13 @@ async def test_an_external_thread(folder: str) -> None:
     )
     assert data.BlindDepth == pytest.approx(0.012)
     assert data.RightHanded is False
+    # Two pitches outside the rod's end, the length still from the edge.
+    assert (data.Offset, data.ReverseOffset, data.MaintainThreadLength) == (
+        True,
+        True,
+        True,
+    )
+    assert data.OffsetDistance == pytest.approx(0.002)
     assert data.Edge is model.edge
 
 

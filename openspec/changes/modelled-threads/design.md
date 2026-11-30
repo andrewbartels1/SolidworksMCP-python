@@ -123,3 +123,20 @@ on `create_thread`.
     `create_hole` already makes; `lead_in` on an internal thread is
     refused.
 
+## The thread's start (added after the user's demo review, 2026-11-30)
+
+The user's screenshot showed the thread's groove starting at the end face
+in a flat-ended pocket, a "box" no real bolt has. The user's reference
+part (a countersunk M6x30 bolt) starts its Thread feature 2 mm outside the
+bolt (`Offset` on, 2 mm, reversed), so the groove runs out through the end
+face, then chamfers the tip 0.5 mm x 45° last.
+
+16. **Start two pitches outside.** Every thread is offset 2P out past its
+    edge (`Offset`, `OffsetDistance` 2P, `ReverseOffset`), the die or tap
+    starting in the air. Probed on SolidWorks 2026 (M6, 12 mm from y 25):
+    no offset ends the full thread at y 13; reversed offset with
+    `MaintainThreadLength` off ends it at y 15 (the 2 mm comes off the
+    threaded length); with it on, at y 13. So `MaintainThreadLength` is on
+    and `length` keeps its meaning, from the edge: the runout, undercut,
+    turns and lead-in are unchanged. `_end_face` already picks the far end
+    cap, which the offset leaves alone.

@@ -55,3 +55,12 @@
       with a lead-in, the thread's ends seen side on (Left view)
 - [x] 7.4 Catalog page, skill workflow, CHANGELOG
 
+## 8. The thread's start (after the user's demo review)
+
+- [x] 8.1 Probe the Thread feature's offset on SolidWorks 2026 (design.md 16)
+- [x] 8.2 `create_thread` starts every thread 2P outside, its length kept;
+      unit tests
+- [x] 8.3 Catalog page, CHANGELOG
+- [ ] 8.4 Live: the rods' free ends, side on, show the groove running out
+      through the chamfer
+

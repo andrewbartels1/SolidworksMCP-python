@@ -28,7 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   DIN 76-1:2025-10 Table 1, a 30° flank) at the shoulder of an external
   metric thread. Its `lead_in` chamfers the other end, the start, 45° to
   just under the minor diameter (ISO 4753's chamfered end; M6: 4.7 mm), so
-  a bolt starts in a nut. `create_hole`'s description points to it for
+  a bolt starts in a nut. Every thread starts two pitches outside the
+  part, so its groove runs out through the end face. `create_hole`'s description points to it for
   fasteners. 167 tools in
   all. Beta until the live demo; the live tests pass on SolidWorks 2026
   (an M6 rod, a 1/4-20 rod, an M6 tapped hole, a faded M6 and an M6 with

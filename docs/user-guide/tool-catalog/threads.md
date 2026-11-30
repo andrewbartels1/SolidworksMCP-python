@@ -82,6 +82,11 @@ With an undercut, `length` reaches the shoulder: the undercut's square side is t
 {"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 25, "runout": "undercut_a"}
 ```
 
+**The start.** Every thread starts two pitches outside the part, the way a
+die or tap starts in the air, so the groove runs out through the end face
+(or the hole's opening) rather than starting in a flat-ended pocket there.
+`length` is still measured from the edge.
+
 **The lead-in.** The runout ends the thread at the shoulder, where the die
 stops. The other end, the start, is where the part enters a nut: `lead_in`
 chamfers it the way ISO 4753's chamfered end does, 45° down to just under

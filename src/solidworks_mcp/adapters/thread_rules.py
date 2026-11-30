@@ -43,6 +43,9 @@ PROFILES = {
 }
 #: ISO 68-1: the basic depth of engagement over the pitch, 5/8 × √3/2.
 BASIC_DEPTH = 5 / 8 * math.sqrt(3) / 2
+#: Pitches the thread starts outside the part, as a die or tap starts in
+#: the air, so its groove runs out through the end face.
+START_OUTSIDE_PITCHES = 2.0
 #: ISO 3508 runout over the pitch.
 RUNOUT = {"normal": 2.5, "short": 1.25}
 #: Where each standard's runout rule comes from.

@@ -28,11 +28,22 @@ thread or the Tap profile for an internal one, cutting the thread. The
 reply SHALL give the feature's `name`, the size, its pitch and depth, the
 runout, and the volume before, after and removed.
 
+The thread SHALL start two pitches outside the part, the way a die or tap
+starts in the air, so its groove runs out through the end face (or the
+hole's opening) instead of starting in a flat-ended pocket there; `length`
+SHALL still be the full thread's length measured from the edge.
+
 #### Scenario: An M6 external thread
 - **WHEN** a 6 mm rod's top edge is picked and `create_thread` is called
   with `kind` external, `size` `M6x1.0` and `length` 12
 - **THEN** a Thread feature is made, the part loses volume, and the reply
   gives `pitch_mm` 1.0 and `runout_mm` 2.5
+
+#### Scenario: The groove runs out through the end face
+- **WHEN** an M6x1.0 thread is cut 12 mm from a rod's top edge
+- **THEN** the Thread feature is offset 2 mm (two pitches) out past the
+  edge, with its length kept, so the full thread still ends 12 mm from
+  the end face
 
 ### Requirement: Refused before anything is built
 `create_thread` SHALL fail with `invalid_input`, changing nothing, when the

@@ -219,6 +219,12 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
             data.EndCondition = _BLIND
             data.BlindDepth = params.length / 1000.0
             data.RightHanded = params.hand == "right"
+            # Start outside the part, the groove running out through the end
+            # face; the length is kept from the edge (design.md 16).
+            data.Offset = True
+            data.OffsetDistance = rules.START_OUTSIDE_PITCHES * size.pitch_mm / 1000.0
+            data.ReverseOffset = True
+            data.MaintainThreadLength = True
             feature = manager.CreateFeature(data)
             if feature is None:
                 raise RuntimeError(
