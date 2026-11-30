@@ -20,4 +20,4 @@
 ## 4. Docs
 
 - [x] 4.1 Catalog page, counts, CHANGELOG, queue
-- [ ] 4.2 A demo and GIF once the user has seen it
+- [x] 4.2 A demo and GIF once the user has seen it
