@@ -17,7 +17,11 @@ from .base import (
     AdapterResult,
     AdapterResultStatus,
     AddSheetParameters,
+    AppearanceParameters,
+    AppearanceTarget,
+    BoundingBoxParameters,
     CombineBodiesParameters,
+    CoordinateSystemParameters,
     DeleteBodiesParameters,
     ExtrusionParameters,
     HelixParameters,
@@ -26,11 +30,13 @@ from .base import (
     MoveCopyBodyParameters,
     RevolveParameters,
     ScaleBodyParameters,
+    SectionPropertiesParameters,
     SolidWorksAdapter,
     SolidWorksFeature,
     SolidWorksModel,
     SplitBodyParameters,
     SweepParameters,
+    ThreadParameters,
 )
 
 T = TypeVar("T")
@@ -1170,6 +1176,69 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         """Scale bodies. Using the pool."""
         return await self._execute_with_pool(
             "scale_body", lambda adapter: adapter.scale_body(params)
+        )
+
+    async def set_appearance(
+        self, params: AppearanceParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Colour a target, or remove its colour. Using the pool."""
+        return await self._execute_with_pool(
+            "set_appearance", lambda adapter: adapter.set_appearance(params)
+        )
+
+    async def get_appearance(
+        self, params: AppearanceTarget
+    ) -> AdapterResult[dict[str, Any]]:
+        """Read a target's colour. Using the pool."""
+        return await self._execute_with_pool(
+            "get_appearance", lambda adapter: adapter.get_appearance(params)
+        )
+
+    async def create_coordinate_system(
+        self, params: CoordinateSystemParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """A coordinate system at a point. Using the pool."""
+        return await self._execute_with_pool(
+            "create_coordinate_system",
+            lambda adapter: adapter.create_coordinate_system(params),
+        )
+
+    async def create_center_of_mass_point(self) -> AdapterResult[dict[str, Any]]:
+        """The Center of Mass point. Using the pool."""
+        return await self._execute_with_pool(
+            "create_center_of_mass_point",
+            lambda adapter: adapter.create_center_of_mass_point(),
+        )
+
+    async def create_bounding_box(
+        self, params: BoundingBoxParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """The Bounding Box feature. Using the pool."""
+        return await self._execute_with_pool(
+            "create_bounding_box", lambda adapter: adapter.create_bounding_box(params)
+        )
+
+    async def get_section_properties(
+        self, params: SectionPropertiesParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """A face's section properties. Using the pool."""
+        return await self._execute_with_pool(
+            "get_section_properties",
+            lambda adapter: adapter.get_section_properties(params),
+        )
+
+    async def list_thread_sizes(self, standard: str) -> AdapterResult[dict[str, Any]]:
+        """The thread profiles' sizes. Using the pool."""
+        return await self._execute_with_pool(
+            "list_thread_sizes", lambda adapter: adapter.list_thread_sizes(standard)
+        )
+
+    async def create_thread(
+        self, params: ThreadParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """A modelled thread. Using the pool."""
+        return await self._execute_with_pool(
+            "create_thread", lambda adapter: adapter.create_thread(params)
         )
 
     async def list_sheets(self) -> AdapterResult[dict[str, Any]]:

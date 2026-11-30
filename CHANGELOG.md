@@ -19,9 +19,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   which is active; `add_sheet` adds one with a format (`a3 - iso`), paper
   size, scale and projection, and makes it active; `activate_sheet`
   chooses the active sheet, so views and notes can go on a second sheet.
-  A name in use or a missing sheet is refused with the sheets listed. 168
+  A name in use or a missing sheet is refused with the sheets listed. 176
   tools in all. Beta until the live demo; the live test passes on
   SolidWorks 2026.
+- **Modelled threads** (queue item 43): `list_thread_sizes` lists the
+  sizes SolidWorks's own thread profiles hold, metric or inch (M1.2 to
+  M64, #0 to 4 in), each with coarse or fine pitch, the ISO 68-1 basic depth
+  and the ISO 3508 runout (normal 2.5P, short 1.25P; for inch the same rule
+  on 1/TPI, labelled a reasoned default). `create_thread` cuts an external
+  (die) or internal (tap) thread with SolidWorks's Thread feature at the
+  circular edge picked by a point, checks the cylinder's diameter against
+  the size first, and fails and undoes a thread that cuts nothing. Its
+  `runout` ends the thread as a machined one: `fade` sweeps the groove out
+  of the material (any thread: straight along the helix's tangent on a rod,
+  so the round rod tapers it to a point; along an arc over DIN 76-1's x1
+  in a hole), and `undercut_a` /
+  `undercut_b` cut a DIN 76-1 Form A or B undercut (dg, g2, r from
+  DIN 76-1:2025-10 Table 1, a 30° flank) at the shoulder of an external
+  metric thread. Its `lead_in` chamfers the other end, the start, 45° to
+  just under the minor diameter (ISO 4753's chamfered end; M6: 4.7 mm), so
+  a bolt starts in a nut. Every thread starts two pitches outside the
+  part, so its groove runs out through the end face. `create_hole`'s description points to it for
+  fasteners. 173 tools in
+  all. Beta until the live demo; the live tests pass on SolidWorks 2026
+  (an M6 rod, a 1/4-20 rod, an M6 tapped hole, a faded M6 and an M6 with
+  a Form A undercut at a collar).
+- **Colours** (queue item 36): `set_appearance` colours the whole part, one
+  feature, one body or the face at a point (`[r, g, b]` or `#rrggbb`, with
+  transparency), or with `reset` removes a level's own colour;
+  `get_appearance` reads the colour that shows and the level it comes from.
+  A face's colour shows over its feature's, a feature's over its body's, a
+  body's over the part's. Each colour is read back from SolidWorks, which
+  takes it as an array of doubles: a plain list was misread.
+- **Reference and analysis extras** (queue item 39):
+  `create_coordinate_system` at a point, axes along the model's (its
+  transform read back); `create_center_of_mass_point`;
+  `create_bounding_box` with the stock size; `get_section_properties`, a
+  planar face's area, centroid and second moments of area. 171 tools in
+  all. Beta until the live demo; the live tests pass on SolidWorks 2026.
 - **Multi-body tools** (queue item 35): `list_bodies` names a part's solid
   bodies with each one's volume and bounding box; `combine_bodies` adds,
   subtracts or keeps the common volume of bodies (a mould core: a block
@@ -99,6 +134,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`create_drawing_view` keeps the sheet's scale.** SolidWorks's "Automatically
+  scale new drawing views" option rescaled an empty sheet to fit its first
+  view: a sheet set to 1:2 read 2:1 after a front view of a 30 mm block. The
+  scale is now set back (the option itself is left alone); the reply gives
+  `sheet_scale`, `sheet_rescale_undone` and `fits_sheet`, and the message
+  says when a view runs off the paper. `fit_sheet_scale: true` keeps
+  SolidWorks's fit. The live test passes on SolidWorks 2026.
+- **A Bandit alert on the body tools.** The body operation's reply-fields
+  callback was named `extra`, which Bandit's rule B610 reads as Django's
+  `QuerySet.extra` (an SQL risk). There is no SQL; the callback is now
+  `own_fields`.
 - **Tools after `delete_feature` see the part again.** `list_features` (which
   `delete_feature` runs) and `get_selected_entities` took over SolidWorks's
   active document without flagging its methods, so the next tool read

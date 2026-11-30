@@ -255,6 +255,99 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
     ErrorRule(
         error_type=INVALID_INPUT,
         hint=(
+            "Give one target: a feature (list_features), a body (list_bodies) "
+            "or a face_point [x, y, z] mm on a face, or none for the part. A "
+            "color is [r, g, b] 0-255 or '#rrggbb'; reset removes a feature's, "
+            "body's or face's own colour."
+        ),
+        patterns=(
+            r"Give one target, not",
+            r"No feature named '[^']*'; list_features names them",
+            r"No face at \[",
+            r"color .* (is not '#rrggbb'|must be \[r, g, b\])",
+            r"Give a color",
+            r"reset removes a feature's",
+            r"transparency must be 0",
+            r"(face_point|origin) must be \[x, y, z\]",
+        ),
+    ),
+    ErrorRule(
+        error_type=INVALID_INPUT,
+        hint=(
+            "A part has one Center of Mass point and one bounding box at most, "
+            "and both need a solid body. Section properties need a point on a "
+            "planar face."
+        ),
+        patterns=(
+            r"The part has no solid body",
+            r"The part has (a Center of Mass point|a bounding box) already",
+            r"(couldn't take a section of|gave no section properties for) that face",
+        ),
+    ),
+    ErrorRule(
+        error_type="feature_not_built",
+        hint=(
+            "SolidWorks made nothing. Check the part has a solid body and the "
+            "inputs, then read the tree with list_features."
+        ),
+        patterns=(
+            r"SolidWorks (made no|drew no) (coordinate system|Center of Mass "
+            r"point|bounding box|origin point)",
+            r"SolidWorks did not keep the colour",
+        ),
+    ),
+    ErrorRule(
+        error_type=INVALID_INPUT,
+        hint=(
+            "Use a size from list_thread_sizes, and pick the circular edge where "
+            "the thread starts: a rod of the nominal diameter (external) or a "
+            "hole of about the tap drill (internal)."
+        ),
+        patterns=(
+            r"No thread size '",
+            r"No edge at \[",
+            r"is not a circle; a thread starts",
+            r"wants a (rod|hole \(about the tap drill\)) of about",
+            r"(standard|kind|hand) must be",
+            r"length must be greater than 0",
+        ),
+    ),
+    ErrorRule(
+        error_type=INVALID_INPUT,
+        hint=(
+            "A DIN 76-1 undercut needs an external metric thread longer than the "
+            "undercut, and a lead-in an external thread, each with its axis on "
+            "the Front, Top or Right Plane; otherwise use runout 'fade' and no "
+            "lead-in."
+        ),
+        patterns=(
+            r"runout must be one of",
+            r"gives undercuts for external metric threads only",
+            r"has no undercut for a [\d.]+ mm pitch",
+            r"undercut is [\d.]+ mm wide",
+            r"none of them holds this thread's axis",
+            r"A lead-in chamfers an external thread",
+        ),
+    ),
+    ErrorRule(
+        error_type="feature_not_built",
+        hint=(
+            "SolidWorks made no thread. Check the edge is a cylinder's end and "
+            "the size suits it, then retry."
+        ),
+        patterns=(r"SolidWorks made no thread",),
+    ),
+    ErrorRule(
+        error_type="feature_not_built",
+        hint=(
+            "SolidWorks made the thread but not its runout or lead-in, so all of "
+            "it was removed. Retry with runout 'none' or lead_in off."
+        ),
+        patterns=(r"SolidWorks made no (fade|undercut|lead-in)",),
+    ),
+    ErrorRule(
+        error_type=INVALID_INPUT,
+        hint=(
             "Read the sheets with list_sheets; a new sheet needs a name not in "
             "use, a format such as 'a3 - iso' and a scale such as '1:2'."
         ),

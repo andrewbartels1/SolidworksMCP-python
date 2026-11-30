@@ -211,3 +211,29 @@ overrides it. This needs the user's decision.
    `list_thread_sizes(standard)` reading the tables above.
 4. Whether `create_hole` with a tapped hole should be able to model the
    thread as well, not only show a cosmetic one.
+
+## 8. The runout as geometry (the user, 2026-11-28)
+
+The user asked for the runout modelled, packaged as steps, after two
+videos and DIN 76-1:
+
+- *Thread termination* (youtube.com/watch?v=SoXCvN25WVo): a helix-swept
+  thread, its start rounded by a partial revolve and its end lofted
+  (Boundary) to a point on the rod: a vanishing thread.
+- *Thread finishing* (youtube.com/watch?v=9AL_n3N9a9Y): SolidWorks's Thread
+  feature, then its end face swept along a 3D-sketch arc tangent to the
+  thread (radius 3.5 mm for M10x1) into the core; for a tapped hole a
+  swept cut the other way.
+- DIN 76-1:2025-10 Table 1 (external threads), read from zencnc.com's
+  transcription (zencnc.com/fachwissen/gewindefreistich/), checked against
+  dswerk.de's notes: per pitch, dg = d − (0.3 ... 8.3), g1 min and g2 max
+  for Form A (normal) and Form B (short, special tools), r, and the
+  runouts x1 (normal), x2 (short), x3 (long, rolled). Factors ≈ g2 3.5P /
+  2.5P, r 0.5P, x1 2.5P, but the table differs by rounding (P 1.5: r 0.8,
+  g2 A 5.3), so the table is used. The flank on the thread side is at
+  least 30°. The 2016-08 edition differs in a few rows (M10 A g2 5.2,
+  M6 r 0.6).
+
+Built (design.md decisions 8 to 12): `runout` on `create_thread`, `fade`
+after the second video, sized by x1, and `undercut_a` / `undercut_b` from
+the table.

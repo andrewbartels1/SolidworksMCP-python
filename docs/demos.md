@@ -743,6 +743,32 @@ from 30 to 15 mm in every view. A scale of 0:2 is refused.
 2. `set_sheet_scale({"numerator": 1, "denominator": 2})`
 3. `set_sheet_scale({"numerator": 0, "denominator": 2})`: `invalid_input`
 
+### A view keeps the sheet's scale {#view-keeps-scale}
+
+![create_drawing_view adding an angle bracket's front, top and right views to an A3 sheet set to 1:2, the sheet still 1:2 afterwards; then, with fit_sheet_scale, SolidWorks's own 2:1 kept](assets/demos/drawing-package/test_a_view_on_a_half_scale_sheet-motion.gif)
+
+> *Example prompt:* On this 1:2 A3 sheet, add the bracket's front, top and
+> right views.
+
+**What it shows.** SolidWorks sets a sheet's scale to its own choice when
+the first view goes on, which here would turn a 1:2 sheet into 2:1.
+`create_drawing_view` now keeps the scale the sheet had and says so in its
+message; `fit_sheet_scale` keeps SolidWorks's choice instead:
+
+| Step | Tools | Expected | Measured |
+| --- | --- | --- | --- |
+| An A3 sheet set to 1:2 | `update_sheet_format`, `set_sheet_scale` | 1:2 | 1:2 |
+| The bracket's front view | `create_drawing_view` | the sheet stays 1:2 | "kept its scale 1:2 (SolidWorks had changed it to 2:1)" |
+| Its top and right views | `create_drawing_view` | still 1:2 | 1:2 |
+| A new 1:2 sheet, the front view with `fit_sheet_scale` | `create_drawing_view` | SolidWorks's 2:1, the view on the sheet | 2:1, `fits_sheet` true |
+
+**Tool calls**
+
+1. A 60 x 40 x 40 mm angle bracket with three M6 holes, saved
+2. `create_drawing`, `update_sheet_format({"sheet_format": "a3 - iso"})`, `set_sheet_scale({"numerator": 1, "denominator": 2})`
+3. `create_drawing_view({"model_path": "...", "view_type": "front", "position_x": 140})`, then the top and right views
+4. On a new drawing set up the same way: `create_drawing_view({"model_path": "...", "view_type": "front", "position_x": 140, "fit_sheet_scale": true})`
+
 ### A drawing on two sheets {#two-sheets}
 
 ![An angle bracket's front, top and right views on an A3 Sheet1, a second Sheet1 refused, an A2 Details sheet added at 2:1 with an isometric view, then back to Sheet1](assets/demos/drawing-sheets/test_a_drawing_on_two_sheets-motion.gif)
@@ -1149,49 +1175,182 @@ be used instead.
 4. `create_cut_sweep({"path": "Helix/Spiral1", "profile": "Helix/Spiral1"})`, refused on purpose
 5. `create_cut_sweep({"path": "Helix/Spiral1", "profile": "Sketch3"})`
 
+## Modelled threads {#threads}
+
+Source: [`tests/live/test_live_sw_threads.py`](https://github.com/andrewbartels1/SolidworksMCP-python/blob/main/tests/live/test_live_sw_threads.py).
+
+### A bolt-like rod {#bolt-like-rod}
+
+![The standard metric sizes read from SolidWorks, M10 refused on a 6 mm rod, an M6x1.0 thread cut 12 mm with its start chamfered 45 degrees, and a 1/4-20 inch thread, each seen side on](assets/demos/modelled-threads/test_a_bolt_like_rod-motion.gif)
+
+> *Example prompt:* Thread the end of this 6 mm rod M6 for 12 mm, chamfered
+> so it starts in a nut.
+
+**What it shows.** `list_thread_sizes` reads the sizes from SolidWorks's
+own die profile, and `create_thread` cuts one of them with SolidWorks's
+Thread feature. The thread starts two pitches outside the rod, as a die
+does, so its groove runs out through the end face; `lead_in` then chamfers
+that end 45° to just under the minor diameter (ISO 4753's chamfered end):
+
+| Step | Tools | Expected | Measured |
+| --- | --- | --- | --- |
+| The metric sizes | `list_thread_sizes` | M3x0.5 first, ISO 68-1 depth, ISO 3508 runout | 69 sizes; M3x0.5: depth 0.2706 mm, runout 1.25 mm |
+| M10 on a 6 mm rod | `create_thread` | refused, nothing built | `invalid_input`: "wants a rod of about 10 mm" |
+| M6x1.0, 12 mm, `lead_in` | `create_thread` | full thread y 13 to 25; end 4.7 mm, 0.65 mm long | y 13 to 25; 4.7 mm, 0.65 mm |
+| 1/4-20 on a 6.35 mm rod | `create_thread` | 1.27 mm pitch, 12.7 mm | 1.27 mm; y 12.3 to 25 |
+
+M10 is refused **on purpose**: the edge is 6 mm across.
+
+**Tool calls**
+
+1. `list_thread_sizes({"standard": "metric"})`
+2. A 6 mm rod 25 mm long, then `create_thread({"size": "M10x1.5", "edge_point": [3, 25, 0], "length": 12})`, refused on purpose
+3. `create_thread({"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 12, "lead_in": true})`
+4. A 6.35 mm rod, then `create_thread({"standard": "inch", "size": "1/4-20", "edge_point": [3.175, 25, 0], "length": 12.7})`
+
+### Runouts and a lead-in {#thread-runouts}
+
+![An M6 thread whose groove fades out along the helix's tangent, an M6 bolt to a collar ending in a DIN 76-1 Form A undercut with its free end chamfered, and an undercut in a tapped hole refused](assets/demos/modelled-threads/test_thread_runouts-motion.gif)
+
+> *Example prompt:* Thread this M6 bolt up to its collar with a DIN 76-1
+> undercut there, and chamfer its end.
+
+**What it shows.** How a thread ends at the shoulder. `fade` cuts the
+groove's end straight along the helix's tangent, out past the rod: the
+straight cut leaves the round rod, so the groove tapers to a point.
+`undercut_a` cuts DIN 76-1's Form A groove at the collar instead. The other
+end, where the bolt enters a nut, is chamfered by `lead_in`:
+
+| Step | Tools | Expected | Measured |
+| --- | --- | --- | --- |
+| M6x1.0, 12 mm, `fade` | `create_thread` | tangent; runs out over √(r² − (r − h)²) = 1.72 mm | tangent, 1.72 mm, −0.32 mm³ |
+| M6x1.0 to a 10 mm collar, `undercut_a` | `create_thread` | DIN 76-1 Table 1: dg 4.4, g2 3.5, r 0.5, 30° flank | dg 4.4, g2 3.5, r 0.5, 30° |
+| Its free end, `lead_in` | `create_thread` | 45° to 4.7 mm, 0.65 mm long | 4.7 mm, 0.65 mm, −1.38 mm³ |
+| An undercut in a tapped hole | `create_thread` | refused, nothing built | `invalid_input`: "external metric threads only" |
+
+The undercut in a tapped hole is refused **on purpose**: DIN 76-1's table is
+for external threads.
+
+**Tool calls**
+
+1. A 6 mm rod 25 mm long, then `create_thread({"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 12, "runout": "fade"})`
+2. A 6 mm rod 25 mm long on a 10 mm collar 6 mm long, then `create_thread({"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 25, "runout": "undercut_a", "lead_in": true})`
+3. On the same part, `create_thread({"kind": "internal", "size": "M6x1.0", "edge_point": [2.5, 15, 0], "length": 10, "runout": "undercut_a"})`, refused on purpose
+
 ## Several bodies {#bodies}
 
 Source: [`tests/live/test_live_sw_multi_body.py`](https://github.com/andrewbartels1/SolidworksMCP-python/blob/main/tests/live/test_live_sw_multi_body.py).
 
 ### Boolean logic on a cube and a sphere {#boolean-logic}
 
-![A blue 40 mm cube and an orange sphere on its top edge: joined, each cut by the other, their common quarter, then the exclusive or built from copies](assets/demos/multi-body/test_boolean_logic_on_a_cube_and_a_sphere-motion.gif)
+![A blue 40 mm cube with an orange sphere of radius 25 at its centre, only its six caps showing: joined, each cut by the other, their common rounded cube, then the exclusive or built from copies and pulled apart into seven pieces](assets/demos/multi-body/test_boolean_logic_on_a_cube_and_a_sphere-motion.gif)
 
-> *Example prompt:* Make a 40 mm cube and a 20 mm sphere centred on its
-> top edge, as separate bodies, and show me every boolean of the two.
+> *Example prompt:* Make a 40 mm cube and a sphere of radius 25 at its
+> centre, as separate bodies, and show me every boolean of the two.
 
 **What it shows.** Every boolean of two bodies, each one measured and then
-deleted so the next starts from the same cube and sphere. The sphere sits
-on the middle of the cube's top edge, so exactly a quarter of it,
-8,377.6 mm³, is inside the cube, and every result has an exact volume:
+deleted so the next starts from the same cube and sphere. The sphere is
+centred in the cube and is 5 mm bigger than its half-side, so it pokes out
+of each face as a cap 5 mm high, and the cube's corners and edges stick out
+past the sphere. Each cap is πh²(3R − h)/3 = 1,832.6 mm³, six of them
+10,995.6 mm³, and every result has an exact volume:
 
 | Boolean | Tools | Expected | Measured |
 | --- | --- | --- | --- |
-| A 40 mm cube and, unmerged, a 20 mm sphere | `create_extrusion`, `create_revolve` | 64,000 + 33,510.3 mm³ | 64,000 + 33,510.3 mm³ |
-| Union | `combine_bodies` add | 89,132.7 mm³, one body | 89,132.7 mm³ |
-| Cube minus sphere | `combine_bodies` subtract | 55,622.4 mm³ | 55,622.4 mm³ |
-| Sphere minus cube | `combine_bodies` subtract | 25,132.7 mm³ | 25,132.7 mm³ |
-| Intersection | `combine_bodies` common | 8,377.6 mm³ | 8,377.6 mm³ |
-| Exclusive or: both, less the shared quarter | `move_copy_body`, `combine_bodies` ×2, `move_copy_body` | 80,755.2 mm³, two bodies | 80,755.2 mm³ |
+| A 40 mm cube and, unmerged, a sphere of radius 25 at its centre | `create_extrusion`, `create_revolve` | 64,000 + 65,449.8 mm³ | 64,000 + 65,449.8 mm³ |
+| Union | `combine_bodies` add | 74,995.6 mm³, one body | 74,995.4 mm³ |
+| Cube minus sphere: the corners and edges, hollowed | `combine_bodies` subtract | 9,545.7 mm³ | 9,545.8 mm³ |
+| Sphere minus cube: the six caps | `combine_bodies` subtract | 10,995.6 mm³, six bodies | 10,995.4 mm³, six bodies |
+| Intersection: a sphere with six flat faces | `combine_bodies` common | 54,454.3 mm³ | 54,454.2 mm³ |
+| Exclusive or: the hollowed cube and the six caps | `move_copy_body`, `combine_bodies` ×2, `move_copy_body` | 20,541.3 mm³, seven bodies | 20,541.1 mm³, seven bodies |
 
 SolidWorks has no exclusive-or feature, so it is built from the tools:
 copy both bodies 100 mm aside, take the cube minus the sphere on one pair
-and the sphere minus the cube on the other, then move the sphere's piece
-back. Two calls fail **on purpose**: a body name that doesn't exist
-(`invalid_input`, with the bodies there are) and an intersection of bodies
-100 mm apart, which SolidWorks can't build (`feature_not_built`). The
-colours are the demo's staging, not a tool: cube material is blue, sphere
-material orange.
+and the sphere minus the cube on the other, then move the six caps back.
+Each cap is then pulled 15 mm out along its face's normal, so the seven
+pieces can be seen. Two calls fail **on purpose**: a body name that doesn't
+exist (`invalid_input`, with the bodies there are) and an intersection of
+bodies 100 mm apart, which SolidWorks can't build (`feature_not_built`).
+The colours are the demo's staging, not a tool: flat faces blue, curved
+faces orange.
 
 **Tool calls**
 
 1. `create_part`, a 40 mm square on Top, `create_extrusion({"depth": 40})`
-2. On Front: `add_centerline`, a half circle (`add_arc` three-point) and `add_line`; `create_revolve({"angle": 360, "merge_result": false})`
+2. On Front: `add_centerline`, a half circle of radius 25 about (0, 20) (`add_arc` three-point) and `add_line`; `create_revolve({"angle": 360, "merge_result": false})`
 3. `list_bodies` names them: `Boss-Extrude1` (cube) and `Revolve1` (sphere)
 4. `combine_bodies({"operation": "add", "main_body": "Boss-Extrude1", "tool_bodies": ["Revolve1"]})`, then `delete_feature({"name": "Combine1"})`; the same for subtract both ways and common
 5. `move_copy_body({"bodies": ["Boss-Extrude1", "Revolve1"], "translate": [100, 0, 0], "as_copy": true})`
-6. `combine_bodies` subtract on each pair, `move_copy_body` the sphere's piece back by `[-100, 0, 0]`
-7. `verify_model({"volume_mm3": 80755.2, "solid_body_count": 2})`
+6. `combine_bodies` subtract on each pair, `move_copy_body` the six caps back by `[-100, 0, 0]`
+7. `move_copy_body` each cap 15 mm out along its face's normal
+8. `verify_model({"volume_mm3": 20541.3, "solid_body_count": 7})`
+
+## Colours and reference geometry {#appearance}
+
+Source: [`tests/live/test_live_sw_appearance_and_reference.py`](https://github.com/andrewbartels1/SolidworksMCP-python/blob/main/tests/live/test_live_sw_appearance_and_reference.py).
+
+### Colours on a block {#colours}
+
+![A 40 x 10 x 40 mm block coloured green by its feature, its top face blue, its body orange with the feature's green still showing, a refusal of two targets, and the top face's own colour removed](assets/demos/appearance-and-reference/test_colours_on_a_block-motion.gif)
+
+> *Example prompt:* Colour this block green, make its top face blue, then
+> take the blue off again.
+
+**What it shows.** `set_appearance` colours a feature, a face, a body or the
+whole part, and `get_appearance` reads back the colour that actually shows
+on a face, with the level it comes from. SolidWorks shows the most specific
+colour: a face's own colour over its feature's, a feature's over its
+body's:
+
+| Step | Tools | Expected | Measured |
+| --- | --- | --- | --- |
+| The feature green | `set_appearance` | `#1fcc33` on Boss-Extrude1 | `#1fcc33` |
+| The top face blue | `set_appearance` | `#194cf2` on the face at (0, 10, 0) | `#194cf2` |
+| The body orange | `set_appearance` | `#f28c1a`; the feature's green still shows | `#f28c1a`; sides green |
+| What shows | `get_appearance` | top: blue (face); side: green (feature) | top `#194cf2` (face); side `#1fcc33` (feature) |
+| A feature and a face at once | `set_appearance` | refused, nothing changed | `invalid_input`: "Give one target" |
+| The top face's colour removed | `set_appearance` | the feature's green shows | `#1fcc33` (feature) |
+
+Two targets are refused **on purpose**.
+
+**Tool calls**
+
+1. A 40 x 40 mm square on the Top Plane extruded 10 mm, then `list_bodies`
+2. `set_appearance({"feature": "Boss-Extrude1", "color": "#1fcc33"})`
+3. `set_appearance({"face_point": [0, 10, 0], "color": [25, 76, 242]})`
+4. `set_appearance({"body": "Boss-Extrude1", "color": "#f28c1a"})`
+5. `get_appearance({"face_point": [0, 10, 0]})`, `get_appearance({"face_point": [20, 5, 0]})`
+6. `set_appearance` with a feature and a face, refused on purpose
+7. `set_appearance({"face_point": [0, 10, 0], "reset": true})`
+
+### Reference extras on a block {#reference-extras}
+
+![The same block: its top face's section properties, a coordinate system at a corner, a Center of Mass point, a second one refused, and a bounding box](assets/demos/appearance-and-reference/test_reference_extras_on_a_block-motion.gif)
+
+> *Example prompt:* Give me the top face's section properties, put a
+> coordinate system on the corner, and add the centre of mass and a bounding
+> box.
+
+**What it shows.** Section properties of a face, and three pieces of
+reference geometry, each checked against the block's own numbers:
+
+| Step | Tools | Expected | Measured |
+| --- | --- | --- | --- |
+| The top face's section | `get_section_properties` | 1,600 mm², centroid (0, 10, 0), Ixx = 40⁴/12 = 213,333.3 mm⁴ | 1,600 mm², (0, 10, 0), 213,333.33 mm⁴ |
+| A coordinate system at the corner | `create_coordinate_system` | origin (20, 10, 20), axes along x, y, z | (20, 10, 20); x, y, z |
+| The Center of Mass point | `create_center_of_mass_point` | (0, 5, 0) | (0, 5, 0) |
+| A second Center of Mass point | `create_center_of_mass_point` | refused: a part has one at most | `invalid_input` |
+| The bounding box | `create_bounding_box` | 40 x 10 x 40 mm | 40 x 10 x 40 mm |
+
+The second Center of Mass point is refused **on purpose**.
+
+**Tool calls**
+
+1. A 40 x 40 mm square on the Top Plane extruded 10 mm
+2. `get_section_properties({"face_point": [0, 10, 0]})`
+3. `create_coordinate_system({"origin": [20, 10, 20]})`
+4. `create_center_of_mass_point()`, twice; the second is refused on purpose
+5. `create_bounding_box()`
 
 ## Run a demo yourself
 

@@ -12,6 +12,7 @@ from solidworks_mcp.tools.drawing import (
     DimensionInput,
     DrawingCreationInput,
     DrawingViewInput,
+    _view_message,
     register_drawing_tools,
 )
 
@@ -584,3 +585,24 @@ def test_a_drawing_view_leaves_scale_and_orientation_to_the_sheet_and_view_type(
 
     assert made.scale is None
     assert made.orientation is None
+
+
+@pytest.mark.parametrize(
+    ("data", "said"),
+    [
+        ({}, "Created top view of p.sldprt"),
+        (
+            {"sheet_scale": "1:2", "sheet_rescale_undone": "2:1"},
+            "the sheet kept its scale 1:2 (SolidWorks had changed it to 2:1)",
+        ),
+        ({"fits_sheet": False}, "runs off the paper"),
+    ],
+)
+def test_a_view_message_names_a_kept_scale_or_an_overflow(
+    data: dict, said: str
+) -> None:
+    """A rescale SolidWorks made and undid, or a view off the paper, is said."""
+    made = CreateDrawingViewInput(model_path="p.sldprt", view_type="top")
+
+    assert said in _view_message(made, data)
+    assert made.fit_sheet_scale is False

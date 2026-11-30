@@ -28,6 +28,7 @@ Place one named view of a part or assembly on the active drawing sheet.
 | `scale` | `float?` | — | `None` | The view's own scale, e.g. `0.5` for 1:2 (`UseSheetScale` off, `ScaleDecimal`, read back as `scale_applied`); left out, the sheet's scale (`set_sheet_scale`) |
 | `orientation` | `str?` | — | `None` | View orientation (front, top, right, isometric); left out, a `view_type` that names one is used, else front |
 | `exploded` | `bool` | — | `False` | Show the assembly's exploded view (`create_exploded_view`) in this view (`IView.ShowExploded`) |
+| `fit_sheet_scale` | `bool` | — | `False` | Let SolidWorks rescale the sheet to fit the first view on it (its "Automatically scale new drawing views" option); by default the sheet keeps its scale and the reply gives `sheet_scale`, `sheet_rescale_undone` and `fits_sheet` |
 
 **Sample call:**
 
