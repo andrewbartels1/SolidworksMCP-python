@@ -160,11 +160,16 @@ solidworks-mcp-python = "solidworks_mcp.server:cli_main"
 #   Needs packaging>=26.3, which is why the project depends on
 #   pydantic-ai-slim with only the extras it uses: full pydantic-ai pulls in
 #   xai-sdk, which pins packaging<26.
+# - CVE-2026-128089 (dnspython < 2.9.2), via email-validator
+# - opentelemetry-api <= 1.45.1: quadratic-time traceparent parsing (DoS),
+#   via fastapi and pydantic-ai-slim
 constraint-dependencies = [
     "httpx2>=2.12.0",
     "httpcore2>=2.12.0",
     "anyio>=4.14.2",
+    "dnspython>=2.9.2",
     "fsspec>=2026.6.0",
+    "opentelemetry-api>=1.45.2",
     "pydantic-ai>=1.107.4,<2",
     "pydantic-ai-slim>=1.107.4,<2",
     "pyjwt>=2.14.0",
