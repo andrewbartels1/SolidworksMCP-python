@@ -41,4 +41,4 @@
 
 - [x] 5.1 Tool-catalog pages, index and counts, tools overview, skill
       workflow notes, description standard verbs, CHANGELOG, llms.txt
-- [ ] 5.2 A demo section and GIF once the user has seen it
+- [x] 5.2 A demo section and GIF once the user has seen it

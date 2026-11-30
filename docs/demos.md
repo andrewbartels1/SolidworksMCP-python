@@ -1162,6 +1162,73 @@ material orange.
 6. `combine_bodies` subtract on each pair, `move_copy_body` the sphere's piece back by `[-100, 0, 0]`
 7. `verify_model({"volume_mm3": 80755.2, "solid_body_count": 2})`
 
+## Colours and reference geometry {#appearance}
+
+Source: [`tests/live/test_live_sw_appearance_and_reference.py`](https://github.com/andrewbartels1/SolidworksMCP-python/blob/main/tests/live/test_live_sw_appearance_and_reference.py).
+
+### Colours on a block {#colours}
+
+![A 40 x 10 x 40 mm block coloured green by its feature, its top face blue, its body orange with the feature's green still showing, a refusal of two targets, and the top face's own colour removed](assets/demos/appearance-and-reference/test_colours_on_a_block-motion.gif)
+
+> *Example prompt:* Colour this block green, make its top face blue, then
+> take the blue off again.
+
+**What it shows.** `set_appearance` colours a feature, a face, a body or the
+whole part, and `get_appearance` reads back the colour that actually shows
+on a face, with the level it comes from. SolidWorks shows the most specific
+colour: a face's own colour over its feature's, a feature's over its
+body's:
+
+| Step | Tools | Expected | Measured |
+| --- | --- | --- | --- |
+| The feature green | `set_appearance` | `#1fcc33` on Boss-Extrude1 | `#1fcc33` |
+| The top face blue | `set_appearance` | `#194cf2` on the face at (0, 10, 0) | `#194cf2` |
+| The body orange | `set_appearance` | `#f28c1a`; the feature's green still shows | `#f28c1a`; sides green |
+| What shows | `get_appearance` | top: blue (face); side: green (feature) | top `#194cf2` (face); side `#1fcc33` (feature) |
+| A feature and a face at once | `set_appearance` | refused, nothing changed | `invalid_input`: "Give one target" |
+| The top face's colour removed | `set_appearance` | the feature's green shows | `#1fcc33` (feature) |
+
+Two targets are refused **on purpose**.
+
+**Tool calls**
+
+1. A 40 x 40 mm square on the Top Plane extruded 10 mm, then `list_bodies`
+2. `set_appearance({"feature": "Boss-Extrude1", "color": "#1fcc33"})`
+3. `set_appearance({"face_point": [0, 10, 0], "color": [25, 76, 242]})`
+4. `set_appearance({"body": "Boss-Extrude1", "color": "#f28c1a"})`
+5. `get_appearance({"face_point": [0, 10, 0]})`, `get_appearance({"face_point": [20, 5, 0]})`
+6. `set_appearance` with a feature and a face, refused on purpose
+7. `set_appearance({"face_point": [0, 10, 0], "reset": true})`
+
+### Reference extras on a block {#reference-extras}
+
+![The same block: its top face's section properties, a coordinate system at a corner, a Center of Mass point, a second one refused, and a bounding box](assets/demos/appearance-and-reference/test_reference_extras_on_a_block-motion.gif)
+
+> *Example prompt:* Give me the top face's section properties, put a
+> coordinate system on the corner, and add the centre of mass and a bounding
+> box.
+
+**What it shows.** Section properties of a face, and three pieces of
+reference geometry, each checked against the block's own numbers:
+
+| Step | Tools | Expected | Measured |
+| --- | --- | --- | --- |
+| The top face's section | `get_section_properties` | 1,600 mm², centroid (0, 10, 0), Ixx = 40⁴/12 = 213,333.3 mm⁴ | 1,600 mm², (0, 10, 0), 213,333.33 mm⁴ |
+| A coordinate system at the corner | `create_coordinate_system` | origin (20, 10, 20), axes along x, y, z | (20, 10, 20); x, y, z |
+| The Center of Mass point | `create_center_of_mass_point` | (0, 5, 0) | (0, 5, 0) |
+| A second Center of Mass point | `create_center_of_mass_point` | refused: a part has one at most | `invalid_input` |
+| The bounding box | `create_bounding_box` | 40 x 10 x 40 mm | 40 x 10 x 40 mm |
+
+The second Center of Mass point is refused **on purpose**.
+
+**Tool calls**
+
+1. A 40 x 40 mm square on the Top Plane extruded 10 mm
+2. `get_section_properties({"face_point": [0, 10, 0]})`
+3. `create_coordinate_system({"origin": [20, 10, 20]})`
+4. `create_center_of_mass_point()`, twice; the second is refused on purpose
+5. `create_bounding_box()`
+
 ## Run a demo yourself
 
 The demos need Windows, SolidWorks open and idle, and the project's `.venv`.
