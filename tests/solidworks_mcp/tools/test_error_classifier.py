@@ -90,6 +90,37 @@ def classifier() -> ErrorClassifier:
             "feature_not_built",
         ),
         ("No body named 'Nope'. Bodies in the part: Block.", "invalid_input"),
+        ("No thread size 'M7x1.0' in the profile; nearest: M6x1.0", "invalid_input"),
+        ("No edge at [1, 2, 3] mm; give a point on the circular edge", "invalid_input"),
+        ("The edge at [1] mm is not a circle; a thread starts", "invalid_input"),
+        (
+            "The edge is 6 mm across but M10x1.5 external wants a rod of about",
+            "invalid_input",
+        ),
+        ("hand must be 'right' or 'left'.", "invalid_input"),
+        ("length must be greater than 0 mm.", "invalid_input"),
+        (
+            "SolidWorks made no thread (Metric Die M6x1.0 on the 6 mm edge).",
+            "feature_not_built",
+        ),
+        ("Give one target, not feature and body: a feature", "invalid_input"),
+        ("No feature named 'X'; list_features names them.", "invalid_input"),
+        ("No face at [1, 2, 3] mm; give a point on the face's", "invalid_input"),
+        ("color '#12' is not '#rrggbb'.", "invalid_input"),
+        ("color [1, 2] must be [r, g, b], each 0 to 255.", "invalid_input"),
+        ("Give a color, [r, g, b] 0-255 or '#rrggbb'", "invalid_input"),
+        ("reset removes a feature's, body's or face's own colour", "invalid_input"),
+        ("transparency must be 0 (opaque) to 1 (clear), not 2.", "invalid_input"),
+        ("origin must be [x, y, z] in mm.", "invalid_input"),
+        ("The part has no solid body to box.", "invalid_input"),
+        ("The part has a bounding box already ('Bounding Box')", "invalid_input"),
+        ("SolidWorks couldn't take a section of that face (status 1)", "invalid_input"),
+        ("SolidWorks made no coordinate system.", "feature_not_built"),
+        (
+            "SolidWorks drew no origin point for the coordinate system.",
+            "feature_not_built",
+        ),
+        ("SolidWorks did not keep the colour on the face.", "feature_not_built"),
         ("Give a translate or a rotate, not both", "invalid_input"),
         ("That would delete every body in the part", "invalid_input"),
         ("A scale of 1 on every axis does nothing.", "invalid_input"),
@@ -154,6 +185,16 @@ def classifier() -> ErrorClassifier:
         ("No entity found for 'Edge<9>'; check the name", "not_found"),
         ("No .sldmat libraries found in: C:/x", "not_found"),
         ("The active part has no sheet-metal body", "not_found"),
+        (
+            "A lead-in chamfers an external thread's free end (ISO 4753); a "
+            "tapped hole's lead-in is a countersink at its opening.",
+            "invalid_input",
+        ),
+        (
+            "SolidWorks made no lead-in: the revolved cut of Sketch3 failed. "
+            "The thread was removed again.",
+            "feature_not_built",
+        ),
     ],
 )
 def test_known_messages_are_categorised(

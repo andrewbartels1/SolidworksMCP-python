@@ -109,7 +109,30 @@ A cut or a `create_hole` hole that already exists can be repeated instead:
 5. `set_flat_pattern` with `flat: true` gives the blank's size; check it,
    `export_flat_pattern` for the DXF, then `flat: false` to fold it back.
 
-## A spring or a modelled thread (a helix and a sweep)
+## A standard thread (a bolt, a tapped hole)
+
+1. `list_thread_sizes` (`metric` or `inch`) names the sizes SolidWorks
+   holds, with coarse or fine, the basic depth and the runout. M3 to M6
+   are the common bolt sizes.
+2. External: extrude a rod of the nominal diameter (M6: 6 mm), then
+   `create_thread` with `size`, `length` and `edge_point` on the rod's end
+   edge. Internal: `create_hole` with `hole_type` tapped makes the tap
+   drill; then `create_thread` with `kind` internal and `edge_point` on the
+   hole's edge at its opening.
+3. End it as a machined thread with `runout`: `fade` (any thread: the
+   groove is swept straight along the helix's tangent out of a rod, or
+   along an arc over DIN 76-1's x1 in a hole) or, on an external metric thread
+   up to a shoulder or head, "undercut_a" (DIN 76-1 Form A; "undercut_b"
+   is the short form). With an undercut, give `length` up to the
+   shoulder. Without a runout, leave the reply's `runout_mm` (normal)
+   between the thread's end and a shoulder. A thread that cuts nothing
+   fails and is removed.
+4. For a bolt, give `lead_in` too: the free end is chamfered 45° so it
+   starts in a nut (ISO 4753). The runout stays at the shoulder.
+4. When the user mentions fasteners and a hole is tapped, ask whether to
+   model its thread; `add_cosmetic_thread` only marks one for drawings.
+
+## A spring or a custom thread (a helix and a sweep)
 
 1. `create_part`, `create_sketch` on "Top", one `add_circle` (the helix's
    diameter; its centre is on the axis), `exit_sketch`.
@@ -142,6 +165,22 @@ A cut or a `create_hole` hole that already exists can be repeated instead:
 6. Each reply gives the counts and volumes before and after; a step that
    did nothing fails and is undone. `save_body_as_part` saves one body
    as its own part.
+
+## Colours, frames and measurements
+
+1. Colour with `set_appearance`: `color` [r, g, b] 0-255 or '#rrggbb', on
+   the whole part (no target), a `feature`, a `body` or the face at a
+   `face_point`. A face's colour shows over its feature's, a feature's
+   over its body's, a body's over the part's; `reset: true` removes a
+   level's own colour. `get_appearance` says which level shows.
+2. `create_coordinate_system` puts a frame at an `origin` (mm), axes along
+   the model's.
+3. `create_bounding_box` adds SolidWorks's box and gives the stock size
+   (`size_mm`); `create_center_of_mass_point` marks the centre of mass
+   (`center_of_mass_mm`). A part has one of each at most.
+4. `get_section_properties` reads a planar face's `area_mm2`, centroid and
+   second moments of area, picked by a point on the face. It changes
+   nothing.
 
 ## Changing an existing model
 
