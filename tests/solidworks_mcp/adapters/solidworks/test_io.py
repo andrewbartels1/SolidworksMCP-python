@@ -4904,3 +4904,77 @@ class TestViewsInAnyLanguage:
         assert result.data["orientation"] == "*Meine Ansicht"
         placed = adapter.currentModel.CreateDrawViewFromModelView3.call_args.args
         assert placed[1] == "*Meine Ansicht"
+
+
+class _RescaledSheet:
+    """A Letter sheet at 1:2 that SolidWorks rescales to 2:1 on the first view."""
+
+    def __init__(self) -> None:
+        self.scale = (1.0, 2.0)
+        self.reads = 0
+        self.set_to: list[tuple[float, float]] = []
+
+    def GetProperties2(self) -> list[float]:
+        self.reads += 1
+        if self.reads == 2 and not self.set_to:
+            self.scale = (2.0, 1.0)  # what the automatic scaling did
+        return [12, 12, *self.scale, 0, 0.2794, 0.2159, 0]
+
+    def SetScale(self, top: float, bottom: float, _first: bool, _third: bool) -> bool:
+        self.set_to.append((top, bottom))
+        self.scale = (top, bottom)
+        return True
+
+
+def _sheet_adapter(monkeypatch, outline: object):  # noqa: ANN202
+    """A drawing whose sheet is rescaled when a view with ``outline`` lands."""
+    view = SimpleNamespace(GetOutline=lambda: outline)
+    adapter = _view_adapter(monkeypatch, view)
+    sheet = _RescaledSheet()
+    adapter.currentModel.GetCurrentSheet.return_value = sheet
+    return adapter, sheet
+
+
+class TestTheSheetKeepsItsScale:
+    """A first view no longer rescales the sheet (1:2 read 2:1, 2026-11-28)."""
+
+    @pytest.mark.asyncio
+    async def test_the_scale_is_set_back(self, monkeypatch) -> None:
+        adapter, sheet = _sheet_adapter(monkeypatch, [0.1, 0.1, 0.13, 0.12])
+
+        result = await adapter.create_drawing_view({"model_path": __file__})
+
+        assert sheet.set_to == [(1.0, 2.0)]
+        assert result.data["sheet_scale"] == "1:2"
+        assert result.data["sheet_rescale_undone"] == "2:1"
+        assert result.data["fits_sheet"] is True
+
+    @pytest.mark.asyncio
+    async def test_fit_sheet_scale_keeps_solidworks_choice(self, monkeypatch) -> None:
+        adapter, sheet = _sheet_adapter(monkeypatch, [0.2, 0.1, 0.3, 0.12])
+
+        result = await adapter.create_drawing_view(
+            {"model_path": __file__, "fit_sheet_scale": True}
+        )
+
+        assert sheet.set_to == []
+        assert result.data["sheet_scale"] == "2:1"
+        assert result.data["sheet_rescale_undone"] is None
+        assert result.data["fits_sheet"] is False
+
+    @pytest.mark.asyncio
+    async def test_an_unread_outline_is_unknown(self, monkeypatch) -> None:
+        adapter, _ = _sheet_adapter(monkeypatch, None)
+
+        result = await adapter.create_drawing_view({"model_path": __file__})
+
+        assert result.data["fits_sheet"] is None
+
+    @pytest.mark.asyncio
+    async def test_an_unread_sheet_is_left_alone(self, monkeypatch) -> None:
+        adapter = _view_adapter(monkeypatch, None)
+
+        result = await adapter.create_drawing_view({"model_path": __file__})
+
+        assert result.data["sheet_scale"] is None
+        assert result.data["fits_sheet"] is None

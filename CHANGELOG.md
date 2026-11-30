@@ -126,6 +126,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`create_drawing_view` keeps the sheet's scale.** SolidWorks's "Automatically
+  scale new drawing views" option rescaled an empty sheet to fit its first
+  view: a sheet set to 1:2 read 2:1 after a front view of a 30 mm block. The
+  scale is now set back (the option itself is left alone); the reply gives
+  `sheet_scale`, `sheet_rescale_undone` and `fits_sheet`, and the message
+  says when a view runs off the paper. `fit_sheet_scale: true` keeps
+  SolidWorks's fit. The live test passes on SolidWorks 2026.
 - **A Bandit alert on the body tools.** The body operation's reply-fields
   callback was named `extra`, which Bandit's rule B610 reads as Django's
   `QuerySet.extra` (an SQL risk). There is no SQL; the callback is now

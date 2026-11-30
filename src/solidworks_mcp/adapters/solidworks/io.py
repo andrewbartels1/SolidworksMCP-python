@@ -217,6 +217,51 @@ def _view_names(adapter: Any, drawing: Any) -> list[str]:
     return names
 
 
+def _sheet_reading(adapter: Any, drawing: Any) -> tuple[Any, list[float] | None]:
+    """The active sheet and its ``GetProperties2`` values, or None unread.
+
+    Args:
+        adapter: A connected ``PyWin32Adapter``.
+        drawing: The drawing document, flagged for ``IDrawingDoc``.
+
+    Returns:
+        tuple: The sheet (``ISheet``) and its properties: paper size, template,
+        scale numerator and denominator, first angle, width and height (m).
+    """
+    sheet = adapter._attempt(
+        lambda: _sw_type_info.flagged(drawing.GetCurrentSheet(), "ISheet"),
+        default=None,
+    )
+    props = adapter._attempt(lambda: sheet.GetProperties2(), default=None)
+    if isinstance(props, (list, tuple)) and len(props) >= 7:
+        return sheet, [float(v) for v in props[:7]]
+    return sheet, None
+
+
+def _scale_text(props: list[float]) -> str:
+    """A sheet's scale as ``"1:2"`` from its properties."""
+    return f"{props[2]:g}:{props[3]:g}"
+
+
+def _on_paper(adapter: Any, view: Any, props: list[float]) -> bool | None:
+    """Whether a view's outline lies on the sheet's paper, or None unread.
+
+    Args:
+        adapter: A connected ``PyWin32Adapter``.
+        view: The placed view (``IView``), or None.
+        props: The sheet's ``GetProperties2`` values; width and height in m.
+
+    Returns:
+        bool | None: True when the outline is inside the paper.
+    """
+    wrapped: Any = _as_com(adapter, view, "IView") if view is not None else None
+    outline = adapter._attempt(lambda: wrapped.GetOutline(), default=None)
+    if not (isinstance(outline, (list, tuple)) and len(outline) >= 4):
+        return None
+    x0, y0, x1, y1 = (float(v) for v in outline[:4])
+    return x0 >= 0 and y0 >= 0 and x1 <= props[5] and y1 <= props[6]
+
+
 def _component_transforms(adapter: Any, assembly: Any) -> dict[str, tuple[float, ...]]:
     """Snapshot every component's placement, for before/after comparison.
 
@@ -3447,6 +3492,7 @@ class SolidWorksIOMixin:
         def _add() -> dict[str, Any]:
             drawing = _sw_type_info.flagged(adapter.currentModel, "IDrawingDoc")
             before = _view_names(adapter, drawing)
+            _, sheet_before = _sheet_reading(adapter, drawing)
 
             # The model has to be loaded before a view of it can be placed,
             # and OpenDoc6's errors/warnings out-params must be byref VARIANTs
@@ -3519,6 +3565,30 @@ class SolidWorksIOMixin:
                 scale_read, scale, rel_tol=1e-6
             )
 
+            # SolidWorks's "Automatically scale new drawing views" option
+            # rescales an empty sheet to fit its first view (a 1:2 sheet read
+            # 2:1). The scale is set back unless the caller asked for the fit;
+            # the user's option itself is never touched.
+            sheet, sheet_after = _sheet_reading(adapter, drawing)
+            rescale_undone = None
+            if (
+                sheet_before is not None
+                and sheet_after is not None
+                and sheet_after[2:4] != sheet_before[2:4]
+                and not _first(data, "fit_sheet_scale", default=False)
+            ):
+                rescale_undone = _scale_text(sheet_after)
+                kept = sheet_before
+                adapter._attempt(
+                    lambda: sheet.SetScale(kept[2], kept[3], True, False),
+                    default=None,
+                )
+                adapter._attempt(
+                    lambda: adapter.currentModel.EditRebuild3(), default=None
+                )
+                _, sheet_after = _sheet_reading(adapter, drawing)
+            fits_sheet = _on_paper(adapter, view, sheet_after) if sheet_after else None
+
             shows_exploded = None
             if _first(data, "exploded", default=False):
                 shown = _as_com(adapter, view, "IView") if view is not None else None
@@ -3539,6 +3609,9 @@ class SolidWorksIOMixin:
                 "scale_read": scale_read,
                 "views_before": len(before),
                 "views_after": len(after),
+                "sheet_scale": _scale_text(sheet_after) if sheet_after else None,
+                "sheet_rescale_undone": rescale_undone,
+                "fits_sheet": fits_sheet,
             }
 
         return cast(
