@@ -14,18 +14,19 @@ from typing import Any
 #: (centred on the Front Plane), on the Front Plane's x and y.
 _BASE = {"x1": 0, "y1": 0, "x2": 60, "y2": 8}
 _UPRIGHT = {"x1": 0, "y1": 8, "x2": 8, "y2": 40}
-#: Two M6 holes in the base's top face and one in the upright's inner face.
+#: Two M6 holes in the base's top face.
 _BASE_HOLES = {
     "face_point": [40, 8, -10],
     "positions": [[40, 8, 10]],
     "hole_type": "simple",
     "size": "M6",
 }
-_UPRIGHT_HOLE = {"face_point": [8, 26, 0], "hole_type": "simple", "size": "M6"}
-#: swStandardViews_e: looking down on the base's top face, and at the
-#: upright's inner face from +x.
+#: An M6 clearance hole (6.4 mm) through the upright, 26 mm up: a circle on
+#: the Right Plane (its y is the model's y) cut through both ways.
+_UPRIGHT_CIRCLE = {"center_x": 0, "center_y": 26, "radius": 3.2}
+_THROUGH = {"depth": 10, "end_condition": "ThroughAllBoth"}
+#: swStandardViews_e.swTopView: looking down on the base's top face.
 _TOP_VIEW = 5
-_RIGHT_VIEW = 4
 
 
 def _face_on(adapter: Any, view: int) -> None:
@@ -33,9 +34,9 @@ def _face_on(adapter: Any, view: int) -> None:
 
     ``create_hole`` picks its face at a point along the view direction, so
     the face must face the camera: after a sketch on the Front Plane
-    SolidWorks looks straight at Front, where both faces are edge-on, and
-    the isometric view sees the upright's face too obliquely to place its
-    hole on the point.
+    SolidWorks looks straight at Front, where the base's top face is
+    edge-on. The upright's hole is a sketched cut instead, which no view
+    affects.
     """
     model = adapter.currentModel
     adapter._attempt(lambda: model.ClearSelection2(True), default=None)
@@ -70,8 +71,10 @@ async def saved_bracket(scratch: Any, tools: dict[str, Any], path: Path) -> str:
         )
     _face_on(scratch.adapter, _TOP_VIEW)
     await _ok(await tools["create_hole"](_BASE_HOLES))
-    _face_on(scratch.adapter, _RIGHT_VIEW)
-    await _ok(await tools["create_hole"](_UPRIGHT_HOLE))
+    await _ok(await tools["create_sketch"]({"plane": "Right"}))
+    await _ok(await tools["add_circle"](_UPRIGHT_CIRCLE))
+    await _ok(await tools["exit_sketch"]())
+    await _ok(await tools["create_cut_extrude"](_THROUGH))
     saved = await scratch.adapter.save_file(str(path))
     assert saved.is_success, saved.error
     scratch.written_files.append(str(path))
