@@ -212,6 +212,7 @@ async def _combine_and_undo(
     assert len(restored) == 2
 
 
+@pytest.mark.timeout(1200)  # paced for a demo: a hold on every step
 async def test_boolean_logic_on_a_cube_and_a_sphere(scratch: Any) -> None:
     """Every boolean of a cube and a sphere, each shown, measured and undone.
 
@@ -331,7 +332,7 @@ async def test_boolean_logic_on_a_cube_and_a_sphere(scratch: Any) -> None:
     checked = await tools["verify_model"](
         {"volume_mm3": expected, "solid_body_count": 7}
     )
-    evidence("verify_model on the two pieces", {"verdict": checked.get("verdict")})
+    evidence("verify_model on the seven pieces", {"verdict": checked.get("verdict")})
     assert checked.get("verdict") == "pass", checked
 
 
