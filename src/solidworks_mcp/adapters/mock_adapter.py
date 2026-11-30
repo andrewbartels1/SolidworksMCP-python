@@ -37,6 +37,7 @@ from .mock_reference_extras import MockReferenceExtrasMixin
 from .mock_sheet_metal import MockSheetMetalMixin
 from .mock_swept import MockSweptMixin
 from .mock_templates import MockTemplatesMixin
+from .mock_threads import MockThreadsMixin
 from .solidworks.documentation import MATERIAL_PROPERTIES
 from .solidworks.drawing_standard import gtol_problem
 from .solidworks.features import _AXIS_PLANE_PAIRS
@@ -147,6 +148,7 @@ class _BoolCallable:
 
 
 class MockSolidWorksAdapter(
+    MockThreadsMixin,
     MockAppearanceMixin,
     MockReferenceExtrasMixin,
     MockBodiesMixin,

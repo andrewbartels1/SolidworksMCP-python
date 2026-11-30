@@ -14,6 +14,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Modelled threads** (queue item 43): `list_thread_sizes` lists the
+  sizes SolidWorks's own thread profiles hold, metric or inch (M1.2 to
+  M64, #0 to 4 in), each with coarse or fine pitch, the ISO 68-1 basic depth
+  and the ISO 3508 runout (normal 2.5P, short 1.25P; for inch the same rule
+  on 1/TPI, labelled a reasoned default). `create_thread` cuts an external
+  (die) or internal (tap) thread with SolidWorks's Thread feature at the
+  circular edge picked by a point, checks the cylinder's diameter against
+  the size first, and fails and undoes a thread that cuts nothing. Its
+  `runout` ends the thread as a machined one: `fade` sweeps the groove out
+  of the material (any thread: straight along the helix's tangent on a rod,
+  so the round rod tapers it to a point; along an arc over DIN 76-1's x1
+  in a hole), and `undercut_a` /
+  `undercut_b` cut a DIN 76-1 Form A or B undercut (dg, g2, r from
+  DIN 76-1:2025-10 Table 1, a 30° flank) at the shoulder of an external
+  metric thread. Its `lead_in` chamfers the other end, the start, 45° to
+  just under the minor diameter (ISO 4753's chamfered end; M6: 4.7 mm), so
+  a bolt starts in a nut. Every thread starts two pitches outside the
+  part, so its groove runs out through the end face. `create_hole`'s description points to it for
+  fasteners. 173 tools in
+  all. Beta until the live demo; the live tests pass on SolidWorks 2026
+  (an M6 rod, a 1/4-20 rod, an M6 tapped hole, a faded M6 and an M6 with
+  a Form A undercut at a collar).
 - **Colours** (queue item 36): `set_appearance` colours the whole part, one
   feature, one body or the face at a point (`[r, g, b]` or `#rrggbb`, with
   transparency), or with `reset` removes a level's own colour;

@@ -1,6 +1,6 @@
-# Tool Catalog — All 171 Tools
+# Tool Catalog — All 173 Tools
 
-This reference documents all **171 MCP tools** registered by the SolidWorks MCP server.
+This reference documents all **173 MCP tools** registered by the SolidWorks MCP server.
 Each section covers one functional category with parameter tables and copy-paste sample calls.
 
 ![Tool categories overview — 109 tools across 12 functional areas](../../assets/images/tool-categories-overview.svg)
@@ -12,6 +12,7 @@ Each section covers one functional category with parameter tables and copy-paste
 | [Modeling Tools](modeling.md) | 44 | Parts, assemblies and drawings: extrusions, revolves, helices, sweeps and swept cuts, lofts, cuts, Hole Wizard holes, cosmetic threads, shells, drafts, ribs, sheet metal (flanges, bends, the flat pattern), fillets, chamfers, patterns, reference geometry, mates, dimensions, feature renaming and the document unit system. |
 | [Equation Tools](equations.md) | 3 | Equations and global variables: one value driving several dimensions, in all configurations or chosen ones. |
 | [Body Tools](bodies.md) | 6 | A part's solid bodies by name: add, subtract or intersect them, split them at a plane, move, copy, delete or scale them, each step measured. |
+| [Thread Tools](threads.md) | 2 | Modelled threads at standard sizes, external or internal, with coarse or fine pitch, the ISO 68-1 depth and the ISO 3508 runout. |
 | [Appearance Tools](appearance.md) | 2 | Colour the part, a feature, a body or one face, and read back the colour that shows and where it comes from. |
 | [Reference and Analysis Extras](reference-extras.md) | 4 | A coordinate system at a point, the centre-of-mass point, the bounding box with the stock size, and a planar face's section properties. |
 | [Assembly Tools](assembly.md) | 5 | Exploded views, component patterns and mirrors, and replacing a component with another file. |

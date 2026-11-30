@@ -20,6 +20,7 @@ TOOLSETS: dict[str, frozenset[str]] = {
             "modeling",
             "equations",
             "bodies",
+            "threads",
             "appearance",
             "reference_extras",
             "assembly",

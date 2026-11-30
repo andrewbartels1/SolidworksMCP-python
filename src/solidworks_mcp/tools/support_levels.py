@@ -352,6 +352,15 @@ SUPPORT_LEVELS: dict[str, Support] = {
         SupportLevel.BETA,
         "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
     ),
+    # Queue item 43: beta until the threads live demo.
+    "create_thread": Support(
+        SupportLevel.BETA,
+        "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
+    ),
+    "list_thread_sizes": Support(
+        SupportLevel.BETA,
+        "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
+    ),
     "delete_feature": _STABLE,
     "get_dimension": _STABLE,
     "insert_component": _STABLE,

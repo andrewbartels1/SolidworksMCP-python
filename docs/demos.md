@@ -1118,6 +1118,68 @@ be used instead.
 4. `create_cut_sweep({"path": "Helix/Spiral1", "profile": "Helix/Spiral1"})`, refused on purpose
 5. `create_cut_sweep({"path": "Helix/Spiral1", "profile": "Sketch3"})`
 
+## Modelled threads {#threads}
+
+Source: [`tests/live/test_live_sw_threads.py`](https://github.com/andrewbartels1/SolidworksMCP-python/blob/main/tests/live/test_live_sw_threads.py).
+
+### A bolt-like rod {#bolt-like-rod}
+
+![The standard metric sizes read from SolidWorks, M10 refused on a 6 mm rod, an M6x1.0 thread cut 12 mm with its start chamfered 45 degrees, and a 1/4-20 inch thread, each seen side on](assets/demos/modelled-threads/test_a_bolt_like_rod-motion.gif)
+
+> *Example prompt:* Thread the end of this 6 mm rod M6 for 12 mm, chamfered
+> so it starts in a nut.
+
+**What it shows.** `list_thread_sizes` reads the sizes from SolidWorks's
+own die profile, and `create_thread` cuts one of them with SolidWorks's
+Thread feature. The thread starts two pitches outside the rod, as a die
+does, so its groove runs out through the end face; `lead_in` then chamfers
+that end 45° to just under the minor diameter (ISO 4753's chamfered end):
+
+| Step | Tools | Expected | Measured |
+| --- | --- | --- | --- |
+| The metric sizes | `list_thread_sizes` | M3x0.5 first, ISO 68-1 depth, ISO 3508 runout | 69 sizes; M3x0.5: depth 0.2706 mm, runout 1.25 mm |
+| M10 on a 6 mm rod | `create_thread` | refused, nothing built | `invalid_input`: "wants a rod of about 10 mm" |
+| M6x1.0, 12 mm, `lead_in` | `create_thread` | full thread y 13 to 25; end 4.7 mm, 0.65 mm long | y 13 to 25; 4.7 mm, 0.65 mm |
+| 1/4-20 on a 6.35 mm rod | `create_thread` | 1.27 mm pitch, 12.7 mm | 1.27 mm; y 12.3 to 25 |
+
+M10 is refused **on purpose**: the edge is 6 mm across.
+
+**Tool calls**
+
+1. `list_thread_sizes({"standard": "metric"})`
+2. A 6 mm rod 25 mm long, then `create_thread({"size": "M10x1.5", "edge_point": [3, 25, 0], "length": 12})`, refused on purpose
+3. `create_thread({"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 12, "lead_in": true})`
+4. A 6.35 mm rod, then `create_thread({"standard": "inch", "size": "1/4-20", "edge_point": [3.175, 25, 0], "length": 12.7})`
+
+### Runouts and a lead-in {#thread-runouts}
+
+![An M6 thread whose groove fades out along the helix's tangent, an M6 bolt to a collar ending in a DIN 76-1 Form A undercut with its free end chamfered, and an undercut in a tapped hole refused](assets/demos/modelled-threads/test_thread_runouts-motion.gif)
+
+> *Example prompt:* Thread this M6 bolt up to its collar with a DIN 76-1
+> undercut there, and chamfer its end.
+
+**What it shows.** How a thread ends at the shoulder. `fade` cuts the
+groove's end straight along the helix's tangent, out past the rod: the
+straight cut leaves the round rod, so the groove tapers to a point.
+`undercut_a` cuts DIN 76-1's Form A groove at the collar instead. The other
+end, where the bolt enters a nut, is chamfered by `lead_in`:
+
+| Step | Tools | Expected | Measured |
+| --- | --- | --- | --- |
+| M6x1.0, 12 mm, `fade` | `create_thread` | tangent; runs out over √(r² − (r − h)²) = 1.72 mm | tangent, 1.72 mm, −0.32 mm³ |
+| M6x1.0 to a 10 mm collar, `undercut_a` | `create_thread` | DIN 76-1 Table 1: dg 4.4, g2 3.5, r 0.5, 30° flank | dg 4.4, g2 3.5, r 0.5, 30° |
+| Its free end, `lead_in` | `create_thread` | 45° to 4.7 mm, 0.65 mm long | 4.7 mm, 0.65 mm, −1.38 mm³ |
+| An undercut in a tapped hole | `create_thread` | refused, nothing built | `invalid_input`: "external metric threads only" |
+
+The undercut in a tapped hole is refused **on purpose**: DIN 76-1's table is
+for external threads.
+
+**Tool calls**
+
+1. A 6 mm rod 25 mm long, then `create_thread({"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 12, "runout": "fade"})`
+2. A 6 mm rod 25 mm long on a 10 mm collar 6 mm long, then `create_thread({"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 25, "runout": "undercut_a", "lead_in": true})`
+3. On the same part, `create_thread({"kind": "internal", "size": "M6x1.0", "edge_point": [2.5, 15, 0], "length": 10, "runout": "undercut_a"})`, refused on purpose
+
 ## Several bodies {#bodies}
 
 Source: [`tests/live/test_live_sw_multi_body.py`](https://github.com/andrewbartels1/SolidworksMCP-python/blob/main/tests/live/test_live_sw_multi_body.py).

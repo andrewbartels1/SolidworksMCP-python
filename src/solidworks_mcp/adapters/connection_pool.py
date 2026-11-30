@@ -35,6 +35,7 @@ from .base import (
     SolidWorksModel,
     SplitBodyParameters,
     SweepParameters,
+    ThreadParameters,
 )
 
 T = TypeVar("T")
@@ -1223,6 +1224,20 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         return await self._execute_with_pool(
             "get_section_properties",
             lambda adapter: adapter.get_section_properties(params),
+        )
+
+    async def list_thread_sizes(self, standard: str) -> AdapterResult[dict[str, Any]]:
+        """The thread profiles' sizes. Using the pool."""
+        return await self._execute_with_pool(
+            "list_thread_sizes", lambda adapter: adapter.list_thread_sizes(standard)
+        )
+
+    async def create_thread(
+        self, params: ThreadParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """A modelled thread. Using the pool."""
+        return await self._execute_with_pool(
+            "create_thread", lambda adapter: adapter.create_thread(params)
         )
 
     async def create_loft(
