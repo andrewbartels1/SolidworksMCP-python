@@ -22,20 +22,24 @@ _BASE_HOLES = {
     "size": "M6",
 }
 _UPRIGHT_HOLE = {"face_point": [8, 26, 0], "hole_type": "simple", "size": "M6"}
-#: swStandardViews_e.swIsometricView.
-_ISO_VIEW = 7
+#: swStandardViews_e: looking down on the base's top face, and at the
+#: upright's inner face from +x.
+_TOP_VIEW = 5
+_RIGHT_VIEW = 4
 
 
-def _iso(adapter: Any) -> None:
-    """Turn the camera isometric, zoomed to fit (staging, not a tool call).
+def _face_on(adapter: Any, view: int) -> None:
+    """Look square at the face a hole goes on (staging, not a tool call).
 
-    ``create_hole`` picks its face at a point along the view direction; after
-    a sketch on the Front Plane SolidWorks looks straight at Front, where the
-    base's top face and the upright's inner face are both edge-on.
+    ``create_hole`` picks its face at a point along the view direction, so
+    the face must face the camera: after a sketch on the Front Plane
+    SolidWorks looks straight at Front, where both faces are edge-on, and
+    the isometric view sees the upright's face too obliquely to place its
+    hole on the point.
     """
     model = adapter.currentModel
     adapter._attempt(lambda: model.ClearSelection2(True), default=None)
-    adapter._attempt(lambda: model.ShowNamedView2("", _ISO_VIEW), default=None)
+    adapter._attempt(lambda: model.ShowNamedView2("", view), default=None)
     adapter._zoom_to_fit(model)
 
 
@@ -64,8 +68,9 @@ async def saved_bracket(scratch: Any, tools: dict[str, Any], path: Path) -> str:
         await _ok(
             await tools["create_extrusion"]({"depth": 40, "both_directions": True})
         )
-    _iso(scratch.adapter)
+    _face_on(scratch.adapter, _TOP_VIEW)
     await _ok(await tools["create_hole"](_BASE_HOLES))
+    _face_on(scratch.adapter, _RIGHT_VIEW)
     await _ok(await tools["create_hole"](_UPRIGHT_HOLE))
     saved = await scratch.adapter.save_file(str(path))
     assert saved.is_success, saved.error
