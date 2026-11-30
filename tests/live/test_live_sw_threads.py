@@ -2,11 +2,16 @@
 
 1. A bolt-like rod: the metric sizes listed (M3 to M6 coarse); a 6 mm rod
    25 mm long; on purpose, M10x1.5 on it is refused (the rod is 6 mm); then
-   M6x1.0 cut 12 mm from its end: material removed, 12 turns, runout 2.5 mm.
-   And a 1/4-20 inch thread on a 6.35 mm rod.
+   M6x1.0 cut 12 mm from its end with a lead-in: material removed, 12
+   turns, runout 2.5 mm, the start chamfered 45° to 4.7 mm. And a 1/4-20
+   inch thread on a 6.35 mm rod. Each thread is then seen side on (the Left
+   view), both its ends in frame.
 2. A tapped hole: a 20 x 20 x 15 mm block, an M6 tapped hole from
    ``create_hole`` (its 5 mm tap drill), and an internal M6x1.0 thread 10 mm
    into it.
+3. Runouts: a faded M6; an M6 to a 10 mm collar ending in a DIN 76-1 Form A
+   undercut there, its free end chamfered by a lead-in; on purpose, an
+   undercut in a tapped hole is refused.
 
 Run one with::
 
@@ -111,11 +116,11 @@ async def test_a_bolt_like_rod(scratch: Any) -> None:
     evidence("M10 on a 6 mm rod is refused", refused)
     assert refused["status"] == "error" and refused["error_type"] == "invalid_input"
 
-    call = {"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 12}
+    call = {"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 12, "lead_in": True}
     made = await _ok(await tools["create_thread"](call))
     _iso(adapter)
     evidence(
-        "M6x1.0 cut 12 mm from the rod's end",
+        "M6x1.0 cut 12 mm from the rod's end, its start chamfered to 4.7 mm",
         made["thread"],
         call=f"create_thread({call})",
     )
@@ -123,6 +128,8 @@ async def test_a_bolt_like_rod(scratch: Any) -> None:
     assert thread["volume_change"] < 0
     assert thread["turns"] == pytest.approx(12)
     assert thread["runout_mm"]["normal"] == pytest.approx(2.5)
+    assert thread["lead_in"]["end_diameter_mm"] == pytest.approx(4.7)
+    assert thread["lead_in"]["volume_change"] < 0
     _both_ends(adapter, "M6x1.0", 3, 25, 12)
 
     await _rod(tools, "quarter-twenty", 3.175, 25)
@@ -190,7 +197,11 @@ def _close_up(adapter: Any, box_mm: list[float], view: int = _ISO_VIEW) -> None:
 
 
 async def test_thread_runouts(scratch: Any) -> None:
-    """A faded M6 runout, a DIN 76-1 Form A undercut at a collar, a refusal."""
+    """A faded M6 runout; at a collar, a Form A undercut and a lead-in; a refusal.
+
+    The runout is at the shoulder, where the die stops (DIN 76-1); the
+    lead-in chamfers the free end, where the bolt starts in a nut (ISO 4753).
+    """
     adapter = scratch.adapter
     tools = await _tools(adapter)
 
@@ -216,11 +227,12 @@ async def test_thread_runouts(scratch: Any) -> None:
         "edge_point": [3, 25, 0],
         "length": 25,
         "runout": "undercut_a",
+        "lead_in": True,
     }
     cut = await _ok(await tools["create_thread"](call))
     _close_up(adapter, [-6, -3, -6, 6, 8, 6])
     evidence(
-        "M6x1.0 to the collar, ending in a DIN 76-1 Form A undercut",
+        "M6x1.0 to the collar, ending in a DIN 76-1 Form A undercut there",
         cut["thread"],
         call=f"create_thread({call})",
     )
@@ -229,6 +241,17 @@ async def test_thread_runouts(scratch: Any) -> None:
     assert undercut["width_mm"] == pytest.approx(3.5)
     assert undercut["radius_mm"] == pytest.approx(0.5)
     assert undercut["volume_change"] < 0
+    lead = cut["thread"]["lead_in"]
+    assert lead["end_diameter_mm"] == pytest.approx(4.7)
+    assert lead["length_mm"] == pytest.approx(0.65)
+    assert lead["volume_change"] < 0
+    _close_up(adapter, [-5, 19, -5, 5, 26, 5])
+    evidence(
+        "its free end: the 45° lead-in that starts it in a nut",
+        lead,
+        call="(the same create_thread call: lead_in)",
+    )
+    _both_ends(adapter, "the bolt", 5, 25, 26)
 
     # On purpose: an undercut is for external threads.
     refused = await tools["create_thread"](

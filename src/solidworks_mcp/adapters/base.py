@@ -410,6 +410,7 @@ class ThreadParameters(BaseModel):
             shoulder.
         hand (str): ``right`` or ``left``.
         runout (str): ``none``, ``fade``, ``undercut_a`` or ``undercut_b``.
+        lead_in (bool): Chamfer the thread's start 45° (ISO 4753), last.
     """
 
     kind: str = "external"
@@ -419,6 +420,7 @@ class ThreadParameters(BaseModel):
     length: float
     hand: str = "right"
     runout: str = "none"
+    lead_in: bool = False
 
 
 class LoftParameters(BaseModel):

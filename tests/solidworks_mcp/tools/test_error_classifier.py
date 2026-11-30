@@ -167,6 +167,16 @@ def classifier() -> ErrorClassifier:
         ("No entity found for 'Edge<9>'; check the name", "not_found"),
         ("No .sldmat libraries found in: C:/x", "not_found"),
         ("The active part has no sheet-metal body", "not_found"),
+        (
+            "A lead-in chamfers an external thread's free end (ISO 4753); a "
+            "tapped hole's lead-in is a countersink at its opening.",
+            "invalid_input",
+        ),
+        (
+            "SolidWorks made no lead-in: the revolved cut of Sketch3 failed. "
+            "The thread was removed again.",
+            "feature_not_built",
+        ),
     ],
 )
 def test_known_messages_are_categorised(

@@ -100,3 +100,26 @@ IsCut) about a centreline on the axis removed 19.8 mm³.
 12. **The undercut's plane.** It is sketched on the Front, Top or Right
     Plane, whichever holds the thread's axis; otherwise it is refused (a
     plane through any axis is a later step).
+
+## The lead-in (added after the user's demo review, 2026-11-29)
+
+The user saw the runout at the collar and asked how the bolt would start
+in a nut. The runout belongs at the shoulder (DIN 76-1); what starts a bolt
+is the chamfered end of ISO 4753. Asked, the user chose a lead-in option
+on `create_thread`.
+
+13. **The chamfer's size.** ISO 4753's table is paywalled; the usual reading
+    of its chamfered end is 45° to a diameter just under the minor
+    diameter. The end diameter is d3 = d − 1.22687P (ISO 724) rounded down
+    to 0.1 mm (M6: 4.7 mm, so 0.65 mm long); the reply calls it a reasoned
+    default on ISO 4753's form.
+14. **How it is made.** A triangle on the main plane holding the axis,
+    revolved as a cut about the axis, like the undercut: robust where the
+    thread's groove has broken the end edge, which a Chamfer feature would
+    need whole. It runs 0.5 mm past the end face and the major diameter so
+    no skin is left. It is made last, after the runout (edge treatments go
+    last).
+15. **External only.** An internal thread's lead-in is a countersink, which
+    `create_hole` already makes; `lead_in` on an internal thread is
+    refused.
+

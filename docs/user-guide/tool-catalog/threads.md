@@ -59,6 +59,7 @@ Pick the circular edge where the thread starts with `edge_point`: a rod's end, o
 | `length` | `float` | ✅ |  | Length of full thread in mm |
 | `hand` | `str` | — | `"right"` | 'right' (the usual) or 'left' hand |
 | `runout` | `str` | — | `"none"` | How the thread ends: 'none' (square), 'fade', 'undercut_a' or 'undercut_b' (see below) |
+| `lead_in` | `bool` | — | `false` | Chamfer the thread's start 45° to just under the minor diameter, so the part starts in a nut (external threads; see below) |
 
 **Sample call:**
 
@@ -79,4 +80,20 @@ With an undercut, `length` reaches the shoulder: the undercut's square side is t
 
 ```json
 {"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 25, "runout": "undercut_a"}
+```
+
+**The lead-in.** The runout ends the thread at the shoulder, where the die
+stops. The other end, the start, is where the part enters a nut: `lead_in`
+chamfers it the way ISO 4753's chamfered end does, 45° down to just under
+the minor diameter (d3 = d − 1.22687P from ISO 724, rounded down to 0.1 mm;
+M6: 4.7 mm, 0.65 mm long). ISO 4753's table is not free, so the reply's
+`lead_in.basis` calls this a reasoned default. It is a revolved cut on the
+Front, Top or Right Plane, whichever holds the axis, made last; external
+threads only (a tapped hole's lead-in is a countersink). The reply's
+`lead_in` gives the end diameter, the length, the features and the volume
+removed; if SolidWorks builds no lead-in, the thread and its runout are
+removed too.
+
+```json
+{"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 25, "runout": "undercut_a", "lead_in": true}
 ```

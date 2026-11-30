@@ -126,6 +126,8 @@ A cut or a `create_hole` hole that already exists can be repeated instead:
    shoulder. Without a runout, leave the reply's `runout_mm` (normal)
    between the thread's end and a shoulder. A thread that cuts nothing
    fails and is removed.
+4. For a bolt, give `lead_in` too: the free end is chamfered 45° so it
+   starts in a nut (ISO 4753). The runout stays at the shoulder.
 4. When the user mentions fasteners and a hole is tapped, ask whether to
    model its thread; `add_cosmetic_thread` only marks one for drawings.
 

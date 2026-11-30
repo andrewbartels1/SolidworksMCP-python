@@ -10,7 +10,9 @@ decisions 8 to 12):
   (mark 1) and the sketch as the path (mark 4) by ``InsertCutSwept5``;
 - the undercut: its outline sketched on the main plane that holds the
   thread's axis, with a centreline on the axis, revolved as a cut by
-  ``FeatureRevolve2``.
+  ``FeatureRevolve2``;
+- the lead-in (decisions 13 to 15): a 45° triangle at the thread's start,
+  revolved as a cut the same way, after the runout.
 
 Every step runs inside ``create_thread``'s build, on the COM thread.
 """
@@ -72,9 +74,9 @@ def main_plane(centre: Vector, axis: Vector) -> tuple[str, Vector]:
         if abs(axis[index]) < _IN_PLANE and abs(centre[index]) < _IN_PLANE:
             return name, _unit(radial)
     raise InputRefused(
-        "The undercut is sketched on the Front, Top or Right Plane, and none of "
-        "them holds this thread's axis; use runout 'fade', or model the part "
-        "with the thread's axis on a main plane."
+        "An undercut or a lead-in is sketched on the Front, Top or Right Plane, "
+        "and none of them holds this thread's axis; use runout 'fade' and no "
+        "lead-in, or model the part with the thread's axis on a main plane."
     )
 
 
@@ -218,6 +220,85 @@ class SolidWorksThreadRunoutMixin:
             "features": [path, str(sw_type_info.flagged(sweep, "IFeature").Name)],
         }
 
+    def _revolved_cut(
+        self,
+        plane: str,
+        corners: list[Vector],
+        arcs: dict[int, Vector],
+        centre: Vector,
+        axis: Vector,
+        what: str,
+    ) -> dict[str, Any]:
+        """Sketch a closed outline on a main plane and revolve it as a cut.
+
+        Args:
+            plane: ``Front``, ``Top`` or ``Right``; it holds the axis.
+            corners: The outline's corners in model space, metres, in order.
+            arcs: For a side from corner i to i + 1 that is an arc, i -> a
+                point it passes through (model space, metres).
+            centre: A point on the axis, metres.
+            axis: The axis direction, a unit vector.
+            what: The cut's name in a failure message.
+
+        Returns:
+            dict[str, Any]: ``features`` (the sketch and the cut), or
+            ``error`` and the sketch alone when SolidWorks made no cut.
+        """
+        adapter: Any = self
+        model = adapter.currentModel
+        extension = sw_type_info.flagged(model.Extension, "IModelDocExtension")
+        adapter._attempt(lambda: model.ClearSelection2(True), default=None)
+        extension.SelectByID2(
+            entity_name(adapter, plane), "PLANE", 0.0, 0.0, 0.0, False, 0,
+            _null_callout(), 0,
+        )  # fmt: skip
+        sketches = model.SketchManager
+        sketches.InsertSketch(True)
+        sketch = sw_type_info.flagged(sketches.ActiveSketch, "ISketch")
+        app = sw_type_info.flagged(adapter.swApp, "ISldWorks")
+        maths = sw_type_info.flagged(app.GetMathUtility(), "IMathUtility")
+        to_sketch = sketch.ModelToSketchTransform
+
+        def flat(p: Vector) -> Vector:
+            point = sw_type_info.flagged(
+                maths.CreatePoint(double_array(p)), "IMathPoint"
+            )
+            moved = sw_type_info.flagged(
+                point.MultiplyTransform(to_sketch), "IMathPoint"
+            )
+            return [float(v) for v in as_list(moved.ArrayData)[:3]]
+
+        flats = [flat(p) for p in corners]
+        sketches.AddToDB = True
+        for index, start in enumerate(flats):
+            end = flats[(index + 1) % len(flats)]
+            if index in arcs:
+                sketches.Create3PointArc(*start, *end, *flat(arcs[index]))
+            else:
+                sketches.CreateLine(*start, *end)
+        sketches.CreateCenterLine(*flat(centre), *flat(_along(centre, axis, 0.01)))
+        sketches.AddToDB = False
+        sketches.InsertSketch(True)
+        name = self._last_feature_name()
+
+        adapter._attempt(lambda: model.ClearSelection2(True), default=None)
+        extension.SelectByID2(
+            name, "SKETCH", 0.0, 0.0, 0.0, False, 0, _null_callout(), 0
+        )
+        revolve = model.FeatureManager.FeatureRevolve2(
+            True, True, False, True, False, False, 0, 0, 2 * math.pi, 0.0,
+            False, False, 0.0, 0.0, 0, 0.0, 0.0, True, False, True,
+        )  # fmt: skip
+        adapter._attempt(lambda: model.ClearSelection2(True), default=None)
+        if revolve is None:
+            return {
+                "error": f"SolidWorks made no {what}: the revolved cut of {name} "
+                "failed.",
+                "features": [name],
+            }
+        cut = str(sw_type_info.flagged(revolve, "IFeature").Name)
+        return {"features": [name, cut]}
+
     def _undercut(
         self,
         thread: Any,
@@ -245,8 +326,6 @@ class SolidWorksThreadRunoutMixin:
         Raises:
             InputRefused: No main plane holds the axis.
         """
-        adapter: Any = self
-        model = adapter.currentModel
         centre, axis = start_axis
         plane, radial = main_plane(centre, axis)
         # The axis from the start edge towards the thread's end face.
@@ -258,59 +337,62 @@ class SolidWorksThreadRunoutMixin:
             p = _along(shoulder, axis, -back_mm / 1000.0)
             return _along(p, radial, radius_mm / 1000.0)
 
-        extension = sw_type_info.flagged(model.Extension, "IModelDocExtension")
-        adapter._attempt(lambda: model.ClearSelection2(True), default=None)
-        extension.SelectByID2(
-            entity_name(adapter, plane), "PLANE", 0.0, 0.0, 0.0, False, 0,
-            _null_callout(), 0,
-        )  # fmt: skip
-        sketches = model.SketchManager
-        sketches.InsertSketch(True)
-        sketch = sw_type_info.flagged(sketches.ActiveSketch, "ISketch")
-        app = sw_type_info.flagged(adapter.swApp, "ISldWorks")
-        maths = sw_type_info.flagged(app.GetMathUtility(), "IMathUtility")
-        to_sketch = sketch.ModelToSketchTransform
-
-        def flat(p: Vector) -> Vector:
-            point = sw_type_info.flagged(
-                maths.CreatePoint(double_array(p)), "IMathPoint"
-            )
-            moved = sw_type_info.flagged(
-                point.MultiplyTransform(to_sketch), "IMathPoint"
-            )
-            return [float(v) for v in as_list(moved.ArrayData)[:3]]
-
-        corners = [flat(model_point(r, b)) for r, b in points]
-        sketches.AddToDB = True
-        sketches.CreateLine(*corners[0], *corners[1])
         r = cut.radius_mm
-        bend = [middle[0] - r / math.sqrt(2), middle[1] - r / math.sqrt(2)]
-        sketches.Create3PointArc(*corners[1], *corners[2], *flat(model_point(*bend)))
-        for a, b in ((2, 3), (3, 4), (4, 5), (5, 0)):
-            sketches.CreateLine(*corners[a], *corners[b])
-        sketches.CreateCenterLine(*flat(centre), *flat(_along(centre, axis, 0.01)))
-        sketches.AddToDB = False
-        sketches.InsertSketch(True)
-        name = self._last_feature_name()
-
-        adapter._attempt(lambda: model.ClearSelection2(True), default=None)
-        extension.SelectByID2(
-            name, "SKETCH", 0.0, 0.0, 0.0, False, 0, _null_callout(), 0
+        bend = model_point(middle[0] - r / math.sqrt(2), middle[1] - r / math.sqrt(2))
+        made = self._revolved_cut(
+            plane,
+            [model_point(r_mm, b_mm) for r_mm, b_mm in points],
+            {1: bend},
+            centre,
+            axis,
+            "undercut",
         )
-        revolve = model.FeatureManager.FeatureRevolve2(
-            True, True, False, True, False, False, 0, 0, 2 * math.pi, 0.0,
-            False, False, 0.0, 0.0, 0, 0.0, 0.0, True, False, True,
-        )  # fmt: skip
-        adapter._attempt(lambda: model.ClearSelection2(True), default=None)
-        if revolve is None:
-            return {
-                "error": f"SolidWorks made no undercut: the revolved cut of {name} "
-                "failed.",
-                "features": [name],
-            }
+        if "error" in made:
+            return made
         return {
             **runout_rules.undercut_reply(cut),
             "plane": plane,
             "full_thread_mm": round(length_mm - cut.width_mm, 4),
-            "features": [name, str(sw_type_info.flagged(revolve, "IFeature").Name)],
+            **made,
         }
+
+    def _lead_in(
+        self,
+        start_axis: tuple[Vector, Vector],
+        lead: runout_rules.LeadIn,
+        diameter_mm: float,
+    ) -> dict[str, Any]:
+        """Revolve the 45° lead-in at the thread's start.
+
+        Args:
+            start_axis: The start edge's centre (m) and the axis pointing
+                into the thread, from the start edge towards its end.
+            lead: The lead-in's size.
+            diameter_mm: The thread's major diameter.
+
+        Returns:
+            dict[str, Any]: The lead-in's dimensions and the features it made,
+            or ``error`` and the sketch it made.
+
+        Raises:
+            InputRefused: No main plane holds the axis.
+        """
+        centre, axis = start_axis
+        plane, radial = main_plane(centre, axis)
+
+        def model_point(radius_mm: float, along_mm: float) -> Vector:
+            p = _along(centre, axis, along_mm / 1000.0)
+            return _along(p, radial, radius_mm / 1000.0)
+
+        outline = runout_rules.lead_in_profile(lead, diameter_mm)
+        made = self._revolved_cut(
+            plane,
+            [model_point(r_mm, a_mm) for r_mm, a_mm in outline],
+            {},
+            centre,
+            axis,
+            "lead-in",
+        )
+        if "error" in made:
+            return made
+        return {**runout_rules.lead_in_reply(lead), "plane": plane, **made}

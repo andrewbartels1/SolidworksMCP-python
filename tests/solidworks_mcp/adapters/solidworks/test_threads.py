@@ -223,7 +223,8 @@ class _RunoutHarness(_Harness):
     def __init__(self, model: Any, folder: str, made: bool = True) -> None:
         super().__init__(model, folder)
         self.made = made
-        self.volumes: list[float | None] = [100.0, 98.5]
+        self.lead_made = True
+        self.volumes: list[float | None] = [100.0, 98.5, 98.5, 98.0]
         self.calls: list[tuple[Any, ...]] = []
         self.deleted: list[str] = []
 
@@ -239,6 +240,15 @@ class _RunoutHarness(_Harness):
     def _undercut(self, *args: Any) -> dict[str, Any]:
         self.calls.append(("undercut", *args[1:]))
         return {"style": "undercut_a", "features": ["Sketch2", "Cut-Revolve1"]}
+
+    def _end_face(self, thread: Any, centre: Any, axis: Any) -> tuple[Any, Any]:
+        return None, [0, -1, 0]
+
+    def _lead_in(self, *args: Any) -> dict[str, Any]:
+        self.calls.append(("lead_in", *args))
+        if not self.lead_made:
+            return {"error": "SolidWorks made no lead-in: x.", "features": ["Sketch3"]}
+        return {"end_diameter_mm": 4.7, "features": ["Sketch3", "Cut-Revolve2"]}
 
     async def delete_feature(self, name: str) -> None:
         self.deleted.append(name)
@@ -304,4 +314,54 @@ async def test_an_undercut_that_cannot_be_built_builds_nothing(
     result = await harness.create_thread(_params(**params))
 
     assert words in str(result.error)
+    assert not hasattr(model.data, "Edge")
+
+
+@pytest.mark.asyncio
+async def test_a_lead_in_is_made_last_pointing_into_the_thread(folder: str) -> None:
+    harness = _RunoutHarness(_Model(), folder)
+
+    result = await harness.create_thread(_params(runout="undercut_a", lead_in=True))
+
+    assert [call[0] for call in harness.calls] == ["undercut", "lead_in"]
+    _, inward, lead, diameter = harness.calls[1]
+    assert inward == ([0, 0, 0], [0, -1, 0])
+    assert (lead.end_diameter_mm, diameter) == (4.7, 6.0)
+    assert result.data["lead_in"]["volume_change"] == pytest.approx(-0.5)
+
+
+@pytest.mark.asyncio
+async def test_a_lead_in_solidworks_does_not_build_removes_everything(
+    folder: str,
+) -> None:
+    harness = _RunoutHarness(_Model(), folder)
+    harness.lead_made = False
+
+    result = await harness.create_thread(_params(runout="undercut_a", lead_in=True))
+
+    assert harness.deleted == ["Sketch3", "Cut-Revolve1", "Sketch2", "Thread1"]
+    assert result.error == (
+        "SolidWorks made no lead-in: x. The thread was removed again."
+    )
+
+
+@pytest.mark.asyncio
+async def test_no_lead_in_after_a_failed_runout(folder: str) -> None:
+    harness = _RunoutHarness(_Model(), folder, made=False)
+
+    await harness.create_thread(_params(runout="fade", lead_in=True))
+
+    assert [call[0] for call in harness.calls] == ["fade"]
+    assert harness.deleted == ["3DSketch1", "Thread1"]
+
+
+@pytest.mark.asyncio
+async def test_a_lead_in_alone_needs_a_main_plane(folder: str) -> None:
+    model = _Model()
+    harness = _RunoutHarness(model, folder)
+    harness._thread_axis = lambda edge: ([0.01, 0.01, 0.01], [0, 1, 0])  # type: ignore[method-assign]
+
+    result = await harness.create_thread(_params(lead_in=True))
+
+    assert "none of them holds" in str(result.error)
     assert not hasattr(model.data, "Edge")

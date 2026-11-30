@@ -98,6 +98,7 @@ class MockThreadsMixin:
                     f"No edge at {list(params.edge_point)} mm; the part has no body."
                 )
             runout = _mock_runout(params, size)
+            lead = _mock_lead_in(params, size)
         except InputRefused as refused:
             return _error(str(refused))
         diameter = rules.expected_diameter(size, params.kind)
@@ -105,11 +106,13 @@ class MockThreadsMixin:
         depth = entry["basic_depth_mm"]
         removed = math.pi * diameter * depth / 2 * params.length
         removed -= runout["volume_change"] if runout else 0.0
+        removed -= lead["volume_change"] if lead else 0.0
         before = sum(body.volume for body in self._bodies())
         return AdapterResult(
             status=AdapterResultStatus.SUCCESS,
             data={
                 "runout": runout,
+                "lead_in": lead,
                 "name": "Thread1",
                 "kind": params.kind,
                 "standard": params.standard,
@@ -128,6 +131,27 @@ class MockThreadsMixin:
                 "volume_change": -removed,
             },
         )
+
+
+def _mock_lead_in(
+    params: ThreadParameters, size: rules.ThreadSize
+) -> dict[str, Any] | None:
+    """The lead-in the mock reports, or None without one.
+
+    Its volume is the revolved triangle's: 2 pi times its centroid's radius
+    times its area.
+    """
+    if not params.lead_in:
+        return None
+    lead = runout_rules.lead_in(size.pitch_mm, size.diameter_mm)
+    side = lead.length_mm
+    centroid = size.diameter_mm / 2 - side / 3
+    return {
+        **runout_rules.lead_in_reply(lead),
+        "plane": "Front",
+        "features": ["Sketch3", "Cut-Revolve2"],
+        "volume_change": -round(2 * math.pi * centroid * side * side / 2, 4),
+    }
 
 
 def _mock_runout(

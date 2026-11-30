@@ -47,6 +47,7 @@ class CreateThreadInput(CompatInput):
         length (float): mm.
         hand (str): ``right`` or ``left``.
         runout (str): ``none``, ``fade``, ``undercut_a`` or ``undercut_b``.
+        lead_in (bool): Chamfer the thread's start 45° (ISO 4753).
     """
 
     kind: Literal["external", "internal"] = Field(
@@ -78,6 +79,22 @@ class CreateThreadInput(CompatInput):
         "runs out over DIN 76-1's x1), 'undercut_a' or 'undercut_b' (a DIN 76-1 "
         "Form A or short Form B groove at the end; external metric only, and "
         "`length` then reaches the shoulder)",
+    )
+    lead_in: bool = Field(
+        default=False,
+        description="Chamfer the thread's start 45° to just under the minor "
+        "diameter (ISO 4753's chamfered end), so the part starts in a nut; made "
+        "last; external threads only",
+    )
+
+
+def _lead_in_words(lead: dict[str, Any] | None) -> str:
+    """The message's words for a lead-in, or nothing without one."""
+    if not lead:
+        return ""
+    return (
+        f", its start chamfered {lead['angle_deg']:g}° to "
+        f"{lead['end_diameter_mm']:g} mm"
     )
 
 
@@ -146,25 +163,25 @@ async def register_thread_tools(
     async def create_thread(input_data: CreateThreadInput) -> dict[str, Any]:
         """Cut a modelled thread, external (a bolt) or internal (a tapped hole), at a standard size.
 
-        Pick the circular edge where the thread starts with `edge_point`: a
-        rod's end, or a hole's opening. The rod should be the nominal diameter
-        (M6: 6 mm); the hole about the tap drill (nominal minus one pitch, M6:
-        5 mm). Fails, changing nothing, for a size not in `list_thread_sizes`,
-        a point on no circular edge, or a diameter that doesn't suit the size;
-        a thread that cuts nothing is undone. `runout` ends the thread as a
-        machined one does: `fade` sweeps the groove out of the material over
-        DIN 76-1's x1 (any thread); `undercut_a`/`undercut_b` cut a DIN 76-1
-        Form A or B groove (diameter dg, width g2, 30° flank, radius r) whose
-        shoulder side is `length` from the start (external metric threads, an
-        axis on the Front, Top or Right Plane). Needs: an open part with the
-        cylinder or hole. Changes: adds a Thread feature, and the runout's
-        sketch and cut. Returns: `thread` with `name`, `size`, `pitch_mm`,
-        `basic_depth_mm`, `runout_mm`, `turns`, `volume_change` and `runout`
-        (its dimensions, features and volume).
+        `edge_point` is on the circular edge where it starts: a rod's end (rod
+        at the nominal diameter, M6: 6 mm) or a hole's opening (about the tap
+        drill, M6: 5 mm). Fails, changing nothing, for a size not in
+        `list_thread_sizes`, no circular edge there, or a diameter that
+        doesn't suit; a thread that cuts nothing is undone. `runout` ends it at
+        the shoulder end: `fade` sweeps the groove out over DIN 76-1's x1 (any
+        thread); `undercut_a`/`undercut_b` cut a DIN 76-1 Form A or B groove
+        whose shoulder side is `length` from the start (external metric).
+        `lead_in` chamfers the start 45° to just under the minor diameter, so
+        a bolt starts in a nut (external; made last). Undercut and lead-in
+        need the axis on the Front, Top or Right Plane. Needs: an open part
+        with the cylinder or hole. Changes: adds a Thread feature, and each
+        end's sketch and cut. Returns: `thread` with `name`, `size`,
+        `pitch_mm`, `runout_mm`, `turns`, `volume_change`, `runout` and
+        `lead_in` (dimensions, features, volume).
 
         Args:
             input_data: `size`, `edge_point` and `length`; `kind`, `standard`,
-                `hand` and `runout` optional.
+                `hand`, `runout` and `lead_in` optional.
 
         Returns:
             dict[str, Any]: The thread and its measured change.
@@ -184,6 +201,7 @@ async def register_thread_tools(
                 f"{data.get('name')}: {data.get('size')} {input_data.kind}, "
                 f"{input_data.length:g} mm, {float(data.get('volume_change') or 0):,.1f} mm³"
                 + _runout_words(data.get("runout"))
+                + _lead_in_words(data.get("lead_in"))
             ),
             "thread": data,
             "execution_time": result.execution_time,

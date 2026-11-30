@@ -69,6 +69,7 @@ def _params(**change: Any) -> ThreadParameters:
         ({"runout": "taper"}, "runout must be one of"),
         ({"runout": "undercut_a", "kind": "internal"}, "external metric"),
         ({"runout": "undercut_b", "standard": "inch"}, "external metric"),
+        ({"lead_in": True, "kind": "internal"}, "a countersink"),
     ],
 )
 def test_runouts_that_cannot_be_built(change: dict[str, Any], words: str) -> None:
@@ -94,3 +95,38 @@ def test_the_reply_names_the_form_and_its_basis() -> None:
 
     assert reply["style"] == "undercut_b" and reply["basis"] == rules.BASIS
     assert reply["flank_deg"] == 30.0
+
+
+@pytest.mark.parametrize(
+    ("pitch", "diameter", "end", "length"),
+    [(1.0, 6.0, 4.7, 0.65), (1.27, 6.35, 4.7, 0.825), (1.25, 8.0, 6.4, 0.8)],
+)
+def test_the_lead_in_ends_just_under_the_minor_diameter(
+    pitch: float, diameter: float, end: float, length: float
+) -> None:
+    lead = rules.lead_in(pitch, diameter)
+
+    assert (lead.end_diameter_mm, lead.length_mm) == (end, length)
+    assert lead.end_diameter_mm <= diameter - rules.MINOR_FACTOR * pitch
+
+
+def test_the_lead_in_outline_is_45_degrees_through_both_diameters() -> None:
+    lead = rules.lead_in(1.0, 6.0)
+
+    (r0, a0), (r1, a1), (r2, a2) = rules.lead_in_profile(lead, 6.0)
+
+    assert r1 == r2 == 3.5 and a0 == a1 == -0.5
+    assert (a2 - a0) == pytest.approx(r2 - r0)  # 45 degrees
+    # The slope passes through the end diameter at the face (along 0).
+    assert r0 + 0.5 == pytest.approx(lead.end_diameter_mm / 2)
+
+
+def test_the_lead_in_reply_names_its_basis() -> None:
+    reply = rules.lead_in_reply(rules.lead_in(1.0, 6.0))
+
+    assert reply == {
+        "basis": rules.LEAD_IN_BASIS,
+        "angle_deg": 45.0,
+        "end_diameter_mm": 4.7,
+        "length_mm": 0.65,
+    }

@@ -19,6 +19,7 @@ cuts nothing is deleted and fails.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
@@ -203,6 +204,7 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
                     size.pitch_mm, size.diameter_mm, params.runout
                 )
                 runout_rules.check_width(cut, params.length)
+            if cut is not None or params.lead_in:
                 main_plane(*start_axis)
             model = adapter.currentModel
             manager = sw_type_info.flagged(model.FeatureManager, "IFeatureManager")
@@ -224,9 +226,25 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
                     f"{diameter:g} mm edge)."
                 )
             entry = rules.size_entry(size, "")
+            # Into the thread from its start, read while its end face is whole.
+            inward = (
+                (start_axis[0], self._end_face(feature, *start_axis)[1])
+                if params.lead_in
+                else start_axis
+            )
             runout = self._runout(feature, start_axis, size, params, diameter, cut)
+            lead = None
+            if params.lead_in and not (runout or {}).get("error"):
+                lead = self._step(
+                    lambda: self._lead_in(
+                        inward,
+                        runout_rules.lead_in(size.pitch_mm, size.diameter_mm),
+                        size.diameter_mm,
+                    )
+                )
             return {
                 "runout": runout,
+                "lead_in": lead,
                 "name": str(sw_type_info.flagged(feature, "IFeature").Name),
                 "kind": params.kind,
                 "standard": params.standard,
@@ -247,15 +265,18 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
             await adapter._measured("create_thread", build, direction=-1),
         )
         data = result.data or {}
-        runout = data.get("runout") or {}
-        if not runout.get("error"):
+        ends = [data.get("runout") or {}, data.get("lead_in") or {}]
+        failed = [end["error"] for end in ends if end.get("error")]
+        if not failed:
             return result
-        # The runout failed: the thread goes too, so nothing half-made stays.
-        for name in [*reversed(runout["features"]), data["name"]]:
+        # A runout or lead-in failed: the thread goes too, so nothing
+        # half-made stays.
+        made = [name for end in ends for name in end.get("features", [])]
+        for name in [*reversed(made), data["name"]]:
             await adapter.delete_feature(name)
         return AdapterResult(
             status=AdapterResultStatus.ERROR,
-            error=f"{runout['error']} The thread was removed again.",
+            error=f"{failed[0]} The thread was removed again.",
         )
 
     def _runout(
@@ -276,13 +297,27 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
         """
         if params.runout == "none":
             return None
-        before = self._volume_now()
         if cut is None:
-            made = self._fade(feature, start_axis, size.pitch_mm, params.kind, diameter)
-        else:
-            made = self._undercut(
+            return self._step(
+                lambda: self._fade(
+                    feature, start_axis, size.pitch_mm, params.kind, diameter
+                )
+            )
+        return self._step(
+            lambda: self._undercut(
                 feature, start_axis, cut, size.diameter_mm, params.length
             )
+        )
+
+    def _step(self, make: Callable[[], dict[str, Any]]) -> dict[str, Any]:
+        """Make one end of the thread, measured on its own.
+
+        Returns:
+            dict[str, Any]: What ``make`` returned, with ``volume_change``
+            (mm³) when the volume could be read before and after.
+        """
+        before = self._volume_now()
+        made = make()
         after = self._volume_now()
         if before is not None and after is not None:
             made["volume_change"] = round(after - before, 4)

@@ -272,8 +272,9 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
         error_type=INVALID_INPUT,
         hint=(
             "A DIN 76-1 undercut needs an external metric thread longer than the "
-            "undercut, with its axis on the Front, Top or Right Plane; otherwise "
-            "use runout 'fade'."
+            "undercut, and a lead-in an external thread, each with its axis on "
+            "the Front, Top or Right Plane; otherwise use runout 'fade' and no "
+            "lead-in."
         ),
         patterns=(
             r"runout must be one of",
@@ -281,6 +282,7 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
             r"has no undercut for a [\d.]+ mm pitch",
             r"undercut is [\d.]+ mm wide",
             r"none of them holds this thread's axis",
+            r"A lead-in chamfers an external thread",
         ),
     ),
     ErrorRule(
@@ -294,10 +296,10 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
     ErrorRule(
         error_type="feature_not_built",
         hint=(
-            "SolidWorks made the thread but not its runout, so both were removed. "
-            "Retry with runout 'none', or another runout style."
+            "SolidWorks made the thread but not its runout or lead-in, so all of "
+            "it was removed. Retry with runout 'none' or lead_in off."
         ),
-        patterns=(r"SolidWorks made no (fade|undercut)",),
+        patterns=(r"SolidWorks made no (fade|undercut|lead-in)",),
     ),
     ErrorRule(
         error_type=INVALID_INPUT,

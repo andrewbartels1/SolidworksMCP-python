@@ -95,3 +95,14 @@ async def test_a_runout_is_named_in_the_message(
     )
 
     assert words in reply["message"]
+
+
+@pytest.mark.asyncio
+async def test_a_lead_in_is_named_in_the_message(rod: MockSolidWorksAdapter) -> None:
+    tools = await _tools(rod)
+
+    reply = await tools["create_thread"](
+        {"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 12, "lead_in": True}
+    )
+
+    assert "its start chamfered 45° to 4.7 mm" in reply["message"]

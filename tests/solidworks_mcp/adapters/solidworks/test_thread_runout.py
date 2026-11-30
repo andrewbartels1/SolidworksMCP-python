@@ -149,3 +149,23 @@ def test_an_undercut_solidworks_does_not_build_is_reported() -> None:
     )
 
     assert "made no undercut" in made["error"]
+
+
+def test_a_lead_in_revolves_a_45_degree_triangle_at_the_start() -> None:
+    model = fakes.Model()
+    lead = runout_rules.lead_in(1.0, 6.0)
+
+    made = _Harness(model)._lead_in(fakes.START_AXIS, lead, 6.0)
+
+    assert made["plane"] == "Front" and made["end_diameter_mm"] == 4.7
+    assert made["features"] == ["Sketch9", "Cut-Revolve1"]
+    drawn = [name for name, _ in model.SketchManager.calls]
+    assert drawn.count("CreateLine") == 3 and "Create3PointArc" not in drawn
+
+
+def test_a_lead_in_solidworks_does_not_build_is_reported() -> None:
+    lead = runout_rules.lead_in(1.0, 6.0)
+
+    made = _Harness(fakes.Model(made=False))._lead_in(fakes.START_AXIS, lead, 6.0)
+
+    assert "made no lead-in" in made["error"] and made["features"] == ["Sketch9"]

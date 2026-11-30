@@ -8,13 +8,19 @@ Thread feature's square end:
 - ``undercut_a`` / ``undercut_b``: DIN 76-1's external thread undercut,
   Form A (normal) or Form B (short), a revolved groove at the thread's end.
 
+The other end, where the thread starts, can take a lead-in: ISO 4753's
+chamfered end, 45° to just under the minor diameter, so the part starts in
+a nut.
+
 Pure functions:
 
 - :func:`check_runout` refuses a style that can't be built, before anything
   is;
 - :func:`fade_arc` gives the fade's length, rise, radius and turn;
 - :func:`undercut` gives a Form A or B undercut's dimensions for a pitch;
-- :func:`undercut_profile` gives its outline in the axial half-plane.
+- :func:`undercut_profile` gives its outline in the axial half-plane;
+- :func:`lead_in` and :func:`lead_in_profile` give the lead-in's size and
+  outline.
 
 Source: DIN 76-1:2025-10 Table 1 (external threads), as transcribed by
 zencnc.com (research note ``openspec/research/modelled-threads.md``). The
@@ -69,6 +75,16 @@ FLANK_DEG = 30.0
 FADE_RISE = 1.1
 #: How far the undercut's outline reaches past the major diameter, mm.
 OVERSHOOT_MM = 0.5
+#: ISO 724: an external thread's minor diameter is d3 = d - 1.22687P.
+MINOR_FACTOR = 1.22687
+#: The lead-in's chamfer angle, to the axis.
+LEAD_IN_DEG = 45.0
+#: Where the lead-in comes from.
+LEAD_IN_BASIS = (
+    "ISO 4753 chamfered end: 45° to just under the minor diameter (d3 = d - "
+    "1.22687P, ISO 724, rounded down to 0.1 mm); a reasoned default, as the "
+    "standard's table is not free"
+)
 
 
 @dataclass(frozen=True)
@@ -92,6 +108,19 @@ class Undercut:
     g1_mm: float
     radius_mm: float
     depth_mm: float
+
+
+@dataclass(frozen=True)
+class LeadIn:
+    """A 45° lead-in chamfer at a thread's start.
+
+    Attributes:
+        end_diameter_mm: The diameter at the end face, just under d3.
+        length_mm: The chamfer's length along the axis (and its depth).
+    """
+
+    end_diameter_mm: float
+    length_mm: float
 
 
 def _row(pitch_mm: float) -> tuple[float, ...] | None:
@@ -206,18 +235,74 @@ def undercut_profile(
     return points, (bottom + r, r)
 
 
-def check_runout(params: ThreadParameters) -> None:
-    """Refuse a runout that can't be built, before anything is.
+def lead_in(pitch_mm: float, diameter_mm: float) -> LeadIn:
+    """The lead-in for a thread: 45° down to d3 rounded down to 0.1 mm.
 
     Args:
-        params: The thread, with its ``runout``.
+        pitch_mm: The thread's pitch.
+        diameter_mm: Its major diameter.
+
+    Returns:
+        LeadIn: The end diameter and the chamfer's length.
+    """
+    minor = diameter_mm - MINOR_FACTOR * pitch_mm
+    end = math.floor(round(minor * 10, 6)) / 10
+    return LeadIn(
+        end_diameter_mm=round(end, 4), length_mm=round((diameter_mm - end) / 2, 4)
+    )
+
+
+def lead_in_profile(lead: LeadIn, diameter_mm: float) -> list[tuple[float, float]]:
+    """The lead-in's closed outline in the axial half-plane.
+
+    Each point is ``(radius, along)`` in mm: ``along`` is measured from the
+    end face into the part. The triangle's 45° side passes through the end
+    diameter at the face and the major diameter ``length_mm`` in, and runs
+    ``OVERSHOOT_MM`` past both so the cut leaves no skin.
+
+    Args:
+        lead: The lead-in.
+        diameter_mm: The thread's major diameter.
+
+    Returns:
+        list[tuple[float, float]]: The triangle's three corners.
+    """
+    over = OVERSHOOT_MM
+    outer = diameter_mm / 2 + over
+    return [
+        (lead.end_diameter_mm / 2 - over, -over),
+        (outer, -over),
+        (outer, lead.length_mm + over),
+    ]
+
+
+def lead_in_reply(lead: LeadIn) -> dict[str, float | str]:
+    """A lead-in's dimensions as the reply gives them."""
+    return {
+        "basis": LEAD_IN_BASIS,
+        "angle_deg": LEAD_IN_DEG,
+        "end_diameter_mm": lead.end_diameter_mm,
+        "length_mm": lead.length_mm,
+    }
+
+
+def check_runout(params: ThreadParameters) -> None:
+    """Refuse a runout or lead-in that can't be built, before anything is.
+
+    Args:
+        params: The thread, with its ``runout`` and ``lead_in``.
 
     Raises:
-        InputRefused: An unknown style, or an undercut on an internal or an
-            inch thread.
+        InputRefused: An unknown style, an undercut on an internal or an
+            inch thread, or a lead-in on an internal thread.
     """
     if params.runout not in STYLES:
         raise InputRefused(f"runout must be one of {', '.join(STYLES)}.")
+    if params.lead_in and params.kind != "external":
+        raise InputRefused(
+            "A lead-in chamfers an external thread's free end (ISO 4753); a "
+            "tapped hole's lead-in is a countersink at its opening."
+        )
     if not params.runout.startswith("undercut"):
         return
     if params.kind != "external" or params.standard != "metric":

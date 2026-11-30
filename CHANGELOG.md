@@ -26,7 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of the material over DIN 76-1's x1 (any thread), and `undercut_a` /
   `undercut_b` cut a DIN 76-1 Form A or B undercut (dg, g2, r from
   DIN 76-1:2025-10 Table 1, a 30° flank) at the shoulder of an external
-  metric thread. `create_hole`'s description points to it for fasteners. 167 tools in
+  metric thread. Its `lead_in` chamfers the other end, the start, 45° to
+  just under the minor diameter (ISO 4753's chamfered end; M6: 4.7 mm), so
+  a bolt starts in a nut. `create_hole`'s description points to it for
+  fasteners. 167 tools in
   all. Beta until the live demo; the live tests pass on SolidWorks 2026
   (an M6 rod, a 1/4-20 rod, an M6 tapped hole, a faded M6 and an M6 with
   a Form A undercut at a collar).

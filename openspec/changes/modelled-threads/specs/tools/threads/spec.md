@@ -85,3 +85,27 @@ before anything is built.
 - **WHEN** `create_thread` is asked for an internal thread with `runout`
   `undercut_a`
 - **THEN** it fails with `invalid_input` and nothing is built
+
+### Requirement: A lead-in at the thread's start
+`create_thread` SHALL take `lead_in` (default false). With it, an external
+thread's start SHALL be chamfered the way ISO 4753's chamfered end is: 45°
+from the end face down to an end diameter just under the minor diameter
+(d3 = d − 1.22687P, ISO 724, rounded down to 0.1 mm), revolved as a cut
+after the thread and its runout, so the chamfer is the last feature. The
+reply SHALL give `lead_in` with the basis, the end diameter, the chamfer's
+length, the features it made and the volume it removed. The runout stays
+at the other end, at the shoulder. A lead-in on an internal thread, or on
+an axis no main plane holds, SHALL fail with `invalid_input` before
+anything is built; if SolidWorks builds no lead-in, the thread and its
+runout SHALL be removed too.
+
+#### Scenario: An M6 bolt that starts in a nut
+- **WHEN** `create_thread` cuts M6x1.0 to a collar with `runout`
+  `undercut_a` and `lead_in` true
+- **THEN** the free end is chamfered 45° to 4.7 mm (0.65 mm long) and the
+  undercut stays at the collar
+
+#### Scenario: A lead-in in a tapped hole
+- **WHEN** `create_thread` is asked for an internal thread with `lead_in`
+- **THEN** it fails with `invalid_input` and nothing is built
+

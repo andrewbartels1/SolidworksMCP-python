@@ -44,3 +44,14 @@
 - [x] 6.4 Unit tests, 100% coverage; live test: fade and Form A on M6, an
       internal undercut refused; look at the images
 - [x] 6.5 Catalog page, skill workflow, CHANGELOG
+
+## 7. The lead-in (after the user's demo review)
+
+- [x] 7.1 `runout_rules`: the lead-in's size and outline; refuse it on an
+      internal thread
+- [x] 7.2 `thread_runout`: the revolved cut shared with the undercut;
+      `create_thread` takes `lead_in`, made last; the mock; the tool field
+- [ ] 7.3 Unit tests, 100% coverage; live: the M6 rod and the undercut rod
+      with a lead-in, the thread's ends seen side on (Left view)
+- [x] 7.4 Catalog page, skill workflow, CHANGELOG
+
