@@ -32,6 +32,7 @@ from .base import (
 from .mock_appearance import MockAppearanceMixin
 from .mock_bodies import MockBodiesMixin
 from .mock_drawing_pack import MockDrawingPackMixin
+from .mock_drawing_sheets import MockDrawingSheetsMixin
 from .mock_equations import MockEquationsMixin
 from .mock_reference_extras import MockReferenceExtrasMixin
 from .mock_sheet_metal import MockSheetMetalMixin
@@ -148,6 +149,7 @@ class _BoolCallable:
 
 
 class MockSolidWorksAdapter(
+    MockDrawingSheetsMixin,
     MockThreadsMixin,
     MockAppearanceMixin,
     MockReferenceExtrasMixin,

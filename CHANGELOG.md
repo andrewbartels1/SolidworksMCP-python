@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Drawing sheets** (queue item 37, first part): `list_sheets` lists a
+  drawing's sheets with each one's paper size, scale and projection and
+  which is active; `add_sheet` adds one with a format (`a3 - iso`), paper
+  size, scale and projection, and makes it active; `activate_sheet`
+  chooses the active sheet, so views and notes can go on a second sheet.
+  A name in use or a missing sheet is refused with the sheets listed. 176
+  tools in all. Beta until the live demo; the live test passes on
+  SolidWorks 2026.
 - **Modelled threads** (queue item 43): `list_thread_sizes` lists the
   sizes SolidWorks's own thread profiles hold, metric or inch (M1.2 to
   M64, #0 to 4 in), each with coarse or fine pitch, the ISO 68-1 basic depth

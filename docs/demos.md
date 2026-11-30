@@ -769,6 +769,37 @@ message; `fit_sheet_scale` keeps SolidWorks's choice instead:
 3. `create_drawing_view({"model_path": "...", "view_type": "front", "position_x": 140})`, then the top and right views
 4. On a new drawing set up the same way: `create_drawing_view({"model_path": "...", "view_type": "front", "position_x": 140, "fit_sheet_scale": true})`
 
+### A drawing on two sheets {#two-sheets}
+
+![An angle bracket's front, top and right views on an A3 Sheet1, a second Sheet1 refused, an A2 Details sheet added at 2:1 with an isometric view, then back to Sheet1](assets/demos/drawing-sheets/test_a_drawing_on_two_sheets-motion.gif)
+
+> *Example prompt:* Draw the bracket's three views on an A3 sheet, then add
+> an A2 sheet called Details at 2:1 with an isometric view.
+
+**What it shows.** `list_sheets`, `add_sheet` and `activate_sheet` work a
+drawing's sheets by name, each reply listing every sheet with its paper
+size, scale, projection and which is active:
+
+| Step | Tools | Expected | Measured |
+| --- | --- | --- | --- |
+| The bracket's front, top and right views on A3 | `create_drawing_view`, `list_sheets` | one sheet, 420 x 297 mm, 1:1 | Sheet1, 420 x 297 mm, 1:1 |
+| A second sheet named `sheet1` | `add_sheet` | refused: names ignore case | `invalid_input`: "a sheet named 'sheet1' already" |
+| An A2 Details sheet at 2:1 | `add_sheet` | 594 x 420 mm, 2:1, active | 594 x 420 mm, 2:1, active |
+| An isometric view on Details | `create_drawing_view` | a fourth view | Drawing View4, isometric |
+| Back to Sheet1, by `SHEET1` | `activate_sheet` | Sheet1 active | Sheet1 active |
+
+`sheet1` is refused **on purpose**: sheet names ignore case, as in
+SolidWorks.
+
+**Tool calls**
+
+1. A 60 x 40 x 40 mm angle bracket with three M6 holes, saved
+2. `create_drawing`, `update_sheet_format({"sheet_format": "a3 - iso"})`, three `create_drawing_view` (front, top, right), `set_sheet_scale({"numerator": 1, "denominator": 1})`, `list_sheets`
+3. `add_sheet({"name": "sheet1"})`, refused on purpose
+4. `add_sheet({"name": "Details", "sheet_format": "a2 - iso", "scale": "2:1"})`
+5. `create_drawing_view({"model_path": "...", "view_type": "isometric", "position_x": 297, "position_y": 210})`
+6. `activate_sheet({"name": "SHEET1"})`
+
 ### A BOM on an assembly drawing {#bom}
 
 ![insert_bom_table adding a BOM that lists both parts of a two-part assembly](assets/demos/drawing-package/test_insert_bom_table_lists_both_parts.gif)

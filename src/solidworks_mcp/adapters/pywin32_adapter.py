@@ -31,6 +31,7 @@ from .solidworks import (
     SolidWorksConfigurationsMixin,
     SolidWorksDocumentationMixin,
     SolidWorksDrawingPackMixin,
+    SolidWorksDrawingSheetsMixin,
     SolidWorksDrawingStandardMixin,
     SolidWorksEquationsMixin,
     SolidWorksFeaturesMixin,
@@ -1727,6 +1728,7 @@ class _FeatureSelectionService:
 
 
 class PyWin32Adapter(
+    SolidWorksDrawingSheetsMixin,
     SolidWorksThreadsMixin,
     SolidWorksAppearanceMixin,
     SolidWorksReferenceExtrasMixin,
