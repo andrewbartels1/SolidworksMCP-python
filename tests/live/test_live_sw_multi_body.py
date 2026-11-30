@@ -1,11 +1,13 @@
 """Multi-body tools (queue item 35), checked on real SolidWorks.
 
-1. Boolean logic: a 40 mm cube (blue) and a 20 mm sphere (orange) centred
-   on its top edge, so a quarter of the sphere, 8,377.6 mm³, is shared.
-   Union (89,132.7 mm³), cube minus sphere (55,622.4), sphere minus cube
-   (25,132.7) and intersection (8,377.6), each shown, then deleted. Then the
-   exclusive or, from copies, two subtracts and a move back: two pieces,
-   80,755.2 mm³.
+1. Boolean logic: a 40 mm cube (flat faces blue) and, at its centre, a
+   sphere of radius 25 (curved faces orange): the sphere's six caps stand
+   5 mm out of the faces and the cube's corners and edges out of the
+   sphere. Union (74,995.6 mm³), cube minus sphere (9,545.7, the corners
+   and edges), sphere minus cube (10,995.6, six caps) and intersection
+   (54,454.3), each shown, then deleted. Then the exclusive or, from
+   copies, two subtracts and a move back: seven pieces, 20,541.3 mm³,
+   the caps pulled out to show them.
    On purpose: an unknown body, and an intersection of bodies that don't
    touch.
 2. A split and a keep: the block split at the Right Plane into two halves of
@@ -72,43 +74,49 @@ BLOCK = {"x1": -20, "y1": -20, "x2": 20, "y2": 20}
 
 
 # A 40 mm cube on the Top Plane (x and z -20..20, y 0..40) and a sphere of
-# radius 20 centred on the middle of its top right edge, (20, 40, 0). The
-# edge cuts the sphere into quarters, so exactly one quarter is inside.
-CUBE_MM3 = 40.0**3
-SPHERE_MM3 = 4 / 3 * math.pi * 20**3
-SHARED_MM3 = SPHERE_MM3 / 4
+# radius 25 at its centre, (0, 20, 0). The radius is between the half side
+# (20) and the half face diagonal (28.3), so each face cuts off one cap,
+# 5 mm high, and the six caps don't meet: every volume is exact.
+HALF_MM = 20.0
+RADIUS_MM = 25.0
+CENTRE_MM = (0.0, HALF_MM, 0.0)
+CUBE_MM3 = (2 * HALF_MM) ** 3
+SPHERE_MM3 = 4 / 3 * math.pi * RADIUS_MM**3
+_CAP_H = RADIUS_MM - HALF_MM
+CAPS_MM3 = 6 * math.pi * _CAP_H**2 * (3 * RADIUS_MM - _CAP_H) / 3
+SHARED_MM3 = SPHERE_MM3 - CAPS_MM3
+EXPLODE_MM = 15.0
 COPY_OFFSET_MM = 100.0
 _ISO_VIEW = 7  # swStandardViews_e.swIsometricView
 _BLUE = [0.15, 0.45, 0.85]
 _ORANGE = [0.95, 0.55, 0.1]
 
 
-def _show(adapter: Any, bodies: list[dict[str, Any]]) -> None:
-    """Colour each body by where it came from, then turn the camera isometric.
+def _show(adapter: Any) -> None:
+    """Colour every face by where it came from, then turn the camera isometric.
 
-    Staging for the viewer, not a tool call: a body holding cube material is
-    blue, one that is all sphere is orange. A body's box tells them apart:
-    the cube's starts at x = -20 (or -20 plus the copy offset).
+    Staging for the viewer, not a tool call: a flat face is the cube's
+    (blue), a curved one the sphere's (orange), so a result shows which
+    surfaces each body gave it.
     """
     from solidworks_mcp.adapters import sw_type_info
     from solidworks_mcp.adapters.solidworks.com_utils import double_array
 
     model = adapter.currentModel
-    cube_like = {
-        b["name"]
-        for b in bodies
-        if abs((b["bounding_box_mm"]["min"][0] + 20) % COPY_OFFSET_MM) < 0.5
-    }
 
     def paint() -> None:
         part = sw_type_info.flagged(model, "IPartDoc")
         for found in part.GetBodies2(0, False) or ():
             body = sw_type_info.flagged(found, "IBody2")
-            rgb = _BLUE if body.Name in cube_like else _ORANGE
-            # R, G, B, ambient, diffuse, specular, shininess, transparency,
-            # emission, as a VT_R8 array: a plain list is misread.
-            values = [*rgb, 1.0, 1.0, 0.3, 0.3, 0.0, 0.0]
-            body.MaterialPropertyValues2 = double_array(values)
+            for raw in body.GetFaces() or ():
+                face = sw_type_info.flagged(raw, "IFace2")
+                surface = sw_type_info.flagged(face.GetSurface(), "ISurface")
+                rgb = _BLUE if surface.IsPlane() else _ORANGE
+                # R, G, B, ambient, diffuse, specular, shininess,
+                # transparency, emission, as a VT_R8 array: a plain list
+                # is misread.
+                values = [*rgb, 1.0, 1.0, 0.3, 0.3, 0.0, 0.0]
+                face.MaterialPropertyValues = double_array(values)
 
     adapter._attempt(paint, default=None)
     # A body left selected shows in the highlight colour, hiding its own.
@@ -120,6 +128,11 @@ def _show(adapter: Any, bodies: list[dict[str, Any]]) -> None:
 async def _bodies(tools: dict[str, Any]) -> list[dict[str, Any]]:
     """The part's bodies, as list_bodies gives them."""
     return list((await _ok(await tools["list_bodies"]()))["bodies"])
+
+
+def _is_cube(body: dict[str, Any]) -> bool:
+    """A cube (or its copy) starts at y = 0; the sphere reaches below it."""
+    return bool(body["bounding_box_mm"]["min"][1] > -1)
 
 
 def _brief(bodies: list[dict[str, Any]]) -> dict[str, Any]:
@@ -135,33 +148,36 @@ async def _cube_and_sphere(tools: dict[str, Any], adapter: Any) -> tuple[str, st
     await _ok(await tools["create_part"]({"name": "boolean-logic"}))
     await _extrude(tools, BLOCK, 40, merge=True)
     await _ok(await tools["create_sketch"]({"plane": "Front"}))
-    centreline = {"x1": 20, "y1": 15, "x2": 20, "y2": 65}
+    x, y, _ = CENTRE_MM
+    low, high = y - RADIUS_MM, y + RADIUS_MM
+    centreline = {"x1": x, "y1": low - 5, "x2": x, "y2": high + 5}
     await _ok(await tools["add_centerline"](centreline))
     arc = {
         "kind": "three_point",
-        "start_x": 20,
-        "start_y": 20,
-        "end_x": 20,
-        "end_y": 60,
-        "through_x": 40,
-        "through_y": 40,
+        "start_x": x,
+        "start_y": low,
+        "end_x": x,
+        "end_y": high,
+        "through_x": x + RADIUS_MM,
+        "through_y": y,
     }
     await _ok(await tools["add_arc"](arc))
-    await _ok(await tools["add_line"]({"x1": 20, "y1": 60, "x2": 20, "y2": 20}))
+    await _ok(await tools["add_line"]({"x1": x, "y1": high, "x2": x, "y2": low}))
     await _ok(await tools["exit_sketch"]())
     await _ok(await tools["create_revolve"]({"angle": 360, "merge_result": False}))
     bodies = await _bodies(tools)
-    _show(adapter, bodies)
+    _show(adapter)
     evidence(
-        "a 40 mm cube (blue) and a 20 mm sphere (orange), not merged; "
-        f"a quarter of the sphere, {SHARED_MM3:,.1f} mm³, is inside the cube",
+        "a 40 mm cube (blue faces) and, at its centre, a sphere of radius 25 "
+        f"(orange), not merged; {SHARED_MM3:,.1f} mm³ of the sphere is inside "
+        "the cube and its six caps stand out of the faces",
         _brief(bodies),
         call="list_bodies()",
     )
     assert sorted(b["volume_mm3"] for b in bodies) == pytest.approx(
-        [SPHERE_MM3, CUBE_MM3], rel=1e-4
+        sorted([SPHERE_MM3, CUBE_MM3]), rel=1e-4
     )
-    cube = next(b["name"] for b in bodies if b["volume_mm3"] > SPHERE_MM3 * 1.5)
+    cube = next(b["name"] for b in bodies if _is_cube(b))
     sphere = next(b["name"] for b in bodies if b["name"] != cube)
     return cube, sphere
 
@@ -177,7 +193,7 @@ async def _combine_and_undo(
     starting(label, f"combine_bodies({call})")
     made = await _ok(await tools["combine_bodies"](call))
     bodies = await _bodies(tools)
-    _show(adapter, bodies)
+    _show(adapter)
     evidence(
         f"{label} (expect {expected:,.1f} mm³)",
         {**_brief(bodies), "feature": made["combine"]["name"]},
@@ -187,7 +203,7 @@ async def _combine_and_undo(
     gone = {"name": made["combine"]["name"]}
     await _ok(await tools["delete_feature"](gone))
     restored = await _bodies(tools)
-    _show(adapter, restored)
+    _show(adapter)
     evidence(
         f"{gone['name']} deleted: the cube and the sphere are back",
         _brief(restored),
@@ -196,15 +212,17 @@ async def _combine_and_undo(
     assert len(restored) == 2
 
 
+@pytest.mark.timeout(1200)  # paced for a demo: a hold on every step
 async def test_boolean_logic_on_a_cube_and_a_sphere(scratch: Any) -> None:
     """Every boolean of a cube and a sphere, each shown, measured and undone.
 
     Union, cube minus sphere, sphere minus cube and intersection are one
     ``combine_bodies`` each. The exclusive or (keep what only one of them
-    holds, drop the shared quarter) has no SolidWorks feature, so it is
-    built from tools: copy both bodies aside, take the cube minus the sphere
-    on one pair and the sphere minus the cube on the other, then move the
-    sphere's piece back: the two pieces left are the answer.
+    holds, drop what they share) has no SolidWorks feature, so it is built
+    from tools: copy both bodies aside, take the cube minus the sphere on
+    one pair and the sphere minus the cube on the other, then move the
+    sphere's six caps back: the seven pieces left are the answer. Each cap
+    is then pulled out along its face's normal so the pieces show.
     """
     adapter = scratch.adapter
     tools = await _tools(adapter)
@@ -219,11 +237,11 @@ async def test_boolean_logic_on_a_cube_and_a_sphere(scratch: Any) -> None:
 
     booleans = (
         ("union: one body", "add", cube, sphere, CUBE_MM3 + SPHERE_MM3 - SHARED_MM3),
-        ("cube minus sphere: a bite out of the cube", "subtract", cube, sphere,
-         CUBE_MM3 - SHARED_MM3),
-        ("sphere minus cube: three quarters of the sphere", "subtract", sphere,
-         cube, SPHERE_MM3 - SHARED_MM3),
-        ("intersection: only the shared quarter", "common", cube, sphere,
+        ("cube minus sphere: the corners and edges, hollowed", "subtract",
+         cube, sphere, CUBE_MM3 - SHARED_MM3),
+        ("sphere minus cube: the six caps", "subtract", sphere, cube,
+         CAPS_MM3),
+        ("intersection: a sphere with six flat faces", "common", cube, sphere,
          SHARED_MM3),
     )  # fmt: skip
     for label, operation, main, tool, expected in booleans:
@@ -235,7 +253,7 @@ async def test_boolean_logic_on_a_cube_and_a_sphere(scratch: Any) -> None:
     copy["as_copy"] = True
     copied = await _ok(await tools["move_copy_body"](copy))
     bodies = await _bodies(tools)
-    _show(adapter, bodies)
+    _show(adapter)
     evidence(
         "exclusive or, step 1: both bodies copied 100 mm along x",
         _brief(bodies),
@@ -243,7 +261,7 @@ async def test_boolean_logic_on_a_cube_and_a_sphere(scratch: Any) -> None:
     )
     assert copied["move"]["body_count_after"] == 4
     far = [b for b in bodies if b["bounding_box_mm"]["min"][0] > 50]
-    cube_copy = next(b["name"] for b in far if b["volume_mm3"] > SPHERE_MM3 * 1.5)
+    cube_copy = next(b["name"] for b in far if _is_cube(b))
     sphere_copy = next(b["name"] for b in far if b["name"] != cube_copy)
 
     # On purpose: an intersection of bodies 100 mm apart shares nothing.
@@ -262,49 +280,59 @@ async def test_boolean_logic_on_a_cube_and_a_sphere(scratch: Any) -> None:
         call = {"operation": "subtract", "main_body": main, "tool_bodies": [tool]}
         await _ok(await tools["combine_bodies"](call))
         bodies = await _bodies(tools)
-        _show(adapter, bodies)
+        _show(adapter)
         evidence(
             f"exclusive or, {label}", _brief(bodies), call=f"combine_bodies({call})"
         )
 
-    # Step 4: slide the sphere's three quarters back onto the bitten cube.
-    caps = next(b["name"] for b in bodies if b["bounding_box_mm"]["min"][0] > 50)
-    back = {"bodies": [caps], "translate": [-COPY_OFFSET_MM, 0, 0]}
+    # Step 4: slide the sphere's six caps back onto the hollowed cube.
+    caps = [b["name"] for b in bodies if b["bounding_box_mm"]["min"][0] > 50]
+    back = {"bodies": caps, "translate": [-COPY_OFFSET_MM, 0, 0]}
     await _ok(await tools["move_copy_body"](back))
     bodies = await _bodies(tools)
-    _show(adapter, bodies)
+    _show(adapter)
     evidence(
-        "exclusive or, step 4: the sphere's three quarters moved back onto the cube",
+        "exclusive or, step 4: the sphere's six caps moved back onto the cube",
         _brief(bodies),
         call=f"move_copy_body({back})",
     )
 
     expected = CUBE_MM3 + SPHERE_MM3 - 2 * SHARED_MM3
     evidence(
-        "exclusive or: the bitten cube and three quarters of the sphere, "
-        f"two bodies, the shared quarter gone (expect {expected:,.1f} mm³)",
+        "exclusive or: the hollowed cube and the six caps, seven bodies, "
+        f"what they shared gone (expect {expected:,.1f} mm³)",
         _brief(bodies),
     )
-    assert len(bodies) == 2
+    assert len(bodies) == 7
     total = sum(b["volume_mm3"] for b in bodies)
     assert total == pytest.approx(expected, rel=1e-4)
 
-    # Pull the sphere's piece up 30 mm so both pieces show.
-    piece = next(b["name"] for b in bodies if b["volume_mm3"] < SPHERE_MM3)
-    lift = {"bodies": [piece], "translate": [0, 30, 0]}
-    await _ok(await tools["move_copy_body"](lift))
+    # Pull each cap out along its face's normal so the pieces show.
+    for body in bodies:
+        box = body["bounding_box_mm"]
+        if box["max"][0] - box["min"][0] > 30:
+            continue  # the hollowed cube stays put
+        middle = [
+            (lo + hi) / 2 - c
+            for lo, hi, c in zip(box["min"], box["max"], CENTRE_MM, strict=True)
+        ]
+        axis = max(range(3), key=lambda i: abs(middle[i]))
+        step = [0.0, 0.0, 0.0]
+        step[axis] = math.copysign(EXPLODE_MM, middle[axis])
+        out = {"bodies": [body["name"]], "translate": step}
+        await _ok(await tools["move_copy_body"](out))
     bodies = await _bodies(tools)
-    _show(adapter, bodies)
+    _show(adapter)
     evidence(
-        "the two pieces pulled 30 mm apart to show them",
+        f"the six caps pulled {EXPLODE_MM:.0f} mm out to show the pieces",
         _brief(bodies),
-        call=f"move_copy_body({lift})",
+        call="move_copy_body once per cap, along its face's normal",
     )
 
     checked = await tools["verify_model"](
-        {"volume_mm3": expected, "solid_body_count": 2}
+        {"volume_mm3": expected, "solid_body_count": 7}
     )
-    evidence("verify_model on the two pieces", {"verdict": checked.get("verdict")})
+    evidence("verify_model on the seven pieces", {"verdict": checked.get("verdict")})
     assert checked.get("verdict") == "pass", checked
 
 
