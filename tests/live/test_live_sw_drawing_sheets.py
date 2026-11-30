@@ -32,6 +32,9 @@ async def _tools(adapter: Any) -> dict[str, Any]:
     from fastmcp import FastMCP
 
     from solidworks_mcp.tools.drawing import register_drawing_tools
+    from solidworks_mcp.tools.drawing_automation import (
+        register_drawing_automation_tools,
+    )
     from solidworks_mcp.tools.drawing_sheets import register_drawing_sheet_tools
     from solidworks_mcp.tools.file_management import register_file_management_tools
     from solidworks_mcp.tools.modeling import register_modeling_tools
@@ -43,6 +46,7 @@ async def _tools(adapter: Any) -> dict[str, Any]:
         register_sketching_tools,
         register_file_management_tools,
         register_drawing_tools,
+        register_drawing_automation_tools,
         register_drawing_sheet_tools,
     ):
         await register(mcp, adapter, {})
@@ -61,8 +65,13 @@ async def test_a_drawing_on_two_sheets(scratch: Any, tmp_path: Path) -> None:
     part = await saved_bracket(scratch, tools, tmp_path / "sheets-bracket.SLDPRT")
     await _ok(await tools["create_drawing"]({"name": "two-sheets"}))
     await _ok(await tools["update_sheet_format"]({"sheet_format": "a3 - iso"}))
-    # First angle (ISO): the top view below the front, the right on its left.
-    for view_type, x, y in (("front", 250, 190), ("top", 250, 85), ("right", 105, 190)):
+    # First angle (ISO): the top view below the front, the right on its left;
+    # at 1:1, clear of the title block in the bottom right.
+    for view_type, x, y in (
+        ("front", 230, 200),
+        ("top", 230, 110),
+        ("right", 100, 200),
+    ):
         await _ok(
             await tools["create_drawing_view"](
                 {
@@ -73,6 +82,9 @@ async def test_a_drawing_on_two_sheets(scratch: Any, tmp_path: Path) -> None:
                 }
             )
         )
+    # The first view sets the sheet's scale to SolidWorks's choice (2:1 for
+    # this bracket) until create_drawing_view keeps it; set it back to 1:1.
+    await _ok(await tools["set_sheet_scale"]({"numerator": 1, "denominator": 1}))
     adapter._zoom_to_fit(adapter.currentModel)
     first = await _ok(await tools["list_sheets"]())
     evidence(
@@ -81,6 +93,7 @@ async def test_a_drawing_on_two_sheets(scratch: Any, tmp_path: Path) -> None:
         call="list_sheets()",
     )
     assert first["count"] == 1
+    assert first["sheets"][0]["scale"] == "1:1"
 
     # On purpose: a name in use, in another case.
     refused = await tools["add_sheet"]({"name": "sheet1"})
