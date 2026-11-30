@@ -1,9 +1,10 @@
 """Drawing sheets (queue item 37), checked on real SolidWorks.
 
-A saved 30 mm block and a drawing of it: a front view on Sheet1; on
-purpose, a second sheet named "sheet1" is refused; a new A2 sheet "Details"
-at 1:2 becomes active and takes an isometric view; back to Sheet1. Each
-step lists the sheets: names, paper, scale, projection and which is active.
+A drilled angle bracket and a drawing of it: an A3 format on Sheet1 and
+its front, top and right views; on purpose, a second sheet named "sheet1"
+is refused; a new A2 sheet "Details" at 2:1 becomes active and takes an
+isometric view; back to Sheet1. Each step lists the sheets: names, paper,
+scale, projection and which is active.
 
 Run with::
 
@@ -20,8 +21,8 @@ from typing import Any
 
 import pytest
 
+from tests.live.drawing_parts import saved_bracket
 from tests.live.evidence import evidence
-from tests.live.test_live_sw_drawing_package_tools import _saved_block
 
 pytestmark = pytest.mark.asyncio
 
@@ -52,18 +53,31 @@ async def _ok(reply: dict[str, Any]) -> dict[str, Any]:
 
 
 async def test_a_drawing_on_two_sheets(scratch: Any, tmp_path: Path) -> None:
-    """Sheet1 with a front view, a 1:2 A2 Details sheet with an isometric."""
+    """Sheet1 with three views, a 2:1 A2 Details sheet with an isometric."""
     adapter = scratch.adapter
     tools = await _tools(adapter)
-    part = await _saved_block(scratch, tmp_path / "sheets-block.SLDPRT")
+    part = await saved_bracket(scratch, tools, tmp_path / "sheets-bracket.SLDPRT")
     await _ok(await tools["create_drawing"]({"name": "two-sheets"}))
-    await _ok(
-        await tools["create_drawing_view"](
-            {"model_path": part, "view_type": "front", "position_x": 150}
+    await _ok(await tools["update_sheet_format"]({"sheet_format": "a3 - iso"}))
+    # First angle (ISO): the top view below the front, the right on its left.
+    for view_type, x, y in (("front", 250, 190), ("top", 250, 85), ("right", 105, 190)):
+        await _ok(
+            await tools["create_drawing_view"](
+                {
+                    "model_path": part,
+                    "view_type": view_type,
+                    "position_x": x,
+                    "position_y": y,
+                }
+            )
         )
-    )
+    adapter._zoom_to_fit(adapter.currentModel)
     first = await _ok(await tools["list_sheets"]())
-    evidence("one sheet, a front view on it", first["sheets"], call="list_sheets()")
+    evidence(
+        "Sheet1 on A3: the bracket's front, top and right views",
+        first["sheets"],
+        call="list_sheets()",
+    )
     assert first["count"] == 1
 
     # On purpose: a name in use, in another case.
@@ -71,26 +85,33 @@ async def test_a_drawing_on_two_sheets(scratch: Any, tmp_path: Path) -> None:
     evidence("a second 'sheet1' is refused", refused)
     assert refused["status"] == "error" and refused["error_type"] == "invalid_input"
 
-    call = {"name": "Details", "sheet_format": "a2 - iso", "scale": "1:2"}
+    call = {"name": "Details", "sheet_format": "a2 - iso", "scale": "2:1"}
     added = await _ok(await tools["add_sheet"](call))
     evidence(
-        "an A2 Details sheet at 1:2, now active",
+        "an A2 Details sheet at 2:1, now active",
         added["sheets"],
         call=f"add_sheet({call})",
     )
     details = next(s for s in added["sheets"] if s["name"] == "Details")
     assert details["active"] is True
     assert details["paper_mm"] == pytest.approx([594, 420])
-    assert details["scale"] == "1:2"
+    assert details["scale"] == "2:1"
 
     view = await _ok(
         await tools["create_drawing_view"](
-            {"model_path": part, "view_type": "isometric", "position_x": 300}
+            {
+                "model_path": part,
+                "view_type": "isometric",
+                "position_x": 297,
+                "position_y": 210,
+            }
         )
     )
-    evidence("an isometric view on Details", view.get("data") or view)
+    adapter._zoom_to_fit(adapter.currentModel)
+    evidence("an isometric view of the bracket on Details", view.get("data") or view)
 
     back = await _ok(await tools["activate_sheet"]({"name": "SHEET1"}))
+    adapter._zoom_to_fit(adapter.currentModel)
     evidence(
         "back on Sheet1", back["sheets"], call="activate_sheet({'name': 'SHEET1'})"
     )
