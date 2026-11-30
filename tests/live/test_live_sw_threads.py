@@ -28,7 +28,7 @@ from tests.live.test_live_sw_material_properties import _tools as _base_tools
 pytestmark = pytest.mark.asyncio
 
 _ISO_VIEW = 7  # swStandardViews_e.swIsometricView
-_FRONT_VIEW = 1  # swStandardViews_e.swFrontView
+_LEFT_VIEW = 3  # swStandardViews_e.swLeftView
 
 
 async def _tools(adapter: Any) -> dict[str, Any]:
@@ -75,7 +75,7 @@ def _both_ends(
     _close_up(
         adapter,
         [-radius - 2, top - length - 3, -radius, radius + 2, top + 1, radius],
-        view=_FRONT_VIEW,
+        view=_LEFT_VIEW,
     )
     evidence(
         f"{label}: the thread's start and end, side on",
