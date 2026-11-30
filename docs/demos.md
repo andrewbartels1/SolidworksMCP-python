@@ -743,6 +743,32 @@ from 30 to 15 mm in every view. A scale of 0:2 is refused.
 2. `set_sheet_scale({"numerator": 1, "denominator": 2})`
 3. `set_sheet_scale({"numerator": 0, "denominator": 2})`: `invalid_input`
 
+### A view keeps the sheet's scale {#view-keeps-scale}
+
+![create_drawing_view adding an angle bracket's front, top and right views to an A3 sheet set to 1:2, the sheet still 1:2 afterwards; then, with fit_sheet_scale, SolidWorks's own 2:1 kept](assets/demos/drawing-package/test_a_view_on_a_half_scale_sheet-motion.gif)
+
+> *Example prompt:* On this 1:2 A3 sheet, add the bracket's front, top and
+> right views.
+
+**What it shows.** SolidWorks sets a sheet's scale to its own choice when
+the first view goes on, which here would turn a 1:2 sheet into 2:1.
+`create_drawing_view` now keeps the scale the sheet had and says so in its
+message; `fit_sheet_scale` keeps SolidWorks's choice instead:
+
+| Step | Tools | Expected | Measured |
+| --- | --- | --- | --- |
+| An A3 sheet set to 1:2 | `update_sheet_format`, `set_sheet_scale` | 1:2 | 1:2 |
+| The bracket's front view | `create_drawing_view` | the sheet stays 1:2 | "kept its scale 1:2 (SolidWorks had changed it to 2:1)" |
+| Its top and right views | `create_drawing_view` | still 1:2 | 1:2 |
+| A new 1:2 sheet, the front view with `fit_sheet_scale` | `create_drawing_view` | SolidWorks's 2:1, the view on the sheet | 2:1, `fits_sheet` true |
+
+**Tool calls**
+
+1. A 60 x 40 x 40 mm angle bracket with three M6 holes, saved
+2. `create_drawing`, `update_sheet_format({"sheet_format": "a3 - iso"})`, `set_sheet_scale({"numerator": 1, "denominator": 2})`
+3. `create_drawing_view({"model_path": "...", "view_type": "front", "position_x": 140})`, then the top and right views
+4. On a new drawing set up the same way: `create_drawing_view({"model_path": "...", "view_type": "front", "position_x": 140, "fit_sheet_scale": true})`
+
 ### A BOM on an assembly drawing {#bom}
 
 ![insert_bom_table adding a BOM that lists both parts of a two-part assembly](assets/demos/drawing-package/test_insert_bom_table_lists_both_parts.gif)
