@@ -9,6 +9,7 @@
 3. Fillets by id, last in the tree: four selected edges, then every edge round
    the top face by the face's id. The fillets are listed as such.
 4. A wall drawn with a spline: a freeform face.
+5. A thread cut from a hole's rim that SolidWorks doesn't store as a circle.
 
 Run one with::
 
@@ -282,3 +283,45 @@ async def test_a_freeform_wall(scratch: Any) -> None:
     )
     assert wall["curvature"]["min_radius_mm"] > 0
     assert wall["curvature"]["shape"] in {"ridge", "mixed"}
+
+
+async def test_a_thread_from_a_curved_rim(scratch: Any) -> None:
+    """An internal M6 thread from a rim SolidWorks keeps as a curve."""
+    from fastmcp import FastMCP
+
+    from solidworks_mcp.tools.threads import register_thread_tools
+
+    adapter = scratch.adapter
+    tools = await _tools(adapter)
+    mcp: Any = FastMCP("topology-threads")
+    await register_thread_tools(mcp, adapter, {})
+    tools.update({t.name: t.fn for t in await mcp.list_tools()})
+    await _block(tools, "topology_thread")
+    await _circle(tools, 0, 0, 2.5)
+    await _ok(await tools["create_cut_extrude"](_THROUGH))
+    _iso(adapter)
+
+    rims = await _edges(tools, curve="circle")
+    evidence(
+        "both rims of a 5 mm hole; the fitted one isn't stored as a circle",
+        [(e["id"], e["center_mm"], e["radius_mm"], e.get("fitted")) for e in rims],
+        call="list_edges({'curve': 'circle'})",
+    )
+    assert len(rims) == 2
+    curved = [e["id"] for e in rims if e.get("fitted")]
+    if not curved:
+        pytest.skip("SolidWorks stored both rims as circles; nothing to prove")
+
+    call = {
+        "kind": "internal",
+        "size": "M6x1.0",
+        "edge_id": curved[0],
+        "length": 6,
+    }
+    made = await _ok(await tools["create_thread"](call))
+    evidence(
+        "an M6 thread cut from that rim",
+        made["thread"],
+        call=f"create_thread({call})",
+    )
+    assert made["thread"]["volume_change"] < 0

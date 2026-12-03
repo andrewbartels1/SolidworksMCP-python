@@ -25,7 +25,8 @@ from ..base import (
     SelectionParameters,
 )
 from .com_utils import as_list, dispatch_array, double_array, flag
-from .entity_refs import EntityRefs, edge_at, select_entity
+from .edge_circles import edge_at, rim_params
+from .entity_refs import EntityRefs, select_entity
 from .face_selection import side_vector
 
 #: Where each round surface keeps its parameters.
@@ -35,7 +36,7 @@ _PARAMS = {
     "sphere": "SphereParams",
     "torus": "TorusParams",
 }
-#: How many points of a freeform face or edge are sampled.
+#: How many points of a freeform face are sampled.
 _SAMPLES = 16
 #: ``swSelectType_e``: the selected entities that have ids.
 _SELECTED = {1: "face", 2: "edge"}
@@ -215,41 +216,28 @@ class TopologyReader:
             reply["start_mm"] = [round(c * 1000, 4) + 0.0 for c in start]
             reply["end_mm"] = [round(c * 1000, 4) + 0.0 for c in end]
         faces = self._faces_of(edge)
-        circle: dict[str, Any] = {}
+        circle: list[float] = []
         if curve.IsLine():
             way = rules.unit(rules.minus(end, start))
             reply.update(curve="line", direction=[round(c, 6) + 0.0 for c in way])
         elif curve.IsCircle():
-            fields = rules.surface_fields("cylinder", as_list(curve.CircleParams))
-            circle = {
-                "center_mm": fields["axis_point_mm"],
-                "axis": fields["axis"],
-                "radius_mm": fields["radius_mm"],
-            }
-        elif reply["curve"] == "other" and (found := self._rim(edge, faces)):
-            circle = {**found, "fitted": True}
+            circle = as_list(curve.CircleParams)
+        elif reply["curve"] == "other" and (circle := rim_params(self._adapter, edge)):
+            reply["fitted"] = True
         if circle:
-            angle = 360.0 if closed else rules.arc_angle(length, circle["radius_mm"])
-            reply.update(curve="circle", **circle, angle_deg=angle)
+            fields = rules.surface_fields("cylinder", circle)
+            radius = fields["radius_mm"]
+            reply.update(
+                curve="circle",
+                center_mm=fields["axis_point_mm"],
+                axis=fields["axis"],
+                radius_mm=radius,
+                angle_deg=360.0 if closed else rules.arc_angle(length, radius),
+            )
         reply.update(self._convexity(edge, faces))
         middle = [round(c * 1000, 4) + 0.0 for c in edge_at(edge, 0.5)[:3]]
         feature = self.refs.feature(faces[0])
         return _Row(edge, (name, feature.GetID(), reply["curve"], middle), reply)
-
-    def _rim(self, edge: Any, faces: list[Any]) -> dict[str, Any]:
-        """The circle an edge is by the cylinder it runs round, or nothing."""
-        points = [
-            [c * 1000 for c in edge_at(edge, i / _SAMPLES)[:3]]
-            for i in range(_SAMPLES + 1)
-        ]
-        for face in faces:
-            surface = self.refs.support("face", face)
-            if rules.face_type(surface.Identity()) == "cylinder":
-                params = as_list(surface.CylinderParams)
-                wall = rules.surface_fields("cylinder", params)
-                if circle := rules.rim_circle(wall, points):
-                    return circle
-        return {}
 
     def _convexity(self, edge: Any, faces: list[Any]) -> dict[str, Any]:
         """Whether an edge is convex, concave or smooth, and its angle."""

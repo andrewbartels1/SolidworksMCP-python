@@ -226,6 +226,8 @@ The full algorithm and its sources are in
   seen in the live demo on 2026-12-02, one rim of two). An edge that runs
   round a cylindrical face at one height is reported as a circle with the
   cylinder's radius, and `fitted: true`.
+  `create_thread` and `select_face_edges` use the same check
+  (`solidworks/edge_circles.py`), so they take such a rim too.
 - **Closed or open.** `closed` comes from `GetCurveParams3`, which the help
   says shows "if a circular edge is a complete circle or an arc", or from
   equal start and end points. A circle reports `angle_deg`, which is

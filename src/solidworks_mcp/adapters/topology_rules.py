@@ -41,8 +41,8 @@ _SMOOTH_DEG = 0.1
 _FLAT_PER_MM = 1e-5
 #: How closely a freeform face's samples must agree to be an analytic surface.
 _FIT = 1e-3
-#: An edge round a cylinder is a circle when its height varies less than this.
-_LEVEL_MM = 0.02
+#: An edge round a cylinder is a circle when its height varies less than this, m.
+_LEVEL_M = 2e-5
 
 #: ``swRayPtsOpts_e``: normals, the entities hit, entering or leaving.
 RAY_OPTIONS = 1 | 2 | 4
@@ -456,30 +456,27 @@ def arc_angle(length: float, radius: float) -> float:
     return round(math.degrees(length / radius), 2)
 
 
-def rim_circle(wall: dict[str, Any], points_mm: Sequence[Vector]) -> dict[str, Any]:
-    """The circle an edge of a cylindrical face is, or nothing.
-
-    SolidWorks can keep a hole's rim as a curve on a surface instead of a
-    circle (seen live on 2026: one rim of two). Such an edge is a circle when
-    it runs round the wall at one height.
+def rim_circle(cylinder: Vector, points: Sequence[Vector]) -> list[float]:
+    """The circle an edge of a cylindrical face is, if it runs round at one height.
 
     Args:
-        wall: The cylinder's :func:`surface_fields`.
-        points_mm: Points along the edge.
+        cylinder: ``ISurface.CylinderParams``: root, axis and radius, metres.
+        points: Points along the edge, metres.
 
     Returns:
-        dict[str, Any]: ``center_mm``, ``axis`` and ``radius_mm``, or empty.
+        list[float]: Centre, axis and radius, as ``ICurve.CircleParams`` lays
+        them out, or empty.
+
+    Example:
+        >>> rim_circle([0, 0, 0, 0, 1, 0, 3], [[3, 5, 0], [0, 5, 3]])
+        [0.0, 5.0, 0.0, 0.0, 1.0, 0.0, 3.0]
     """
-    root, axis = wall["axis_point_mm"], wall["axis"]
-    heights = [dot(minus(point, root), axis) for point in points_mm]
-    if max(heights) - min(heights) > _LEVEL_MM:
-        return {}
+    root, axis = cylinder[0:3], cylinder[3:6]
+    heights = [dot(minus(point, root), axis) for point in points]
+    if max(heights) - min(heights) > _LEVEL_M:
+        return []
     centre = along(root, axis, sum(heights) / len(heights))
-    return {
-        "center_mm": [round(c, 4) + 0.0 for c in centre],
-        "axis": axis,
-        "radius_mm": wall["radius_mm"],
-    }
+    return [float(v) for v in (*centre, *axis, cylinder[6])]
 
 
 # ---- rays -----------------------------------------------------------------

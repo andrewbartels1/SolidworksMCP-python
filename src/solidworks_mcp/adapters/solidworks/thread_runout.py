@@ -28,6 +28,7 @@ from ...exceptions import InputRefused
 from .. import runout_rules, sw_type_info
 from .com_utils import as_list, double_array
 from .default_entities import entity_name
+from .edge_circles import circle_params
 from .features import _null_callout
 
 #: Selection marks ``InsertCutSwept5`` reads: the profile, then the path.
@@ -87,11 +88,7 @@ class SolidWorksThreadRunoutMixin:
 
     def _thread_axis(self, edge: Any) -> tuple[Vector, Vector]:
         """The start edge's centre (m) and its circle's axis (unit)."""
-        adapter: Any = self
-        curve = sw_type_info.flagged(
-            adapter._attempt(lambda: edge.GetCurve()), "ICurve"
-        )
-        circle = [float(v) for v in adapter._attempt(lambda: curve.CircleParams)]
+        circle = circle_params(self, edge)
         return circle[:3], _unit(circle[3:6])
 
     def _volume_now(self) -> float | None:

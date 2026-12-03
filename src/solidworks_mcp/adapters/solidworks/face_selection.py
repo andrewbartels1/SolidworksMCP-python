@@ -28,6 +28,7 @@ from .com_utils import as_list, selection_count
 from .com_utils import attempt as _attempt
 from .com_utils import flag as _flag
 from .default_entities import entity_name
+from .edge_circles import rim_params
 
 #: Outward direction for each accepted ``side`` token (case-insensitive).
 #: Aliases follow SolidWorks' default orientation: Front = XY (+Z),
@@ -234,15 +235,18 @@ def describe_edge(adapter: Any, edge: Any) -> dict[str, Any]:
     curve = _attempt(adapter, lambda: edge.GetCurve())
     if curve is not None:
         _flag(adapter, curve, "IsCircle", "IsLine")
+        params = None
         if _attempt(adapter, lambda: curve.IsCircle(), False):
             entry["curve"] = "circular"
             params = _attempt(adapter, lambda: list(curve.CircleParams))
-            if params and len(params) >= 7:
-                entry["center_mm"] = [c * 1000 for c in params[0:3]]
-                entry["axis"] = [round(float(c), 6) + 0.0 for c in params[3:6]]
-                entry["radius_mm"] = params[6] * 1000
         elif _attempt(adapter, lambda: curve.IsLine(), False):
             entry["curve"] = "linear"
+        elif params := _attempt(adapter, lambda: rim_params(adapter, edge)):
+            entry["curve"] = "circular"
+        if params and len(params) >= 7:
+            entry["center_mm"] = [c * 1000 for c in params[0:3]]
+            entry["axis"] = [round(float(c), 6) + 0.0 for c in params[3:6]]
+            entry["radius_mm"] = params[6] * 1000
 
     points: list[Any] = []
     for getter in ("GetStartVertex", "GetEndVertex"):

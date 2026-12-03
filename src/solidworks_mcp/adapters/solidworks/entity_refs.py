@@ -30,6 +30,7 @@ from ..entity_ids import (
     stale_reason,
 )
 from .com_utils import as_list, byte_array, flag, long_ref
+from .edge_circles import edge_at
 from .features import _BodyEntityPicker
 
 #: ``swSummInfoField_e.swSumInfoCreateDate``.
@@ -69,21 +70,6 @@ EDGE_MEMBERS = (
 )
 _SURFACE = ("Identity", "EvaluateAtPoint", "GetClosestPointOn")
 _CURVE = ("Identity", "IsLine", "IsCircle", "GetLength3", "GetClosestPointOn")
-
-
-def edge_at(edge: Any, share: float) -> list[float]:
-    """A point and direction on an edge, ``share`` of the way along it.
-
-    Args:
-        edge: A flagged ``IEdge``.
-        share: 0 (its start) to 1 (its end).
-
-    Returns:
-        list[float]: x, y, z in metres, then the curve's derivative.
-    """
-    ends = edge.GetCurveParams3()
-    low, high = ends.UMinValue, ends.UMaxValue
-    return [float(v) for v in edge.Evaluate2(low + share * (high - low), 1)[:6]]
 
 
 class EntityRefs:

@@ -29,6 +29,7 @@ from .. import thread_rules as rules
 from ..base import AdapterResult, AdapterResultStatus, ThreadParameters
 from ..entity_ids import Pick, pick_name
 from . import hole_library
+from .edge_circles import circle_params
 from .features import _null_callout
 from .thread_runout import SolidWorksThreadRunoutMixin, main_plane
 
@@ -135,18 +136,13 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
             else self._edge_at(pick),
             "IEdge",
         )
-        curve = sw_type_info.flagged(
-            adapter._attempt(lambda: edge.GetCurve()), "ICurve"
-        )
-        circle = adapter._attempt(lambda: curve.CircleParams)
-        if not adapter._attempt(lambda: curve.IsCircle(), default=False) or not (
-            isinstance(circle, (list, tuple)) and len(circle) >= 7
-        ):
+        circle = adapter._attempt(lambda: circle_params(adapter, edge))
+        if not circle:
             raise InputRefused(
                 f"The edge at {pick_name(pick)} is not a circle; a thread starts "
                 "at a cylinder's circular edge."
             )
-        return edge, round(float(circle[6]) * 2000.0, 4)
+        return edge, round(circle[6] * 2000.0, 4)
 
     async def list_thread_sizes(self, standard: str) -> AdapterResult[dict[str, Any]]:
         """The sizes SolidWorks's die profile holds for a standard.
