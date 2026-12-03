@@ -356,6 +356,9 @@ SUPPORT_LEVELS: dict[str, Support] = {
     "list_edges": Support(SupportLevel.BETA, "new: not yet checked by a live demo."),
     "list_faces": Support(SupportLevel.BETA, "new: not yet checked by a live demo."),
     "list_ray_hits": Support(SupportLevel.BETA, "new: not yet checked by a live demo."),
+    "set_point_marks": Support(
+        SupportLevel.BETA, "new: not yet checked by a live demo."
+    ),
     "set_selection": Support(SupportLevel.BETA, "new: not yet checked by a live demo."),
     # Queue item 43: beta until the threads live demo.
     "create_thread": Support(

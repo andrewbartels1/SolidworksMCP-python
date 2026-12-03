@@ -188,3 +188,36 @@ selection as it was.
 - **THEN** `get_selected_entities` reports one face, which is the face
   `get_section_properties` finds at `face_point` `[0, 10, 0]` (same area,
   same centroid)
+
+### Requirement: Showing points on the part
+`set_point_marks` SHALL draw a small coloured cube on the active part for
+each face and edge in `ids` and each `[x, y, z]` mm in `points`:
+
+- a face: one blue mark at a point on it;
+- an edge: a yellow mark at each end, and a green one at a circle's or an
+  arc's centre. An edge with neither gets one yellow mark on it;
+- a given point: one red mark.
+
+The marks SHALL replace those shown before unless `append` is true. With
+`clear: true`, and no ids or points, it SHALL remove them all.
+
+It SHALL reply with `marks` (each with `shows`, `color`, `point_mm` and, for a
+face or edge, its `id`) and `count`.
+
+The marks SHALL NOT change the part: no feature, no body, nothing saved, and
+nothing a later pick can select. Closing the document with `close_model` SHALL
+remove them. If any id can't be resolved, the tool SHALL fail with
+`invalid_input` and leave the marks as they were.
+
+#### Scenario: Confirm a face with the user
+- **WHEN** it is called with the top face's id
+- **THEN** one blue mark stands on the top face, `count` is 1, and
+  `list_features` and `list_bodies` reply as before
+
+#### Scenario: A hole's rim and a guess
+- **WHEN** it is called with a full rim's id and `points` `[[0, 10, 0]]`
+- **THEN** a green mark is at the rim's centre and a red one at the point
+
+#### Scenario: Off again
+- **WHEN** it is called with `clear: true`
+- **THEN** no mark is left on the part

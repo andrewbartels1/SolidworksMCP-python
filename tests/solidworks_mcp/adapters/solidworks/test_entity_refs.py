@@ -154,7 +154,7 @@ async def test_selecting_an_id(scene: Scene) -> None:
     top = await scene.top_id()
 
     assert scene.adapter.select_by_id(top, "face") is scene.top
-    assert scene.part.selected == [(1, scene.top)]
+    assert scene.part.selected == [(2, scene.top)]
 
     scene.part.selectable = False
     with pytest.raises(LookupError, match=f"would not select the face {top}"):

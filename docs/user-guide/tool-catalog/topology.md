@@ -1,10 +1,10 @@
 # Face and Edge Tools
 
-List a part's faces and edges by what they are, cast a ray through it, and select by id.
+List a part's faces and edges by what they are, cast a ray through it, select by id, and show points on it.
 
 > **Prerequisite:** an open part with a solid body.
 
-**Total tools in this category: 4**
+**Total tools in this category: 5**
 
 Every face and edge comes with an id: `F3`, `E7`. Wherever a tool takes a `face_point` or an `edge_point`, it also takes that id as `face_id` or `edge_id`, so there is no need to work out a point on the face. `add_fillet` and `add_chamfer` take ids in `edge_names`; a face's id there means every edge round it.
 
@@ -112,4 +112,36 @@ If any id can't be resolved, the selection stays as it was.
 
 ```json
 {"ids": ["E3", "E7"]}
+```
+
+---
+
+### `set_point_marks`
+
+Show coloured marks on the active part, so you can confirm which face, edge or point is meant, or remove them.
+
+| Colour | What it marks |
+|--------|---------------|
+| Blue | a face |
+| Yellow | an edge's ends |
+| Green | a circle's or an arc's centre |
+| Red | a point given in `points` |
+
+The marks don't change the part: they aren't in the feature tree, aren't saved and can't be selected.
+
+**Prerequisite:** Active part.
+
+**Parameters:**
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `ids` | `list[str]` | — | `[]` | Face and edge ids, e.g. ['F3', 'E7'] |
+| `points` | `list[list[float]]` | — | `[]` | Points to mark, each [x, y, z] in mm |
+| `append` | `bool` | — | `false` | Keep the marks already shown |
+| `clear` | `bool` | — | `false` | Remove the marks; give no ids or points |
+
+**Sample call:**
+
+```json
+{"ids": ["F3", "E7"], "points": [[0, 10, 0]]}
 ```

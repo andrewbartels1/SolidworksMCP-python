@@ -24,6 +24,9 @@
 # -Trace prints every SolidWorks call with a timestamp as it starts and ends,
 # so a sound or flash in SolidWorks can be matched to the call behind it.
 #
+# -ShowPoints marks on the part, in colour, the face, edge or point each step
+# picks, before the step uses it (tests/live/shown_points.py).
+#
 # -PromptSeconds sets how long the GIFs hold their first frame, the prompt
 # (default 4).
 param(
@@ -31,6 +34,7 @@ param(
     [string]$CaptureDir = "",
     [switch]$Record,
     [switch]$Trace,
+    [switch]$ShowPoints,
     [double]$Speed = 2.5,
     [double]$PromptSeconds = 4.0
 )
@@ -45,6 +49,7 @@ $env:SW_DEMO_HOLD_SECONDS = "6"
 $env:SW_DEMO_KEEP_OPEN = "true"
 $env:SW_DEMO_CAPTURE_DIR = $CaptureDir
 $env:SW_DEMO_TRACE = if ($Trace) { "true" } else { "" }
+$env:SW_DEMO_SHOW_POINTS = if ($ShowPoints) { "true" } else { "" }
 if ($Record) {
     $env:SW_DEMO_RECORD = "true"
     $env:SW_DEMO_RECORD_COUNTDOWN = "10"

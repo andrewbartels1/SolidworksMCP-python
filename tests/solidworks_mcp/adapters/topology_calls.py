@@ -7,6 +7,7 @@ from typing import Any
 from solidworks_mcp.adapters.base import (
     ListEdgesParameters,
     ListFacesParameters,
+    PointMarksParameters,
     RayParameters,
     SelectionParameters,
 )
@@ -18,6 +19,7 @@ CALLS: list[tuple[str, tuple[Any, ...], dict[str, Any]]] = [
     ("list_edges", (ListEdgesParameters(face="F1"),), {}),
     ("list_ray_hits", (RayParameters(origin=[0, 50, 0], direction=[0, -1, 0]),), {}),
     ("set_selection", (SelectionParameters(ids=["F1"]),), {}),
+    ("set_point_marks", (PointMarksParameters(ids=["F1"]),), {}),
 ]
 
 IDS = [call[0] for call in CALLS]

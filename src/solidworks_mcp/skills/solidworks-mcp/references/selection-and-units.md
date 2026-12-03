@@ -56,6 +56,9 @@ In order of reliability:
    where two faces meet at the point (a hole rim on a flat face): it can
    pick a different edge.
 
+Not sure a pick is the one the user means? `set_point_marks` shows it on the
+part in colour; ask, then call it with `clear: true`.
+
 Selection is fragile: anything that selects or rebuilds in between clears
 it, including `get_mass_properties`, `rebuild_model`,
 `measure_entities`, and `verify_model` when it checks `mass_kg`. Select immediately before the tool that uses it.

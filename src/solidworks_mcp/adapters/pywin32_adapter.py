@@ -39,6 +39,7 @@ from .solidworks import (
     SolidWorksFeaturesMixin,
     SolidWorksIOMixin,
     SolidWorksPartFeaturesMixin,
+    SolidWorksPointMarksMixin,
     SolidWorksReferenceExtrasMixin,
     SolidWorksSelectionMixin,
     SolidWorksSheetMetalMixin,
@@ -517,6 +518,7 @@ class _ComSessionCoordinator:
             ``CoUninitialize``.
         """
         try:
+            self._adapter.point_marks = []  # released before COM is
             self._adapter.currentModel = None
             self._adapter.currentSketch = None
             self._adapter.currentSketchManager = None
@@ -1736,6 +1738,7 @@ class PyWin32Adapter(
     SolidWorksAppearanceMixin,
     SolidWorksEntityIdsMixin,
     SolidWorksTopologyMixin,
+    SolidWorksPointMarksMixin,
     SolidWorksReferenceExtrasMixin,
     SolidWorksAssemblyMixin,
     SolidWorksBodiesMixin,
@@ -1830,6 +1833,8 @@ class PyWin32Adapter(
         self._sketch_entity_counter = 0
         #: The face and edge ids issued (list_faces, list_edges).
         self.entity_ids = EntityIdRegistry()
+        #: The marks set_point_marks shows.
+        self.point_marks = []
         self._com_initialized = False
         # Thread that initialised the COM apartment (see _handle_com_operation).
         self._com_thread_id: int | None = None

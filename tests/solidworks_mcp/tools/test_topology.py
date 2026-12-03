@@ -25,7 +25,7 @@ async def tools() -> dict[str, Any]:
     await adapter.exit_sketch()
     await adapter.create_extrusion(ExtrusionParameters(depth=10))
     mcp: Any = FastMCP("topology")
-    assert await register_topology_tools(mcp, adapter, {}) == 4
+    assert await register_topology_tools(mcp, adapter, {}) == 5
     await register_sketching_tools(mcp, adapter, {})
     await register_appearance_tools(mcp, adapter, {})
     return {t.name: t.fn for t in await mcp.list_tools()}
@@ -42,6 +42,22 @@ async def test_list_then_select(tools: dict[str, Any]) -> None:
     assert (faces["message"], one["message"]) == ("6 faces", "1 face")
     assert cut["message"] == "5 edges of 12; filter, or raise limit"
     assert (picked["message"], cleared["selected"]) == ("1 selected", [])
+
+
+@pytest.mark.asyncio
+async def test_marking_picks(tools: dict[str, Any]) -> None:
+    face = (await tools["list_faces"]({"side": "front"}))["faces"][0]
+    edge = (await tools["list_edges"]({"face": face["id"]}))["edges"][0]
+
+    shown = await tools["set_point_marks"](
+        {"ids": [face["id"], edge["id"]], "points": [[1, 2, 3]]}
+    )
+    cleared = await tools["set_point_marks"]({"clear": True})
+
+    assert shown["message"] == "4 marks"
+    assert [m["color"] for m in shown["marks"]] == ["blue", "yellow", "yellow", "red"]
+    assert shown["marks"][0]["point_mm"] == face["point_mm"]
+    assert cleared["marks"] == []
 
 
 @pytest.mark.asyncio
@@ -72,6 +88,9 @@ async def test_a_face_id_in_place_of_a_point(tools: dict[str, Any]) -> None:
         ("set_selection", {"ids": ["F99"]}, "F99 was never issued"),
         ("set_selection", {}, "give ids, or clear"),
         ("set_selection", {"ids": ["F1"], "clear": True}, "give ids, or clear"),
+        ("set_point_marks", {"ids": ["F99"]}, "F99 was never issued"),
+        ("set_point_marks", {}, "give ids or points, or clear"),
+        ("set_point_marks", {"points": [[1, 2]]}, "points"),
         ("create_sketch", {"face_id": "F99"}, "F99 was never issued"),
     ],
 )

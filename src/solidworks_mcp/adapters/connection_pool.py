@@ -30,6 +30,7 @@ from .base import (
     LoftParameters,
     MassProperties,
     MoveCopyBodyParameters,
+    PointMarksParameters,
     RayParameters,
     RevolveParameters,
     ScaleBodyParameters,
@@ -1213,6 +1214,14 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         """Select faces and edges by id, or clear the selection. Using the pool."""
         return await self._execute_with_pool(
             "set_selection", lambda adapter: adapter.set_selection(params)
+        )
+
+    async def set_point_marks(
+        self, params: PointMarksParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Show coloured marks on the part, or clear them. Using the pool."""
+        return await self._execute_with_pool(
+            "set_point_marks", lambda adapter: adapter.set_point_marks(params)
         )
 
     async def set_appearance(

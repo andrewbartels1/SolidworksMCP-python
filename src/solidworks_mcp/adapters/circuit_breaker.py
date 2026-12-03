@@ -31,6 +31,7 @@ from .base import (
     LoftParameters,
     MassProperties,
     MoveCopyBodyParameters,
+    PointMarksParameters,
     RayParameters,
     RevolveParameters,
     ScaleBodyParameters,
@@ -1420,6 +1421,16 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
         return await self._execute_with_circuit_breaker(
             "set_selection",
             lambda: self.adapter.set_selection(params),
+            input_dict=_to_input_dict(params),
+        )
+
+    async def set_point_marks(
+        self, params: PointMarksParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Show coloured marks on the part, or clear them. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "set_point_marks",
+            lambda: self.adapter.set_point_marks(params),
             input_dict=_to_input_dict(params),
         )
 

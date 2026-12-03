@@ -1,6 +1,6 @@
-# Tool Catalog — All 180 Tools
+# Tool Catalog — All 181 Tools
 
-This reference documents all **180 MCP tools** registered by the SolidWorks MCP server.
+This reference documents all **181 MCP tools** registered by the SolidWorks MCP server.
 Each section covers one functional category with parameter tables and copy-paste sample calls.
 
 ![Tool categories overview — 109 tools across 12 functional areas](../../assets/images/tool-categories-overview.svg)
@@ -15,7 +15,7 @@ Each section covers one functional category with parameter tables and copy-paste
 | [Thread Tools](threads.md) | 2 | Modelled threads at standard sizes, external or internal, with coarse or fine pitch, the ISO 68-1 depth and the ISO 3508 runout. |
 | [Appearance Tools](appearance.md) | 2 | Colour the part, a feature, a body or one face, and read back the colour that shows and where it comes from. |
 | [Reference and Analysis Extras](reference-extras.md) | 4 | A coordinate system at a point, the centre-of-mass point, the bounding box with the stock size, and a planar face's section properties. |
-| [Face and Edge Tools](topology.md) | 4 | The part's faces and edges by type, size, side and convexity, each with an id other tools take instead of a point; a ray through the part; selecting by id. |
+| [Face and Edge Tools](topology.md) | 5 | The part's faces and edges by type, size, side and convexity, each with an id other tools take instead of a point; a ray through the part; selecting by id; marks that show you a pick. |
 | [Assembly Tools](assembly.md) | 5 | Exploded views, component patterns and mirrors, and replacing a component with another file. |
 | [Sketching Tools](sketching.md) | 27 | Sketches on a plane or a flat face: lines, circles, arcs, slots, splines, polygons, text, fillets, chamfers, trim and extend, construction geometry, relations, dimensions, offsets, mirrors and patterns. |
 | [Drawing Tools](drawing.md) | 14 | Drawings from a model: standard, section, detail and exploded views, dimensions, notes, balloons, centre marks, the sheet format and title block, and a drawing check. |

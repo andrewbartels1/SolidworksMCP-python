@@ -455,6 +455,20 @@ class SelectionParameters(BaseModel):
     append: bool = False
 
 
+class PointMarksParameters(BaseModel):
+    """What to mark on the part; nothing clears the marks.
+
+    Attributes:
+        ids (list[str]): Face and edge ids.
+        points (list[list[float]]): ``[x, y, z]`` mm each.
+        append (bool): Keep the marks already shown.
+    """
+
+    ids: list[str] = []
+    points: list[list[float]] = []
+    append: bool = False
+
+
 class AppearanceTarget(BaseModel):
     """What a colour is read from or set on: one of these, or none for the part.
 
@@ -1220,6 +1234,22 @@ class SolidWorksAdapter(ABC):
         return AdapterResult(
             status=AdapterResultStatus.ERROR,
             error="set_selection is not implemented by this adapter",
+        )
+
+    async def set_point_marks(
+        self, params: PointMarksParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Show coloured marks on the part, or clear them.
+
+        Args:
+            params: The faces, edges and points to mark.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="set_point_marks is not implemented by this adapter",
         )
 
     async def set_appearance(

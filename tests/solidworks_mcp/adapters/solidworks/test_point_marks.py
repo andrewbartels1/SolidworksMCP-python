@@ -1,0 +1,78 @@
+"""Marks on the part, on SolidWorks fakes (queue item 45). Spec: tools/topology-queries."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from solidworks_mcp.adapters import sw_type_info
+from solidworks_mcp.adapters.base import (
+    ListEdgesParameters,
+    ListFacesParameters,
+    PointMarksParameters,
+)
+from solidworks_mcp.adapters.solidworks import entity_refs, point_marks
+
+from .topology_fakes import Feature, Part, TopologyHarness, block
+
+
+@pytest.fixture
+def adapter(monkeypatch: pytest.MonkeyPatch) -> TopologyHarness:
+    """The block, with no flagging and arrays passed as they are."""
+    monkeypatch.setattr(sw_type_info, "flagged", lambda obj, *_: obj)
+    monkeypatch.setattr(entity_refs, "byte_array", lambda ref: ref)
+    monkeypatch.setattr(point_marks, "double_array", lambda values: values)
+    return TopologyHarness(Part(block(Feature("Boss-Extrude1", 10))))
+
+
+async def marked(adapter: TopologyHarness, **what: Any) -> dict[str, Any]:
+    """``set_point_marks``'s data."""
+    result = await adapter.set_point_marks(PointMarksParameters(**what))
+    assert result.is_success, result.error
+    return result.data or {}
+
+
+@pytest.mark.asyncio
+async def test_a_face_an_edge_and_a_point(adapter: TopologyHarness) -> None:
+    face = (await adapter.list_faces(ListFacesParameters(side="top"))).data["faces"][0]
+    edge = (await adapter.list_edges(ListEdgesParameters())).data["edges"][0]
+
+    data = await marked(adapter, ids=[face["id"], edge["id"]], points=[[0, 10, 0]])
+
+    assert [(m.get("id"), m["color"], m["point_mm"]) for m in data["marks"]] == [
+        (face["id"], "blue", face["point_mm"]),
+        (edge["id"], "yellow", edge["start_mm"]),
+        (edge["id"], "yellow", edge["end_mm"]),
+        (None, "red", [0, 10, 0]),
+    ]
+    red = adapter.point_marks[-1][1]
+    assert red.shown == {"colour": 255, "selectable": 0}
+    assert red.box[:6] == [0, 0.01, 0, 0, 0, 1]
+
+
+@pytest.mark.asyncio
+async def test_marks_are_replaced_kept_or_cleared(adapter: TopologyHarness) -> None:
+    await marked(adapter, points=[[0, 0, 0]])
+    first = adapter.point_marks[0][1]
+    await marked(adapter, points=[[1, 0, 0]], append=True)
+    assert first.shown and len(adapter.point_marks) == 2
+
+    bad = await adapter.set_point_marks(PointMarksParameters(ids=["F99"]))
+    assert "F99 was never issued" in (bad.error or "")
+    assert len(adapter.point_marks) == 2
+
+    await marked(adapter, points=[[2, 0, 0]])
+    assert not first.shown and len(adapter.point_marks) == 1
+
+    assert (await marked(adapter)) == {"marks": [], "count": 0}
+    assert adapter.point_marks == []
+
+
+@pytest.mark.asyncio
+async def test_solidworks_makes_no_mark(adapter: TopologyHarness) -> None:
+    adapter.make_mark = lambda box: None
+
+    result = await adapter.set_point_marks(PointMarksParameters(points=[[0, 0, 0]]))
+
+    assert "SolidWorks made no mark at [0.0, 0.0, 0.0] mm" in (result.error or "")

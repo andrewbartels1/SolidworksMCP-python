@@ -15,13 +15,14 @@ from itertools import product
 from typing import Any
 
 from ..exceptions import InputRefused
-from . import body_rules
+from . import body_rules, point_mark_rules
 from . import topology_rules as rules
 from .base import (
     AdapterResult,
     AdapterResultStatus,
     ListEdgesParameters,
     ListFacesParameters,
+    PointMarksParameters,
     RayParameters,
     SelectionParameters,
 )
@@ -95,7 +96,7 @@ def _places(body: BodyState, kind: str) -> Iterator[_Place]:
 
 
 class MockTopologyMixin:
-    """``list_faces``, ``list_edges``, ``list_ray_hits`` and ``set_selection``."""
+    """The topology tools' methods, over box bodies."""
 
     _current_model: Any
     _selection: list[str]
@@ -309,5 +310,24 @@ class MockTopologyMixin:
             self._selection.extend(i for i in params.ids if i not in self._selection)
             selected = [i for i in self._selection if id_kind(i)]
             return {"selected": selected, "count": len(self._selection)}
+
+        return self._topology_reply(read)
+
+    async def set_point_marks(
+        self, params: PointMarksParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Mock: the marks that would be shown. As the real adapter's."""
+
+        def read() -> dict[str, Any]:
+            marks = []
+            for entity_id in params.ids:
+                place = self._place_by_id(entity_id)
+                if place.kind == "face":
+                    marks.append(point_mark_rules.Mark("face", place.middle, entity_id))
+                else:
+                    edge = {"start_mm": place.corner(0), "end_mm": place.corner(1)}
+                    marks += point_mark_rules.edge_marks(entity_id, edge, place.middle)
+            marks += [point_mark_rules.Mark("point", p) for p in params.points]
+            return point_mark_rules.reply(marks)
 
         return self._topology_reply(read)

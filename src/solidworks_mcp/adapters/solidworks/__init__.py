@@ -13,6 +13,7 @@ from .equations import SolidWorksEquationsMixin
 from .features import SolidWorksFeaturesMixin
 from .io import SolidWorksIOMixin
 from .part_features import SolidWorksPartFeaturesMixin
+from .point_marks import SolidWorksPointMarksMixin
 from .reference_extras import SolidWorksReferenceExtrasMixin
 from .selection import SolidWorksSelectionMixin
 from .sheet_metal import SolidWorksSheetMetalMixin
@@ -37,6 +38,7 @@ __all__ = [
     "SolidWorksFeaturesMixin",
     "SolidWorksIOMixin",
     "SolidWorksPartFeaturesMixin",
+    "SolidWorksPointMarksMixin",
     "SolidWorksReferenceExtrasMixin",
     "SolidWorksSelectionMixin",
     "SolidWorksSheetMetalMixin",

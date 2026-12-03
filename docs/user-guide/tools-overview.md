@@ -1,6 +1,6 @@
 # Tools Overview
 
-The SolidWorks MCP Server provides 140 specialized tools for CAD automation. This page is a navigation map: each card links to the family's catalog page, which lists every tool with its inputs and a sample call.
+The SolidWorks MCP Server provides 181 specialized tools for CAD automation. This page is a navigation map: each card links to the family's catalog page, which lists every tool with its inputs and a sample call.
 
 ## Read this first
 
@@ -101,7 +101,7 @@ These read SolidWorks' installed files and never start it
 
     Faces and edges by what they are, each with an id other tools take instead of a point.
 
-    [**4 tools available** :octicons-arrow-right-24:](tool-catalog/topology.md)
+    [**5 tools available** :octicons-arrow-right-24:](tool-catalog/topology.md)
 
 - :material-cogs:{ .lg .middle } **Assembly Tools**
 
@@ -241,7 +241,7 @@ These read SolidWorks' installed files and never start it
 
 </div>
 
-**Total: 180 Tools**
+**Total: 181 Tools**
 
 ## Deprecated tools
 

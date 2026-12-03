@@ -23,8 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `add_fillet` and `add_chamfer` take the id in place of a point. An id
   survives later features and a Save As; one whose face was removed or
   split is refused rather than pointed at another face. `list_ray_hits`
-  casts a ray through the part, and `set_selection` selects by id. 180
-  tools in all. Beta until the live demo.
+  casts a ray through the part, and `set_selection` selects by id.
+  `set_point_marks` shows coloured marks on the part, so you can check
+  which face, edge or point the agent means. 181 tools in all. Beta until the live demo.
 - **Drawing sheets** (queue item 37, first part): `list_sheets` lists a
   drawing's sheets with each one's paper size, scale and projection and
   which is active; `add_sheet` adds one with a format (`a3 - iso`), paper

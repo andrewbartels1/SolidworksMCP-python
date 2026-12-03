@@ -10,6 +10,7 @@
    the top face by the face's id. The fillets are listed as such.
 4. A wall drawn with a spline: a freeform face.
 5. A thread cut from a hole's rim that SolidWorks doesn't store as a circle.
+6. Coloured marks on the part at faces, edges and points, and off again.
 
 Run one with::
 
@@ -27,6 +28,7 @@ from typing import Any
 import pytest
 
 from tests.live.evidence import evidence
+from tests.live.shown_points import showing_picks
 from tests.live.test_live_sw_appearance_and_reference import _block, _iso, _ok
 from tests.live.test_live_sw_appearance_and_reference import _tools as _base_tools
 
@@ -45,7 +47,7 @@ async def _tools(adapter: Any) -> dict[str, Any]:
     mcp: Any = FastMCP("topology-live")
     await register_topology_tools(mcp, adapter, {})
     tools.update({t.name: t.fn for t in await mcp.list_tools()})
-    return tools
+    return showing_picks(tools)
 
 
 async def _circle(tools: dict[str, Any], x: float, y: float, radius: float) -> None:
@@ -325,3 +327,52 @@ async def test_a_thread_from_a_curved_rim(scratch: Any) -> None:
         call=f"create_thread({call})",
     )
     assert made["thread"]["volume_change"] < 0
+
+
+async def test_points_shown(scratch: Any) -> None:
+    """Marks on a face, an edge, a rim and a point; the part itself unchanged."""
+    adapter = scratch.adapter
+    tools = await _tools(adapter)
+    await _block(tools, "topology_marks")
+    await _circle(tools, 0, 0, 3)
+    await _ok(await tools["create_cut_extrude"](_THROUGH))
+    _iso(adapter)
+    before = [await _ok(await tools[n]()) for n in ("list_features", "list_bodies")]
+    (top,) = await _faces(tools, side="top")
+    edges = await _edges(tools, face=top["id"])
+    rim = next(e["id"] for e in edges if e["curve"] == "circle")
+    line = next(e["id"] for e in edges if e["curve"] == "line")
+
+    call: dict[str, Any] = {"ids": [top["id"], line, rim], "points": [[15, 10, 15]]}
+    shown = await _ok(await tools["set_point_marks"](call))
+    evidence(
+        "blue on the top face, yellow at an edge's ends, green at the hole's "
+        "centre, red at a given point",
+        shown["marks"],
+        call=f"set_point_marks({call})",
+    )
+    assert [m["color"] for m in shown["marks"]] == [
+        "blue",
+        "yellow",
+        "yellow",
+        "green",
+        "red",
+    ]
+
+    await _ok(await tools["rebuild_model"]())
+    after = [await _ok(await tools[n]()) for n in ("list_features", "list_bodies")]
+    evidence(
+        "after a rebuild: are the marks still there? The part has no new feature or body",
+        {"features": len(after[0]["features"]), "bodies": after[1]["bodies"]},
+    )
+    assert len(after[0]["features"]) == len(before[0]["features"])
+    assert after[1]["bodies"] == before[1]["bodies"]
+
+    # On purpose: an id that was never issued.
+    refused = await tools["set_point_marks"]({"ids": ["F999"]})
+    evidence("an unknown id is refused, and the marks stay", refused)
+    assert refused["error_type"] == "invalid_input", refused
+
+    cleared = await _ok(await tools["set_point_marks"]({"clear": True}))
+    evidence("the marks removed", cleared, call="set_point_marks({'clear': True})")
+    assert cleared["count"] == 0

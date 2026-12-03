@@ -27,6 +27,8 @@ needs a reliable way to name geometry.
   selection), so `add_fillet` and `add_chamfer`, which act on the current
   selection when given no edges, act on exactly those entities. Or clear
   the selection.
+- **`set_point_marks`**: show coloured marks on the part at faces, edges and
+  points, so the user can confirm what the agent means, and remove them.
 - **Ids that survive a rebuild.** An id is short (`F3`, `E12`). The server
   maps it to the entity's SolidWorks persistent reference, so it still
   names the same face after later features. An id whose face a later feature
@@ -38,14 +40,14 @@ needs a reliable way to name geometry.
   `set_appearance`, `get_appearance`, `get_section_properties` and
   `sketch_convert_entities`; `add_fillet` and `add_chamfer` accept ids in
   `edge_names`. A point keeps working exactly as before.
-- Four new tools, beta until their live demo.
+- Five new tools, beta until their live demo.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `tools/topology-queries`: `list_faces`, `list_edges`, `list_ray_hits`
-  and `set_selection`.
+- `tools/topology-queries`: `list_faces`, `list_edges`, `list_ray_hits`,
+  `set_selection` and `set_point_marks`.
 - `tools/entity-ids`: what an id is, how long it lives, how a stale id is
   refused, and the rule that every tool taking a face or edge by point also
   takes it by id.

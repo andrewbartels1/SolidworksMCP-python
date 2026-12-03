@@ -217,6 +217,7 @@ TOOL_HINTS: dict[str, ToolHints] = {
     "list_edges": _reads("List Edges"),
     "list_ray_hits": _reads("List Ray Hits"),
     "set_selection": _sets("Set Selection"),
+    "set_point_marks": _sets("Set Point Marks"),
     "set_appearance": _sets("Set Appearance"),
     "get_appearance": _reads("Get Appearance"),
     "create_coordinate_system": _adds("Create Coordinate System"),

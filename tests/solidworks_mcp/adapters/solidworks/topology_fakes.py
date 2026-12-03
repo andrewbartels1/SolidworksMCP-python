@@ -14,6 +14,7 @@ from typing import Any
 
 from solidworks_mcp.adapters.entity_ids import EntityIdRegistry
 from solidworks_mcp.adapters.solidworks.entity_refs import SolidWorksEntityIdsMixin
+from solidworks_mcp.adapters.solidworks.point_marks import SolidWorksPointMarksMixin
 from solidworks_mcp.adapters.solidworks.topology import SolidWorksTopologyMixin
 from solidworks_mcp.adapters.topology_rules import along, cross, dot, minus, unit
 
@@ -319,7 +320,7 @@ class Part:
         """Every face and edge, each able to select itself."""
         found = [e for b in self.bodies for e in [*b.faces, *b.edges]]
         for entity in found:
-            kind = 1 if isinstance(entity, Face) else 2
+            kind = 2 if isinstance(entity, Face) else 1  # swSelectType_e
             entity.Select4 = lambda append, data, e=entity, k=kind: self._select(
                 k, e, append
             )
@@ -357,6 +358,9 @@ class Part:
     def ClearSelection2(self, everything: bool) -> None:
         self.selected.clear()
 
+    def GraphicsRedraw2(self) -> None:
+        pass
+
     def ForceRebuild3(self, top_only: bool) -> bool:
         return True
 
@@ -367,10 +371,37 @@ class Part:
         return self.ray[1]
 
 
-class TopologyHarness(SolidWorksTopologyMixin, SolidWorksEntityIdsMixin, Harness):
+class TemporaryBody:
+    """IBody2: a temporary body, shown or not."""
+
+    def __init__(self, box: Any) -> None:
+        self.box, self.shown = list(box), {}
+
+    def Display3(self, model: Any, colour: int, option: int) -> int:
+        self.shown = {"colour": colour, "selectable": option}
+        return 0
+
+    def Hide(self, model: Any) -> None:
+        self.shown = {}
+
+
+class TopologyHarness(
+    SolidWorksTopologyMixin,
+    SolidWorksEntityIdsMixin,
+    SolidWorksPointMarksMixin,
+    Harness,
+):
     """The topology mixins plus the PyWin32Adapter members they use."""
 
     def __init__(self, part: Part | None) -> None:
         super().__init__(part)
         self.entity_ids = EntityIdRegistry()
-        self.swApp = SimpleNamespace(GetDocuments=lambda: (self.currentModel,))
+        self.point_marks = []
+        #: What IModeler.CreateBodyFromBox3 makes.
+        self.make_mark: Any = TemporaryBody
+        self.swApp = SimpleNamespace(
+            GetDocuments=lambda: (self.currentModel,),
+            GetModeler=lambda: SimpleNamespace(
+                CreateBodyFromBox3=lambda box: self.make_mark(box)
+            ),
+        )

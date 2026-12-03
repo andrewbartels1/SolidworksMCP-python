@@ -39,7 +39,7 @@ _PARAMS = {
 #: How many points of a freeform face are sampled.
 _SAMPLES = 16
 #: ``swSelectType_e``: the selected entities that have ids.
-_SELECTED = {1: "face", 2: "edge"}
+_SELECTED = {1: "edge", 2: "face"}
 #: ``RayIntersections``: the ray's thickness, and the offset edge hits use (m).
 _HIT_RADIUS, _OFFSET = 1e-7, 1e-6
 #: An edge whose ends are this close has none, metres.

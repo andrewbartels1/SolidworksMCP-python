@@ -323,13 +323,30 @@ The naming rule (`tools/tool-naming`) has no `select_` verb.
 `set_selection` fits `set_` ("changes one value": the selection) without
 widening the verb list.
 
-### 13. Layout
+### 13. Point marks are temporary bodies
+
+The user asked for this after seeing a script paint every reported point: it
+lets them confirm what the agent picked. `IModeler.CreateBodyFromBox3` makes a
+cube in memory and `IBody2.Display3` shows it, with
+`swTempBodySelectOptionNone` so no pick can land on it. `IBody2.Hide` removes
+it. Nothing enters the feature tree.
+
+- A mark's side is 2 % of the part's bounding-box diagonal.
+- The adapter holds each body, with the document it is shown in, until it is
+  hidden. `close_model` hides them first, and `disconnect` drops them before
+  COM is released.
+- The colour says what the point is; there is no colour input.
+- It is a tool, not an option on every picking tool. The live demos turn it on
+  for their own picks with `live_demo.ps1 -ShowPoints`.
+
+### 14. Layout
 
 | Piece | Where |
 | --- | --- |
 | COM work | `adapters/solidworks/topology.py`, `SolidWorksTopologyMixin` |
 | Pure helpers: type names, sorting hits, parsing the hit array, the role, HK and convexity maths | `adapters/topology_rules.py` |
 | The registry | `adapters/entity_ids.py` |
+| Point marks | `adapters/solidworks/point_marks.py`, `adapters/point_mark_rules.py` (pure) |
 | The mock: a block, a hole and a cut | `adapters/mock_topology.py` |
 | Adapter methods and parameter models | `base.py`, wrapped in `circuit_breaker.py` and `connection_pool.py` |
 | The tools | `tools/topology.py`, family `topology`, in the core toolset |

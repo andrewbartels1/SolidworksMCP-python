@@ -1,4 +1,4 @@
-"""Topology tools: list a part's faces and edges, cast a ray, select by id.
+"""Topology tools: list a part's faces and edges, cast a ray, select by id, mark points.
 
 ``list_faces`` and ``list_edges`` give each face and edge a short id that
 every tool taking a point on a face or edge also accepts (queue item 45).
@@ -6,7 +6,7 @@ every tool taking a point on a face or edge also accepts (queue item 45).
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from fastmcp import FastMCP
 from pydantic import Field
@@ -15,6 +15,7 @@ from ..adapters.base import (
     AdapterResult,
     ListEdgesParameters,
     ListFacesParameters,
+    PointMarksParameters,
     RayParameters,
     SelectionParameters,
     SolidWorksAdapter,
@@ -119,6 +120,33 @@ class SetSelectionInput(CompatInput):
         """Require ids or ``clear``, not both."""
         if bool(self.ids) == self.clear:
             raise ValueError("give ids, or clear: true to clear the selection")
+
+
+class SetPointMarksInput(CompatInput):
+    """Input schema for showing points on the part.
+
+    Attributes:
+        ids (list[str]): Face and edge ids.
+        points (list[list[float]]): Points in mm.
+        append (bool): Keep the marks already shown.
+        clear (bool): Remove the marks.
+    """
+
+    ids: list[str] = Field(
+        default_factory=list, description="Face and edge ids, e.g. ['F3', 'E7']"
+    )
+    points: list[Annotated[list[float], Field(min_length=3, max_length=3)]] = Field(
+        default_factory=list, description="Points to mark, each [x, y, z] in mm"
+    )
+    append: bool = Field(default=False, description="Keep the marks already shown")
+    clear: bool = Field(
+        default=False, description="Remove the marks; give no ids or points"
+    )
+
+    def model_post_init(self, __context: Any) -> None:
+        """Require something to mark, or ``clear``, not both."""
+        if bool(self.ids or self.points) == self.clear:
+            raise ValueError("give ids or points, or clear: true to remove the marks")
 
 
 def _reply(result: AdapterResult[dict[str, Any]], what: str) -> dict[str, Any]:
@@ -260,4 +288,31 @@ async def register_topology_tools(
             "execution_time": result.execution_time,
         }
 
-    return 4
+    @mcp.tool()
+    async def set_point_marks(input_data: SetPointMarksInput) -> dict[str, Any]:
+        """Show coloured marks on the active part, so the user can confirm which face, edge or point you mean.
+
+        Use it before acting on a pick the user should check, then `clear`.
+        Blue is a face, yellow an edge's ends, green a circle's centre, red a
+        point you gave. The marks replace those shown before. Needs: an open
+        part. Changes: the screen only; no feature, nothing saved. Returns:
+        `marks`, each with its `id`, `color` and `point_mm`, and `count`.
+
+        Args:
+            input_data: `ids` from `list_faces` and `list_edges`, `points` in
+                mm, with `append` to keep the marks shown; or `clear`.
+
+        Returns:
+            dict[str, Any]: The marks drawn.
+        """
+        input_data = normalize_input(input_data, SetPointMarksInput)
+        require_capability(
+            adapter, "set_point_marks", "Active adapter can't show points"
+        )
+        result = await adapter.set_point_marks(
+            PointMarksParameters(**input_data.model_dump(exclude={"clear"}))
+        )
+        require_success(result, "Failed to show the points")
+        return _reply(result, "mark")
+
+    return 5
