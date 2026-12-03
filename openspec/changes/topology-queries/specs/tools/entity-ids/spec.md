@@ -6,7 +6,7 @@ followed by a number. They are issued by `list_faces`, `list_edges` and
 `list_ray_hits`.
 
 Ids SHALL belong to one open document. An id is never reused for another
-entity in that document while the server runs. Listing an entity that
+entity, in that document or any other, while the server runs. Listing an entity that
 already has an id SHALL return the same id.
 
 Behind each id the adapter SHALL keep the entity's SolidWorks persistent

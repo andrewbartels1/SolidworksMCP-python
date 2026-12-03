@@ -75,9 +75,11 @@ id it keeps:
   representative point rounded to 0.01 mm. The bounding box is left out:
   `IFace2.GetBox`'s values "should not be used for comparison" and "may
   vary after rebuilding";
-- the issuing document's title.
+- the issuing document: a key that identifies it while it is open, and its
+  title for messages.
 
-Numbers count up per document and are never reused while the server runs.
+Numbers count up across the server, not per document, and are never reused
+while it runs. Otherwise `F1` would exist in two parts at once.
 
 The bytes are **not** a reliable key. The 2026 help for
 `GetPersistReference3` says their internal form "may change, possibly from
@@ -103,11 +105,19 @@ reference bytes.
 
 ### 3. Ids resolve against the active document
 
-An id is always resolved in the active document. If it resolves, it is
-used, even if the document was renamed by Save As since. If it doesn't
-resolve and the issuing title differs from the active one, the error says
-the id belongs to that other document.
+An id is resolved only in the document it was issued in, and only while
+that document is active. Otherwise the error names the document it belongs
+to. The check runs before SolidWorks is asked, because a reference can
+resolve in the wrong part: the 2026 help for `GetPersistReference3` says
+some "are general to all models and can be instantiated from all models".
 
+The document's key has to survive a Save As. The probe shows which value
+does: the creation date (`SummaryInfo`), or `ISldWorks.IsSame` on the
+document itself.
+
+- **Rejected: use the id if it resolves, whatever the document.** This was
+  the first plan. Two parts built the same way may share references, so it
+  could pick a face in the wrong part.
 - **Rejected: keying ids by path.** It breaks on Save As and on unsaved
   documents.
 
@@ -198,7 +208,7 @@ The full algorithm and its sources are in
     HK classes): `convex`, `concave`, `saddle`, `ridge`, `valley`, `flat`
     or `mixed`.
 
-  A spline whose samples all fit one analytic type within 0.1 % is
+  A spline whose samples all fit a plane, cylinder or sphere within 0.1 % is
   reported as that type, with `fitted: true`. Imported STEP parts are full
   of these.
 - **`point_mm`** is the centroid of the face's largest display triangle,
@@ -362,7 +372,7 @@ The pattern follows `appearance.py` and `mock_appearance.py`.
 - that reference bytes may change between rebuilds;
 - that tracking ids end at a rebuild.
 
-To be filled in from task 1.1, for what the help doesn't state:
+To be filled in from task 1.2, for what the help doesn't state:
 
 - **Bytes.** Whether a face's reference bytes actually change across a
   rebuild and an unrelated feature on 2026, which sets how often the
@@ -374,5 +384,7 @@ To be filled in from task 1.1, for what the help doesn't state:
 - **Curvature signs.** `EvaluateAtPoint`'s signs, after the sense flip, on
   a boss, a hole's wall and a fillet. Whether `FindMinimumRadius` can be
   called from late-bound pywin32.
+- **The document key.** What stays the same across a Save As, and whether
+  a second, identical part shares the first one's references.
 - **The convexity sign.** A block's twelve edges and a slot's floor
   edges.

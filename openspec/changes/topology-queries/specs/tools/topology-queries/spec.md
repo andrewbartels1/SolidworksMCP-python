@@ -39,8 +39,8 @@ A freeform face SHALL have `curvature`, sampled at points on the face:
   `mixed`, from the signs of the Gaussian and mean curvature, with
   convex meaning curving away from the outward normal.
 
-A freeform face whose samples all fit one analytic type within 0.1 % SHALL
-be reported as that type, with its parameters and `fitted: true`.
+A freeform face whose samples all fit a plane, cylinder or sphere within
+0.1 % SHALL be reported as that type, with its parameters and `fitted: true`.
 
 Faces SHALL be listed in a fixed order: body, then the order of the
 feature that made them, then type, then `point_mm`.

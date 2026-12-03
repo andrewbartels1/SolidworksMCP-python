@@ -23,15 +23,16 @@
       - the curvature signs on the boss, the hole and the fillet, and
         whether `FindMinimumRadius` can be called;
       - the convexity sign on the block's edges and the slot's floor
-        edges.
+        edges;
+      - what identifies a document across a Save As, and whether an
+        identical second part shares the first one's references.
 - [ ] 1.3 Revise design.md if the probe says otherwise
 
 ## 2. Ids
 
-- [ ] 2.1 `adapters/entity_ids.py`: `EntityIdRegistry`. It issues `F<n>` /
-      `E<n>`, maps bytes to id and back, keeps the issuing document's
-      title, and parses an id into its kind. No COM.
-- [ ] 2.2 Tests: the same bytes give the same id, numbers are never
+- [x] 2.1 `adapters/entity_ids.py`: `EntityIdRegistry`. It issues `F<n>` /
+      `E<n>`, maps bytes to id and back, keeps the issuing document, and parses an id into its kind. No COM.
+- [x] 2.2 Tests: the same bytes give the same id, numbers are never
       reused, a malformed id is refused, and a wrong-kind id is refused
 
 ## 3. Adapter: the four operations
