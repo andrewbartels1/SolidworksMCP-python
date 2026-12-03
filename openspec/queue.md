@@ -68,6 +68,7 @@ Last updated 2026-12-01.
 | 55 | Drawing views, part two (item 37's rest): auxiliary, break, broken-out section, crop and relative views, a flat-pattern view, the standard three views in first or third angle, and a view's display mode (hidden lines, shaded) | #158 (part) | not yet written | Planned |
 | 56 | Drawing annotations and tables (item 37's rest): hole callouts, ordinate and chamfer dimensions, surface finish, centre lines, the revision table, hole and general tables, layers; and the BOM checked on the A3 format's anchor (#158) | #158 (part) | not yet written | Planned |
 | 57 | Thread sizes SolidWorks's profiles don't hold (M1, M1.4, custom pitches): decide between a custom profile file and refusing them with the nearest size | #288 | not yet written | Planned |
+| 58 | `lookup_api_method` also returns a member's remarks (array layouts, units, obsolete members), not just the type library's signature and one-line description. Decide the source first: the API help site refuses automated clients (403), so the server must not fetch from it unless Dassault permits it; an API help file the user has installed or downloaded is the other route. Don't bundle their text in the package | none | not yet written | Planned |
 
 ## Removed tools (item 10, release 2.1.0)
 

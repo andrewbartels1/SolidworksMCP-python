@@ -12,15 +12,8 @@ For each, it names the SolidWorks API members to use.
 
 ## Where the facts come from
 
-**SolidWorks 2026 API help, read 2026-12-02.** 70 pages were read: the
-programming-guide topics *Tracking IDs*, *Persistent Reference IDs*,
-*Selection Criteria*, *Selection Lists*, *Tessellation and Edges*,
-*Accessing Bodies in Body Folders* and *Accessing Selections that Define
-Features*, plus every API member and enum named below.
-
-The help site renders in the browser, but each page carries its topic in
-its embedded page data (`__NEXT_DATA__` → `pageProps.helpContentData`), so
-the text was read from there without running a browser.
+**SolidWorks 2026 API help, read 2026-12-02.** The pages read are the ones
+listed in section 6. The text came from each page's embedded page data.
 
 - Quotes below are short excerpts.
 - Each member links to its 2026 page.

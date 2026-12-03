@@ -1,7 +1,7 @@
 ## 1. Probe
 
 - [x] 1.1 Read the 2026 API help for every member, enum and guide topic
-      the design relies on (70 pages, 2026-12-02). The research note is
+      the design relies on (2026-12-02; listed in the research note). The research note is
       rebuilt from them, and the design is corrected:
       - `ConeParams2`;
       - the `FaceInSurfaceSense` meaning;
