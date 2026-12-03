@@ -104,6 +104,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The sweep code moved from `adapters/solidworks/features.py` into
   `adapters/solidworks/swept.py`, beside the helix.
 
+### Fixed
+
+- **A hole's rim that SolidWorks doesn't store as a circle** is now taken as
+  one: `create_thread` refused it as "not a circle", and `select_face_edges`
+  left it out of the circular edges.
+
 ## [2.2.0] - 2026-11-24
 
 ### Added
