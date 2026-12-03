@@ -194,6 +194,9 @@ Each GIF is a live test driving SolidWorks 2026 through the MCP tools, with the 
 <td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#wrench"><img src="docs/assets/demos/equations/test_a_combination_wrench_sized_by_one_variable-motion.gif" alt="A steel combination wrench sized by one global variable and lettered with its size: 13 mm, then 19 mm, then 8 mm in its own configuration" width="100%"></a><br><sub>One variable sizes a combination wrench: equations and configurations</sub></td>
 <td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#boolean-logic"><img src="docs/assets/demos/multi-body/test_boolean_logic_on_a_cube_and_a_sphere-motion.gif" alt="A cube and a sphere as separate bodies: joined, each cut by the other, their common quarter, and the exclusive or" width="100%"></a><br><sub>Boolean logic on a cube and a sphere: every combine of two bodies</sub></td>
 </tr>
+<tr>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#thread-runouts"><img src="docs/assets/demos/modelled-threads/test_thread_runouts-motion.gif" alt="An M6 thread whose groove fades out along the helix's tangent, then an M6 bolt threaded to its collar with a DIN 76-1 undercut and a chamfered end" width="100%"></a><br><sub>A threaded M6 bolt: a faded runout, then a DIN 76-1 undercut at the collar</sub></td>
+</tr>
 </table>
 
 **[See every demo in the docs](https://andrewbartels1.com/SolidworksMCP-python/demos/)**: what each one shows, its prompt, every tool call with its arguments (all 58 for the demo at the top), and how to run them yourself.
