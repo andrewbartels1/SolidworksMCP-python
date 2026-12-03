@@ -139,6 +139,11 @@ async def test_reading_a_block(scratch: Any) -> None:
     rims = [
         e for e in await _edges(tools, curve="circle") if round(e["radius_mm"], 3) == 3
     ]
+    evidence(
+        "the hole's two rims are full circles (SolidWorks may keep one as a curve)",
+        [(e["id"], e["center_mm"], e["radius_mm"], e.get("fitted")) for e in rims],
+        call="list_edges({'curve': 'circle'}), radius 3",
+    )
     assert [(e["closed"], round(e["angle_deg"])) for e in rims] == [(True, 360)] * 2
 
     inside = await _edges(tools, convexity="concave", curve="line")

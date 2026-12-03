@@ -106,6 +106,9 @@ unit `direction`. A circle or an arc SHALL have `center_mm`, `axis`,
 `radius_mm` and `angle_deg`. A smooth edge SHALL have `tangent_chain`:
 the ids of the edges tangent to it, end to end.
 
+An edge that runs round a cylindrical face at one height SHALL be listed as
+a circle even when SolidWorks stores it as another curve, with `fitted` true.
+
 Optional filters SHALL keep one `curve` type and one `convexity`. The
 reply SHALL also give `count`. Edges SHALL be listed in the same fixed
 order as faces.

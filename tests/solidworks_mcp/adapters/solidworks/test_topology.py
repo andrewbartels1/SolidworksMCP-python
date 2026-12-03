@@ -215,9 +215,35 @@ async def test_a_holes_rim_is_closed() -> None:
     assert "start_mm" not in found
     assert (found["radius_mm"], found["center_mm"]) == (3, [0, 10, 0])
     assert found["length_mm"] == pytest.approx(18.85, abs=0.01)
-    assert found["angle_deg"] == pytest.approx(360, abs=0.01)
+    assert found["angle_deg"] == 360
+    assert "fitted" not in found
     (other,) = await edges(adapter, curve="other")
     assert "convexity" not in other
+
+
+@pytest.mark.asyncio
+async def test_a_rim_kept_as_a_curve_is_still_a_circle() -> None:
+    """Seen live on 2026: one of a hole's two rims isn't stored as a circle."""
+    body = block(BOSS)
+    bottom = next(f for f in body.faces if f.surface.normal == [0, -1, 0])
+    wall = hole()
+    curve = rim(b"rim", [0, 0, 0], 0.003, [bottom, wall])
+    curve.CircleParams, curve.length = None, 0.0188515
+    # Across the wall at a slant: not a circle.
+    slant = Edge(
+        b"slant",
+        lambda u: [0.003 * math.cos(u), 0.002 * u, 0.003 * math.sin(u)],
+        [bottom, wall],
+        line=False,
+    )
+    part = Part(Solid("Body", [*body.faces, wall], [curve, slant]))
+    adapter = TopologyHarness(part)
+
+    (found,) = await edges(adapter, curve="circle")
+    assert (found["radius_mm"], found["center_mm"]) == (3, [0, 0, 0])
+    assert (found["closed"], found["angle_deg"]) == (True, 360)
+    assert found["fitted"] is True
+    assert len(await edges(adapter, curve="other")) == 1
 
 
 @pytest.mark.asyncio

@@ -221,6 +221,11 @@ The full algorithm and its sources are in
     minor radius and axis.
 
   A `TRIMMED` curve's base type comes from `IsLine` / `IsCircle`.
+
+  SolidWorks can keep a hole's rim as a curve on a surface (`Identity` 3006;
+  seen in the live demo on 2026-12-02, one rim of two). An edge that runs
+  round a cylindrical face at one height is reported as a circle with the
+  cylinder's radius, and `fitted: true`.
 - **Closed or open.** `closed` comes from `GetCurveParams3`, which the help
   says shows "if a circular edge is a complete circle or an arc", or from
   equal start and end points. A circle reports `angle_deg`, which is

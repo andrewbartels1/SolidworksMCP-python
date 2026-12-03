@@ -251,6 +251,14 @@ def test_a_full_circle_spans_360() -> None:
     assert rules.arc_angle(2 * math.pi * 3, 3) == 360
 
 
+def test_an_edge_round_a_wall_at_one_height_is_a_circle() -> None:
+    wall = {"axis": Y, "axis_point_mm": [1, 0, 0], "radius_mm": 3}
+    level = [[4, 5, 0], [1, 5.01, 3], [-2, 5, 0], [1, 4.99, -3]]
+    circle = {"center_mm": [1, 5, 0], "axis": Y, "radius_mm": 3}
+    assert rules.rim_circle(wall, level) == circle
+    assert rules.rim_circle(wall, [[4, 5, 0], [1, 5.1, 3]]) == {}
+
+
 def test_a_direction_needs_a_length() -> None:
     with pytest.raises(ValueError, match=r"not be \[0, 0, 0\]"):
         rules.unit([0, 0, 0])
