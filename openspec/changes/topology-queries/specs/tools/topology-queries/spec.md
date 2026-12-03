@@ -6,14 +6,44 @@ active part's solid bodies. Each entry SHALL have:
 
 - `id`;
 - `body` (the body's name);
-- `type`: `plane`, `cylinder`, `cone`, `sphere`, `torus` or `other`;
+- `feature`: the feature that made the face;
+- `type`: `plane`, `cylinder`, `cone`, `sphere`, `torus` or `freeform`;
 - `area_mm2`;
 - `point_mm`: a point that lies on the face;
 - `box_mm`: `[xmin, ymin, zmin, xmax, ymax, zmax]`.
 
-A plane SHALL also have `normal` (outward, unit length). A cylinder or a
-cone SHALL also have `axis`, `axis_point_mm` and `radius_mm`; a cone's
-radius is the one at `axis_point_mm`.
+The type-specific fields SHALL be:
+
+- **plane**: `normal` (outward, unit length);
+- **cylinder or cone**: `axis`, `axis_point_mm` and `radius_mm`, with a
+  cone's radius taken at `axis_point_mm`; a cone also has
+  `half_angle_deg`;
+- **sphere**: `center_mm` and `radius_mm`;
+- **torus**: `center_mm`, `axis`, `major_radius_mm` and
+  `minor_radius_mm`.
+
+A cylinder, cone, sphere or torus SHALL also have `role`:
+
+- `hole` where the material is outside it;
+- `boss` where the material is inside it;
+- `fillet` where SolidWorks marks the surface as a blend, or where it is
+  a partial cylinder or torus whose long edges are smooth.
+
+A partial cylinder or cone SHALL have `angle_deg`, the angle it spans.
+
+A freeform face SHALL have `curvature`, sampled at points on the face:
+
+- `min_radius_mm`;
+- `max_radius_mm`, left out where some curvature is zero;
+- `shape`: `convex`, `concave`, `saddle`, `ridge`, `valley`, `flat` or
+  `mixed`, from the signs of the Gaussian and mean curvature, with
+  convex meaning curving away from the outward normal.
+
+A freeform face whose samples all fit one analytic type within 0.1 % SHALL
+be reported as that type, with its parameters and `fitted: true`.
+
+Faces SHALL be listed in a fixed order: body, then the order of the
+feature that made them, then type, then `point_mm`.
 
 The optional filters SHALL narrow the list:
 
@@ -37,7 +67,20 @@ SHALL fail with `invalid_input` listing the bodies there are.
 #### Scenario: A hole's wall
 - **WHEN** the block has a Ø6 mm through hole along y at the origin and
   `list_faces` is called with `type` `cylinder`
-- **THEN** one face is listed, with `radius_mm` 3 and `axis` `[0, ±1, 0]`
+- **THEN** one face is listed, with `radius_mm` 3, `axis` `[0, ±1, 0]`,
+  `role` `hole` and no `angle_deg` (it is a full wall)
+
+#### Scenario: A boss and a fillet
+- **WHEN** a Ø10 mm round boss stands on the block, and the block's four
+  vertical edges are filleted 2 mm last in the tree
+- **THEN** the boss's wall has `role` `boss`
+- **AND** each fillet face has `role` `fillet`, `radius_mm` 2 and
+  `angle_deg` 90
+
+#### Scenario: A freeform face
+- **WHEN** a part has a lofted face between two different curves
+- **THEN** its `type` is `freeform` and `curvature` gives
+  `min_radius_mm` and a `shape`
 
 #### Scenario: Only the top
 - **WHEN** it is called on the block with `side` `top`
@@ -49,21 +92,39 @@ active part's solid bodies. With `face` (a face id), it SHALL list only that
 face's edges. Each entry SHALL have:
 
 - `id`;
-- `curve`: `line`, `circle` or `other`;
+- `curve`: `line`, `circle`, `ellipse` or `other`;
 - `length_mm`: the edge's true length, measured along a curve;
-- `faces`: the ids of the faces it joins.
+- `closed`: true for an edge with no ends, such as a full circle;
+- `faces`: the ids of the faces it joins;
+- `convexity`: `convex`, `concave` or `smooth`;
+- `dihedral_deg`: the angle inside the material between its two faces,
+  90 at a block's edge, 270 at an inside corner and 180 where the faces
+  meet tangent.
 
 An edge with ends SHALL have `start_mm` and `end_mm`. A line SHALL have a
-unit `direction`. A circle or an arc SHALL have `center_mm`, `axis` and
-`radius_mm`.
+unit `direction`. A circle or an arc SHALL have `center_mm`, `axis`,
+`radius_mm` and `angle_deg`. A smooth edge SHALL have `tangent_chain`:
+the ids of the edges tangent to it, end to end.
 
-An optional `curve` filter SHALL keep one curve type. The reply SHALL also
-give `count`.
+Optional filters SHALL keep one `curve` type and one `convexity`. The
+reply SHALL also give `count`. Edges SHALL be listed in the same fixed
+order as faces.
 
 #### Scenario: A block's twelve edges
 - **WHEN** it is called on the 40 × 10 × 40 mm block
 - **THEN** `count` is 12, every `curve` is `line`, eight have `length_mm`
   40 and four have 10, and each lists two `faces`
+
+#### Scenario: Inside corners
+- **WHEN** a 10 mm wide slot 5 mm deep is cut across the block's top and
+  `list_edges` is called with `convexity` `concave`
+- **THEN** the two edges along the slot's floor are listed, each with
+  `dihedral_deg` 270
+
+#### Scenario: Every edge of a block is convex
+- **WHEN** it is called on the plain block
+- **THEN** all twelve edges have `convexity` `convex` and `dihedral_deg`
+  90
 
 #### Scenario: The edges of one face
 - **WHEN** it is called with `face` set to the id of the top face
@@ -72,14 +133,19 @@ give `count`.
 #### Scenario: A hole's rim
 - **WHEN** the block has the Ø6 mm hole and the tool is called with
   `curve` `circle`
-- **THEN** two edges are listed, each with `radius_mm` 3 and
-  `length_mm` 18.85 (to two decimals)
+- **THEN** two edges are listed, each with `radius_mm` 3, `length_mm`
+  18.85 (to two decimals), `closed` true and `angle_deg` 360
 
 ### Requirement: Ray hits
 `list_ray_hits` SHALL take `origin` (`[x, y, z]` mm) and `direction` (a
 non-zero vector). It SHALL reply with `hits`, in order of distance along
-the ray from `origin`. Each hit SHALL have the face's `id`,
-`point_mm` and `distance_mm`.
+the ray from `origin`. Each hit SHALL have:
+
+- `id`: the face's, or the edge's where the ray meets an edge;
+- `point_mm`;
+- `distance_mm`;
+- `enters` or `exits`: whether the ray goes into the material there or
+  out of it.
 
 A ray that hits nothing SHALL reply with an empty `hits` and
 `status: "success"`, not an error. A zero `direction` SHALL fail with
@@ -88,8 +154,10 @@ A ray that hits nothing SHALL reply with an empty `hits` and
 #### Scenario: Straight down through the block
 - **WHEN** it is called on the block with `origin` `[0, 50, 0]` and
   `direction` `[0, -1, 0]`
-- **THEN** the first hit is the top face at `[0, 10, 0]`, 40 mm along
-- **AND** the second hit is the bottom face at `[0, 0, 0]`
+- **THEN** the first hit is the top face at `[0, 10, 0]`, 40 mm along,
+  and it `enters`
+- **AND** the second hit is the bottom face at `[0, 0, 0]`, and it
+  `exits`
 
 #### Scenario: Missing the part
 - **WHEN** it is called with `origin` `[100, 50, 0]` and `direction`

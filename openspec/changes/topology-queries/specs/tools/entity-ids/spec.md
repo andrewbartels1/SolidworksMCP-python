@@ -42,11 +42,22 @@ message SHALL name the id and the reason:
 The message SHALL also say to list the faces or edges again. An id SHALL
 never be resolved to a different, nearby entity.
 
+When the entity was removed, the reply MAY add `candidates`: current ids
+of the same kind and type with matching geometry, best first. They are
+suggestions for the agent to choose from, and are never used without the
+agent naming one.
+
+Recognising an entity that already has an id SHALL NOT rely on SolidWorks's
+reference bytes being equal, since they may change from rebuild to rebuild.
+It SHALL ask SolidWorks whether two references name the same entity.
+
 #### Scenario: A face cut away
 - **WHEN** a block's top face is `F1`, then a cut removes the whole top
   layer, and `set_selection` is called with `F1`
 - **THEN** the call fails with `invalid_input`: "F1 no longer exists: a
   later feature removed it; list the faces again"
+- **AND** the new top face, lower down, is offered in `candidates` only
+  if it matches F1's type and size
 
 #### Scenario: An id never issued
 - **WHEN** `set_selection` is called with `F999`

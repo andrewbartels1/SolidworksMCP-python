@@ -10,9 +10,24 @@
       - the `GetRayIntersectionsPoints` layout and options;
       - `ISurface.Identity` for a plane and a cylinder;
       - `GetCurveParams3` / `GetLength3` on a circular edge;
-      - `GetTwoAdjacentFaces2`.
-- [ ] 1.2 Revise design.md decisions 2, 4, 7 and 8 if the probe says
-      otherwise
+      - `GetTwoAdjacentFaces2`;
+      - the `CylinderParams` / `ConeParams` / `SphereParams` layouts;
+      - `EvaluateAtPoint`'s curvature signs on a boss, a hole and a
+        2 mm fillet, and `FindMinimumRadius` on the fillet;
+      - the convexity sign test on the block's twelve edges and on a
+        slot's floor edges;
+      - whether `RayIntersections` needs `UNBLOCK` for hits past the
+        first.
+- [ ] 1.2 Confirm against the 2026 API help the three statements the
+      research note marks *older help*:
+      - persistent-reference bytes may change between rebuilds;
+      - tracking ids last until a rebuild;
+      - the ray-hit layout.
+
+      The user reads the 2026 pages, which need a browser; the probe shows
+      what 2026 actually does.
+- [ ] 1.3 Revise design.md decisions 2, 4, 6, 7, 8 and 9 if the probe or
+      the 2026 help says otherwise
 
 ## 2. Ids
 
@@ -27,9 +42,18 @@
 - [ ] 3.1 `base.py`: parameter models and non-abstract `list_faces`,
       `list_edges`, `list_ray_hits` and `set_selection`. Wrappers in
       `circuit_breaker.py` and `connection_pool.py`.
-- [ ] 3.2 `adapters/topology_rules.py`: surface-type names, the hit-array
-      parser, sorting hits along the ray, the side filter (reusing
-      `face_selection.side_vector`) and the cap
+- [ ] 3.2 `adapters/topology_rules.py`, pure maths with no COM:
+      - surface- and curve-type names;
+      - the hit-array parser and sorting hits along the ray;
+      - the side filter (reusing `face_selection.side_vector`);
+      - a cylinder's role from n · r;
+      - the HK shape class and the curvature summary from samples;
+      - fitting a freeform face to an analytic type;
+      - convexity and the dihedral angle from two normals and a tangent;
+      - the listing order and the signature;
+      - the cap.
+
+      Each gets table tests (research note §2–5).
 - [ ] 3.3 `adapters/solidworks/topology.py`: `SolidWorksTopologyMixin`
       with the four operations, every call through `_handle_com_operation`.
       Faces and edges reuse `FaceEdgeSelector`.
@@ -74,10 +98,14 @@
       clean
 - [ ] 6.2 Live test `tests/live/test_live_sw_topology.py`:
       - the block's six faces and twelve edges against its dimensions;
-      - the hole's wall and rims;
+      - every edge convex at 90°;
+      - the hole's wall (`role` hole) and rims (closed, 360°);
+      - a boss (`role` boss);
+      - a slot's floor edges (concave, 270°);
       - the ray down through the block;
       - an id surviving a later boss;
-      - `set_selection` and a fillet on two chosen edges, last in the tree;
+      - `set_selection` and a fillet on two chosen edges, last in the tree,
+        then its faces listed as `role` fillet with their tangent chain;
       - `create_sketch` by face id;
       - one deliberate refusal: a stale id after a cut;
       - `[evidence]` lines throughout.

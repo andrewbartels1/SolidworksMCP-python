@@ -66,17 +66,32 @@ the id is used.
 ### 2. The registry is pure Python, one per adapter
 
 `adapters/entity_ids.py` holds `EntityIdRegistry`, with no COM in it. Per
-id it keeps the kind (face or edge), the reference bytes and the document
-title that issued it. It also keeps a reverse map from bytes to id, so
-listing an entity again returns its id. Numbers count up per document and
-are never reused while the server runs.
+id it keeps:
+
+- the kind (face or edge);
+- the reference bytes;
+- a geometric **signature**: type, area or length, and the representative
+  point, rounded;
+- the issuing document's title.
+
+Numbers count up per document and are never reused while the server runs.
+
+The bytes are **not** a reliable key. SolidWorks's help says their internal
+form "may change, possibly from rebuild to rebuild" (research note §1).
+So recognising an entity already listed has three steps:
+
+1. Equal bytes: it is that id. This is the fast path.
+2. Otherwise, call `IsSamePersistentID`, but only against known ids of the
+   same kind and signature. Unchanged geometry keeps its signature, so this
+   is usually zero or one COM call per entity, not one per known id.
+3. Otherwise, issue a new id.
+
+The registry decides which candidates to compare. The COM comparison is
+passed in as a callable, which keeps the registry testable without
+SolidWorks.
 
 The PyWin32 adapter owns one registry. The mock owns its own, with fake
 reference bytes.
-
-If the probe (task 1.1) shows that the same face can return different bytes
-after a rebuild, the registry falls back to `IsSamePersistentID` against the
-ids of the same kind in that document before issuing a new id.
 
 ### 3. Ids resolve against the active document
 
@@ -90,10 +105,20 @@ the id belongs to that other document.
 
 ### 4. Stale reasons come from SolidWorks's error code
 
-`GetObjectByPersistReference3`'s `ErrorCode` maps to the reasons in
-`tools/entity-ids`: removed, suppressed or rolled back, or invalid. The
-enum's names and values are read with the type-library lookup that
-`get_api_enum` uses, and recorded in the probe answers below.
+`GetObjectByPersistReference3`'s `ErrorCode` is
+`swPersistReferencedObjectStates_e`, read from the type library:
+
+| Code | Name | Reason given |
+| --- | --- | --- |
+| 0 | `Ok` | resolved |
+| 1 | `Invalid` | never valid here; perhaps another document's |
+| 2 | `Suppressed` | suppressed or rolled back |
+| 4 | `Deleted` | a later feature removed it |
+
+On `Deleted`, the refusal adds `candidates`: current entities with the
+same signature, best first. This is a geometric match in the manner of
+Agbodan, Marcheix & Pierra (2003). It is offered as a suggestion only and
+never used on its own.
 
 ### 5. One resolver for the ten tools
 
@@ -108,35 +133,76 @@ exactly one of id and point.
 `add_fillet` and `add_chamfer` recognise `F<n>` and `E<n>` in
 `edge_names` before trying the existing forms.
 
-### 6. Face types from `ISurface.Identity`
+### 6. Classifying a face
 
-The type comes from `ISurface.Identity` (`swSurfaceTypes_e`, values read
-from the type library in the probe).
+The full algorithm and its sources are in
+`openspec/research/topology-queries.md` §2.
 
-- A plane's normal comes from `IFace2.Normal`, flipped if
-  `IFace2.FaceInSurfaceSense` says the face is reversed.
-- A cylinder's and a cone's axis and radius come from `CylinderParams` /
-  `ConeParams`.
-- `point_mm` comes from `IFace2.GetClosestPointOn` at the box centre, so
-  it lies on the face even for a ring or an L-shaped face.
+- **Type.** The type comes from `ISurface.Identity` (`swSurfaceTypes_e`
+  4001 to 4010). Analytic faces (plane, cylinder, cone, sphere, torus)
+  report their parameters from `PlaneParams` ... `TorusParams`. Every
+  normal and curvature sign is corrected by `FaceInSurfaceSense`.
+- **Role.** A cylinder, cone, sphere or torus gets a `role`, from the sign
+  of *n* · *r*, the outward normal against the radial vector from the axis:
+  - `hole`: concave;
+  - `boss`: convex;
+  - `fillet`: the surface `IsBlending`, or a partial cylinder or torus
+    whose long edges are smooth (decision 9).
 
-### 7. Edge length along the curve
+  A partial wall reports the angle it spans, `angle_deg`, from its
+  periodic u range (`GetUVBounds`).
+- **Freeform faces** (spline, blend, offset, extruded, revolved
+  surfaces) report a `curvature` summary. It comes from up to 16
+  `EvaluateAtPoint` samples taken at display-triangle centroids, which
+  always lie on the trimmed face:
+  - `min_radius_mm`, using `ISurface.FindMinimumRadius` where the probe
+    shows it works;
+  - `max_radius_mm`;
+  - `shape`, from the signs of the Gaussian and mean curvature (Besl & Jain's
+    HK classes): `convex`, `concave`, `saddle`, `ridge`, `valley`, `flat`
+    or `mixed`.
 
-`length_mm` is the true length, from `ICurve.GetLength3` between the
-edge's parameters (`IEdge.GetCurveParams3`). `describe_edge`'s
-straight-line length is kept for `get_selected_entities` as it is.
+  A spline whose samples all fit one analytic type within 0.1 % is
+  reported as that type, with `fitted: true`. Imported STEP parts are full
+  of these.
+- **`point_mm`** is the centroid of the face's largest display triangle,
+  snapped onto the face with `GetClosestPointOn`. Unlike the bounding-box
+  centre, it lies on a ring or an L-shaped face.
+- **`feature`** names the feature that made the face (`IFace2.GetFeature`).
+  It is the face's generative name ("the top of Boss-Extrude1") and the
+  explanation when its id goes stale.
 
-The two faces come from `IEdge.GetTwoAdjacentFaces2`, each given its id.
+- **Rejected: the shape index as the output.** Koenderink & van Doorn's
+  shape index is one number, undefined on flat points. HK's classes are
+  words an agent can act on.
+
+### 7. Describing an edge
+
+- **Curve.** The type comes from `ICurve.Identity` (`swCurveTypes_e`;
+  3001 line, 3002 circle, 3003 ellipse, the rest reported as `other`).
+- **Length.** `length_mm` is the true length, from `ICurve.GetLength3`
+  between `IEdge.GetCurveParams3`'s `UMinValue` and `UMaxValue`.
+  `describe_edge`'s straight-line length stays for
+  `get_selected_entities` as it is.
+- **Closed or open.** `closed` means no vertices, or the same start and
+  end. A circle reports `angle_deg`, which is length over radius.
+- **Faces.** The two faces come from `IEdge.GetTwoAdjacentFaces2`, each
+  given its id.
 
 ### 8. Rays through `RayIntersections`
 
 `list_ray_hits` calls `IModelDoc2.RayIntersections` with the part's
 solid bodies, one base point and one vector, then reads:
 
-- `GetRayIntersectionsPoints`: a flat array per hit with the body index,
-  ray index, hit type, point and normal; the layout is confirmed in the
+- `GetRayIntersectionsPoints`: per hit, the body index, ray index, hit
+  type, point and normal, nine doubles; the layout is confirmed in the
   probe;
-- `GetRayIntersectionsTopology`: the face per hit.
+- `GetRayIntersectionsTopology`: the face, edge or vertex per hit.
+
+The options are `NORMALS | TOPOLS | ENTRY_EXIT` (7), from
+`swRayPtsOpts_e`. The hit type (`swRayPtsResults_e`) gives `enters` or
+`exits`, and whether the hit is on a face or an edge. So "where does a
+hole drilled here leave the part" is the first `exits` hit.
 
 Hits are sorted by distance along the ray, and only hits ahead of the
 origin are kept.
@@ -145,25 +211,60 @@ origin are kept.
   hit; a read-only list of every hit serves "what does this go through"
   and leaves selection to `set_selection`.
 
-### 9. Lists are capped
+### 9. Convex, concave or smooth edges
+
+Each edge between two faces reports `convexity` and `dihedral_deg`, the
+angle inside the material: 90 at a block's edge, 270 at an inside corner,
+180 where two faces meet tangent. This is the edge attribute of the
+attributed adjacency graph (Joshi & Chang 1988) used in feature
+recognition, and it is what "the outside edges" and "the inside corners"
+mean.
+
+The test runs at the edge's middle parameter:
+
+1. Take the edge's tangent, oriented by face 1's coedge sense.
+2. Take each face's outward normal there.
+3. If the normals are within 0.1° of each other, the edge is **smooth**.
+4. Otherwise, the sign of (*n₁* × *n₂*) · *t₁* gives **convex** or
+   **concave**.
+
+The loop-direction convention that fixes the sign is checked in the probe
+on a block (all convex) and a slot (its floor edges concave). `list_edges`
+filters on `convexity`. A smooth edge also lists its tangent chain
+(`IEdge.GetTangentEdges`) as `tangent_chain`, a list of ids, so "fillet
+this whole rounded loop" is one call.
+
+### 10. A fixed listing order
+
+Faces and edges are listed, and first given ids, in this order:
+
+1. body;
+2. the order of the feature that made them;
+3. type;
+4. the representative point.
+
+So `F1` reads as the first face of the first feature, and two listings of
+the same model print in the same order.
+
+### 11. Lists are capped
 
 `list_faces` and `list_edges` take `limit` (default 200, at most 2000) and
 reply `truncated: true` past it. Each entity costs several COM calls and
 about 150 characters of reply. Filters are applied before the cap.
 
-### 10. `set_selection`, not `select_entities`
+### 12. `set_selection`, not `select_entities`
 
 The naming rule (`tools/tool-naming`) has no `select_` verb.
 `select_feature` and `select_face_edges` are listed exceptions.
 `set_selection` fits `set_` ("changes one value": the selection) without
 widening the verb list.
 
-### 11. Layout
+### 13. Layout
 
 | Piece | Where |
 | --- | --- |
 | COM work | `adapters/solidworks/topology.py`, `SolidWorksTopologyMixin` |
-| Pure helpers: type names, sorting hits, parsing the hit array | `adapters/topology_rules.py` |
+| Pure helpers: type names, sorting hits, parsing the hit array, the role, HK and convexity maths | `adapters/topology_rules.py` |
 | The registry | `adapters/entity_ids.py` |
 | The mock: a block, a hole and a cut | `adapters/mock_topology.py` |
 | Adapter methods and parameter models | `base.py`, wrapped in `circuit_breaker.py` and `connection_pool.py` |
@@ -189,7 +290,8 @@ The pattern follows `appearance.py` and `mock_appearance.py`.
 
 ## Probe answers
 
-To be filled in from task 1.1, before the adapter is written:
+The enum values are already read from the type library (research note,
+§2–4). To be filled in from task 1.1, before the adapter is written:
 
 - the `GetPersistReference3` bytes for one face before and after a rebuild
   and an unrelated feature: equal or not;
@@ -197,4 +299,8 @@ To be filled in from task 1.1, before the adapter is written:
   suppressed face;
 - the `GetRayIntersectionsPoints` layout per hit, and the options value
   that returns entry and exit hits;
-- the `swSurfaceTypes_e` values from the type library.
+- the `CylinderParams`, `ConeParams` and `SphereParams` layouts;
+- `EvaluateAtPoint`'s curvature signs on a boss and on a hole's wall;
+  whether `FindMinimumRadius` works on a fillet face;
+- the convexity sign: a block's twelve edges and a slot's floor edges;
+- whether `UNBLOCK` is needed for hits beyond the first.
