@@ -70,20 +70,28 @@ id it keeps:
 
 - the kind (face or edge);
 - the reference bytes;
-- a geometric **signature**: type, area or length, and the representative
-  point, rounded;
+- a geometric **signature**: type, area or length (rounded to 0.1 %,
+  because `IFace2.GetArea` is "an approximate value"), and the
+  representative point rounded to 0.01 mm. The bounding box is left out:
+  `IFace2.GetBox`'s values "should not be used for comparison" and "may
+  vary after rebuilding";
 - the issuing document's title.
 
 Numbers count up per document and are never reused while the server runs.
 
-The bytes are **not** a reliable key. SolidWorks's help says their internal
-form "may change, possibly from rebuild to rebuild" (research note §1).
+The bytes are **not** a reliable key. The 2026 help for
+`GetPersistReference3` says their internal form "may change, possibly from
+rebuild to rebuild … but their usage in finding the correct entity will be
+consistent across rebuilds and SOLIDWORKS releases" (research note §1).
 So recognising an entity already listed has three steps:
 
 1. Equal bytes: it is that id. This is the fast path.
 2. Otherwise, call `IsSamePersistentID`, but only against known ids of the
    same kind and signature. Unchanged geometry keeps its signature, so this
-   is usually zero or one COM call per entity, not one per known id.
+   is usually zero or one COM call per entity, not one per known id. It
+   returns `swObjectEquality`: `NotSame` 0, `Same` 1, `Unsupported` 2.
+   `Unsupported` counts as not the same, which costs a duplicate id, never
+   a wrong one.
 3. Otherwise, issue a new id.
 
 The registry decides which candidates to compare. The COM comparison is
@@ -106,7 +114,11 @@ the id belongs to that other document.
 ### 4. Stale reasons come from SolidWorks's error code
 
 `GetObjectByPersistReference3`'s `ErrorCode` is
-`swPersistReferencedObjectStates_e`, read from the type library:
+`swPersistReferencedObjectStates_e`, a **bitmask** (2026 help and type
+library). Its page says the Suppressed and Deleted values "only apply to
+references of topological entities", which faces and edges are. It also
+warns that the objects it returns "are often features", so the resolver
+checks it got back a face or an edge, and refuses as `Invalid` otherwise.
 
 | Code | Name | Reason given |
 | --- | --- | --- |
@@ -114,6 +126,11 @@ the id belongs to that other document.
 | 1 | `Invalid` | never valid here; perhaps another document's |
 | 2 | `Suppressed` | suppressed or rolled back |
 | 4 | `Deleted` | a later feature removed it |
+
+The 2026 *Tracking IDs* page says persistent ids, unlike tracking ids, do
+not follow a face that a later feature **splits**. The probe shows whether
+a split face comes back `Deleted` or as one half. Either way the agent is
+told to list the faces again.
 
 On `Deleted`, the refusal adds `candidates`: current entities with the
 same signature, best first. This is a geometric match in the manner of
@@ -139,9 +156,22 @@ The full algorithm and its sources are in
 `openspec/research/topology-queries.md` §2.
 
 - **Type.** The type comes from `ISurface.Identity` (`swSurfaceTypes_e`
-  4001 to 4010). Analytic faces (plane, cylinder, cone, sphere, torus)
-  report their parameters from `PlaneParams` ... `TorusParams`. Every
-  normal and curvature sign is corrected by `FaceInSurfaceSense`.
+  4001 to 4010). Analytic faces report their parameters from these
+  members, whose layouts are confirmed by the 2026 help:
+  - `PlaneParams`, 6 doubles;
+  - `CylinderParams`, 7;
+  - `ConeParams2`, 11, with the half angle in radians (`ConeParams` is
+    obsolete);
+  - `SphereParams`, 4;
+  - `TorusParams`, 8.
+
+  A torus `TorusParams` marks as self-intersecting ("apple" or "lemon") is
+  reported with `self_intersecting: true`.
+- **Orientation.** `IFace2.FaceInSurfaceSense` is **true when the face
+  and surface normals are opposite**; the page calls the name "somewhat
+  contradictory". A plane's normal comes from `IFace2.Normal`, which
+  already points out of the material. Every normal and curvature read
+  from the surface (`EvaluateAtPoint`) is flipped when the sense is true.
 - **Role.** A cylinder, cone, sphere or torus gets a `role`, from the sign
   of *n* · *r*, the outward normal against the radial vector from the axis:
   - `hole`: concave;
@@ -150,13 +180,19 @@ The full algorithm and its sources are in
     whose long edges are smooth (decision 9).
 
   A partial wall reports the angle it spans, `angle_deg`, from its
-  periodic u range (`GetUVBounds`).
+  periodic u range. `IFace2.GetUVBounds` is never wider than the period,
+  and a face across the seam has an upper u past the surface's maximum,
+  so the span is *u*max − *u*min. UV values are read back with
+  `IFace2.ReverseEvaluate`, which the help says is corrected for periodic
+  surfaces.
 - **Freeform faces** (spline, blend, offset, extruded, revolved
   surfaces) report a `curvature` summary. It comes from up to 16
   `EvaluateAtPoint` samples taken at display-triangle centroids, which
   always lie on the trimmed face:
-  - `min_radius_mm`, using `ISurface.FindMinimumRadius` where the probe
-    shows it works;
+  - `min_radius_mm`, from the samples. `ISurface.FindMinimumRadius` is
+    exact, but returns arrays of `IMathPoint` through in/out VARIANTs,
+    which late-bound pywin32 marshals poorly. The probe tries it; it only
+    refines the sampled value;
   - `max_radius_mm`;
   - `shape`, from the signs of the Gaussian and mean curvature (Besl & Jain's
     HK classes): `convex`, `concave`, `saddle`, `ridge`, `valley`, `flat`
@@ -184,32 +220,53 @@ The full algorithm and its sources are in
   between `IEdge.GetCurveParams3`'s `UMinValue` and `UMaxValue`.
   `describe_edge`'s straight-line length stays for
   `get_selected_entities` as it is.
-- **Closed or open.** `closed` means no vertices, or the same start and
-  end. A circle reports `angle_deg`, which is length over radius.
+- **Parameters** (2026 layouts):
+  - `LineParams`: root point and direction;
+  - `CircleParams`: centre, axis and radius;
+  - `GetEllipseParams`: centre, then the major radius and axis, then the
+    minor radius and axis.
+
+  A `TRIMMED` curve's base type comes from `IsLine` / `IsCircle`.
+- **Closed or open.** `closed` comes from `GetCurveParams3`, which the help
+  says shows "if a circular edge is a complete circle or an arc", or from
+  equal start and end points. A circle reports `angle_deg`, which is
+  length over radius.
 - **Faces.** The two faces come from `IEdge.GetTwoAdjacentFaces2`, each
   given its id.
 
 ### 8. Rays through `RayIntersections`
 
-`list_ray_hits` calls `IModelDoc2.RayIntersections` with the part's
-solid bodies, one base point and one vector, then reads:
+`list_ray_hits` calls `IModelDocExtension.RayIntersections`
+(`IModelDoc2.RayIntersections` is obsolete) with:
+
+- the part's solid bodies;
+- one base point and one vector;
+- `HighPrecision` true, as the help suggests near the ray's edge;
+- a hit radius of 1e-7 m;
+- an offset of 1e-6 m, which only edge and vertex hits use.
+
+It then reads:
 
 - `GetRayIntersectionsPoints`: per hit, the body index, ray index, hit
-  type, point and normal, nine doubles; the layout is confirmed in the
-  probe;
-- `GetRayIntersectionsTopology`: the face, edge or vertex per hit.
+  type, x, y, z, then nx, ny, nz, nine doubles (2026 help);
+- `GetRayIntersectionsTopology`: the face, edge or vertex per hit. The
+  probe confirms it lines up with the points hit by hit.
 
 The options are `NORMALS | TOPOLS | ENTRY_EXIT` (7), from
-`swRayPtsOpts_e`. The hit type (`swRayPtsResults_e`) gives `enters` or
+`swRayPtsOpts_e`. `UNBLOCK` (8) only lets SolidWorks "respond while
+waiting" and isn't used. The hit type (`swRayPtsResults_e`) gives `enters` or
 `exits`, and whether the hit is on a face or an edge. So "where does a
 hole drilled here leave the part" is the first `exits` hit.
 
 Hits are sorted by distance along the ray, and only hits ahead of the
 origin are kept.
 
-- **Rejected: `SelectByRay`.** It selects, and selects only the nearest
-  hit; a read-only list of every hit serves "what does this go through"
-  and leaves selection to `set_selection`.
+- **Rejected for this tool: `SelectByRay`.** It selects, and only the
+  first hit; a read-only list of every hit serves "what does this go
+  through". Its 2026 page says it selects the entity "regardless of the
+  viewing transform", unlike a coordinate `SelectByID2`, which is "prone
+  to failure if the model view is altered". So it is the fix for
+  `create_hole` (#290, queue item 44), noted there.
 
 ### 9. Convex, concave or smooth edges
 
@@ -222,10 +279,16 @@ mean.
 
 The test runs at the edge's middle parameter:
 
-1. Take the edge's tangent, oriented by face 1's coedge sense.
-2. Take each face's outward normal there.
-3. If the normals are within 0.1° of each other, the edge is **smooth**.
-4. Otherwise, the sign of (*n₁* × *n₂*) · *t₁* gives **convex** or
+1. Get the point and the curve's tangent: `IEdge.Evaluate2` at the
+   middle of `GetCurveParams3`'s range with one derivative. The status
+   double at the end of the array must unpack to 1.
+2. Orient the tangent: negate it if `IEdge.IsParamReversed`, and again if
+   `IEdge.EdgeInFaceSense(face 1)` is false. This gives *t₁*, the edge's
+   direction in face 1's loop, in one call each, without walking coedges.
+3. Take each face's outward normal there: `EvaluateAtPoint`, flipped by
+   `FaceInSurfaceSense`.
+4. If the normals are within 0.1° of each other, the edge is **smooth**.
+5. Otherwise, the sign of (*n₁* × *n₂*) · *t₁* gives **convex** or
    **concave**.
 
 The loop-direction convention that fixes the sign is checked in the probe
@@ -290,17 +353,26 @@ The pattern follows `appearance.py` and `mock_appearance.py`.
 
 ## Probe answers
 
-The enum values are already read from the type library (research note,
-§2–4). To be filled in from task 1.1, before the adapter is written:
+**Settled by the 2026 API help** (read 2026-12-02; research note §1–4):
 
-- the `GetPersistReference3` bytes for one face before and after a rebuild
-  and an unrelated feature: equal or not;
-- `GetObjectByPersistReference3`'s error codes for a deleted and a
-  suppressed face;
-- the `GetRayIntersectionsPoints` layout per hit, and the options value
-  that returns entry and exit hits;
-- the `CylinderParams`, `ConeParams` and `SphereParams` layouts;
-- `EvaluateAtPoint`'s curvature signs on a boss and on a hole's wall;
-  whether `FindMinimumRadius` works on a fillet face;
-- the convexity sign: a block's twelve edges and a slot's floor edges;
-- whether `UNBLOCK` is needed for hits beyond the first.
+- the parameter layouts;
+- the ray-hit layout and options;
+- the persistent-reference states and `swObjectEquality`;
+- the `FaceInSurfaceSense` meaning;
+- that reference bytes may change between rebuilds;
+- that tracking ids end at a rebuild.
+
+To be filled in from task 1.1, for what the help doesn't state:
+
+- **Bytes.** Whether a face's reference bytes actually change across a
+  rebuild and an unrelated feature on 2026, which sets how often the
+  `IsSamePersistentID` path runs.
+- **Stale states.** The state for a face a cut removed, one whose feature
+  is suppressed, and one a later feature split.
+- **Ray alignment.** That the ray topology array lines up with the points
+  hit by hit.
+- **Curvature signs.** `EvaluateAtPoint`'s signs, after the sense flip, on
+  a boss, a hole's wall and a fillet. Whether `FindMinimumRadius` can be
+  called from late-bound pywin32.
+- **The convexity sign.** A block's twelve edges and a slot's floor
+  edges.

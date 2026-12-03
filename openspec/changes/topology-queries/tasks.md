@@ -1,33 +1,30 @@
 ## 1. Probe
 
-- [ ] 1.1 A probe script, run by the user on SolidWorks 2026 with
+- [x] 1.1 Read the 2026 API help for every member, enum and guide topic
+      the design relies on (70 pages, 2026-12-02). The research note is
+      rebuilt from them, and the design is corrected:
+      - `ConeParams2`;
+      - the `FaceInSurfaceSense` meaning;
+      - the box left out of the signature;
+      - the persistent-reference states are a bitmask;
+      - `swObjectEquality`;
+      - `UNBLOCK` dropped;
+      - `EdgeInFaceSense` for convexity;
+      - `FindMinimumRadius` demoted to an optional refinement.
+- [ ] 1.2 A probe script, run by the user on SolidWorks 2026 with
       approval (no destructive steps). On a 40 × 10 × 40 mm block with a
-      Ø6 mm hole, record in design.md "Probe answers":
-      - the persistent-reference bytes of the top face before and after a
-        rebuild and after an unrelated boss;
-      - `GetObjectByPersistReference3`'s error code for a face a cut
-        removed and for a face whose feature is suppressed;
-      - the `GetRayIntersectionsPoints` layout and options;
-      - `ISurface.Identity` for a plane and a cylinder;
-      - `GetCurveParams3` / `GetLength3` on a circular edge;
-      - `GetTwoAdjacentFaces2`;
-      - the `CylinderParams` / `ConeParams` / `SphereParams` layouts;
-      - `EvaluateAtPoint`'s curvature signs on a boss, a hole and a
-        2 mm fillet, and `FindMinimumRadius` on the fillet;
-      - the convexity sign test on the block's twelve edges and on a
-        slot's floor edges;
-      - whether `RayIntersections` needs `UNBLOCK` for hits past the
-        first.
-- [ ] 1.2 Confirm against the 2026 API help the three statements the
-      research note marks *older help*:
-      - persistent-reference bytes may change between rebuilds;
-      - tracking ids last until a rebuild;
-      - the ray-hit layout.
-
-      The user reads the 2026 pages, which need a browser; the probe shows
-      what 2026 actually does.
-- [ ] 1.3 Revise design.md decisions 2, 4, 6, 7, 8 and 9 if the probe or
-      the 2026 help says otherwise
+      Ø6 mm hole, a Ø10 mm boss, a slot and a 2 mm fillet, record in
+      design.md "Probe answers" what the help doesn't state:
+      - whether the reference bytes change across a rebuild and an
+        unrelated feature;
+      - the resolve state for a face that was cut away, suppressed, or
+        split;
+      - that the ray topology lines up with the points;
+      - the curvature signs on the boss, the hole and the fillet, and
+        whether `FindMinimumRadius` can be called;
+      - the convexity sign on the block's edges and the slot's floor
+        edges.
+- [ ] 1.3 Revise design.md if the probe says otherwise
 
 ## 2. Ids
 
