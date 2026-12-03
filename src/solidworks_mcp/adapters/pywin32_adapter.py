@@ -24,6 +24,7 @@ from .base import (
     AdapterResultStatus,
     SolidWorksAdapter,
 )
+from .entity_ids import EntityIdRegistry
 from .solidworks import (
     SolidWorksAppearanceMixin,
     SolidWorksAssemblyMixin,
@@ -33,6 +34,7 @@ from .solidworks import (
     SolidWorksDrawingPackMixin,
     SolidWorksDrawingSheetsMixin,
     SolidWorksDrawingStandardMixin,
+    SolidWorksEntityIdsMixin,
     SolidWorksEquationsMixin,
     SolidWorksFeaturesMixin,
     SolidWorksIOMixin,
@@ -44,6 +46,7 @@ from .solidworks import (
     SolidWorksSweptMixin,
     SolidWorksTemplatesMixin,
     SolidWorksThreadsMixin,
+    SolidWorksTopologyMixin,
     bitmap,
     default_entities,
 )
@@ -1731,6 +1734,8 @@ class PyWin32Adapter(
     SolidWorksDrawingSheetsMixin,
     SolidWorksThreadsMixin,
     SolidWorksAppearanceMixin,
+    SolidWorksEntityIdsMixin,
+    SolidWorksTopologyMixin,
     SolidWorksReferenceExtrasMixin,
     SolidWorksAssemblyMixin,
     SolidWorksBodiesMixin,
@@ -1823,6 +1828,8 @@ class PyWin32Adapter(
         # offset for polygon seeds.
         self._sketch_entity_centers: dict[str, tuple[float, float]] = {}
         self._sketch_entity_counter = 0
+        #: The face and edge ids issued (list_faces, list_edges).
+        self.entity_ids = EntityIdRegistry()
         self._com_initialized = False
         # Thread that initialised the COM apartment (see _handle_com_operation).
         self._com_thread_id: int | None = None

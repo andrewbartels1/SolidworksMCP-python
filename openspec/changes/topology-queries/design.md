@@ -66,42 +66,27 @@ the id is used.
 ### 2. The registry is pure Python, one per adapter
 
 `adapters/entity_ids.py` holds `EntityIdRegistry`, with no COM in it. Per
-id it keeps:
-
-- the kind (face or edge);
-- the reference bytes;
-- a geometric **signature**: type, area or length (rounded to 0.1 %,
-  because `IFace2.GetArea` is "an approximate value"), and the
-  representative point rounded to 0.01 mm. The bounding box is left out:
-  `IFace2.GetBox`'s values "should not be used for comparison" and "may
-  vary after rebuilding";
-- the issuing document: a key that identifies it while it is open, and its
-  title for messages.
+id it keeps the kind, the reference bytes, a point on the entity, the
+feature that made it, and the document.
 
 Numbers count up across the server, not per document, and are never reused
 while it runs. Otherwise `F1` would exist in two parts at once.
 
-The bytes are **not** a reliable key. The 2026 help for
-`GetPersistReference3` says their internal form "may change, possibly from
-rebuild to rebuild … but their usage in finding the correct entity will be
-consistent across rebuilds and SOLIDWORKS releases" (research note §1).
-So recognising an entity already listed has three steps:
+The bytes alone don't identify an entity. The probe shows they stay the
+same across a rebuild and an unrelated boss, but change when the face is
+cut into, and on a Save As. The old bytes still resolve in both cases. So:
 
-1. Equal bytes: it is that id. This is the fast path.
-2. Otherwise, call `IsSamePersistentID`, but only against known ids of the
-   same kind and signature. Unchanged geometry keeps its signature, so this
-   is usually zero or one COM call per entity, not one per known id. It
-   returns `swObjectEquality`: `NotSame` 0, `Same` 1, `Unsupported` 2.
-   `Unsupported` counts as not the same, which costs a duplicate id, never
-   a wrong one.
+1. Equal bytes: it is that id.
+2. Otherwise, the references already issued for this document are resolved
+   and read again, once per listing at most, and the bytes compared again.
 3. Otherwise, issue a new id.
 
-The registry decides which candidates to compare. The COM comparison is
-passed in as a callable, which keeps the registry testable without
-SolidWorks.
+The re-reading is passed in as a callable, which keeps the registry
+testable without SolidWorks.
 
-The PyWin32 adapter owns one registry. The mock owns its own, with fake
-reference bytes.
+- **Rejected after the probe: a geometric signature with
+  `IsSamePersistentID`.** A face that has been cut into has another area,
+  so its signature would miss exactly the case that needs it.
 
 ### 3. Ids resolve against the active document
 
@@ -111,9 +96,10 @@ to. The check runs before SolidWorks is asked, because a reference can
 resolve in the wrong part: the 2026 help for `GetPersistReference3` says
 some "are general to all models and can be instantiated from all models".
 
-The document's key has to survive a Save As. The probe shows which value
-does: the creation date (`SummaryInfo`), or `ISldWorks.IsSame` on the
-document itself.
+A document is known by its creation date (`SummaryInfo`) and its title.
+The probe shows the date survives a Save As and the title doesn't. So a
+document with a known date is the known one when the titles agree, or when
+the known title is no longer open.
 
 - **Rejected: use the id if it resolves, whatever the document.** This was
   the first plan. Two parts built the same way may share references, so it
@@ -121,44 +107,44 @@ document itself.
 - **Rejected: keying ids by path.** It breaks on Save As and on unsaved
   documents.
 
-### 4. Stale reasons come from SolidWorks's error code
+### 4. When an id is refused
 
-`GetObjectByPersistReference3`'s `ErrorCode` is
-`swPersistReferencedObjectStates_e`, a **bitmask** (2026 help and type
-library). Its page says the Suppressed and Deleted values "only apply to
-references of topological entities", which faces and edges are. It also
-warns that the objects it returns "are often features", so the resolver
-checks it got back a face or an edge, and refuses as `Invalid` otherwise.
+The probe shows `GetObjectByPersistReference3` gives no object and state 1
+(`Invalid`) for a suppressed face and for one cut away alike, never the
+documented 2 or 4. So the state can't tell the two apart. The refusal asks
+instead whether the feature that made the entity is suppressed or rolled
+back.
 
-| Code | Name | Reason given |
-| --- | --- | --- |
-| 0 | `Ok` | resolved |
-| 1 | `Invalid` | never valid here; perhaps another document's |
-| 2 | `Suppressed` | suppressed or rolled back |
-| 4 | `Deleted` | a later feature removed it |
+A **split** face is worse: it resolves, with state 0, to one of its pieces.
+Using that piece would be a quiet guess. The id is refused as split when:
 
-The 2026 *Tracking IDs* page says persistent ids, unlike tracking ids, do
-not follow a face that a later feature **splits**. The probe shows whether
-a split face comes back `Deleted` or as one half. Either way the agent is
-told to list the faces again.
+- the point it was listed with is no longer on the piece, but is still on
+  the piece's surface or curve; and
+- the body has another piece on that surface or curve (for a face, made by
+  the same feature).
 
-On `Deleted`, the refusal adds `candidates`: current entities with the
-same signature, best first. This is a geometric match in the manner of
-Agbodan, Marcheix & Pierra (2003). It is offered as a suggestion only and
-never used on its own.
+A face that only shrank, or moved with its feature, keeps its id. So does
+the piece that still holds the listed point: that is the piece the agent
+was shown. The cost:
+a face next to a coplanar face of the same feature can be refused when a
+cut takes its listed point. Listing again gives a working id.
 
-### 5. One resolver for the ten tools
+- **Dropped: `candidates`**, a list of similar faces in the refusal.
+  Listing again gives the same choice with current ids.
 
-`FaceEdgeSelector` gains `face_by_id(id)` and `edge_by_id(id)`, which
-return the dispatch the point path would have found.
+### 5. One resolver for the existing tools
 
-Each of the ten tools' adapter methods takes an optional `face_id` or
-`edge_id` (`edge_ids` for `sketch_convert_entities`), and resolves it
-before its existing point code. Tool schemas share one validator:
-exactly one of id and point.
+`SolidWorksEntityIdsMixin.entity_by_id` and `select_by_id` resolve an id
+for every tool. An adapter method takes a point or an id in the one
+argument (`Pick`), so no signature grows. The tools have `face_id` /
+`edge_id` beside the point, and share one validator: exactly one of the two.
 
 `add_fillet` and `add_chamfer` recognise `F<n>` and `E<n>` in
 `edge_names` before trying the existing forms.
+
+`create_hole` takes no `face_id` in this change. A Hole Wizard hole goes
+where its face was picked, so an id alone says nothing about where the
+hole goes. Queue item 44 (#290) rewrites that pick.
 
 ### 6. Classifying a face
 
@@ -186,8 +172,9 @@ The full algorithm and its sources are in
   of *n* · *r*, the outward normal against the radial vector from the axis:
   - `hole`: concave;
   - `boss`: convex;
-  - `fillet`: the surface `IsBlending`, or a partial cylinder or torus
-    whose long edges are smooth (decision 9).
+  - `fillet`: made by a fillet feature, or a cylinder wall under 180°
+    with at least two smooth straight edges (decision 9). The probe shows
+    `IsBlending` is false on a fillet.
 
   A partial wall reports the angle it spans, `angle_deg`, from its
   periodic u range. `IFace2.GetUVBounds` is never wider than the period,
@@ -199,10 +186,7 @@ The full algorithm and its sources are in
   surfaces) report a `curvature` summary. It comes from up to 16
   `EvaluateAtPoint` samples taken at display-triangle centroids, which
   always lie on the trimmed face:
-  - `min_radius_mm`, from the samples. `ISurface.FindMinimumRadius` is
-    exact, but returns arrays of `IMathPoint` through in/out VARIANTs,
-    which late-bound pywin32 marshals poorly. The probe tries it; it only
-    refines the sampled value;
+  - `min_radius_mm`, from the samples;
   - `max_radius_mm`;
   - `shape`, from the signs of the Gaussian and mean curvature (Besl & Jain's
     HK classes): `convex`, `concave`, `saddle`, `ridge`, `valley`, `flat`
@@ -260,7 +244,7 @@ It then reads:
 - `GetRayIntersectionsPoints`: per hit, the body index, ray index, hit
   type, x, y, z, then nx, ny, nz, nine doubles (2026 help);
 - `GetRayIntersectionsTopology`: the face, edge or vertex per hit. The
-  probe confirms it lines up with the points hit by hit.
+  probe confirmed it lines up with the points hit by hit.
 
 The options are `NORMALS | TOPOLS | ENTRY_EXIT` (7), from
 `swRayPtsOpts_e`. `UNBLOCK` (8) only lets SolidWorks "respond while
@@ -348,13 +332,13 @@ The pattern follows `appearance.py` and `mock_appearance.py`.
 ## Risks / Trade-offs
 
 - **Persistent references may not survive every edit.** SolidWorks may
-  give a face a new identity when a feature splits it. That is the stale
-  case, refused with a reason, not a wrong pick. The live test checks the
+  give back one piece when a feature splits a face. That is detected and
+  refused with a reason, not a wrong pick. The live test checks the
   survival the spec promises: a later boss away from the face.
 - **Listing a large part is slow.** That means hundreds of faces at several
   COM calls each. The cap and the filters bound it, and the reply says
   when it was cut.
-- **Adapter changes in ten existing tools.** Each gains an optional input,
+- **Adapter changes in eleven existing tools.** Each gains an optional input,
   and the point path is untouched. Every existing test must pass unchanged,
   and each tool gets one id test.
 - **The tool list grows by four tools and one family.** Each description
@@ -372,19 +356,21 @@ The pattern follows `appearance.py` and `mock_appearance.py`.
 - that reference bytes may change between rebuilds;
 - that tracking ids end at a rebuild.
 
-To be filled in from task 1.2, for what the help doesn't state:
+**Answered by the probe** (SolidWorks 2026, run by the user on 2026-12-02):
 
-- **Bytes.** Whether a face's reference bytes actually change across a
-  rebuild and an unrelated feature on 2026, which sets how often the
-  `IsSamePersistentID` path runs.
-- **Stale states.** The state for a face a cut removed, one whose feature
-  is suppressed, and one a later feature split.
-- **Ray alignment.** That the ray topology array lines up with the points
-  hit by hit.
-- **Curvature signs.** `EvaluateAtPoint`'s signs, after the sense flip, on
-  a boss, a hole's wall and a fillet. Whether `FindMinimumRadius` can be
-  called from late-bound pywin32.
-- **The document key.** What stays the same across a Save As, and whether
-  a second, identical part shares the first one's references.
-- **The convexity sign.** A block's twelve edges and a slot's floor
-  edges.
+- **Bytes.** Unchanged by a rebuild and by a boss on the face. Changed when
+  the face is cut into or split, and on a Save As; the old bytes still
+  resolve in all those cases. Unsuppressing a feature brings back the same
+  bytes.
+- **Stale states.** State 1 and no object, for a suppressed face and a
+  cut-away face alike. A split face resolves to one piece with state 0.
+- **Ray alignment.** The topology array lines up with the points. Hit type
+  17 is a face going in, 33 a face coming out.
+- **Curvature signs.** Positive on a boss (+0.2 for radius 5) and a fillet
+  (+0.5 for radius 2), negative on a hole's wall (−0.333 for radius 3).
+- **Convexity.** All twelve edges of a block convex at 90°; a slot's floor
+  edges and a boss's base circle concave at 270°; a fillet's long edges
+  smooth at 180°.
+- **The document key.** The creation date survives a Save As; the title
+  changes. An identical second part shares none of the first one's
+  references.

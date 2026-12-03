@@ -10,6 +10,7 @@ import pytest
 
 from solidworks_mcp.adapters.solidworks.com_utils import (
     as_list,
+    byte_array,
     dispatch_array,
     double_array,
     long_array,
@@ -151,3 +152,17 @@ class TestLongRef:
 
         monkeypatch.setattr(builtins, "__import__", no_pythoncom)
         assert long_ref() == 0
+
+
+def test_byte_array(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A VARIANT byte array on Windows, the bytes themselves elsewhere."""
+    fake_w32 = SimpleNamespace(VARIANT=lambda vt, value: ("VARIANT", vt, value))
+    monkeypatch.setitem(
+        sys.modules, "pythoncom", SimpleNamespace(VT_ARRAY=0x2000, VT_UI1=17)
+    )
+    monkeypatch.setitem(sys.modules, "win32com", SimpleNamespace(client=fake_w32))
+    monkeypatch.setitem(sys.modules, "win32com.client", fake_w32)
+    assert byte_array(b"ref") == ("VARIANT", 0x2011, b"ref")
+
+    monkeypatch.setitem(sys.modules, "pythoncom", None)  # makes the import fail
+    assert byte_array(b"ref") == b"ref"

@@ -11,6 +11,7 @@ from fastmcp import FastMCP
 from pydantic import BaseModel, Field, model_validator
 
 from ..adapters.base import SolidWorksAdapter
+from .entity_picks import id_field, pick, require_one_pick
 from .input_compat import CompatInput
 from .tool_boundary import (
     normalize_input,
@@ -50,6 +51,7 @@ class CreateSketchInput(CompatInput):
             "on that face and follows it when the model changes. Give this or plane"
         ),
     )
+    face_id: str | None = id_field("face")
     sketch_name: str | None = Field(
         default=None,
         description=(
@@ -69,9 +71,12 @@ class CreateSketchInput(CompatInput):
             ValueError: When both or neither are given, or ``face_point`` is not
                 three numbers.
         """
+        require_one_pick(self, "face", optional=True)
         has_plane = bool((self.plane or "").strip())
-        if has_plane == (self.face_point is not None):
-            raise ValueError("give exactly one of plane and face_point")
+        if has_plane == (pick(self, "face") is not None):
+            raise ValueError(
+                "give exactly one of plane and face_point (or its face_id)"
+            )
         if self.face_point is not None and len(self.face_point) != 3:
             raise ValueError("face_point must be [x, y, z] in millimetres")
 
@@ -397,6 +402,8 @@ class SketchConvertEntitiesInput(CompatInput):
         edge_points (list[list[float]]): A point in mm on each edge to copy.
         face_point (list[float] | None): A point in mm on a face whose outline
             to copy.
+        edge_ids (list[str]): Edges to copy, by id.
+        face_id (str | None): The face by id instead.
         construction (bool): Make the copies construction geometry.
     """
 
@@ -407,13 +414,18 @@ class SketchConvertEntitiesInput(CompatInput):
         default=None,
         description="[x, y, z] in mm on a face whose whole outline to copy",
     )
+    edge_ids: list[str] = Field(
+        default_factory=list, description="Edges to copy by id, from list_edges"
+    )
+    face_id: str | None = id_field("face")
     construction: bool = Field(
         default=False, description="Make the copies construction geometry"
     )
 
     def model_post_init(self, __context: Any) -> None:
-        if not self.edge_points and self.face_point is None:
-            raise ValueError("give edge_points or face_point")
+        require_one_pick(self, "face", optional=True)
+        if not (self.edge_points or self.edge_ids or pick(self, "face")):
+            raise ValueError("give edge_points or face_point, or their ids")
         for point in [
             *self.edge_points,
             *([self.face_point] if self.face_point else []),
@@ -616,7 +628,7 @@ async def register_sketching_tools(
         Use it first in every feature: sketch, draw, `exit_sketch`, then
         `create_extrusion` or `create_cut_extrude`. Planes: Front, Top, Right (or XY,
         XZ, YZ), or a plane made by `create_reference_plane`. Or give `face_point`, a
-        point in mm on a flat face of the body: the sketch opens on that face and moves
+        point in mm on a flat face of the body, or its `face_id` from `list_faces`: the sketch opens on that face and moves
         with it when the model changes. Coordinates in the sketch are mm from the
         origin. Needs: an open part. Changes: adds a sketch and opens it for editing;
         give `sketch_name` and `exit_sketch` names it that when it closes it (SolidWorks
@@ -642,7 +654,10 @@ async def register_sketching_tools(
             if input_data.face_point is not None
             else None
         )
-        if face_point is None:
+        if input_data.face_id:
+            result = await adapter.create_sketch(None, input_data.face_id)
+            where = f"the face {input_data.face_id}"
+        elif face_point is None:
             result = await adapter.create_sketch(input_data.plane)
             where = f"{input_data.plane} plane"
         else:
@@ -658,6 +673,8 @@ async def register_sketching_tools(
         sketch: dict[str, Any] = {"name": sketch_name, "plane": input_data.plane}
         if face_point is not None:
             sketch["face_point"] = list(face_point)
+        if input_data.face_id:
+            sketch["face_id"] = input_data.face_id
         reply: dict[str, Any] = {
             "status": "success",
             "message": f"Created sketch '{sketch_name}' on {where}",
@@ -1449,7 +1466,7 @@ async def register_sketching_tools(
 
         Use it to sketch on an existing edge exactly, e.g. to cut a pocket that
         follows a face, instead of re-drawing it at guessed coordinates. Pick edges
-        or a face with a point on each (mm). Needs: an open sketch
+        or a face with a point on each (mm) or their ids. Needs: an open sketch
         (`create_sketch`) and a part with those edges. Changes: adds the copied
         entities, tied to the edges. Returns: `converted` with `entities` (ids for
         the other sketch tools), `count` and `construction`.
@@ -1463,8 +1480,8 @@ async def register_sketching_tools(
         """
         input_data = normalize_input(input_data, SketchConvertEntitiesInput)
         result = await adapter.sketch_convert_entities(
-            input_data.edge_points or None,
-            input_data.face_point,
+            [*input_data.edge_points, *input_data.edge_ids] or None,
+            pick(input_data, "face"),
             input_data.construction,
         )
         require_success(result, context="Failed to convert entities")

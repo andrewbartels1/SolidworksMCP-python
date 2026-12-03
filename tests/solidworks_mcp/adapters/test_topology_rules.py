@@ -57,8 +57,80 @@ def test_types() -> None:
 def test_the_largest_triangle_gives_the_point() -> None:
     small = [0, 0, 0, 1, 0, 0, 0, 1, 0]
     large = [0, 0, 5, 6, 0, 5, 0, 6, 5]
-    assert rules.largest_triangle_centre(small + large) == [2, 2, 5]
-    assert rules.largest_triangle_centre([]) is None
+    assert rules.triangle_centres(small + large) == [[2, 2, 5]]
+    assert len(rules.triangle_centres(small + large, 16)) == 2
+    assert rules.triangle_centres([]) == []
+
+
+def test_round_surface_parameters_in_mm() -> None:
+    base = [0.001, 0.002, 0.003, 0, 1, 0, 0.004]
+    wall = {"axis": Y, "axis_point_mm": [1, 2, 3], "radius_mm": 4}
+    assert rules.surface_fields("cylinder", base) == wall
+    cone = rules.surface_fields("cone", [*base, math.pi / 4, 1, 0, 0])
+    assert cone == {**wall, "half_angle_deg": 45}
+    ring = {"center_mm": [1, 2, 3], "axis": Y, "major_radius_mm": 4}
+    assert rules.surface_fields("torus", [*base, 0.001]) == {
+        **ring,
+        "minor_radius_mm": 1,
+    }
+    assert rules.surface_fields("torus", [*base, 0.005])["self_intersecting"] is True
+    assert rules.surface_fields("sphere", [0, 0, 0, 0.005])["radius_mm"] == 5
+
+
+def test_a_wall_spans_an_angle_unless_it_is_full() -> None:
+    assert rules.wall_angle(1, 1 + math.pi / 2) == 90
+    assert rules.wall_angle(0, 2 * math.pi) is None
+
+
+@pytest.mark.parametrize(
+    ("feature", "angle", "smooth", "fillet"),
+    [
+        ("Fillet", None, 0, True),
+        ("Extrusion", 90, 2, True),
+        ("Extrusion", 180, 2, False),  # a slot's end
+        ("Extrusion", 90, 0, False),
+        ("Extrusion", None, 0, False),
+    ],
+)
+def test_what_is_a_fillet(
+    feature: str, angle: float | None, smooth: int, fillet: bool
+) -> None:
+    assert rules.is_fillet(feature, angle, smooth) is fillet
+
+
+def test_a_tube_is_judged_from_its_own_centre() -> None:
+    ring = rules.surface_fields("torus", [0, 0, 0, 0, 0, 1, 0.010, 0.002])
+    # The inside of a doughnut's ring: its normal points at the hole.
+    inside = sample([8, 0, 0], [-1, 0, 0], 0, 0)
+    assert rules.face_role(ring, inside, False) == "boss"
+    assert rules.face_role(ring, sample([8, 0, 0], X, 0, 0), False) == "hole"
+
+
+def test_a_wall_and_a_ball_have_roles() -> None:
+    wall = rules.surface_fields("cylinder", [0, 0, 0, 0, 0, 1, 0.003])
+    assert rules.face_role(wall, sample([3, 0, 9], [-1, 0, 0], 0, 0), False) == "hole"
+    ball = rules.surface_fields("sphere", [0, 0, 0, 0.003])
+    assert rules.face_role(ball, sample([3, 0, 0], X, 0, 0), False) == "boss"
+
+
+def test_only_a_flat_face_is_on_a_side() -> None:
+    assert rules.faces_side(Y, Y)
+    assert not rules.faces_side(X, Y)
+    assert not rules.faces_side(None, Y)
+
+
+def test_a_long_listing_says_it_was_cut() -> None:
+    assert rules.page("abc", 3) == (["a", "b", "c"], {"count": 3})
+    assert rules.page("abc", 2) == (
+        ["a", "b"],
+        {"count": 2, "truncated": True, "total": 3},
+    )
+
+
+def test_a_ray_can_meet_an_edge_or_a_vertex() -> None:
+    values = [v for kind in (17, 20, 24) for v in (0, 0, kind, 0, 0, 0, 0, 1, 0)]
+    hits = rules.ray_hits(values, [0, 0, 0], Y)
+    assert [h.on for h in hits] == ["face", "edge", "vertex"]
 
 
 @pytest.mark.parametrize(

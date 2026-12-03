@@ -27,6 +27,7 @@ from ...exceptions import InputRefused
 from .. import runout_rules, sw_type_info
 from .. import thread_rules as rules
 from ..base import AdapterResult, AdapterResultStatus, ThreadParameters
+from ..entity_ids import Pick, pick_name
 from . import hole_library
 from .features import _null_callout
 from .thread_runout import SolidWorksThreadRunoutMixin, main_plane
@@ -91,11 +92,11 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
         )
         return rules.coarse_from_hole_rows(rows or [])
 
-    def _circular_edge_at(self, point: list[float]) -> tuple[Any, float]:
-        """The circular edge at ``point`` (mm) and its diameter (mm).
+    def _edge_at(self, point: list[float]) -> Any:
+        """The edge at ``point`` (mm), picked as SolidWorks's own picking does.
 
         Raises:
-            InputRefused: No edge at the point, or one that isn't a circle.
+            InputRefused: No edge at the point.
         """
         adapter: Any = self
         model = adapter.currentModel
@@ -119,7 +120,21 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
                 f"No edge at {list(point)} mm; give a point on the circular "
                 "edge where the thread starts."
             )
-        edge = sw_type_info.flagged(edge, "IEdge")
+        return edge
+
+    def _circular_edge_at(self, pick: Pick) -> tuple[Any, float]:
+        """The circular edge at a point (mm) or with an id, and its diameter (mm).
+
+        Raises:
+            InputRefused: No such edge, or one that isn't a circle.
+        """
+        adapter: Any = self
+        edge = sw_type_info.flagged(
+            adapter.entity_by_id(pick, "edge")
+            if isinstance(pick, str)
+            else self._edge_at(pick),
+            "IEdge",
+        )
         curve = sw_type_info.flagged(
             adapter._attempt(lambda: edge.GetCurve()), "ICurve"
         )
@@ -128,7 +143,7 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
             isinstance(circle, (list, tuple)) and len(circle) >= 7
         ):
             raise InputRefused(
-                f"The edge at {list(point)} mm is not a circle; a thread starts "
+                f"The edge at {pick_name(pick)} is not a circle; a thread starts "
                 "at a cylinder's circular edge."
             )
         return edge, round(float(circle[6]) * 2000.0, 4)

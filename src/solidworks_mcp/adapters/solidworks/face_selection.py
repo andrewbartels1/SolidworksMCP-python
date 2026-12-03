@@ -306,26 +306,26 @@ class FaceEdgeSelector:
         for body in bodies:
             _flag(self._adapter, body, "GetFaces")
             for face in _attempt(self._adapter, lambda b=body: b.GetFaces()) or []:
-                _flag(self._adapter, face, *_FACE_MEMBERS)
-                normal = _attempt(self._adapter, lambda f=face: list(f.Normal)) or [
-                    0,
-                    0,
-                    0,
-                ]
-                box = (
-                    _attempt(self._adapter, lambda f=face: list(f.GetBox())) or [0] * 6
-                )
-                area = _attempt(self._adapter, lambda f=face: f.GetArea()) or 0.0
-                out.append(
-                    FaceInfo(
-                        index=len(out),
-                        normal=tuple(float(c) for c in normal[:3]),  # type: ignore[arg-type]
-                        box=tuple(float(c) for c in box[:6]),  # type: ignore[arg-type]
-                        area=float(area),
-                        handle=face,
-                    )
-                )
+                out.append(self._face_info(face, len(out)))
         return out
+
+    def _face_info(self, face: Any, index: int) -> FaceInfo:
+        """Describe one face."""
+        _flag(self._adapter, face, *_FACE_MEMBERS)
+        normal = _attempt(self._adapter, lambda: list(face.Normal)) or [0, 0, 0]
+        box = _attempt(self._adapter, lambda: list(face.GetBox())) or [0] * 6
+        area = _attempt(self._adapter, lambda: face.GetArea()) or 0.0
+        return FaceInfo(
+            index=index,
+            normal=tuple(float(c) for c in normal[:3]),  # type: ignore[arg-type]
+            box=tuple(float(c) for c in box[:6]),  # type: ignore[arg-type]
+            area=float(area),
+            handle=face,
+        )
+
+    def face_by_id(self, entity_id: str) -> FaceInfo:
+        """The active part's face an id names."""
+        return self._face_info(self._adapter.entity_by_id(entity_id, "face"), 0)
 
     def face_at_point(self, faces: list[FaceInfo], point_mm: list[float]) -> FaceInfo:
         """Return the face containing ``point_mm`` (closest within 0.01 mm)."""

@@ -104,10 +104,15 @@ What the 2026 pages settle:
    and edges are topological, so both apply. The same page warns that the
    objects it returns "are often features". The resolver therefore checks
    it got back a face or an edge, and refuses as `Invalid` otherwise.
-4. **A split ends the id.** A persistent reference does not follow a split
-   face. A face split in two comes back `Deleted`, or as one half; the
-   probe checks which. Either way the agent lists the faces again. This
-   matches the literature: a split has no single right answer.
+4. **A split ends the id.** The probe showed a split face resolving to one
+   piece, with state `Ok`, so the resolver has to notice the split itself
+   (design decision 4). This matches the literature: a split has no single
+   right answer.
+
+**What the probe measured on SolidWorks 2026** (design.md, "Probe answers")
+differs from the pages in two ways. A suppressed and a cut-away face both
+give state 1, not 2 and 4. And the bytes change when a face is cut into,
+not on a plain rebuild.
 
 ### The algorithm
 
@@ -116,31 +121,16 @@ listing reads naturally (`F1` is the first face of the first feature):
 body, then the order of the feature that made the face, then type, then
 the representative point rounded to 0.001 mm.
 
-**The signature** is used to pick candidates and to suggest matches:
-
-- kind;
-- surface or curve type;
-- area or length, rounded to 0.1 %;
-- the representative point, rounded to 0.01 mm.
-
-The bounding box is **not** part of it. [IFace2.GetBox] says its values
-"are approximate and should not be used for comparison or calculation
-purposes. Furthermore, the bounding box may vary after rebuilding the
-model." [IFace2.GetArea] is also "an approximate value", so area is
-rounded relatively, not to a fixed number of decimals.
-
 **Recognising a known entity.** For each entity listed:
 
 1. Equal bytes to a known id: it is that id (the fast path).
-2. Otherwise, `IsSamePersistentID` against known ids of the same kind and
-   signature only. Unchanged geometry keeps its signature, so this is
-   usually zero or one call.
+2. Otherwise, resolve the references already issued and read their bytes
+   again, at most once per listing, then compare again.
 3. Otherwise, issue a new id.
 
-**Resolving an id.** Call `GetObjectByPersistReference3`, check the state
-bits, then check the type. If the state is not `Ok`, refuse with the
-reason. On `Deleted`, the reply may add `candidates`: current entities
-with a matching signature, offered as suggestions only.
+**Resolving an id.** Call `GetObjectByPersistReference3`. If it gives
+nothing, refuse, with the reason taken from whether the feature that made
+the entity is suppressed. If it gives a piece of a split entity, refuse.
 
 ## 2. Describing and classifying faces
 
@@ -276,8 +266,7 @@ The algorithm:
 UV box. It is **not** the main route. Its radius, location and UV outputs
 are in/out VARIANTs holding arrays of `IMathPoint` dispatches, which
 late-bound pywin32 marshals poorly (the CLAUDE.md runbook's pass-by-ref
-pitfalls). The probe tries it on a fillet face. If it works it refines
-`min_radius_mm`; otherwise the samples stand.
+pitfalls). The samples stand.
 
 Koenderink & van Doorn's (1992) shape index and curvedness are
 scale-free alternatives
@@ -439,7 +428,6 @@ through `face_point`, with no dependence on the view.
 | Smooth edge | normals within 0.1° | SolidWorks's tangent edges are within 1e-6 rad; 0.1° also catches imported near-tangent edges |
 | Zero curvature | \|k\|·L < 1e-6 | scale-free |
 | Same radius across samples | 0.1 % | separates a true cylinder from a spline that only looks like one |
-| Area in the signature | 0.1 % relative | `GetArea` is approximate |
 
 ## 6. Sources
 

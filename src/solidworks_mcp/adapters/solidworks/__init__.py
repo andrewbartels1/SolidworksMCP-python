@@ -8,6 +8,7 @@ from .documentation import SolidWorksDocumentationMixin
 from .drawing_pack import SolidWorksDrawingPackMixin
 from .drawing_sheets import SolidWorksDrawingSheetsMixin
 from .drawing_standard import SolidWorksDrawingStandardMixin
+from .entity_refs import SolidWorksEntityIdsMixin
 from .equations import SolidWorksEquationsMixin
 from .features import SolidWorksFeaturesMixin
 from .io import SolidWorksIOMixin
@@ -19,9 +20,12 @@ from .sketch import SolidWorksSketchMixin
 from .swept import SolidWorksSweptMixin
 from .templates import SolidWorksTemplatesMixin
 from .threads import SolidWorksThreadsMixin
+from .topology import SolidWorksTopologyMixin
 
 __all__ = [
     "SolidWorksAppearanceMixin",
+    "SolidWorksEntityIdsMixin",
+    "SolidWorksTopologyMixin",
     "SolidWorksAssemblyMixin",
     "SolidWorksBodiesMixin",
     "SolidWorksConfigurationsMixin",

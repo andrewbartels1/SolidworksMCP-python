@@ -15,6 +15,9 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
+
+from ..exceptions import InputRefused
 
 Vector = Sequence[float]
 
@@ -41,8 +44,8 @@ _FIT = 1e-3
 
 #: ``swRayPtsOpts_e``: normals, the entities hit, entering or leaving.
 RAY_OPTIONS = 1 | 2 | 4
-#: ``swRayPtsResults_e.swRayPtsResultsENTER`` and ``EXIT``.
-_ENTER, _EXIT = 16, 32
+#: ``swRayPtsResults_e``: the ray meets an edge or a vertex, enters or exits.
+_ON_EDGE, _ON_VERTEX, _ENTER, _EXIT = 4, 8, 16, 32
 #: Doubles per hit with normals on: body, ray, type, xyz, normal.
 _HIT_SIZE = 9
 
@@ -78,11 +81,11 @@ def unit(vector: Vector) -> list[float]:
     """The vector scaled to length 1.
 
     Raises:
-        ValueError: The vector has no length.
+        InputRefused: The vector has no length.
     """
     length = math.hypot(*vector)
     if length == 0:
-        raise ValueError("direction must not be [0, 0, 0].")
+        raise InputRefused("direction must not be [0, 0, 0].")
     return [c / length for c in vector]
 
 
@@ -112,25 +115,125 @@ def curve_type(identity: int) -> str:
 # ---- faces ----------------------------------------------------------------
 
 
-def largest_triangle_centre(triangles: Vector) -> list[float] | None:
-    """The centroid of the largest display triangle, which lies on the face.
+def triangle_centres(triangles: Vector, limit: int = 1) -> list[list[float]]:
+    """The centroids of the largest display triangles, which lie on the face.
 
     Args:
         triangles: Nine numbers per triangle (``IFace2.GetTessTriangles``).
+        limit: How many to give at most.
 
     Returns:
-        list[float] | None: The centroid, or None with no triangles.
+        list[list[float]]: The centroids, the largest triangle's first.
     """
     corners = [
         (triangles[i : i + 3], triangles[i + 3 : i + 6], triangles[i + 6 : i + 9])
         for i in range(0, len(triangles) - 8, 9)
     ]
-    if not corners:
-        return None
-    a, b, c = max(
-        corners, key=lambda t: math.hypot(*cross(minus(t[1], t[0]), minus(t[2], t[0])))
+    corners.sort(
+        key=lambda t: -math.hypot(*cross(minus(t[1], t[0]), minus(t[2], t[0])))
     )
-    return [sum(p) / 3 for p in zip(a, b, c, strict=True)]
+    return [
+        [sum(p) / 3 for p in zip(a, b, c, strict=True)] for a, b, c in corners[:limit]
+    ]
+
+
+def _mm(point: Vector) -> list[float]:
+    """A point in metres as millimetres, rounded to a nanometre."""
+    return [round(c * 1000, 6) + 0.0 for c in point]
+
+
+def _direction(vector: Vector) -> list[float]:
+    """A direction rounded for a reply."""
+    return [round(c, 6) + 0.0 for c in vector]
+
+
+def surface_fields(type_: str, params: Vector) -> dict[str, Any]:
+    """A round surface's parameters, as ``list_faces`` reports them.
+
+    Args:
+        type_: ``cylinder``, ``cone``, ``sphere`` or ``torus``.
+        params: SolidWorks's parameters (``CylinderParams``, ``ConeParams2``,
+            ``SphereParams`` or ``TorusParams``), in metres and radians.
+
+    Returns:
+        dict[str, Any]: The fields, in mm and degrees.
+
+    Example:
+        >>> surface_fields("sphere", [0, 0, 0, 0.005])
+        {'center_mm': [0.0, 0.0, 0.0], 'radius_mm': 5.0}
+    """
+    if type_ == "sphere":
+        return {"center_mm": _mm(params[0:3]), "radius_mm": round(params[3] * 1000, 6)}
+    axis = {"axis": _direction(params[3:6])}
+    radius = round(params[6] * 1000, 6)
+    if type_ == "torus":
+        minor = round(params[7] * 1000, 6)
+        fields = {
+            "center_mm": _mm(params[0:3]),
+            **axis,
+            "major_radius_mm": radius,
+            "minor_radius_mm": minor,
+        }
+        return {**fields, "self_intersecting": True} if radius <= minor else fields
+    fields = {**axis, "axis_point_mm": _mm(params[0:3]), "radius_mm": radius}
+    if type_ == "cone":
+        fields["half_angle_deg"] = round(math.degrees(params[7]), 4)
+    return fields
+
+
+def wall_angle(u_min: float, u_max: float) -> float | None:
+    """The degrees a round wall spans, or None for a full turn.
+
+    Example:
+        >>> wall_angle(0, math.pi / 2), wall_angle(0, 2 * math.pi)
+        (90.0, None)
+    """
+    angle = round(math.degrees(u_max - u_min), 2)
+    return None if angle >= 359.99 else angle
+
+
+def is_fillet(feature_type: str, angle: float | None, smooth_lines: int) -> bool:
+    """Whether a round face rounds an edge.
+
+    SolidWorks doesn't mark its fillets as blends (checked on 2026), so a
+    fillet is what a fillet feature made. A rounding drawn in a sketch, or
+    imported, is a wall of less than half a turn that runs smoothly into its
+    neighbours along two straight edges. A slot's end is half a turn.
+
+    Args:
+        feature_type: ``IFeature.GetTypeName2`` of the feature that made it.
+        angle: The degrees a cylinder spans; None for a full wall or another
+            surface.
+        smooth_lines: How many of its straight edges are smooth.
+
+    Returns:
+        bool: True for a fillet.
+    """
+    return "Fillet" in feature_type or (
+        angle is not None and angle < 179.9 and smooth_lines >= 2
+    )
+
+
+def face_role(fields: dict[str, Any], sample: SurfaceSample, fillet: bool) -> str:
+    """A round face's role: ``hole``, ``boss`` or ``fillet``.
+
+    Args:
+        fields: Its parameters, from :func:`surface_fields`.
+        sample: A point on it with its outward normal.
+        fillet: :func:`is_fillet`.
+
+    Returns:
+        str: The role.
+    """
+    if "major_radius_mm" in fields:
+        # Measured from the tube's centre nearest the point.
+        centre, axis = fields["center_mm"], fields["axis"]
+        out = minus(sample.point, centre)
+        flat = along(out, axis, -dot(out, axis))
+        tube = along(centre, unit(flat), fields["major_radius_mm"])
+        return round_role(sample.normal, sample.point, tube, None, fillet)
+    centre = fields.get("center_mm") or fields["axis_point_mm"]
+    return round_role(sample.normal, sample.point, centre, fields.get("axis"), fillet)
 
 
 def round_role(
@@ -142,7 +245,7 @@ def round_role(
         normal: The face's outward normal at ``point``.
         point: A point on the face.
         centre: A point on the axis, or a sphere's centre. For a torus, the
-            centre of its tube nearest ``point``.
+            centre of its tube nearest ``point`` (:func:`face_role`).
         axis: The unit axis; None for a sphere or a torus's tube.
         blend: True when the face rounds an edge.
 
@@ -264,7 +367,7 @@ def fit_analytic(samples: Sequence[SurfaceSample]) -> dict[str, object] | None:
             abs(dot(minus(s.point, first.point), first.normal)) <= _FIT * span
             for s in samples
         )
-        return {"type": "plane", "normal": list(first.normal)} if level else None
+        return {"type": "plane", "normal": _direction(first.normal)} if level else None
     if any(_shape(*s.curvatures) == "flat" for s in samples):
         return None
     # The curvature furthest from zero bends around the axis or centre.
@@ -276,7 +379,11 @@ def fit_analytic(samples: Sequence[SurfaceSample]) -> dict[str, object] | None:
     if all(
         abs(k - bend) <= _FIT * abs(bend) for s in samples for k in s.curvatures
     ) and _all_near(centres, 2 * _FIT * radius):
-        return {"type": "sphere", "center_mm": centres[0], "radius_mm": radius}
+        return {
+            "type": "sphere",
+            "center_mm": _direction(centres[0]),
+            "radius_mm": round(radius, 4),
+        }
     straight = min((0, 1), key=lambda i: abs(first.curvatures[i]))
     axis = list(first.directions[straight])
     on_axis = [along(c, axis, -dot(minus(c, centres[0]), axis)) for c in centres]
@@ -287,9 +394,9 @@ def fit_analytic(samples: Sequence[SurfaceSample]) -> dict[str, object] | None:
     ) and _all_near(on_axis, 2 * _FIT * radius):
         return {
             "type": "cylinder",
-            "axis": axis,
-            "axis_point_mm": centres[0],
-            "radius_mm": radius,
+            "axis": _direction(axis),
+            "axis_point_mm": _direction(centres[0]),
+            "radius_mm": round(radius, 4),
         }
     return None
 
@@ -360,6 +467,7 @@ class RayHit:
         distance_mm: How far along the ray from its origin.
         enters: True when the ray goes into the material there.
         exits: True when it leaves.
+        on: ``face``, ``edge`` or ``vertex``: what it meets there.
     """
 
     index: int
@@ -367,6 +475,7 @@ class RayHit:
     distance_mm: float
     enters: bool
     exits: bool
+    on: str = "face"
 
 
 def ray_hits(values: Vector, origin_mm: Vector, direction: Vector) -> list[RayHit]:
@@ -394,6 +503,45 @@ def ray_hits(values: Vector, origin_mm: Vector, direction: Vector) -> list[RayHi
                     round(max(distance, 0.0), 6),
                     bool(kind & _ENTER),
                     bool(kind & _EXIT),
+                    "vertex"
+                    if kind & _ON_VERTEX
+                    else "edge"
+                    if kind & _ON_EDGE
+                    else "face",
                 )
             )
     return sorted(hits, key=lambda h: h.distance_mm)
+
+
+# ---- listings -------------------------------------------------------------
+
+
+def faces_side(normal: Vector | None, side: Vector) -> bool:
+    """Whether a flat face's outward normal points to a side.
+
+    Args:
+        normal: The face's normal; None for a face that isn't flat.
+        side: The side's unit vector.
+
+    Returns:
+        bool: True within about 2.5 degrees.
+    """
+    return normal is not None and dot(normal, side) >= 0.999
+
+
+def page[Row](rows: Sequence[Row], limit: int) -> tuple[list[Row], dict[str, Any]]:
+    """The rows a reply shows, and its count fields.
+
+    Args:
+        rows: Every row that passed the filters, in order.
+        limit: How many to show.
+
+    Returns:
+        tuple[list[Row], dict[str, Any]]: The rows; ``count`` (shown), and
+        when some are left out ``truncated`` and ``total``.
+    """
+    shown = list(rows[:limit])
+    counts: dict[str, Any] = {"count": len(shown)}
+    if len(rows) > limit:
+        counts.update(truncated=True, total=len(rows))
+    return shown, counts

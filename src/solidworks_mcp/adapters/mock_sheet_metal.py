@@ -10,9 +10,12 @@ flange on a 2 mm sheet with a 2 mm radius and K = 0.5).
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from typing import Any
 
+from ..exceptions import InputRefused
 from .base import AdapterResult, AdapterResultStatus
+from .entity_ids import Pick
 
 #: The mock plate's size in x and z, mm.
 _PLATE_X, _PLATE_Z = 100.0, 60.0
@@ -50,6 +53,8 @@ class MockSheetMetalMixin:
     """Base flange, edge flanges, sketched bends and the flat blank, in memory."""
 
     _current_model: Any
+    #: From :class:`MockTopologyMixin`: a point, or the middle of an id's entity.
+    _picked_point: Callable[[Pick, str], list[float]]
 
     def _sheets(self) -> dict[str, dict[str, Any]]:
         """Each part's sheet metal, by path."""
@@ -125,7 +130,7 @@ class MockSheetMetalMixin:
 
     async def add_edge_flange(
         self,
-        edge_point: list[float],
+        edge_point: Pick,
         length: float,
         angle: float = 90.0,
         bend_radius: float | None = None,
@@ -135,7 +140,10 @@ class MockSheetMetalMixin:
         sheet, refusal = self._sheet("add_edge_flange")
         if sheet is None:
             return _error(str(refusal))
-        x, _y, z = edge_point
+        try:
+            x, _y, z = self._picked_point(edge_point, "edge")
+        except InputRefused as refused:
+            return _error(str(refused))
         if abs(abs(z) - _PLATE_Z / 2) > _EDGE_TOLERANCE or abs(x) > _PLATE_X / 2:
             return _error(
                 f"No sheet edge at {list(edge_point)} mm; give a point on the "

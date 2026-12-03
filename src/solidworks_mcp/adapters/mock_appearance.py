@@ -23,6 +23,7 @@ from .base import (
     AppearanceTarget,
 )
 from .body_rules import BodyState
+from .entity_ids import Pick, pick_reply
 
 #: A new part's colour, as SolidWorks 2026 reads it.
 _DEFAULT_PART = [0.894118, 0.894118, 0.894118, 1.0, 1.0, 0.5, 0.3125, 0.0, 0.0]
@@ -72,6 +73,8 @@ class MockAppearanceMixin:
     _features: dict[str, Any]
     #: From :class:`MockBodiesMixin`: the active part's box bodies.
     _bodies: Callable[[], list[BodyState]]
+    #: From :class:`MockTopologyMixin`: a point, or the middle of an id's entity.
+    _picked_point: Callable[[Pick, str], list[float]]
 
     def _colour_store(self) -> dict[tuple[int, str, str], list[float]]:
         """Each part's colours by ``(part, level, key)``."""
@@ -98,7 +101,7 @@ class MockAppearanceMixin:
             real = body_rules.resolve_bodies(self._bodies(), [str(target.body)])[0]
             return [("body", real), ("part", "")]
         if kind == "face":
-            point = list(target.face_point or [])
+            point = self._picked_point(target.face_point or [], "face")
             body, axis, side = face_of(self._bodies(), point)
             return [
                 ("face", f"{body.name}:{axis}:{side}"),
@@ -129,8 +132,9 @@ class MockAppearanceMixin:
 
     def _named(self, kind: str, target: AppearanceTarget) -> dict[str, Any]:
         """The reply field naming the target."""
-        field = {"feature": "feature", "body": "body", "face": "face_point"}.get(kind)
-        return {field: getattr(target, field)} if field else {}
+        if kind == "face":
+            return pick_reply("face", target.face_point)
+        return {} if kind == "part" else {kind: getattr(target, kind)}
 
     async def set_appearance(
         self, params: AppearanceParameters

@@ -14,6 +14,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Faces and edges by id** (queue item 45): `list_faces` and `list_edges`
+  list a part's faces and edges with their type, size, position, role
+  (hole, boss, fillet) and convexity, each with an id (`F3`, `E7`).
+  `create_sketch`, `create_reference_plane`, `set_appearance`,
+  `get_appearance`, `get_section_properties`, `add_edge_flange`,
+  `add_cosmetic_thread`, `create_thread`, `sketch_convert_entities`,
+  `add_fillet` and `add_chamfer` take the id in place of a point. An id
+  survives later features and a Save As; one whose face was removed or
+  split is refused rather than pointed at another face. `list_ray_hits`
+  casts a ray through the part, and `set_selection` selects by id. 180
+  tools in all. Beta until the live demo.
 - **Drawing sheets** (queue item 37, first part): `list_sheets` lists a
   drawing's sheets with each one's paper size, scale and projection and
   which is active; `add_sheet` adds one with a format (`a3 - iso`), paper

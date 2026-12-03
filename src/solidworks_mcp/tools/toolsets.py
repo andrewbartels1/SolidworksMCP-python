@@ -22,6 +22,7 @@ TOOLSETS: dict[str, frozenset[str]] = {
             "bodies",
             "threads",
             "appearance",
+            "topology",
             "reference_extras",
             "assembly",
             "sketching",

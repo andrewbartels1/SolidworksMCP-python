@@ -84,7 +84,8 @@ Moments are about the face's centroid in model axes (`ixx` ... `iyz`, mm⁴), wi
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| `face_point` | `list[float]` | ✅ |  | [x, y, z] in mm, a point on a planar face |
+| `face_point` | `list[float]` | one of |  | [x, y, z] in mm, a point on a planar face |
+| `face_id` | `str` | one of |  | The face's id from list_faces, e.g. 'F3', instead of face_point |
 
 **Sample call:**
 

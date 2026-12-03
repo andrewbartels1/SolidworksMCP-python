@@ -34,7 +34,7 @@ needs a reliable way to name geometry.
   feature removed it; list the faces again"), never silently re-pointed.
 - **Ids accepted where points are.** Every tool that takes one face or edge
   by a point also takes its id: `create_sketch`, `create_reference_plane`,
-  `create_hole`, `add_edge_flange`, `add_cosmetic_thread`, `create_thread`,
+  `add_edge_flange`, `add_cosmetic_thread`, `create_thread`,
   `set_appearance`, `get_appearance`, `get_section_properties` and
   `sketch_convert_entities`; `add_fillet` and `add_chamfer` accept ids in
   `edge_names`. A point keeps working exactly as before.
@@ -72,7 +72,7 @@ that adds the input lives in `tools/entity-ids`.
   - a mock in `adapters/mock_topology.py`;
   - the existing `FaceEdgeSelector` (`face_selection.py`) gains id
     resolution, so the tools that take points resolve ids in one place.
-- A new tool module, `tools/topology.py`. The ten tools listed above gain an
+- A new tool module, `tools/topology.py`. The nine tools listed above gain an
   optional id field next to their point field.
 - Docs: a tool-catalog page, counts, the skill's selection guidance, the
   CHANGELOG.

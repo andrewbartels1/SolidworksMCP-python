@@ -352,6 +352,11 @@ SUPPORT_LEVELS: dict[str, Support] = {
         SupportLevel.BETA,
         "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
     ),
+    # Queue item 45: beta until the topology live demo.
+    "list_edges": Support(SupportLevel.BETA, "new: not yet checked by a live demo."),
+    "list_faces": Support(SupportLevel.BETA, "new: not yet checked by a live demo."),
+    "list_ray_hits": Support(SupportLevel.BETA, "new: not yet checked by a live demo."),
+    "set_selection": Support(SupportLevel.BETA, "new: not yet checked by a live demo."),
     # Queue item 43: beta until the threads live demo.
     "create_thread": Support(
         SupportLevel.BETA,

@@ -27,6 +27,7 @@ Colour the active part, one feature, one body or the face at a point, or remove 
 | `feature` | `str` | — |  | A feature by its name in the tree, e.g. 'Boss-Extrude1' |
 | `body` | `str` | — |  | A solid body, as list_bodies names it |
 | `face_point` | `list[float]` | — |  | [x, y, z] in mm, a point on the face; give one target, or none for the whole part |
+| `face_id` | `str` | — |  | The face's id from list_faces, e.g. 'F3', instead of face_point |
 | `color` | `list[int] \| str` | — |  | [r, g, b], each 0-255, or '#rrggbb', e.g. [31, 119, 180] or '#1f77b4' |
 | `transparency` | `float` | — | `0.0` | 0 opaque (default) to 1 clear |
 | `reset` | `bool` | — | `false` | Remove the feature's, body's or face's own colour so the one above it shows; give no color |
@@ -54,6 +55,7 @@ The reply's `level` is `face`, `feature`, `body` or `part`: the nearest level wi
 | `feature` | `str` | — |  | A feature by its name in the tree, e.g. 'Boss-Extrude1' |
 | `body` | `str` | — |  | A solid body, as list_bodies names it |
 | `face_point` | `list[float]` | — |  | [x, y, z] in mm, a point on the face; give one target, or none for the whole part |
+| `face_id` | `str` | — |  | The face's id from list_faces, e.g. 'F3', instead of face_point |
 
 **Sample call:**
 

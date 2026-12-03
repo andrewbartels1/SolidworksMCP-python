@@ -20,6 +20,7 @@ Open a new sketch on a plane or a flat face of the active part, ready for lines,
 |-----------|------|----------|---------|-------------|
 | `plane` | `str?` | one of | `None` | Sketch plane name (e.g., 'Top', 'Front', 'Right', 'XY', 'XZ', 'YZ', or a plane made by `create_reference_plane`) |
 | `face_point` | `list[float]?` | one of | `None` | `[x, y, z]` in mm on a flat face of the body; the sketch opens on that face and moves with it when the model changes |
+| `face_id` | `str` | one of |  | The face's id from list_faces, e.g. 'F3', instead of face_point |
 | `sketch_name` | `str?` | — | `None` | Name `exit_sketch` gives the sketch when it closes it |
 
 A `face_point` that is not on a flat face of the body (in the air, or on a
@@ -670,7 +671,9 @@ Copy model edges, or a face's whole outline, into the open sketch (Convert Entit
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | `edge_points` | `list[list[float]]` | one of | `[]` | `[x, y, z]` mm on each model edge to copy |
+| `edge_ids` | `list[str]` | one of | `[]` | Edges to copy by id, from list_edges |
 | `face_point` | `list[float]` | one of | `None` | `[x, y, z]` mm on a face whose outline to copy |
+| `face_id` | `str` | one of |  | The face's id from list_faces, e.g. 'F3', instead of face_point |
 | `construction` | `bool` | — | `false` | Make the copies construction geometry |
 
 **Sample call:**

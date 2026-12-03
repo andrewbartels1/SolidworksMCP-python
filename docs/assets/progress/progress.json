@@ -1,9 +1,9 @@
 {
  "tools": {
-  "total": 176,
+  "total": 180,
   "by_level": {
    "stable": 149,
-   "beta": 19,
+   "beta": 23,
    "experimental": 0,
    "planned": 0,
    "deprecated": 8
@@ -756,7 +756,7 @@
     "family": "reference_extras",
     "level": "beta",
     "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    "summary": "Read the area, centroid and second moments of area of a planar face, picked by a point on it."
+    "summary": "Read the area, centroid and second moments of area of a planar face, picked by a point on it or its id."
    },
    {
     "name": "get_selected_entities",
@@ -822,11 +822,25 @@
     "summary": "List the views on the active drawing, by name."
    },
    {
+    "name": "list_edges",
+    "family": "topology",
+    "level": "beta",
+    "reason": "new: not yet checked by a live demo.",
+    "summary": "List the active part's edges, or one face's, each with an id for `add_fillet`, `add_chamfer` and other tools."
+   },
+   {
     "name": "list_equations",
     "family": "equations",
     "level": "stable",
     "reason": "",
     "summary": "List the active part's or assembly's equations and global variables, with their values."
+   },
+   {
+    "name": "list_faces",
+    "family": "topology",
+    "level": "beta",
+    "reason": "new: not yet checked by a live demo.",
+    "summary": "List the active part's faces, each with an id that other tools take instead of a point."
    },
    {
     "name": "list_features",
@@ -855,6 +869,13 @@
     "level": "stable",
     "reason": "",
     "summary": "List every document open in SolidWorks and say which one is active."
+   },
+   {
+    "name": "list_ray_hits",
+    "family": "topology",
+    "level": "beta",
+    "reason": "new: not yet checked by a live demo.",
+    "summary": "List where a straight line through the active part goes in and out, nearest first."
    },
    {
     "name": "list_sheets",
@@ -1123,6 +1144,13 @@
     "summary": "Assign a library material to the active part, e.g. \"AISI 1020\" or \"6061-T6 (SS)\"."
    },
    {
+    "name": "set_selection",
+    "family": "topology",
+    "level": "beta",
+    "reason": "new: not yet checked by a live demo.",
+    "summary": "Select faces and edges of the active part by id, or clear the selection."
+   },
+   {
     "name": "set_sheet_scale",
     "family": "drawing_automation",
     "level": "stable",
@@ -1246,11 +1274,11 @@
  "com": {
   "type_library": "83A33D31-27C5-11CE-BFD4-00400513BB57x0x34x0",
   "core": {
-   "covered": 318,
+   "covered": 328,
    "total": 2838
   },
   "api": {
-   "covered": 358,
+   "covered": 375,
    "total": 5985
   },
   "interfaces": [
@@ -1332,6 +1360,8 @@
      "GetModelViewNames",
      "GetNext",
      "GetPathName",
+     "GetRayIntersectionsPoints",
+     "GetRayIntersectionsTopology",
      "GetSaveFlag",
      "GetTitle",
      "GetType",
@@ -1356,6 +1386,7 @@
      "IsExploded",
      "Lock",
      "Parameter",
+     "RayIntersections",
      "Save",
      "Save3",
      "SaveAs",
@@ -1375,6 +1406,7 @@
      "SketchOffset2",
      "SketchTrim",
      "SketchUseEdge",
+     "SummaryInfo",
      "ViewZoomtofit",
      "ViewZoomtofit2"
     ],
@@ -1391,6 +1423,8 @@
      "GetAnnotations",
      "GetCoordinateSystemTransformByName",
      "GetMassProperties",
+     "GetObjectByPersistReference3",
+     "GetPersistReference3",
      "GetSectionProperties2",
      "GetUserPreferenceInteger",
      "GetUserPreferenceToggle",
@@ -1398,6 +1432,7 @@
      "GetWhatsWrongCount",
      "InsertBomTable4",
      "IsExploded",
+     "RayIntersections",
      "RemoveMaterialProperty",
      "SaveAs",
      "SaveAs2",
@@ -1423,6 +1458,7 @@
      "GetExplodedViewNames",
      "GetMaterialPropertyName2",
      "GetPartBox",
+     "GetTessTriangles",
      "InsertCombineFeature",
      "InsertMirrorFeature",
      "SetMaterialPropertyName2",
@@ -1583,6 +1619,7 @@
      "GetModelDoc2",
      "GetPathName",
      "GetSuppression2",
+     "GetTessTriangles",
      "GetType",
      "GetXform",
      "IsEnvelope",
@@ -1618,6 +1655,7 @@
      "GetParents",
      "GetSpecificFeature2",
      "GetTypeName2",
+     "IsRolledBack",
      "IsSuppressed",
      "IsSuppressed2",
      "ModifyDefinition",

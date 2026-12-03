@@ -55,7 +55,8 @@ Pick the circular edge where the thread starts with `edge_point`: a rod's end, o
 | `kind` | `str` | — | `"external"` | 'external' (a bolt or rod, male) or 'internal' (a tapped hole, female) |
 | `standard` | `str` | — | `"metric"` | 'metric' or 'inch' |
 | `size` | `str` | ✅ |  | A size as list_thread_sizes names it, e.g. 'M6x1.0'; inch also takes '1/4-20' |
-| `edge_point` | `list[float]` | ✅ |  | [x, y, z] in mm on the circular edge where the thread starts: a rod's end edge, or a hole's edge at its opening |
+| `edge_point` | `list[float]` | one of |  | [x, y, z] in mm on the circular edge where the thread starts: a rod's end edge, or a hole's edge at its opening |
+| `edge_id` | `str` | one of |  | The edge's id from list_edges, e.g. 'E7', instead of edge_point |
 | `length` | `float` | ✅ |  | Length of full thread in mm |
 | `hand` | `str` | — | `"right"` | 'right' (the usual) or 'left' hand |
 | `runout` | `str` | — | `"none"` | How the thread ends: 'none' (square), 'fade', 'undercut_a' or 'undercut_b' (see below) |

@@ -5,76 +5,111 @@ Spec: tools/entity-ids.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import pytest
 
 from solidworks_mcp.adapters import entity_ids as ids
 from solidworks_mcp.exceptions import InputRefused
 
-BLOCK = ids.Document("block", "Block")
-BRACKET = ids.Document("bracket", "Bracket")
-TOP = ids.Signature.of("plane", 1600, [0, 10, 0])
-SIDE = ids.Signature.of("plane", 400, [20, 5, 0])
+TOP = [0.0, 10.0, 0.0]
 
 
-def never(_a: bytes, _b: bytes) -> bool:
-    """SolidWorks says: not the same entity."""
-    return False
+def gone(_entity: ids.KnownEntity) -> bytes | None:
+    """SolidWorks no longer finds the entity."""
+    return None
 
 
-def always(_a: bytes, _b: bytes) -> bool:
-    """SolidWorks says: the same entity."""
-    return True
+def listing(
+    registry: ids.EntityIdRegistry,
+    document: ids.Document,
+    follow: Callable[[ids.KnownEntity], bytes | None] = gone,
+) -> ids.IdListing:
+    """One call's listing."""
+    return ids.IdListing(registry, document, follow)
 
 
 @pytest.fixture
 def registry() -> ids.EntityIdRegistry:
-    """A registry that has issued F1, the block's top."""
-    made = ids.EntityIdRegistry()
-    assert made.identify("face", b"top", TOP, BLOCK, never) == "F1"
-    return made
+    """An empty registry."""
+    return ids.EntityIdRegistry()
 
 
-def test_equal_bytes_are_the_same_id(registry: ids.EntityIdRegistry) -> None:
-    assert registry.identify("face", b"top", SIDE, BLOCK, never) == "F1"
+@pytest.fixture
+def block(registry: ids.EntityIdRegistry) -> ids.Document:
+    """An open part with one id issued: F1, its top."""
+    document = registry.document("monday", "Block", list)
+    assert listing(registry, document).identify("face", b"top", TOP, "Boss1") == "F1"
+    return document
 
 
-def test_new_bytes_are_recognised_by_asking_solidworks(
-    registry: ids.EntityIdRegistry,
+def test_equal_bytes_are_the_same_id(
+    registry: ids.EntityIdRegistry, block: ids.Document
 ) -> None:
-    assert registry.identify("face", b"top, rebuilt", TOP, BLOCK, always) == "F1"
-    # The newest bytes are kept, so the next listing needs no question.
-    assert registry.find("F1", BLOCK).reference == b"top, rebuilt"
+    assert listing(registry, block).identify("face", b"top", TOP, "Boss1") == "F1"
 
 
-def test_solidworks_is_only_asked_about_matching_geometry(
-    registry: ids.EntityIdRegistry,
+def test_new_bytes_are_recognised_by_re_reading_the_old_reference(
+    registry: ids.EntityIdRegistry, block: ids.Document
 ) -> None:
-    assert registry.identify("face", b"side", SIDE, BLOCK, always) == "F2"
+    asked: list[str] = []
+
+    def follow(entity: ids.KnownEntity) -> bytes:
+        asked.append(entity.id)
+        return b"top, cut into"
+
+    call = listing(registry, block, follow)
+
+    assert call.identify("face", b"top, cut into", [1, 10, 0], "Boss1") == "F1"
+    assert call.identify("face", b"side", [20, 5, 0], "Boss1") == "F2"
+    assert asked == ["F1"]  # once per call, whatever is new
+    assert registry.find("F1", block).point_mm == (1, 10, 0)
 
 
-def test_a_different_entity_with_matching_geometry_gets_its_own_id(
-    registry: ids.EntityIdRegistry,
+def test_a_face_that_is_gone_keeps_its_reference_for_its_return(
+    registry: ids.EntityIdRegistry, block: ids.Document
 ) -> None:
-    assert registry.identify("face", b"other", TOP, BLOCK, never) == "F2"
+    assert listing(registry, block).identify("face", b"new", TOP, "Cut1") == "F2"
+    assert listing(registry, block).identify("face", b"top", TOP, "Boss1") == "F1"
 
 
-def test_edges_count_separately(registry: ids.EntityIdRegistry) -> None:
-    line = ids.Signature.of("line", 40, [0, 10, 20])
-    assert registry.identify("edge", b"top", line, BLOCK, always) == "E1"
-
-
-def test_equal_bytes_in_another_document_are_another_entity(
-    registry: ids.EntityIdRegistry,
+def test_edges_count_separately(
+    registry: ids.EntityIdRegistry, block: ids.Document
 ) -> None:
-    assert registry.identify("face", b"top", TOP, BRACKET, always) == "F2"
+    assert listing(registry, block).identify("edge", b"top", TOP, "Boss1") == "E1"
+
+
+def test_another_document_has_its_own_ids(
+    registry: ids.EntityIdRegistry, block: ids.Document
+) -> None:
+    bracket = registry.document("tuesday", "Bracket", list)
+
+    # Following is never asked about another document's ids.
+    call = listing(registry, bracket, lambda e: pytest.fail(e.id))
+    assert call.identify("face", b"top", TOP, "Boss1") == "F2"
     with pytest.raises(InputRefused, match="F1 belongs to another document, Block"):
-        registry.find("F1", BRACKET)
+        registry.find("F1", bracket)
 
 
-def test_a_renamed_document_keeps_its_ids(registry: ids.EntityIdRegistry) -> None:
-    renamed = ids.Document("block", "Plate")
-    assert registry.identify("face", b"top", TOP, renamed, never) == "F1"
-    assert registry.find("F1", renamed, "face").document.title == "Plate"
+def test_a_save_as_keeps_the_ids(
+    registry: ids.EntityIdRegistry, block: ids.Document
+) -> None:
+    saved = registry.document("monday", "Plate", lambda: ["Plate"])
+
+    assert saved.key == block.key
+    assert registry.find("F1", saved, "face").id == "F1"
+    other = registry.document("tuesday", "Bracket", list)
+    with pytest.raises(InputRefused, match="another document, Plate"):
+        registry.find("F1", other)
+
+
+def test_a_copy_open_beside_its_original_is_another_document(
+    registry: ids.EntityIdRegistry, block: ids.Document
+) -> None:
+    copy = registry.document("monday", "Copy", lambda: ["Block", "Copy"])
+
+    assert copy.key != block.key
+    assert registry.document("monday", "Block", list).key == block.key
 
 
 @pytest.mark.parametrize(
@@ -89,35 +124,36 @@ def test_a_renamed_document_keeps_its_ids(registry: ids.EntityIdRegistry) -> Non
     ],
 )
 def test_bad_ids_are_refused(
-    registry: ids.EntityIdRegistry, entity_id: str, kind: str, words: str
+    registry: ids.EntityIdRegistry,
+    block: ids.Document,
+    entity_id: str,
+    kind: str,
+    words: str,
 ) -> None:
     with pytest.raises(InputRefused, match=words):
-        registry.find(entity_id, BLOCK, kind)
+        registry.find(entity_id, block, kind)
 
 
 @pytest.mark.parametrize(
-    ("state", "words"),
+    ("suppressed", "words"),
     [
-        (ids.REFERENCE_DELETED, "a later feature removed or split it"),
-        (ids.REFERENCE_SUPPRESSED, "is suppressed or rolled back"),
-        (6, "a later feature removed or split it"),
-        (1, "no longer names a face in this part"),
+        (False, "F1 no longer exists: a later feature removed or split it"),
+        (True, "F1 can't be reached: Boss1, which made it, is suppressed"),
     ],
 )
-def test_stale_reasons(registry: ids.EntityIdRegistry, state: int, words: str) -> None:
-    reason = ids.stale_reason(registry.find("F1", BLOCK), state)
+def test_stale_reasons(
+    registry: ids.EntityIdRegistry, block: ids.Document, suppressed: bool, words: str
+) -> None:
+    reason = ids.stale_reason(registry.find("F1", block), suppressed)
+
     assert words in reason
     assert "list the faces again" in reason
 
 
-def test_a_value_either_side_of_a_rounding_step_still_matches() -> None:
-    below = ids.Signature.of("plane", 1600.4, [0, 10.0049, 0])
-    above = ids.Signature.of("plane", 1600.6, [0, 10.0051, 0])
-    assert below != above
-    assert below.matches(above)
-
-
-def test_the_same_face_moved_resembles_but_does_not_match() -> None:
-    lower = ids.Signature.of("plane", 1600, [0, 8, 0])
-    assert TOP.resembles(lower)
-    assert not TOP.matches(lower)
+def test_a_pick_is_a_point_or_an_id() -> None:
+    ids.check_pick("E12", "edge_point")
+    ids.check_pick([0, 1, 2], "edge_point")
+    with pytest.raises(InputRefused, match=r"edge_point must be \[x, y, z\] in mm"):
+        ids.check_pick([0, 1], "edge_point")
+    assert ids.pick_name("E12") == "E12"
+    assert ids.pick_name((0, 1, 2)) == "[0, 1, 2] mm"

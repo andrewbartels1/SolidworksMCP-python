@@ -26,8 +26,8 @@ A cylinder, cone, sphere or torus SHALL also have `role`:
 
 - `hole` where the material is outside it;
 - `boss` where the material is inside it;
-- `fillet` where SolidWorks marks the surface as a blend, or where it is
-  a partial cylinder or torus whose long edges are smooth.
+- `fillet` where a fillet feature made it, or where it is a partial
+  cylinder whose long edges are smooth.
 
 A partial cylinder or cone SHALL have `angle_deg`, the angle it spans.
 

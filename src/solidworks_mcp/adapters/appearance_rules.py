@@ -21,6 +21,7 @@ from typing import Any
 
 from ..exceptions import InputRefused
 from .base import AppearanceParameters, AppearanceTarget
+from .entity_ids import check_pick
 
 #: SolidWorks's shading values a new colour keeps: ambient, diffuse,
 #: specular, shininess (read from a new part's colour on SolidWorks 2026).
@@ -64,8 +65,8 @@ def target_kind(target: AppearanceTarget) -> str:
             f"Give one target, not {' and '.join(given)}: a feature, a body, "
             "a face_point, or none for the whole part."
         )
-    if target.face_point is not None and len(target.face_point) != 3:
-        raise InputRefused("face_point must be [x, y, z] in mm.")
+    if target.face_point is not None:
+        check_pick(target.face_point, "face_point")
     return given[0] if given else "part"
 
 

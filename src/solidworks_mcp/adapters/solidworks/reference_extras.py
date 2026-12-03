@@ -34,6 +34,7 @@ from ..base import (
     CoordinateSystemParameters,
     SectionPropertiesParameters,
 )
+from ..entity_ids import check_pick, pick_reply
 from .appearance import select_face_at
 from .com_utils import long_ref
 from .features import _null_callout
@@ -241,8 +242,7 @@ class SolidWorksReferenceExtrasMixin:
         adapter: Any = self
 
         def build() -> dict[str, Any]:
-            if len(params.face_point) != 3:
-                raise InputRefused("face_point must be [x, y, z] in mm.")
+            check_pick(params.face_point, "face_point")
             select_face_at(adapter, params.face_point)
             # GetSectionProperties2 reads the selection; an array of the
             # face returned status 1 and zeros (probe, SolidWorks 2026).
@@ -251,7 +251,7 @@ class SolidWorksReferenceExtrasMixin:
             )
             adapter._attempt(lambda: adapter.currentModel.ClearSelection2(True))
             return {
-                "face_point": list(params.face_point),
+                **pick_reply("face", params.face_point),
                 **rules.section_reply(values),
             }
 

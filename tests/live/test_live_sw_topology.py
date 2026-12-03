@@ -1,0 +1,279 @@
+"""Faces and edges by id (queue item 45), checked on real SolidWorks.
+
+1. Reading a 40 x 40 x 10 mm block: six faces, twelve outside edges at 90
+   degrees, and a ray down through it. Then a hole, a round boss and a slot:
+   each is told apart by role, and the slot's floor edges are inside corners.
+2. Ids in use: sketch on a face, colour it, and find it again after a boss and
+   a Save As. On purpose: a slot splits the face and one of its edges, and
+   both ids are refused.
+3. Fillets by id, last in the tree: four selected edges, then every edge round
+   the top face by the face's id. The fillets are listed as such.
+4. A wall drawn with a spline: a freeform face.
+
+Run one with::
+
+    powershell -ExecutionPolicy Bypass -File tests\\scripts\\live_demo.ps1 `
+        -Test tests/live/test_live_sw_topology.py::test_reading_a_block
+
+Collected only with ``SOLIDWORKS_MCP_RUN_REAL_INTEGRATION=1`` on Windows.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from tests.live.evidence import evidence
+from tests.live.test_live_sw_appearance_and_reference import _block, _iso, _ok
+from tests.live.test_live_sw_appearance_and_reference import _tools as _base_tools
+
+pytestmark = pytest.mark.asyncio
+
+_THROUGH = {"depth": 10, "end_condition": "ThroughAllBoth"}
+
+
+async def _tools(adapter: Any) -> dict[str, Any]:
+    """The modelling tools plus the four topology tools."""
+    from fastmcp import FastMCP
+
+    from solidworks_mcp.tools.topology import register_topology_tools
+
+    tools = await _base_tools(adapter)
+    mcp: Any = FastMCP("topology-live")
+    await register_topology_tools(mcp, adapter, {})
+    tools.update({t.name: t.fn for t in await mcp.list_tools()})
+    return tools
+
+
+async def _circle(tools: dict[str, Any], x: float, y: float, radius: float) -> None:
+    """A closed sketch on the Top Plane with one circle."""
+    await _ok(await tools["create_sketch"]({"plane": "Top"}))
+    circle = {"center_x": x, "center_y": y, "radius": radius}
+    await _ok(await tools["add_circle"](circle))
+    await _ok(await tools["exit_sketch"]())
+
+
+async def _slot(tools: dict[str, Any], x1: float, x2: float) -> None:
+    """A slot 5 mm deep across the whole top, from x1 to x2."""
+    await _ok(await tools["create_sketch"]({"plane": "Front"}))
+    await _ok(await tools["add_rectangle"]({"x1": x1, "y1": 5, "x2": x2, "y2": 30}))
+    await _ok(await tools["exit_sketch"]())
+    await _ok(await tools["create_cut_extrude"](_THROUGH))
+
+
+async def _faces(tools: dict[str, Any], **filters: Any) -> list[dict[str, Any]]:
+    listed: list[dict[str, Any]] = (await _ok(await tools["list_faces"](filters)))[
+        "faces"
+    ]
+    return listed
+
+
+async def _edges(tools: dict[str, Any], **filters: Any) -> list[dict[str, Any]]:
+    listed: list[dict[str, Any]] = (await _ok(await tools["list_edges"](filters)))[
+        "edges"
+    ]
+    return listed
+
+
+async def test_reading_a_block(scratch: Any) -> None:
+    """Faces, edges and a ray, then a hole, a boss and a slot told apart."""
+    adapter = scratch.adapter
+    tools = await _tools(adapter)
+    await _block(tools, "topology")
+    _iso(adapter)
+
+    faces = await _faces(tools)
+    evidence(
+        "six flat faces: two of 1,600 mm², four of 400",
+        [{k: f[k] for k in ("id", "type", "area_mm2", "normal")} for f in faces],
+        call="list_faces()",
+    )
+    assert sorted(round(f["area_mm2"]) for f in faces) == [400] * 4 + [1600] * 2
+    assert {f["type"] for f in faces} == {"plane"}
+
+    edges = await _edges(tools)
+    evidence(
+        "twelve outside edges at 90 degrees",
+        [
+            (e["id"], e["length_mm"], e["convexity"], e["dihedral_deg"], e["faces"])
+            for e in edges
+        ],
+        call="list_edges()",
+    )
+    assert len(edges) == 12
+    assert {(e["convexity"], round(e["dihedral_deg"])) for e in edges} == {
+        ("convex", 90)
+    }
+
+    call = {"origin": [5, 50, 5], "direction": [0, -1, 0]}
+    ray = await _ok(await tools["list_ray_hits"](call))
+    evidence(
+        "a line straight down: in at y 10, out at y 0",
+        ray["hits"],
+        call=f"list_ray_hits({call})",
+    )
+    ids = {tuple(round(c) for c in f["normal"]): f["id"] for f in faces}
+    assert [h["id"] for h in ray["hits"]] == [ids[0, 1, 0], ids[0, -1, 0]]
+    assert [h["enters"] for h in ray["hits"]] == [True, False]
+
+    await _circle(tools, 12, -12, 5)
+    await _ok(await tools["create_extrusion"]({"depth": 20}))
+    await _circle(tools, 0, 0, 3)
+    await _ok(await tools["create_cut_extrude"](_THROUGH))
+    await _slot(tools, -14, -8)
+    _iso(adapter)
+    walls = await _faces(tools, type="cylinder")
+    evidence(
+        "the hole and the boss told apart",
+        [{k: f.get(k) for k in ("id", "role", "radius_mm", "axis")} for f in walls],
+        call="list_faces({'type': 'cylinder'})",
+    )
+    assert {f["role"]: round(f["radius_mm"], 3) for f in walls} == {
+        "hole": 3,
+        "boss": 5,
+    }
+    assert not any("angle_deg" in f for f in walls)  # both are full walls
+
+    rims = [
+        e for e in await _edges(tools, curve="circle") if round(e["radius_mm"], 3) == 3
+    ]
+    assert [(e["closed"], round(e["angle_deg"])) for e in rims] == [(True, 360)] * 2
+
+    inside = await _edges(tools, convexity="concave", curve="line")
+    evidence(
+        "the slot's two floor edges are inside corners, 270 degrees",
+        [(e["id"], e["start_mm"], e["end_mm"], e["dihedral_deg"]) for e in inside],
+        call="list_edges({'convexity': 'concave', 'curve': 'line'})",
+    )
+    assert [round(e["dihedral_deg"]) for e in inside] == [270, 270]
+
+
+async def test_ids_in_use(scratch: Any, tmp_path: Path) -> None:
+    """An id survives a boss and a Save As, and is refused once split."""
+    adapter = scratch.adapter
+    tools = await _tools(adapter)
+    await _block(tools, "topology_ids")
+    (top,) = await _faces(tools, side="top")
+    face = top["id"]
+    front = next(
+        e["id"]
+        for e in await _edges(tools, face=face)
+        if round(e["start_mm"][2]) == round(e["end_mm"][2]) == 20
+    )
+    # Away from the middle and from the point the face was listed with.
+    slot = sorted((0.0, top["point_mm"][0]))
+    boss_x = -14 if slot[1] > 0 else 14
+
+    sketch = await _ok(await tools["create_sketch"]({"face_id": face}))
+    await _ok(
+        await tools["add_circle"]({"center_x": boss_x, "center_y": 0, "radius": 3})
+    )
+    await _ok(await tools["exit_sketch"]())
+    await _ok(await tools["create_extrusion"]({"depth": 8}))
+    call = {"face_id": face, "color": "#1f77b4"}
+    await _ok(await tools["set_appearance"](call))
+    _iso(adapter)
+    again = [f["id"] for f in await _faces(tools, side="top")]
+    evidence(
+        f"a boss drawn on {face}, then {face} coloured: same id, same face",
+        {"sketch": sketch["message"], "top faces now": again},
+        call=f"set_appearance({call})",
+    )
+    assert face in again and len(again) == 2
+
+    path = tmp_path / "topology_ids.SLDPRT"
+    scratch.written_files.append(str(path))
+    saved = await adapter.save_file(str(path))
+    assert saved.is_success, saved.error
+    shown = await _ok(await tools["get_appearance"]({"face_id": face}))
+    evidence(
+        f"after a Save As, {face} still works",
+        shown["appearance"],
+        call=f"get_appearance({{'face_id': '{face}'}})",
+    )
+    assert shown["appearance"]["hex"] == "#1f77b4"
+
+    # On purpose: the slot cuts the face and its front edge in two.
+    await _slot(tools, slot[0] - 2, slot[1] + 2)
+    _iso(adapter)
+    for entity in (face, front):
+        refused = await tools["set_selection"]({"ids": [entity]})
+        evidence(
+            f"{entity} was split by the slot: refused, not guessed",
+            refused,
+            call=f"set_selection({{'ids': ['{entity}']}})",
+        )
+        assert refused["status"] == "error", refused
+        assert refused["error_type"] == "invalid_input"
+        assert f"{entity} no longer exists" in refused["message"]
+    now = [f["id"] for f in await _faces(tools, side="top")]
+    evidence("listing again gives each piece its own id", now)
+    assert face not in now
+
+
+async def test_fillets_by_id(scratch: Any) -> None:
+    """Fillet selected edges, then a whole face's edges, and read them back."""
+    adapter = scratch.adapter
+    tools = await _tools(adapter)
+    await _block(tools, "topology_fillets")
+    upright = [
+        e["id"] for e in await _edges(tools) if abs(round(e["direction"][1])) == 1
+    ]
+    call: dict[str, Any] = {"ids": upright}
+    picked = await _ok(await tools["set_selection"](call))
+    evidence("the four upright edges selected", picked, call=f"set_selection({call})")
+    assert sorted(picked["selected"]) == sorted(upright) and len(upright) == 4
+
+    await _ok(await tools["add_fillet"]({"radius": 5}))
+    _iso(adapter)
+    corners = await _faces(tools, type="cylinder")
+    evidence(
+        "four 5 mm fillets of 90 degrees",
+        [
+            {k: f.get(k) for k in ("id", "role", "radius_mm", "angle_deg")}
+            for f in corners
+        ],
+        call="add_fillet({'radius': 5})",
+    )
+    assert [
+        (f["role"], round(f["radius_mm"], 3), round(f["angle_deg"])) for f in corners
+    ] == [("fillet", 5, 90)] * 4
+
+    (top,) = await _faces(tools, side="top")
+    call = {"radius": 1, "edge_names": [top["id"]]}
+    await _ok(await tools["add_fillet"](call))
+    _iso(adapter)
+    (top,) = await _faces(tools, side="top")
+    loop = await _edges(tools, face=top["id"])
+    evidence(
+        "every edge round the top face rounded; each lists its tangent chain",
+        [(e["id"], e["convexity"], e["tangent_chain"]) for e in loop],
+        call=f"add_fillet({call})",
+    )
+    assert len(loop) == 8
+    assert all(e["convexity"] == "smooth" and e["tangent_chain"] for e in loop)
+
+
+async def test_a_freeform_wall(scratch: Any) -> None:
+    """A wall drawn with a spline gets a curvature summary."""
+    adapter = scratch.adapter
+    tools = await _tools(adapter)
+    await _ok(await tools["create_part"]({"name": "topology_freeform"}))
+    await _ok(await tools["create_sketch"]({"plane": "Top"}))
+    points = [{"x": -20, "y": 0}, {"x": 0, "y": 12}, {"x": 20, "y": 0}]
+    await _ok(await tools["add_spline"]({"points": points}))
+    await _ok(await tools["add_line"]({"x1": -20, "y1": 0, "x2": 20, "y2": 0}))
+    await _ok(await tools["exit_sketch"]())
+    await _ok(await tools["create_extrusion"]({"depth": 10}))
+    _iso(adapter)
+
+    (wall,) = await _faces(tools, type="freeform")
+    evidence(
+        "the spline wall: freeform, with its tightest radius",
+        wall,
+        call="list_faces({'type': 'freeform'})",
+    )
+    assert wall["curvature"]["min_radius_mm"] > 0
+    assert wall["curvature"]["shape"] in {"ridge", "mixed"}

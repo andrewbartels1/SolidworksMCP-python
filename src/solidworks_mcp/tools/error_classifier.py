@@ -255,6 +255,20 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
     ErrorRule(
         error_type=INVALID_INPUT,
         hint=(
+            "List the faces or edges again with list_faces or list_edges and use "
+            "an id from that reply. An id works only in the part it was listed in."
+        ),
+        patterns=(
+            r"[FE]\d+ (no longer exists|can't be reached|was never issued)",
+            r"[FE]\d+ (belongs to another document|is an id of)",
+            r"is not an id; ids look like",
+            r"no solid body; build one first",
+            r"direction must not be \[0, 0, 0\]",
+        ),
+    ),
+    ErrorRule(
+        error_type=INVALID_INPUT,
+        hint=(
             "Give one target: a feature (list_features), a body (list_bodies) "
             "or a face_point [x, y, z] mm on a face, or none for the part. A "
             "color is [r, g, b] 0-255 or '#rrggbb'; reset removes a feature's, "

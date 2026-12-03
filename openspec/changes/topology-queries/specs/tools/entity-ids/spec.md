@@ -42,22 +42,24 @@ message SHALL name the id and the reason:
 The message SHALL also say to list the faces or edges again. An id SHALL
 never be resolved to a different, nearby entity.
 
-When the entity was removed, the reply MAY add `candidates`: current ids
-of the same kind and type with matching geometry, best first. They are
-suggestions for the agent to choose from, and are never used without the
-agent naming one.
+When a later feature split the entity in two, SolidWorks resolves its
+reference to one of the pieces. The id SHALL then be refused, unless that
+piece still holds the point the id was listed with (`point_mm`).
 
-Recognising an entity that already has an id SHALL NOT rely on SolidWorks's
-reference bytes being equal, since they may change from rebuild to rebuild.
-It SHALL ask SolidWorks whether two references name the same entity.
+Recognising an entity that already has an id SHALL NOT rely on the
+reference bytes it was issued with, since SolidWorks may change them.
 
 #### Scenario: A face cut away
 - **WHEN** a block's top face is `F1`, then a cut removes the whole top
   layer, and `set_selection` is called with `F1`
 - **THEN** the call fails with `invalid_input`: "F1 no longer exists: a
-  later feature removed it; list the faces again"
-- **AND** the new top face, lower down, is offered in `candidates` only
-  if it matches F1's type and size
+  later feature removed or split it; list the faces again"
+
+#### Scenario: A face split in two
+- **WHEN** a block's top face is `F1`, then a slot is cut across the whole
+  top through F1's `point_mm`, and `create_sketch` is called with `face_id` `F1`
+- **THEN** the call fails with `invalid_input` saying a later feature
+  removed or split `F1`
 
 #### Scenario: An id never issued
 - **WHEN** `set_selection` is called with `F999`
@@ -73,11 +75,13 @@ exactly as before this change.
 
 The tools are:
 
-- `create_sketch`, `create_reference_plane`, `create_hole`,
-  `set_appearance`, `get_appearance` and `get_section_properties`, by face;
+- `create_sketch`, `create_reference_plane`, `set_appearance`,
+  `get_appearance` and `get_section_properties`, by face;
 - `add_edge_flange`, `add_cosmetic_thread` and `create_thread`, by edge;
 - `sketch_convert_entities`, by face, and by edge with `edge_ids` beside
   `edge_points`.
+
+`create_hole` takes a point only, because the point is the hole's position.
 
 `add_fillet` and `add_chamfer` SHALL accept an id as an entry of
 `edge_names`: an edge id rounds or chamfers that edge, and a face id does
@@ -92,7 +96,7 @@ the field takes, for example an edge id given as `face_id`.
   `[0, 10, 0]`
 
 #### Scenario: A point still works
-- **WHEN** `create_hole` is called with `face_point` and no `face_id`
+- **WHEN** `create_sketch` is called with `face_point` and no `face_id`
 - **THEN** it behaves exactly as before
 
 #### Scenario: Both given

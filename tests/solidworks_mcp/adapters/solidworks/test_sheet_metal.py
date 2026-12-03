@@ -392,3 +392,11 @@ async def test_a_sketch_with_no_contours_is_not_judged() -> None:
     result = await _Harness(model).create_base_flange(2.0, 2.0)
 
     assert result.is_success
+
+
+def test_a_sheet_edge_by_id() -> None:
+    """An edge's id needs no search."""
+    adapter: Any = _Harness.__new__(_Harness)
+    adapter.entity_by_id = lambda *a: a
+
+    assert adapter._sheet_edge(None, "E3") == ("E3", "edge")

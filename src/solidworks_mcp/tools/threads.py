@@ -15,6 +15,7 @@ from fastmcp import FastMCP
 from pydantic import Field
 
 from ..adapters.base import SolidWorksAdapter, ThreadParameters
+from .entity_picks import dump_with_pick, id_field, require_one_pick
 from .input_compat import CompatInput
 from .tool_boundary import (
     normalize_input,
@@ -43,7 +44,8 @@ class CreateThreadInput(CompatInput):
         kind (str): ``external`` or ``internal``.
         standard (str): ``metric`` or ``inch``.
         size (str): A size from ``list_thread_sizes``.
-        edge_point (list[float]): ``[x, y, z]`` mm on the circular edge.
+        edge_point (list[float] | None): ``[x, y, z]`` mm on the circular edge.
+        edge_id (str | None): Its id instead.
         length (float): mm.
         hand (str): ``right`` or ``left``.
         runout (str): ``none``, ``fade``, ``undercut_a`` or ``undercut_b``.
@@ -63,12 +65,14 @@ class CreateThreadInput(CompatInput):
         description="A size as list_thread_sizes names it, e.g. 'M6x1.0'; inch "
         "also takes '1/4-20'",
     )
-    edge_point: list[float] = Field(
+    edge_point: list[float] | None = Field(
+        default=None,
         min_length=3,
         max_length=3,
         description="[x, y, z] in mm on the circular edge where the thread "
         "starts: a rod's end edge, or a hole's edge at its opening",
     )
+    edge_id: str | None = id_field("edge")
     length: float = Field(gt=0, description="Length of full thread in mm")
     hand: Literal["right", "left"] = Field(
         default="right", description="'right' (the usual) or 'left' hand"
@@ -87,6 +91,10 @@ class CreateThreadInput(CompatInput):
         "diameter (ISO 4753's chamfered end), so the part starts in a nut; made "
         "last; external threads only",
     )
+
+    def model_post_init(self, __context: Any) -> None:
+        """Require a point or an id."""
+        require_one_pick(self, "edge")
 
 
 def _lead_in_words(lead: dict[str, Any] | None) -> str:
@@ -182,7 +190,7 @@ async def register_thread_tools(
         `lead_in` (dimensions, features, volume).
 
         Args:
-            input_data: `size`, `edge_point` and `length`; `kind`, `standard`,
+            input_data: `size`, `edge_point` (or `edge_id`) and `length`; `kind`, `standard`,
                 `hand`, `runout` and `lead_in` optional.
 
         Returns:
@@ -193,7 +201,7 @@ async def register_thread_tools(
             adapter, "create_thread", "Active adapter can't model threads"
         )
         result = await adapter.create_thread(
-            ThreadParameters(**input_data.model_dump())
+            ThreadParameters(**dump_with_pick(input_data, "edge"))
         )
         require_success(result, "Failed to create the thread")
         data = result.data or {}
