@@ -114,6 +114,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`create_thread` by `edge_point`** picked its edge along the view direction,
   so the same point could find no edge, or the rim at the hole's other end. It
   now takes the edge through the point, however the part is turned.
+- **`create_hole`, `set_appearance`, `get_appearance` and
+  `get_section_properties`** picked their face along the view direction too
+  (#290). They now take the face the point is on. `create_hole` also takes a
+  `face_id`, for a point on an edge, and its reply gives `face_normal`.
 
 ## [2.2.0] - 2026-11-24
 

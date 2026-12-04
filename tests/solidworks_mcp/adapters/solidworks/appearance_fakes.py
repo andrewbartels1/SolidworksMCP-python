@@ -2,7 +2,7 @@
 
 Shaped like the calls the probes of 2026-11-28 measured (design.md of the
 ``appearance-and-reference-tools`` change): colours as nine values, a face
-picked with ``SelectByID2`` and read with ``GetSelectedObject6``, section
+found by its distance from a point, section
 properties of the selection, a transform's ``ArrayData``.
 """
 
@@ -74,6 +74,10 @@ class Body(Coloured):
 
     def __init__(self, name: str = "Boss-Extrude1") -> None:
         super().__init__(name)
+        self.faces: list[Any] = []
+
+    def GetFaces(self) -> tuple[Any, ...]:
+        return tuple(self.faces)
 
     def GetMassProperties(self, density: float) -> tuple[float, ...]:
         return (0.0, 0.0, 0.0, 16000 / 1e9, 0.0, 0.0)
@@ -83,7 +87,7 @@ class Body(Coloured):
 
 
 class Face(Coloured):
-    """IFace2 with its feature and body."""
+    """IFace2: the block's top face, with its feature and body."""
 
     def __init__(self, feature: Coloured | None, body: Body | None) -> None:
         super().__init__("face")
@@ -94,6 +98,9 @@ class Face(Coloured):
 
     def GetBody(self) -> Any:
         return self.body
+
+    def GetClosestPointOn(self, x: float, y: float, z: float) -> tuple[float, ...]:
+        return (min(max(x, -0.02), 0.02), 0.01, min(max(z, -0.02), 0.02), 0.0, 0.0)
 
 
 class TreeFeature:
@@ -116,11 +123,8 @@ class Model(Coloured):
         super().__init__("Part1", [0.894118] * 3 + [1.0, 1.0, 0.5, 0.3125, 0.0, 0.0])
         self.bodies = [Body()] if bodies is None else bodies
         self.feature = Coloured("Boss-Extrude1")
-        self.face = Face(self.feature, self.bodies[0] if self.bodies else None)
-        self.faces: dict[tuple[float, float, float], Face] = {
-            (0.0, 0.01, 0.0): self.face
-        }
         self.selected: Any = None
+        self.put_face(Face(self.feature, self.bodies[0] if self.bodies else None))
         self.section: Any = SQUARE_SECTION
         self.inserted: list[tuple[str, tuple[Any, ...]]] = []
         self.tree: Any = TreeFeature("Origin", "OriginProfileFeature")
@@ -142,7 +146,7 @@ class Model(Coloured):
             GetCoordinateSystemTransformByName=lambda name: self.transform,
         )
         self.SelectionManager = SimpleNamespace(
-            GetSelectedObject6=lambda index, mark: self.selected
+            CreateSelectData=lambda: SimpleNamespace(Mark=0)
         )
         self.FeatureManager = SimpleNamespace(
             InsertCoordinateSystem=lambda *a: self._insert("coordinate", a),
@@ -154,13 +158,21 @@ class Model(Coloured):
             CreatePoint=lambda x, y, z: self.point,
         )
 
+    def put_face(self, face: Face) -> None:
+        """Make ``face`` the first body's only face."""
+        self.face = face
+        face.Select4 = lambda append, data: self._pick(face)  # type: ignore[attr-defined]
+        for body in self.bodies[:1]:
+            body.faces = [face]
+
+    def _pick(self, face: Face) -> bool:
+        self.selected = face
+        return True
+
     def _select(
         self, name: str, kind: str, x: float, y: float, z: float, *rest: Any
     ) -> bool:
         self.inserted.append(("select", (name, kind, x, y, z, *rest)))
-        if kind == "FACE":
-            self.selected = self.faces.get((round(x, 6), round(y, 6), round(z, 6)))
-            return self.selected is not None
         return True
 
     def _insert(self, what: str, args: tuple[Any, ...]) -> Any:

@@ -107,3 +107,16 @@ async def test_list_hole_sizes(mock: MockSolidWorksAdapter) -> None:
     assert tapped.data["hole_types"][0]["sizes"][:2] == ["#6-32", "#8-32"]
     assert cap.data["dimensions"]["cbore_depth"] == 8.6
     assert din.status == AdapterResultStatus.ERROR
+
+
+@pytest.mark.asyncio
+async def test_a_hole_on_an_unknown_face_is_refused(
+    mock: MockSolidWorksAdapter,
+) -> None:
+    await mock.connect()
+    await mock.create_part()
+
+    hole = await mock.create_hole([0, 0, 20], "simple", "iso", "M6", face_id="F99")
+
+    assert hole.status is AdapterResultStatus.ERROR
+    assert "F99" in (hole.error or "")

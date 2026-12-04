@@ -1328,9 +1328,13 @@ had its axis at (-20.043, -12.039) on SolidWorks 2026, radius exact. The hole
 goes where the selection point landed, and the pick is not exact.
 
 **Fix:** after the hole is made, find its position sketch (the sub-feature
-sketch with a point near the pick), move that point onto the exact point with
+sketch with a point near the pick, or the one on the face's plane with a single
+point), move that point onto the exact point with
 `ISketchPoint.SetCoords` inside `EditSketch` / `InsertSketch(True)`, and read
 it back (`part_features._place_holes`).
+
+The face itself is found by distance and selected with `IEntity.Select4`, not
+with `SelectByID2`, which picks along the view (pitfall 34, #290).
 
 ---
 

@@ -1785,19 +1785,33 @@ class _BodyEntityPicker:
         """Return ``(entity, distance_m)`` for the closest entity, or ``None``."""
         best: tuple[Any, float] | None = None
         for entity in self.entities(getter):
-            _flag(self._adapter, entity, "GetClosestPointOn")
-            closest = _attempt(
-                self._adapter, lambda e=entity: list(e.GetClosestPointOn(*point))
-            )
-            if not closest or len(closest) < 3:
-                continue
-            distance = math.dist([float(c) for c in closest[:3]], point)
-            if best is None or distance < best[1]:
+            distance = self.distance(entity, point)
+            if distance is not None and (best is None or distance < best[1]):
                 best = (entity, distance)
         return best
 
-    def select(self, entity: Any, append: bool, mark: int = 0) -> bool:
-        """Select ``entity`` with ``IEntity.Select4`` under ``mark``."""
+    def distance(self, entity: Any, point: tuple[float, float, float]) -> float | None:
+        """Metres from ``point`` to an edge or face, or None when unreadable."""
+        _flag(self._adapter, entity, "GetClosestPointOn")
+        closest = _attempt(
+            self._adapter, lambda: list(entity.GetClosestPointOn(*point))
+        )
+        if not closest or len(closest) < 3:
+            return None
+        return math.dist([float(c) for c in closest[:3]], point)
+
+    def select(
+        self,
+        entity: Any,
+        append: bool,
+        mark: int = 0,
+        point: list[float] | None = None,
+    ) -> bool:
+        """Select ``entity`` with ``IEntity.Select4`` under ``mark``.
+
+        ``point`` (metres) is where the pick landed, for a feature that is
+        placed there.
+        """
         model = self._adapter.currentModel
         sel_mgr = _attempt(self._adapter, lambda: model.SelectionManager)
         _flag(self._adapter, sel_mgr, "CreateSelectData")
@@ -1806,10 +1820,16 @@ class _BodyEntityPicker:
             return False
         if mark:
             _attempt(self._adapter, lambda: setattr(select_data, "Mark", mark))
+        if point is not None:
+            select_data.X, select_data.Y, select_data.Z = point
         _flag(self._adapter, entity, "Select4")
-        return bool(
+        selected = bool(
             _attempt(self._adapter, lambda: entity.Select4(append, select_data), False)
         )
+        if selected and point is not None:
+            _flag(self._adapter, sel_mgr, "SetSelectionPoint2")
+            _attempt(self._adapter, lambda: sel_mgr.SetSelectionPoint2(1, -1, *point))
+        return selected
 
 
 def _select_by_view_pick(

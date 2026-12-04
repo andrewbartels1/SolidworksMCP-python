@@ -4549,6 +4549,7 @@ class MockSolidWorksAdapter(
         depth: float | None = None,
         positions: list[list[float]] | None = None,
         fastener: str | None = None,
+        face_id: str | None = None,
     ) -> AdapterResult[dict[str, Any]]:
         """Mock holes: cylinders of the size's diameter, checked like the real ones.
 
@@ -4564,6 +4565,7 @@ class MockSolidWorksAdapter(
             depth: Blind depth, mm.
             positions: Further points, mm; one more hole each.
             fastener: The hole type's name; the default when ``None``.
+            face_id: The face's id, checked like the real one.
 
         Returns:
             AdapterResult[dict[str, Any]]: The holes and their volume change,
@@ -4573,6 +4575,8 @@ class MockSolidWorksAdapter(
             chosen = _MOCK_HOLES.resolve(standard, hole_type, size, fastener)
         except HoleSizeError as exc:
             return AdapterResult(status=AdapterResultStatus.ERROR, error=str(exc))
+        if refused := self._pick_refusal("face", face_id):
+            return refused
         found = re.search(r"\d+(?:\.\d+)?", chosen.size)
         diameter = float(found.group(0)) if found and standard != "ansi_inch" else 6.0
         radius = diameter / 2.0

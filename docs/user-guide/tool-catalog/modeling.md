@@ -438,7 +438,7 @@ Add a reference point on an edge (at a distance or percentage along it) or at th
 
 Add a standard Hole Wizard hole (simple, counterbored, countersunk or tapped) at a point on a flat face.
 
-Every point in `positions` adds another hole to the same feature, as placing holes on sketch points does in the Hole Wizard. Sizes are checked against SolidWorks' Hole Wizard library first (see [`list_hole_sizes`](#list_hole_sizes)): a size that isn't there is refused with the nearest ones, and nothing is made. On a simple hole a screw size (`M6`, `#10`) makes a clearance hole and a bare diameter (`6`) a drilled one; the reply's `fastener` names the hole type used. SolidWorks makes no simple hole through all, so a simple `through_all` hole is made blind through the part; the reply's `end_condition_used` says `blind` and a warning explains.
+The hole goes in the flat face `face_point` is on, whichever way the part is turned; the reply's `face_normal` says which way that face points. Every point in `positions` adds another hole to the same feature, as placing holes on sketch points does in the Hole Wizard. Sizes are checked against SolidWorks' Hole Wizard library first (see [`list_hole_sizes`](#list_hole_sizes)): a size that isn't there is refused with the nearest ones, and nothing is made. On a simple hole a screw size (`M6`, `#10`) makes a clearance hole and a bare diameter (`6`) a drilled one; the reply's `fastener` names the hole type used. SolidWorks makes no simple hole through all, so a simple `through_all` hole is made blind through the part; the reply's `end_condition_used` says `blind` and a warning explains.
 
 **Prerequisite:** Active part with a flat face at `face_point`.
 
@@ -454,6 +454,7 @@ Every point in `positions` adds another hole to the same feature, as placing hol
 | `end_condition` | `str` | — | `through_all` | `through_all` or `blind` |
 | `depth` | `float?` | — | `None` | Blind depth in mm (required for `blind`) |
 | `positions` | `list[list[float]]?` | — | `None` | More holes in the same feature: `[x, y, z]` mm points on the same face |
+| `face_id` | `str?` | — | `None` | The face's id from `list_faces`, only when `face_point` is on an edge two faces share |
 
 **Sample call:**
 

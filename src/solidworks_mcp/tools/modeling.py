@@ -1601,10 +1601,17 @@ class CreateHoleInput(CompatInput):
         depth (float | None): Depth for a blind hole, mm.
         positions (list[list[float]] | None): More holes on the same face, mm.
         fastener (str | None): The hole type's name from `list_hole_sizes`.
+        face_id (str | None): Which face, when the point is on an edge.
     """
 
     face_point: list[float] = Field(
         description="[x, y, z] in mm on a flat face: the hole's centre"
+    )
+    face_id: str | None = Field(
+        default=None,
+        min_length=2,
+        description="The face's id from list_faces, only when `face_point` is on an "
+        "edge two faces share",
     )
     hole_type: HoleKind = Field(
         description="simple, counterbore, countersink or tapped"
@@ -3437,6 +3444,7 @@ async def register_modeling_tools(
             input_data.depth,
             input_data.positions,
             input_data.fastener,
+            input_data.face_id,
         )
         require_success(result, context="Failed to create hole")
         data = result.data if isinstance(result.data, dict) else {}

@@ -28,9 +28,9 @@ from ..base import (
     AppearanceParameters,
     AppearanceTarget,
 )
-from ..entity_ids import Pick, pick_reply
+from ..entity_ids import pick_reply
 from .com_utils import double_array
-from .features import _null_callout
+from .face_picks import find_face
 
 #: ``swInConfigurationOpts_e.swThisConfiguration``.
 _THIS_CONFIGURATION = 1
@@ -38,23 +38,6 @@ _THIS_CONFIGURATION = 1
 
 class SolidWorksAppearanceMixin:
     """``set_appearance`` and ``get_appearance`` on SolidWorks."""
-
-    def _face_at(self, point: Pick) -> Any:
-        """The face at ``point`` (mm), with the selection cleared after.
-
-        Args:
-            point: ``[x, y, z]`` mm on the face, or its id.
-
-        Returns:
-            Any: The ``IFace2`` dispatch.
-
-        Raises:
-            InputRefused: No face lies at the point.
-        """
-        adapter: Any = self
-        face = select_face_at(adapter, point)
-        adapter._attempt(lambda: adapter.currentModel.ClearSelection2(True))
-        return face
 
     def _feature_named(self, name: str) -> Any:
         """The feature ``name``, flagged, or a refusal."""
@@ -80,7 +63,7 @@ class SolidWorksAppearanceMixin:
         if kind == "body":
             return self._body_named(str(target.body))
         if kind == "face":
-            return self._face_at(target.face_point or [])
+            return find_face(adapter, target.face_point or [])
         return adapter.currentModel
 
     def _own_values(self, kind: str, dispatch: Any) -> Any:
@@ -232,41 +215,3 @@ def _target_name(kind: str, target: AppearanceTarget) -> dict[str, Any]:
     if kind == "face":
         return pick_reply("face", target.face_point)
     return {}
-
-
-def select_face_at(adapter: Any, point: Pick) -> Any:
-    """Select the face at ``point`` (mm) and return it, left selected.
-
-    Args:
-        adapter: The connected adapter.
-        point: ``[x, y, z]`` mm on the face, or its id.
-
-    Returns:
-        Any: The ``IFace2`` dispatch, still selected.
-
-    Raises:
-        InputRefused: No face lies at the point, or the id names none.
-    """
-    if isinstance(point, str):
-        return sw_type_info.flagged(adapter.select_by_id(point, "face"), "IFace2")
-    model = adapter.currentModel
-    # New faces are not selectable by coordinates until a rebuild
-    # (COM pitfall #13).
-    adapter._attempt(lambda: model.ForceRebuild3(True))
-    adapter._attempt(lambda: model.ClearSelection2(True))
-    extension = sw_type_info.flagged(model.Extension, "IModelDocExtension")
-    x, y, z = (float(v) / 1000.0 for v in point)
-    picked = adapter._attempt(
-        lambda: extension.SelectByID2(
-            "", "FACE", x, y, z, False, 0, _null_callout(), 0
-        ),
-        default=False,
-    )
-    manager = sw_type_info.flagged(model.SelectionManager, "ISelectionMgr")
-    face = adapter._attempt(lambda: manager.GetSelectedObject6(1, -1))
-    if not picked or face is None:
-        adapter._attempt(lambda: model.ClearSelection2(True))
-        raise InputRefused(
-            f"No face at {list(point)} mm; give a point on the face's surface."
-        )
-    return sw_type_info.flagged(face, "IFace2")

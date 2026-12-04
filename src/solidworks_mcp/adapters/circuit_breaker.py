@@ -1098,6 +1098,7 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
         depth: float | None = None,
         positions: list[list[float]] | None = None,
         fastener: str | None = None,
+        face_id: str | None = None,
     ) -> AdapterResult[dict[str, Any]]:
         """Add a Hole Wizard hole at a point on a flat face through circuit breaker."""
         return await self._execute_with_circuit_breaker(
@@ -1111,6 +1112,7 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
                 depth,
                 positions,
                 fastener,
+                face_id,
             ),
             input_dict={
                 "face_point": face_point,
@@ -1121,6 +1123,7 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
                 "depth": depth,
                 "positions": positions,
                 "fastener": fastener,
+                "face_id": face_id,
             },
         )
 

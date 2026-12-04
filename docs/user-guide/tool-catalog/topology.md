@@ -15,7 +15,7 @@ An id keeps naming the same face or edge after later features, a rebuild, a cut 
 - was split in two, and the piece SolidWorks offers no longer holds the `point_mm` it was listed with (the server won't guess);
 - is in another document.
 
-List again to get current ids. Ids last for the server's session. `create_hole` still takes a point, because the point is where the hole goes.
+List again to get current ids. Ids last for the server's session. `create_hole` takes `face_id` as well as its point, because the point is where the hole goes.
 
 ---
 

@@ -1281,11 +1281,11 @@
  "com": {
   "type_library": "83A33D31-27C5-11CE-BFD4-00400513BB57x0x34x0",
   "core": {
-   "covered": 331,
+   "covered": 332,
    "total": 2838
   },
   "api": {
-   "covered": 380,
+   "covered": 381,
    "total": 5985
   },
   "interfaces": [
@@ -1607,7 +1607,8 @@
      "CreateSelectData",
      "GetSelectedObject6",
      "GetSelectedObjectCount2",
-     "GetSelectedObjectType3"
+     "GetSelectedObjectType3",
+     "SetSelectionPoint2"
     ],
     "total": 61
    },
