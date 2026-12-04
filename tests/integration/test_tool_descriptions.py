@@ -36,11 +36,12 @@ _MODULES = [
     "modeling",
     "reference_extras",
     "server_admin",
+    "sketch_extras",
     "sketching",
+    "solid_edits",
     "template_management",
     "threads",
     "topology",
-    "sketch_extras",
     "vba_generation",
 ]
 

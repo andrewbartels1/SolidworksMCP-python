@@ -22,7 +22,11 @@ from .base import (
     BoundingBoxParameters,
     CombineBodiesParameters,
     CoordinateSystemParameters,
+    CutLoftParameters,
+    CutRevolveParameters,
     DeleteBodiesParameters,
+    DeleteFacesParameters,
+    DomeParameters,
     EquationCurveParameters,
     ExtrusionParameters,
     HelixParameters,
@@ -1236,6 +1240,36 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         """Draw a curve in the open sketch from its equation. Using the pool."""
         return await self._execute_with_pool(
             "add_equation_curve", lambda adapter: adapter.add_equation_curve(params)
+        )
+
+    async def create_cut_revolve(
+        self, params: CutRevolveParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Cut by turning a closed sketch about an axis. Using the pool."""
+        return await self._execute_with_pool(
+            "create_cut_revolve", lambda adapter: adapter.create_cut_revolve(params)
+        )
+
+    async def create_cut_loft(
+        self, params: CutLoftParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Cut by lofting through closed sketches. Using the pool."""
+        return await self._execute_with_pool(
+            "create_cut_loft", lambda adapter: adapter.create_cut_loft(params)
+        )
+
+    async def add_dome(self, params: DomeParameters) -> AdapterResult[dict[str, Any]]:
+        """Dome a face. Using the pool."""
+        return await self._execute_with_pool(
+            "add_dome", lambda adapter: adapter.add_dome(params)
+        )
+
+    async def delete_faces(
+        self, params: DeleteFacesParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Delete faces and close the gap. Using the pool."""
+        return await self._execute_with_pool(
+            "delete_faces", lambda adapter: adapter.delete_faces(params)
         )
 
     async def list_ray_hits(

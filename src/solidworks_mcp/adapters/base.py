@@ -463,6 +463,63 @@ class EquationCurveParameters(BaseModel):
     t_end: float
 
 
+class CutRevolveParameters(BaseModel):
+    """A cut made by turning a closed sketch about an axis.
+
+    Attributes:
+        sketch_name (str | None): The sketch; None for the one closed last.
+        axis_entity (str | None): A sketch line's id or a reference axis; None for
+            the sketch's centreline.
+        angle (float): How far, in degrees.
+        reverse_direction (bool): The other way.
+    """
+
+    sketch_name: str | None = None
+    axis_entity: str | None = None
+    angle: float = 360.0
+    reverse_direction: bool = False
+
+
+class CutLoftParameters(BaseModel):
+    """A cut lofted through closed sketches.
+
+    Attributes:
+        profiles (list[str]): The sketches, in order.
+        guide_curves (list[str]): Sketches or curves the sides follow.
+    """
+
+    profiles: list[str]
+    guide_curves: list[str] = []
+
+
+class DomeParameters(BaseModel):
+    """A dome on a face.
+
+    Attributes:
+        face_point (Pick): ``[x, y, z]`` mm on the face, or its id.
+        height (float): How high, mm.
+        concave (bool): Into the part.
+        elliptical (bool): Half an ellipsoid.
+    """
+
+    face_point: Pick
+    height: float
+    concave: bool = False
+    elliptical: bool = False
+
+
+class DeleteFacesParameters(BaseModel):
+    """Faces to delete.
+
+    Attributes:
+        faces (list[str]): Their ids.
+        fill (bool): Fill the gap with one face instead of extending those around it.
+    """
+
+    faces: list[str]
+    fill: bool = False
+
+
 class RayParameters(BaseModel):
     """A ray through the part.
 
@@ -1299,6 +1356,68 @@ class SolidWorksAdapter(ABC):
         return AdapterResult(
             status=AdapterResultStatus.ERROR,
             error="add_equation_curve is not implemented by this adapter",
+        )
+
+    async def create_cut_revolve(
+        self, params: CutRevolveParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Cut by turning a closed sketch about an axis.
+
+        Args:
+            params: The sketch, the axis and the angle.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="create_cut_revolve is not implemented by this adapter",
+        )
+
+    async def create_cut_loft(
+        self, params: CutLoftParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Cut by lofting through closed sketches.
+
+        Args:
+            params: The profiles and guide curves.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="create_cut_loft is not implemented by this adapter",
+        )
+
+    async def add_dome(self, params: DomeParameters) -> AdapterResult[dict[str, Any]]:
+        """Dome a face.
+
+        Args:
+            params: The face, the height and which way.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="add_dome is not implemented by this adapter",
+        )
+
+    async def delete_faces(
+        self, params: DeleteFacesParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Delete faces and close the gap.
+
+        Args:
+            params: The faces, and how to close the gap.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="delete_faces is not implemented by this adapter",
         )
 
     async def list_ray_hits(

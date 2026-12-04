@@ -352,6 +352,11 @@ SUPPORT_LEVELS: dict[str, Support] = {
         SupportLevel.BETA,
         "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
     ),
+    # Queue item 47: beta until the live demos.
+    "add_dome": Support(SupportLevel.BETA, "new: waiting for its live demo."),
+    "create_cut_loft": Support(SupportLevel.BETA, "new: waiting for its live demo."),
+    "create_cut_revolve": Support(SupportLevel.BETA, "new: waiting for its live demo."),
+    "delete_faces": Support(SupportLevel.BETA, "new: waiting for its live demo."),
     # Queue item 46: beta until the sketch live demos.
     "add_equation_curve": Support(SupportLevel.BETA, "new: waiting for its live demo."),
     "add_parabola": Support(SupportLevel.BETA, "new: waiting for its live demo."),

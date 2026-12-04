@@ -38,6 +38,7 @@ from .mock_equations import MockEquationsMixin
 from .mock_reference_extras import MockReferenceExtrasMixin
 from .mock_sheet_metal import MockSheetMetalMixin
 from .mock_sketch_extras import MockSketchExtrasMixin
+from .mock_solid_edits import MockSolidEditsMixin
 from .mock_swept import MockSweptMixin
 from .mock_templates import MockTemplatesMixin
 from .mock_threads import MockThreadsMixin
@@ -157,6 +158,7 @@ class MockSolidWorksAdapter(
     MockAppearanceMixin,
     MockTopologyMixin,
     MockReferenceExtrasMixin,
+    MockSolidEditsMixin,
     MockSketchExtrasMixin,
     MockBodiesMixin,
     MockSheetMetalMixin,

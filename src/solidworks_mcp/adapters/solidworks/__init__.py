@@ -20,6 +20,7 @@ from .sheet_metal import SolidWorksSheetMetalMixin
 from .sketch import SolidWorksSketchMixin
 from .sketch_curves import SolidWorksSketchCurvesMixin
 from .sketch_inspection import SolidWorksSketchInspectionMixin
+from .solid_edits import SolidWorksSolidEditsMixin
 from .swept import SolidWorksSweptMixin
 from .templates import SolidWorksTemplatesMixin
 from .threads import SolidWorksThreadsMixin
@@ -47,6 +48,7 @@ __all__ = [
     "SolidWorksSketchCurvesMixin",
     "SolidWorksSketchInspectionMixin",
     "SolidWorksSketchMixin",
+    "SolidWorksSolidEditsMixin",
     "SolidWorksSweptMixin",
     "SolidWorksTemplatesMixin",
     "SolidWorksThreadsMixin",

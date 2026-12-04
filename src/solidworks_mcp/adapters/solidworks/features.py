@@ -1118,6 +1118,28 @@ def _tree_features(adapter: Any) -> list[tuple[str, str]]:
     return found
 
 
+def _select_loft_inputs(
+    adapter: Any, profiles: list[str], guide_curves: list[str]
+) -> None:
+    """Select a loft's profiles, in order, and its guide curves.
+
+    Raises:
+        Exception: One can't be selected.
+    """
+    adapter._attempt(lambda: adapter.currentModel.ClearSelection2(True), default=None)
+
+    # Profiles under mark 1, in order. First replaces the selection set,
+    # the rest append so SW sees them as an ordered profile group.
+    for index, profile in enumerate(profiles):
+        if not _select_named_feature(adapter, profile, 1, append=index > 0):
+            raise Exception(f"Failed to select loft profile sketch: {profile}")
+
+    # Optional guide curves under mark 2 (a sketch or a reference curve).
+    for guide in guide_curves:
+        if not _select_named_feature(adapter, guide, 2, append=True):
+            raise Exception(f"Failed to select loft guide curve: {guide}")
+
+
 def _create_loft_impl(
     adapter: Any, params: LoftParameters
 ) -> AdapterResult[SolidWorksFeature]:
@@ -1180,20 +1202,7 @@ def _create_loft_impl(
         """
         guide_curves = list(getattr(params, "guide_curves", None) or [])
 
-        adapter._attempt(
-            lambda: adapter.currentModel.ClearSelection2(True), default=None
-        )
-
-        # Profiles under mark 1, in order. First replaces the selection set,
-        # the rest append so SW sees them as an ordered profile group.
-        for index, profile in enumerate(profiles):
-            if not _select_named_feature(adapter, profile, 1, append=index > 0):
-                raise Exception(f"Failed to select loft profile sketch: {profile}")
-
-        # Optional guide curves under mark 2 (a sketch or a reference curve).
-        for guide in guide_curves:
-            if not _select_named_feature(adapter, guide, 2, append=True):
-                raise Exception(f"Failed to select loft guide curve: {guide}")
+        _select_loft_inputs(adapter, profiles, guide_curves)
 
         # swTangencyType_e: 0 = none, 1 = tangent to profile normal.
         def _tangency(value: str | None) -> int:

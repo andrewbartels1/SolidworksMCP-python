@@ -40,7 +40,7 @@ A solid feature always comes from a closed sketch:
 4. `exit_sketch`. If the sketch must not move, first add the dimensions that
    matter, then `sketch_fully_define`; `list_sketch_entities` shows what is loose.
 5. The feature: `create_extrusion` (add material), `create_cut_extrude`
-   (remove it), `create_revolve`, `create_sweep` or `create_cut_sweep`
+   (remove it), `create_revolve` or `create_cut_revolve`, `create_sweep` or `create_cut_sweep`
    (along a sketch or a `create_helix` curve), `create_loft`.
    Each takes `sketch_name`; without it, the sketch you closed last is
    used. With `merge_result: false` a boss stays its own body; the body

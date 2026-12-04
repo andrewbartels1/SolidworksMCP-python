@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **More cuts, domes and deleted faces** (queue item 47): `create_cut_revolve`
+  and `create_cut_loft` remove material; `add_dome` raises or sinks a face;
+  `delete_faces` removes a hole or fillet from a part with no features, and
+  closes the gap. Each is undone if the volume doesn't change the right way.
+  189 tools in all. Beta until the live demos.
 - **Sketches read back** (queue item 46): `list_sketch_entities` lists a
   sketch's entities, which of them can still move, and its relations and
   dimensions. Each side of a rectangle gets its own id. `sketch_fully_define`

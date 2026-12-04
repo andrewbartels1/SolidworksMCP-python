@@ -1,9 +1,9 @@
 {
  "tools": {
-  "total": 185,
+  "total": 189,
   "by_level": {
    "stable": 149,
-   "beta": 28,
+   "beta": 32,
    "experimental": 0,
    "planned": 0,
    "deprecated": 8
@@ -85,6 +85,13 @@
     "level": "stable",
     "reason": "",
     "summary": "Add one dimension to a drawing view, between edges picked by points on the sheet."
+   },
+   {
+    "name": "add_dome",
+    "family": "solid_edits",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Dome a face of the active part: raise it into a smooth cap, or sink it with `concave`."
    },
    {
     "name": "add_draft",
@@ -374,6 +381,20 @@
     "summary": "Cut material from the active part with a closed sketch profile: holes, slots, windows."
    },
    {
+    "name": "create_cut_loft",
+    "family": "solid_edits",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Loft through two or more closed sketches to remove material (Insert > Cut > Loft)."
+   },
+   {
+    "name": "create_cut_revolve",
+    "family": "solid_edits",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Turn a closed sketch about an axis to remove material (Insert > Cut > Revolve)."
+   },
+   {
     "name": "create_cut_sweep",
     "family": "modeling",
     "level": "beta",
@@ -540,6 +561,13 @@
     "level": "stable",
     "reason": "",
     "summary": "Delete an equation or global variable of the active part or assembly, by name."
+   },
+   {
+    "name": "delete_faces",
+    "family": "solid_edits",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Delete faces of the active part and close the gap, such as to remove a hole or a fillet."
    },
    {
     "name": "delete_feature",
@@ -1309,11 +1337,11 @@
  "com": {
   "type_library": "83A33D31-27C5-11CE-BFD4-00400513BB57x0x34x0",
   "core": {
-   "covered": 337,
+   "covered": 342,
    "total": 2838
   },
   "api": {
-   "covered": 393,
+   "covered": 396,
    "total": 5985
   },
   "interfaces": [
@@ -1408,7 +1436,10 @@
      "Insert3DSketch",
      "InsertAxis2",
      "InsertCoordinateSystem",
+     "InsertCutBlend",
      "InsertDatumTag2",
+     "InsertDeleteFace",
+     "InsertDome",
      "InsertFeatureShell",
      "InsertGtol",
      "InsertHelix",
@@ -1468,6 +1499,7 @@
      "GetWhatsWrong",
      "GetWhatsWrongCount",
      "InsertBomTable4",
+     "InsertDeleteFace",
      "IsExploded",
      "RayIntersections",
      "RemoveMaterialProperty",
@@ -1579,6 +1611,7 @@
      "InsertCombineFeature",
      "InsertCoordinateSystem",
      "InsertCosmeticThread3",
+     "InsertCutBlend",
      "InsertCutSwept5",
      "InsertDeleteBody2",
      "InsertFeatureChamfer",

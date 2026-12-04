@@ -330,6 +330,8 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
             r"SolidWorks (made no|drew no) (coordinate system|Center of Mass "
             r"point|bounding box|origin point)",
             r"SolidWorks did not keep the colour",
+            r"SolidWorks cut nothing (by turning|between the profiles)",
+            r"made no feature from the picked faces",
         ),
     ),
     ErrorRule(

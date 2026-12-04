@@ -28,6 +28,7 @@ from .reference_extras import register_reference_extras_tools
 from .server_admin import register_server_admin_tools
 from .sketch_extras import register_sketch_extras_tools
 from .sketching import register_sketching_tools
+from .solid_edits import register_solid_edit_tools
 from .template_management import register_template_management_tools
 from .threads import register_thread_tools
 from .topology import register_topology_tools
@@ -51,6 +52,7 @@ async def register_tools(mcp: FastMCP, adapter: Any, config: Any) -> int:
     await register_modeling_tools(mcp, adapter, config)
     await register_equation_tools(mcp, adapter, config)
     await register_body_tools(mcp, adapter, config)
+    await register_solid_edit_tools(mcp, adapter, config)
     await register_thread_tools(mcp, adapter, config)
     await register_appearance_tools(mcp, adapter, config)
     await register_reference_extras_tools(mcp, adapter, config)

@@ -23,7 +23,11 @@ from .base import (
     BoundingBoxParameters,
     CombineBodiesParameters,
     CoordinateSystemParameters,
+    CutLoftParameters,
+    CutRevolveParameters,
     DeleteBodiesParameters,
+    DeleteFacesParameters,
+    DomeParameters,
     EquationCurveParameters,
     ExtrusionParameters,
     HelixParameters,
@@ -1444,6 +1448,44 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
         return await self._execute_with_circuit_breaker(
             "add_equation_curve",
             lambda: self.adapter.add_equation_curve(params),
+            input_dict=_to_input_dict(params),
+        )
+
+    async def create_cut_revolve(
+        self, params: CutRevolveParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Cut by turning a closed sketch about an axis. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "create_cut_revolve",
+            lambda: self.adapter.create_cut_revolve(params),
+            input_dict=_to_input_dict(params),
+        )
+
+    async def create_cut_loft(
+        self, params: CutLoftParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Cut by lofting through closed sketches. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "create_cut_loft",
+            lambda: self.adapter.create_cut_loft(params),
+            input_dict=_to_input_dict(params),
+        )
+
+    async def add_dome(self, params: DomeParameters) -> AdapterResult[dict[str, Any]]:
+        """Dome a face. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "add_dome",
+            lambda: self.adapter.add_dome(params),
+            input_dict=_to_input_dict(params),
+        )
+
+    async def delete_faces(
+        self, params: DeleteFacesParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Delete faces and close the gap. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "delete_faces",
+            lambda: self.adapter.delete_faces(params),
             input_dict=_to_input_dict(params),
         )
 
