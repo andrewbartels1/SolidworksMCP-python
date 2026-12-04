@@ -478,3 +478,17 @@ def test_component_faces_reads_the_components_own_bodies() -> None:
 )
 def test_mate_entity_label(entity: str, face: list[float] | None, label: str) -> None:
     assert fs.mate_entity_label(entity, face) == label
+
+
+def test_a_face_by_id() -> None:
+    """The face an id names, described as a picked one is."""
+    from .topology_fakes import Feature, Part, TopologyHarness, block
+
+    body = block(Feature("Boss-Extrude1", 1))
+    adapter = TopologyHarness(Part(body))
+    adapter.entity_by_id = lambda *_: body.faces[0]  # type: ignore[assignment,method-assign]
+
+    info = fs.FaceEdgeSelector(adapter).face_by_id("F1")
+
+    assert info.handle is body.faces[0]
+    assert info.box == (-0.02, 0.0, -0.02, -0.02, 0.01, 0.02)

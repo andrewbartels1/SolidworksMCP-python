@@ -73,6 +73,9 @@ Details and the model axes: [references/selection-and-units.md](references/selec
 
 ## Choosing faces and edges
 
+- To pick a face or edge by what it is, use `list_faces` or `list_edges` and
+  pass the id (`F3`, `E7`) wherever a tool takes `face_id`, `edge_id` or
+  `edge_names`. That beats working out a point.
 - To treat the edges of one face, use `select_face_edges` (by `side`, a
   `point` in mm, or a `plane`), then `add_fillet` or `add_chamfer` with empty
   `edge_names`. Do it right before the fillet: anything that rebuilds or

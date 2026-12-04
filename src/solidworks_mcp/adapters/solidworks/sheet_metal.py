@@ -14,6 +14,7 @@ from typing import Any, cast
 from ...exceptions import InputRefused
 from .. import sw_type_info
 from ..base import AdapterResult, AdapterResultStatus
+from ..entity_ids import Pick, pick_name
 from .com_utils import as_list, dispatch_array
 from .features import _BodyEntityPicker, _null_callout, _select_named_feature
 
@@ -225,7 +226,7 @@ class SolidWorksSheetMetalMixin:
 
     async def add_edge_flange(
         self,
-        edge_point: list[float],
+        edge_point: Pick,
         length: float,
         angle: float = 90.0,
         bend_radius: float | None = None,
@@ -234,7 +235,7 @@ class SolidWorksSheetMetalMixin:
         """A flange off the sheet edge nearest ``edge_point``.
 
         Args:
-            edge_point: ``[x, y, z]`` mm on the edge.
+            edge_point: ``[x, y, z]`` mm on the edge, or its id.
             length: The flange's length, mm.
             angle: The flange's angle from the sheet, degrees.
             bend_radius: Inside bend radius, mm; the sheet's when omitted.
@@ -255,18 +256,13 @@ class SolidWorksSheetMetalMixin:
             # InsertSketchForEdgeFlange, the edge converted into that sketch
             # and the profile drawn from its ends, then the flange.
             model = adapter.currentModel
-            x, y, z = (_m(v) for v in edge_point)
-            point = (x, y, z)
             picker = _BodyEntityPicker(adapter)
-            found = picker.nearest("GetEdges", point)
-            if found is None or found[1] > _EDGE_TOLERANCE_M:
-                raise InputRefused(
-                    f"No sheet edge at {list(edge_point)} mm; give a point on "
-                    "the edge itself."
-                )
+            found = self._sheet_edge(picker, edge_point)
             model.ClearSelection2(True)
-            if not picker.select(found[0], append=False):
-                raise LookupError(f"Couldn't select the edge at {list(edge_point)} mm.")
+            if not picker.select(found, append=False):
+                raise LookupError(
+                    f"Couldn't select the edge at {pick_name(edge_point)}."
+                )
             selections = sw_type_info.flagged(model.SelectionManager, "ISelectionMgr")
             edge = selections.GetSelectedObject6(1, -1)
             edge_length = self._edge_span_mm(edge)
@@ -293,7 +289,7 @@ class SolidWorksSheetMetalMixin:
             if feature is None:
                 raise RuntimeError(
                     f"SolidWorks made no edge flange on the edge at "
-                    f"{list(edge_point)} mm."
+                    f"{pick_name(edge_point)}."
                 )
             return {
                 "name": adapter._attempt(lambda: feature.Name, default=None),
@@ -306,6 +302,22 @@ class SolidWorksSheetMetalMixin:
             "AdapterResult[dict[str, Any]]",
             await adapter._measured("add_edge_flange", build),
         )
+
+    def _sheet_edge(self, picker: _BodyEntityPicker, pick: Pick) -> Any:
+        """The sheet edge at a point, or the one an id names.
+
+        Raises:
+            InputRefused: No edge there.
+        """
+        if isinstance(pick, str):
+            return cast(Any, self).entity_by_id(pick, "edge")
+        x, y, z = (_m(v) for v in pick)
+        found = picker.nearest("GetEdges", (x, y, z))
+        if found is None or found[1] > _EDGE_TOLERANCE_M:
+            raise InputRefused(
+                f"No sheet edge at {list(pick)} mm; give a point on the edge itself."
+            )
+        return found[0]
 
     def _flange_profile(
         self, edge: Any, angle: float, flip: bool, length: float

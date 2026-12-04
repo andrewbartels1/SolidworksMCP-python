@@ -1008,3 +1008,14 @@ async def test_a_feature_moving_the_volume_the_right_way_is_kept(
 
     assert result.is_success, result.error
     assert result.data["volume_change"] == -120.0
+
+
+def test_a_pick_by_id() -> None:
+    """Ids are selected under the mark, the first replacing the selection."""
+    calls: list[Any] = []
+    picks = pf._Picks(SimpleNamespace(select_by_id=lambda *a: calls.append(a)))
+
+    picks.pick("E1", "EDGE", 4)
+    picks.pick("F2", "FACE", 1)
+
+    assert calls == [("E1", "edge", False, 4), ("F2", "face", True, 1)]

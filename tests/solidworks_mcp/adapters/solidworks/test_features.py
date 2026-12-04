@@ -3765,3 +3765,29 @@ class TestScopedSuppression:
         assert "SetSuppression2 refused to unsuppress Fillet1 in Default, Long" in (
             result.error or ""
         )
+
+
+@pytest.mark.parametrize("build", ["_add_fillet_impl", "_add_chamfer_impl"])
+def test_edges_by_id(build: str) -> None:
+    """An edge's id selects it; a face's id selects the edges round it."""
+    from .topology_fakes import Feature, Part, TopologyHarness, block
+
+    body = block(Feature("Boss-Extrude1", 1))
+    part = Part(body)
+    part.entities()
+    part.FeatureManager = SimpleNamespace(  # type: ignore[attr-defined]
+        InsertFeatureChamfer=lambda *args: SimpleNamespace(Name="Chamfer1")
+    )
+    adapter = TopologyHarness(part)
+    adapter._get_feature_id = lambda _: "1"  # type: ignore[attr-defined]
+    adapter._attempt_with_error = lambda call: (call(), None)  # type: ignore[attr-defined]
+    face, edge = (
+        body.faces[0],
+        next(e for e in body.edges if e not in body.faces[0].edges),
+    )
+    adapter.entity_by_id = {"F1": face, "E7": edge}.__getitem__  # type: ignore[assignment,method-assign]
+
+    result = getattr(features, build)(adapter, 1.0, ["F1", "E7"])
+
+    assert result.is_success, result.error
+    assert [e for _, e in part.selected] == [*face.edges, edge]

@@ -507,7 +507,8 @@ Add a cosmetic thread to a hole or shaft, so drawings show the thread callout.
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| `edge_point` | `list[float]` | ✅ | `` | `[x, y, z]` in mm on the circular edge where the thread starts |
+| `edge_point` | `list[float]` | one of | `` | `[x, y, z]` in mm on the circular edge where the thread starts |
+| `edge_id` | `str` | one of |  | The edge's id from list_edges, e.g. 'E7', instead of edge_point |
 | `size` | `str` | ✅ | `` | Thread size, e.g. `M10x1.5` or `1/4-20` |
 | `diameter` | `float?` | — | from a metric size | Major diameter in mm |
 | `end_type` | `str` | — | `blind` | `blind`, `up_to_next` or `through` |
@@ -647,7 +648,8 @@ Pick the edge with a point on it in mm. `length` is measured from that edge: on 
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| `edge_point` | `list[float]` | ✅ | `` | `[x, y, z]` mm on the sheet's edge |
+| `edge_point` | `list[float]` | one of | `` | `[x, y, z]` mm on the sheet's edge |
+| `edge_id` | `str` | one of |  | The edge's id from list_edges, e.g. 'E7', instead of edge_point |
 | `length` | `float` | ✅ | `` | The flange's length from the edge, mm |
 | `angle` | `float` | — | `90` | The flange's angle, degrees |
 | `bend_radius` | `float?` | — | `None` | Inside bend radius, mm; the sheet's when omitted |
@@ -766,7 +768,7 @@ Round edges of the active part with a constant-radius fillet.
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | `radius` | `float` | ✅ |  | Fillet radius in millimeters |
-| `edge_names` | `list[str]` | — | `[]` | Edges (or faces) to fillet. Accepts a topology name (e.g. 'Edge<1>'), a coordinate hint in metres ('x,y,z') to select the nearest edge, or 'face:x,y,z' to select a whole face — which fillets every edge bounding it in one call. Prefer 'face:' over a coordinate on an edge that sits exactly on a shared boundary between two faces (e.g. a hole rim flush with a flat face): the nearest-edge match there can silently resolve to a different, unrelated edge. Leave empty to use whatever is *currently selected* in the live SolidWorks UI (e.g. entities read back via get_selected_entities and left selected) without touching the selection — this is the most reliable option when the user has hand-picked specific edges, since it never round-trips through coordinates. Falls back to filleting all edges only if nothing at all is selected. |
+| `edge_names` | `list[str]` | — | `[]` | Edges (or faces) to fillet. Accepts an id from list_edges (e.g. 'E7') or list_faces (every edge round that face), a topology name (e.g. 'Edge<1>'), a coordinate hint in metres ('x,y,z') to select the nearest edge, or 'face:x,y,z' to select a whole face — which fillets every edge bounding it in one call. Prefer 'face:' over a coordinate on an edge that sits exactly on a shared boundary between two faces (e.g. a hole rim flush with a flat face): the nearest-edge match there can silently resolve to a different, unrelated edge. Leave empty to use whatever is *currently selected* in the live SolidWorks UI (e.g. entities read back via get_selected_entities and left selected) without touching the selection — this is the most reliable option when the user has hand-picked specific edges, since it never round-trips through coordinates. Falls back to filleting all edges only if nothing at all is selected. |
 
 **Sample call:**
 
@@ -787,7 +789,7 @@ Bevel edges of the active part with a chamfer: `distance` along one face at `ang
 | `distance` | `float` | ✅ |  | Chamfer distance in millimeters, along one of the edge's faces |
 | `angle` | `float` | — | `45.0` | Chamfer angle in degrees, between 0 and 90; 45 makes both legs equal to distance |
 | `flip` | `bool` | — | `false` | Measure distance along the edge's other face (swaps the long and short legs of an angled chamfer) |
-| `edge_names` | `list[str]` | — | `[]` | Edges (or faces) to chamfer. Accepts a topology name (e.g. 'Edge<1>'), a coordinate hint in metres ('x,y,z') to select the nearest edge, or 'face:x,y,z' to select a whole face — which chamfers every edge bounding it in one call. Prefer 'face:' over a coordinate on an edge that sits exactly on a shared boundary between two faces (e.g. a hole rim flush with a flat face): the nearest-edge match there can silently resolve to a different, unrelated edge. Leave empty to use whatever is *currently selected* in the live SolidWorks UI (e.g. entities read back via get_selected_entities and left selected) without touching the selection — this is the most reliable option when the user has hand-picked specific edges, since it never round-trips through coordinates. Falls back to chamfering all edges only if nothing at all is selected. |
+| `edge_names` | `list[str]` | — | `[]` | Edges (or faces) to chamfer. Accepts an id from list_edges (e.g. 'E7') or list_faces (every edge round that face), a topology name (e.g. 'Edge<1>'), a coordinate hint in metres ('x,y,z') to select the nearest edge, or 'face:x,y,z' to select a whole face — which chamfers every edge bounding it in one call. Prefer 'face:' over a coordinate on an edge that sits exactly on a shared boundary between two faces (e.g. a hole rim flush with a flat face): the nearest-edge match there can silently resolve to a different, unrelated edge. Leave empty to use whatever is *currently selected* in the live SolidWorks UI (e.g. entities read back via get_selected_entities and left selected) without touching the selection — this is the most reliable option when the user has hand-picked specific edges, since it never round-trips through coordinates. Falls back to chamfering all edges only if nothing at all is selected. |
 
 **Sample call:**
 
@@ -1053,6 +1055,7 @@ Add a reference plane offset from, at an angle to, or on a plane or flat face.
 |-----------|------|----------|---------|-------------|
 | `reference` | `str` | — | `""` | Name of the reference plane, e.g. 'Front Plane' or 'Plane1'; leave it out when giving face_point |
 | `face_point` | `list[float]?` | — | `null` | [x, y, z] in mm on a flat face of the part (sloped or not), to use that face as the reference instead of a named plane |
+| `face_id` | `str` | — |  | The face's id from list_faces, e.g. 'F3', instead of face_point |
 | `offset` | `float` | — | `0.0` | Offset distance in millimetres. Non-zero for a named plane; 0 with face_point puts the plane on the face |
 | `angle` | `float` | — | `0.0` | Angle in degrees between the new plane and the reference, about axis |
 | `axis` | `str?` | — | `null` | Name of the axis the plane rotates about, e.g. 'Axis1' from create_axis; required with angle |

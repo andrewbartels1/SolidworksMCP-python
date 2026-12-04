@@ -28,6 +28,7 @@ from ..base import (
     AppearanceParameters,
     AppearanceTarget,
 )
+from ..entity_ids import Pick, pick_reply
 from .com_utils import double_array
 from .features import _null_callout
 
@@ -38,11 +39,11 @@ _THIS_CONFIGURATION = 1
 class SolidWorksAppearanceMixin:
     """``set_appearance`` and ``get_appearance`` on SolidWorks."""
 
-    def _face_at(self, point: list[float]) -> Any:
+    def _face_at(self, point: Pick) -> Any:
         """The face at ``point`` (mm), with the selection cleared after.
 
         Args:
-            point: ``[x, y, z]`` mm on the face.
+            point: ``[x, y, z]`` mm on the face, or its id.
 
         Returns:
             Any: The ``IFace2`` dispatch.
@@ -79,7 +80,7 @@ class SolidWorksAppearanceMixin:
         if kind == "body":
             return self._body_named(str(target.body))
         if kind == "face":
-            return self._face_at(list(target.face_point or []))
+            return self._face_at(target.face_point or [])
         return adapter.currentModel
 
     def _own_values(self, kind: str, dispatch: Any) -> Any:
@@ -229,23 +230,25 @@ def _target_name(kind: str, target: AppearanceTarget) -> dict[str, Any]:
     if kind == "body":
         return {"body": target.body}
     if kind == "face":
-        return {"face_point": target.face_point}
+        return pick_reply("face", target.face_point)
     return {}
 
 
-def select_face_at(adapter: Any, point: list[float]) -> Any:
+def select_face_at(adapter: Any, point: Pick) -> Any:
     """Select the face at ``point`` (mm) and return it, left selected.
 
     Args:
         adapter: The connected adapter.
-        point: ``[x, y, z]`` mm on the face.
+        point: ``[x, y, z]`` mm on the face, or its id.
 
     Returns:
         Any: The ``IFace2`` dispatch, still selected.
 
     Raises:
-        InputRefused: No face lies at the point.
+        InputRefused: No face lies at the point, or the id names none.
     """
+    if isinstance(point, str):
+        return sw_type_info.flagged(adapter.select_by_id(point, "face"), "IFace2")
     model = adapter.currentModel
     # New faces are not selectable by coordinates until a rebuild
     # (COM pitfall #13).

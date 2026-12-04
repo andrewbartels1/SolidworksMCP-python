@@ -24,6 +24,7 @@ from .base import (
     AdapterResultStatus,
     SolidWorksAdapter,
 )
+from .entity_ids import EntityIdRegistry
 from .solidworks import (
     SolidWorksAppearanceMixin,
     SolidWorksAssemblyMixin,
@@ -33,10 +34,12 @@ from .solidworks import (
     SolidWorksDrawingPackMixin,
     SolidWorksDrawingSheetsMixin,
     SolidWorksDrawingStandardMixin,
+    SolidWorksEntityIdsMixin,
     SolidWorksEquationsMixin,
     SolidWorksFeaturesMixin,
     SolidWorksIOMixin,
     SolidWorksPartFeaturesMixin,
+    SolidWorksPointMarksMixin,
     SolidWorksReferenceExtrasMixin,
     SolidWorksSelectionMixin,
     SolidWorksSheetMetalMixin,
@@ -44,6 +47,7 @@ from .solidworks import (
     SolidWorksSweptMixin,
     SolidWorksTemplatesMixin,
     SolidWorksThreadsMixin,
+    SolidWorksTopologyMixin,
     bitmap,
     default_entities,
 )
@@ -514,6 +518,7 @@ class _ComSessionCoordinator:
             ``CoUninitialize``.
         """
         try:
+            self._adapter.point_marks = []  # released before COM is
             self._adapter.currentModel = None
             self._adapter.currentSketch = None
             self._adapter.currentSketchManager = None
@@ -1731,6 +1736,9 @@ class PyWin32Adapter(
     SolidWorksDrawingSheetsMixin,
     SolidWorksThreadsMixin,
     SolidWorksAppearanceMixin,
+    SolidWorksEntityIdsMixin,
+    SolidWorksTopologyMixin,
+    SolidWorksPointMarksMixin,
     SolidWorksReferenceExtrasMixin,
     SolidWorksAssemblyMixin,
     SolidWorksBodiesMixin,
@@ -1823,6 +1831,10 @@ class PyWin32Adapter(
         # offset for polygon seeds.
         self._sketch_entity_centers: dict[str, tuple[float, float]] = {}
         self._sketch_entity_counter = 0
+        #: The face and edge ids issued (list_faces, list_edges).
+        self.entity_ids = EntityIdRegistry()
+        #: The marks set_point_marks shows.
+        self.point_marks = []
         self._com_initialized = False
         # Thread that initialised the COM apartment (see _handle_com_operation).
         self._com_thread_id: int | None = None
@@ -2080,6 +2092,7 @@ class PyWin32Adapter(
             )
         finally:
             # After the timing above, so execution_time stays the call itself.
+            self.refresh_point_marks()
             _settle_after(operation_name)
 
     def _attempt(

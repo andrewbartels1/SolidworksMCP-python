@@ -8,10 +8,12 @@ from .documentation import SolidWorksDocumentationMixin
 from .drawing_pack import SolidWorksDrawingPackMixin
 from .drawing_sheets import SolidWorksDrawingSheetsMixin
 from .drawing_standard import SolidWorksDrawingStandardMixin
+from .entity_refs import SolidWorksEntityIdsMixin
 from .equations import SolidWorksEquationsMixin
 from .features import SolidWorksFeaturesMixin
 from .io import SolidWorksIOMixin
 from .part_features import SolidWorksPartFeaturesMixin
+from .point_marks import SolidWorksPointMarksMixin
 from .reference_extras import SolidWorksReferenceExtrasMixin
 from .selection import SolidWorksSelectionMixin
 from .sheet_metal import SolidWorksSheetMetalMixin
@@ -19,9 +21,12 @@ from .sketch import SolidWorksSketchMixin
 from .swept import SolidWorksSweptMixin
 from .templates import SolidWorksTemplatesMixin
 from .threads import SolidWorksThreadsMixin
+from .topology import SolidWorksTopologyMixin
 
 __all__ = [
     "SolidWorksAppearanceMixin",
+    "SolidWorksEntityIdsMixin",
+    "SolidWorksTopologyMixin",
     "SolidWorksAssemblyMixin",
     "SolidWorksBodiesMixin",
     "SolidWorksConfigurationsMixin",
@@ -33,6 +38,7 @@ __all__ = [
     "SolidWorksFeaturesMixin",
     "SolidWorksIOMixin",
     "SolidWorksPartFeaturesMixin",
+    "SolidWorksPointMarksMixin",
     "SolidWorksReferenceExtrasMixin",
     "SolidWorksSelectionMixin",
     "SolidWorksSheetMetalMixin",

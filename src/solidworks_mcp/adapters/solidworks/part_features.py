@@ -19,11 +19,12 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any, cast
 
 from .. import sw_type_info
 from ..base import AdapterResult, AdapterResultStatus
+from ..entity_ids import Pick
 from .com_utils import as_list, double_array
 from .features import (
     _PICK_TOLERANCE_M,
@@ -405,12 +406,17 @@ class _Picks:
         self._first = True
         self._rebuild = rebuild
 
-    def pick(self, point: list[float], kind: str, mark: int) -> None:
+    def pick(self, point: Pick, kind: str, mark: int) -> None:
         """Select the ``kind`` ("FACE" or "EDGE") at ``point`` under ``mark``.
 
         Raises:
+            InputRefused: When ``point`` is an id that names nothing.
             LookupError: When nothing of that kind lies at the point.
         """
+        if isinstance(point, str):
+            self._adapter.select_by_id(point, kind.lower(), not self._first, mark)
+            self._first = False
+            return
         x, y, z = (_mm(v) for v in point)
         selected = _select_edge_by_coord(
             self._adapter,
@@ -985,7 +991,7 @@ class SolidWorksPartFeaturesMixin:
 
     async def add_cosmetic_thread(
         self,
-        edge_point: list[float],
+        edge_point: Pick,
         size: str,
         diameter: float,
         end_type: str = "blind",
@@ -995,7 +1001,7 @@ class SolidWorksPartFeaturesMixin:
         """A cosmetic thread on a circular edge (``InsertCosmeticThread3``).
 
         Args:
-            edge_point: A point (mm) on the circular edge.
+            edge_point: A point (mm) on the circular edge, or its id.
             size: The thread size, e.g. ``M10x1.5``.
             diameter: The major diameter, mm.
             end_type: A key of :data:`THREAD_END_TYPES`.
@@ -1053,8 +1059,8 @@ class SolidWorksPartFeaturesMixin:
 
     async def sketch_convert_entities(
         self,
-        edge_points: list[list[float]] | None = None,
-        face_point: list[float] | None = None,
+        edge_points: Sequence[Pick] | None = None,
+        face_point: Pick | None = None,
         construction: bool = False,
     ) -> AdapterResult[dict[str, Any]]:
         """Copy model edges, or a face's outline, into the open sketch.
@@ -1064,8 +1070,8 @@ class SolidWorksPartFeaturesMixin:
         other sketch tools accept.
 
         Args:
-            edge_points: A point (mm) on each edge to copy.
-            face_point: A point (mm) on a face whose outline to copy.
+            edge_points: A point (mm) on each edge to copy, or its id.
+            face_point: A point (mm) on a face whose outline to copy, or its id.
             construction: Make the copies construction geometry.
 
         Returns:

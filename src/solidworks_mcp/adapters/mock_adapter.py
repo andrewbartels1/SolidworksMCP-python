@@ -12,7 +12,7 @@ import os
 import random
 import re
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import datetime
 from typing import Any, cast
 
@@ -29,6 +29,7 @@ from .base import (
     SolidWorksFeature,
     SolidWorksModel,
 )
+from .entity_ids import Pick, id_kind, pick_name, pick_reply
 from .mock_appearance import MockAppearanceMixin
 from .mock_bodies import MockBodiesMixin
 from .mock_drawing_pack import MockDrawingPackMixin
@@ -39,6 +40,7 @@ from .mock_sheet_metal import MockSheetMetalMixin
 from .mock_swept import MockSweptMixin
 from .mock_templates import MockTemplatesMixin
 from .mock_threads import MockThreadsMixin
+from .mock_topology import MockTopologyMixin
 from .solidworks.documentation import MATERIAL_PROPERTIES
 from .solidworks.drawing_standard import gtol_problem
 from .solidworks.features import _AXIS_PLANE_PAIRS
@@ -152,6 +154,7 @@ class MockSolidWorksAdapter(
     MockDrawingSheetsMixin,
     MockThreadsMixin,
     MockAppearanceMixin,
+    MockTopologyMixin,
     MockReferenceExtrasMixin,
     MockBodiesMixin,
     MockSheetMetalMixin,
@@ -953,6 +956,9 @@ class MockSolidWorksAdapter(
                 status=AdapterResultStatus.ERROR,
                 error=f"{kind} size must be positive",
             )
+        refused = self._pick_refusal("", *(e for e in edge_names if id_kind(e)))
+        if refused is not None:
+            return refused
         edges = list(edge_names) or list(self._selection)
         if not edges:
             return AdapterResult(
@@ -1595,7 +1601,7 @@ class MockSolidWorksAdapter(
     async def create_sketch(  # type: ignore[override]
         self,
         plane: str | None,
-        face_point: tuple[float, float, float] | None = None,
+        face_point: tuple[float, float, float] | str | None = None,
     ) -> AdapterResult[dict[str, Any]]:
         """Mock creating a sketch on a plane, or on a face of the canned block.
 
@@ -1615,7 +1621,14 @@ class MockSolidWorksAdapter(
             # Legacy tests start sketching immediately after connect.
             await self.create_part()
 
-        if face_point is not None and self._mock_face_at(list(face_point)) is None:
+        refused = self._pick_refusal("face", face_point)
+        if refused is not None:
+            return refused
+        if (
+            face_point is not None
+            and not isinstance(face_point, str)
+            and self._mock_face_at(list(face_point)) is None
+        ):
             return AdapterResult(
                 status=AdapterResultStatus.ERROR,
                 error=(
@@ -1630,7 +1643,7 @@ class MockSolidWorksAdapter(
 
         sketch_id = f"Sketch{len(self._sketches) + 1}"
         self._sketches[sketch_id] = (
-            plane if face_point is None else f"face at {list(face_point)} mm"
+            plane if face_point is None else f"face at {pick_name(face_point)}"
         )
         self._current_sketch = sketch_id
 
@@ -3960,7 +3973,7 @@ class MockSolidWorksAdapter(
         angle: float = 0.0,
         flip: bool = False,
         axis: str | None = None,
-        face_point: list[float] | None = None,
+        face_point: Pick | None = None,
     ) -> AdapterResult[dict[str, Any]]:
         """Mock creating a reference plane offset from, angled to, or on a face.
 
@@ -3989,6 +4002,9 @@ class MockSolidWorksAdapter(
         refusal = reference_plane_refusal(reference, offset, angle, axis, face_point)
         if refusal is not None:
             return AdapterResult(status=AdapterResultStatus.ERROR, error=refusal)
+        refused = self._pick_refusal("face", face_point)
+        if refused is not None:
+            return refused
 
         await asyncio.sleep(self._delays["feature_operation"])
         self._operation_count += 1
@@ -4004,7 +4020,7 @@ class MockSolidWorksAdapter(
             data={
                 "name": self._reference_planes[-1],
                 "reference": reference if face_point is None else None,
-                "face_point": face_point,
+                **pick_reply("face", face_point),
                 "offset": offset or None,
                 "angle": angle or None,
                 "axis": axis if angle else None,
@@ -4582,7 +4598,7 @@ class MockSolidWorksAdapter(
 
     async def add_cosmetic_thread(
         self,
-        edge_point: list[float],
+        edge_point: Pick,
         size: str,
         diameter: float,
         end_type: str = "blind",
@@ -4602,7 +4618,7 @@ class MockSolidWorksAdapter(
         Returns:
             AdapterResult[dict[str, Any]]: The thread, volume unchanged.
         """
-        return self._mock_feature(
+        return self._pick_refusal("edge", edge_point) or self._mock_feature(
             "Cosmetic Thread",
             0.0,
             {
@@ -4615,8 +4631,8 @@ class MockSolidWorksAdapter(
 
     async def sketch_convert_entities(
         self,
-        edge_points: list[list[float]] | None = None,
-        face_point: list[float] | None = None,
+        edge_points: Sequence[Pick] | None = None,
+        face_point: Pick | None = None,
         construction: bool = False,
     ) -> AdapterResult[dict[str, Any]]:
         """Mock convert entities: one line per edge, four for a face.
@@ -4633,6 +4649,11 @@ class MockSolidWorksAdapter(
             return AdapterResult(
                 status=AdapterResultStatus.ERROR, error="No active sketch"
             )
+        refused = self._pick_refusal("edge", *edge_points or []) or self._pick_refusal(
+            "face", face_point
+        )
+        if refused is not None:
+            return refused
         made = len(edge_points or []) + (4 if face_point is not None else 0)
         ids = []
         for _ in range(made):

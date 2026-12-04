@@ -19,6 +19,8 @@ from ..adapters.base import (
     SolidWorksAdapter,
     SweepParameters,
 )
+from ..adapters.entity_ids import Pick
+from .entity_picks import id_field, pick, require_one_pick
 from .input_compat import CompatInput
 from .tool_boundary import (
     normalize_input,
@@ -675,7 +677,8 @@ class AddFilletInput(CompatInput):
     edge_names: list[str] = Field(
         default_factory=list,
         description=(
-            "Edges (or faces) to fillet. Accepts a topology name (e.g. "
+            "Edges (or faces) to fillet. Accepts an id from list_edges "
+            "('E7') or list_faces (every edge round it), a topology name (e.g. "
             "'Edge<1>'), a coordinate hint in metres ('x,y,z') to select the "
             "nearest edge, or 'face:x,y,z' to select a whole face — which "
             "fillets every edge bounding it in one call. Prefer 'face:' over "
@@ -727,7 +730,8 @@ class AddChamferInput(CompatInput):
     edge_names: list[str] = Field(
         default_factory=list,
         description=(
-            "Edges (or faces) to chamfer. Accepts a topology name (e.g. "
+            "Edges (or faces) to chamfer. Accepts an id from list_edges "
+            "('E7') or list_faces (every edge round it), a topology name (e.g. "
             "'Edge<1>'), a coordinate hint in metres ('x,y,z') to select the "
             "nearest edge, or 'face:x,y,z' to select a whole face — which "
             "chamfers every edge bounding it in one call. Prefer 'face:' over "
@@ -1080,6 +1084,7 @@ class CreateReferencePlaneInput(CompatInput):
     Attributes:
         reference (str): Name of the reference plane.
         face_point (list[float] | None): A point on a flat face to use instead.
+        face_id (str | None): That face's id instead of a point.
         offset (float): Offset distance in millimetres.
         angle (float): Angle in degrees.
         axis (str | None): Axis to rotate about, for an angle.
@@ -1100,6 +1105,7 @@ class CreateReferencePlaneInput(CompatInput):
             "that face as the reference instead of a named plane"
         ),
     )
+    face_id: str | None = id_field("face")
     offset: float = Field(
         default=0.0,
         description=(
@@ -1123,8 +1129,11 @@ class CreateReferencePlaneInput(CompatInput):
     )
 
     def model_post_init(self, __context: Any) -> None:
-        if bool(self.reference.strip()) == (self.face_point is not None):
-            raise ValueError("give exactly one of reference or face_point")
+        require_one_pick(self, "face", optional=True)
+        if bool(self.reference.strip()) == (pick(self, "face") is not None):
+            raise ValueError(
+                "give exactly one of reference or face_point (or its face_id)"
+            )
         if self.face_point is not None and len(self.face_point) != 3:
             raise ValueError("face_point must be [x, y, z] in millimetres")
         if self.angle and not self.axis:
@@ -1456,16 +1465,21 @@ class AddEdgeFlangeInput(CompatInput):
     """Input schema for an edge flange.
 
     Attributes:
-        edge_point (list[float]): ``[x, y, z]`` mm on the edge.
+        edge_point (list[float] | None): ``[x, y, z]`` mm on the edge.
+        edge_id (str | None): Its id instead.
         length (float): The flange's length from the edge, mm.
         angle (float): The flange's angle from the sheet, degrees.
         bend_radius (float | None): Inside bend radius, mm; the sheet's when omitted.
         flip (bool): Put the flange on the other side.
     """
 
-    edge_point: list[float] = Field(
-        min_length=3, max_length=3, description="[x, y, z] mm on the sheet's edge"
+    edge_point: list[float] | None = Field(
+        default=None,
+        min_length=3,
+        max_length=3,
+        description="[x, y, z] mm on the sheet's edge",
     )
+    edge_id: str | None = id_field("edge")
     length: float = Field(gt=0, description="The flange's length from the edge, mm")
     angle: float = Field(
         default=90.0, gt=0, lt=180, description="The flange's angle, degrees"
@@ -1476,6 +1490,10 @@ class AddEdgeFlangeInput(CompatInput):
         description="Inside bend radius, mm; the sheet's when omitted",
     )
     flip: bool = Field(default=False, description="Put the flange on the other side")
+
+    def model_post_init(self, __context: Any) -> None:
+        """Require a point or an id."""
+        require_one_pick(self, "edge")
 
 
 class CreateSketchedBendInput(CompatInput):
@@ -1634,7 +1652,8 @@ class AddCosmeticThreadInput(CompatInput):
     """Input schema for a cosmetic thread.
 
     Attributes:
-        edge_point (list[float]): A point in mm on the circular edge.
+        edge_point (list[float] | None): A point in mm on the circular edge.
+        edge_id (str | None): Its id instead.
         size (str): The thread size, e.g. 'M10x1.5'.
         diameter (float | None): Major diameter, mm (read from a metric size).
         end_type (str): blind, up_to_next or through.
@@ -1642,9 +1661,11 @@ class AddCosmeticThreadInput(CompatInput):
         standard (str): iso or ansi_inch.
     """
 
-    edge_point: list[float] = Field(
-        description="[x, y, z] in mm on the circular edge where the thread starts"
+    edge_point: list[float] | None = Field(
+        default=None,
+        description="[x, y, z] in mm on the circular edge where the thread starts",
     )
+    edge_id: str | None = id_field("edge")
     size: str = Field(description="Thread size, e.g. 'M10x1.5' or '1/4-20'")
     diameter: float | None = Field(
         default=None,
@@ -1660,7 +1681,9 @@ class AddCosmeticThreadInput(CompatInput):
     )
 
     def model_post_init(self, __context: Any) -> None:
-        _point(self.edge_point, "edge_point")
+        require_one_pick(self, "edge")
+        if self.edge_point is not None:
+            _point(self.edge_point, "edge_point")
         if self.diameter is None:
             self.diameter = metric_diameter(self.size)
         if self.diameter is None:
@@ -2194,8 +2217,8 @@ async def register_modeling_tools(
     async def add_fillet(input_data: AddFilletInput) -> dict[str, Any]:
         """Round edges of the active part with a constant-radius fillet.
 
-        Name the edges as "Edge<1>", a point "x,y,z" (metres) or "face:x,y,z" for every
-        edge of a face; or leave `edge_names` empty to use the current selection (e.g.
+        Name the edges by id from `list_edges` ("E7"; a face's id does all its edges), a
+        point "x,y,z" (metres), "face:x,y,z" for every edge of a face, or "Edge<1>"; or leave `edge_names` empty to use the current selection (e.g.
         from `select_face_edges`). A fillet that leaves the volume unchanged is an
         error. Needs: an open part with a solid body. Changes: adds a Fillet feature.
         Returns: `fillet` with `name`, `radius` and `edges`.
@@ -2228,8 +2251,8 @@ async def register_modeling_tools(
     async def add_chamfer(input_data: AddChamferInput) -> dict[str, Any]:
         """Bevel edges of the active part with a chamfer: `distance` along one face at `angle` (45 by default).
 
-        Name the edges as "Edge<1>", a point "x,y,z" (metres) or "face:x,y,z" for every
-        edge of a face; or leave `edge_names` empty to use the current selection (e.g.
+        Name the edges by id from `list_edges` ("E7"; a face's id does all its edges), a
+        point "x,y,z" (metres), "face:x,y,z" for every edge of a face, or "Edge<1>"; or leave `edge_names` empty to use the current selection (e.g.
         from `select_face_edges`). At 45 degrees both legs equal `distance`; at another
         angle, `flip` swaps which face `distance` is measured on. Needs: an open part
         with a solid body. Changes: adds a Chamfer feature. Returns: `chamfer` with
@@ -2873,7 +2896,7 @@ async def register_modeling_tools(
         plane's name to `create_sketch`. Offset: `reference` and a non-zero `offset`
         (mm). Angle: `reference`, `angle` (degrees) and `axis`, an axis lying in the
         reference (make one with `create_axis`). Face: `face_point`, a point on a flat
-        face (sloped or not), with an `offset` or 0 for a plane on the face. Needs: an
+        face (sloped or not), or `face_id`, with an `offset` or 0 for a plane on the face. Needs: an
         open part. Changes: adds a plane feature. Returns: `plane` with `name` and the
         inputs used.
 
@@ -2891,7 +2914,7 @@ async def register_modeling_tools(
             input_data.angle,
             input_data.flip,
             input_data.axis,
-            input_data.face_point,
+            pick(input_data, "face"),
         )
         require_success(result, context="Failed to create reference plane")
         data = result.data if isinstance(result.data, dict) else {}
@@ -3236,7 +3259,7 @@ async def register_modeling_tools(
         """Add a flange to one edge of a sheet-metal part, at a length and angle.
 
         Pick the edge with a point on it in mm (`edge_point`), e.g. on the top
-        face's long edge. `length` is measured from that edge, so on a 2 mm sheet a
+        face's long edge, or its id (`edge_id`). `length` is measured from that edge, so on a 2 mm sheet a
         20 mm flange stands 22 mm above the bottom face. It fails when the volume
         doesn't change. Needs: a sheet-metal part (`create_base_flange` first).
         Changes: adds an Edge-Flange feature. Returns: `flange` with `name`,
@@ -3251,7 +3274,7 @@ async def register_modeling_tools(
         """
         input_data = normalize_input(input_data, AddEdgeFlangeInput)
         result = await adapter.add_edge_flange(
-            input_data.edge_point,
+            cast(Pick, pick(input_data, "edge")),
             input_data.length,
             input_data.angle,
             input_data.bend_radius,
@@ -3432,8 +3455,8 @@ async def register_modeling_tools(
     async def add_cosmetic_thread(input_data: AddCosmeticThreadInput) -> dict[str, Any]:
         """Add a cosmetic thread to a hole or shaft, so drawings show the thread callout.
 
-        Pick the circular edge where the thread starts with a point on it (mm). The
-        thread is drawn, not modelled, so the volume must not change; it fails if it
+        Pick the circular edge where the thread starts with a point on it (mm)
+        or its id. The thread is drawn, not modelled, so the volume must not change; it fails if it
         does. Needs: an open part with a round edge at `edge_point`. Changes: adds a
         Cosmetic Thread feature. Returns: `thread` with `name`, `size`,
         `diameter_mm`, `end_type` and `depth_mm`.
@@ -3448,7 +3471,7 @@ async def register_modeling_tools(
         """
         input_data = normalize_input(input_data, AddCosmeticThreadInput)
         result = await adapter.add_cosmetic_thread(
-            input_data.edge_point,
+            cast(Pick, pick(input_data, "edge")),
             input_data.size,
             cast(float, input_data.diameter),
             input_data.end_type,

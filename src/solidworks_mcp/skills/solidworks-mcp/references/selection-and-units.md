@@ -42,15 +42,22 @@ In order of reliability:
 1. **The user's selection.** When they point at something, call
    `get_selected_entities` and use what it reports. `add_fillet` and
    `add_chamfer` with empty `edge_names` act on the current selection.
-2. **`select_face_edges`.** Every edge of one face, by `side` (the furthest
+2. **An id.** `list_faces` (filter by `side`, `type` or `body`) and
+   `list_edges` (by `face`, `curve` or `convexity`) give each face and edge
+   an id. Pass it as `face_id` or `edge_id`, or in `edge_names`. It survives
+   later features; a removed or split face's id is refused, so list again.
+3. **`select_face_edges`.** Every edge of one face, by `side` (the furthest
    flat face that way), a `point` on the face in mm, or a `plane` the face
    lies on. `edge_type: "circular"` picks hole rims, `"linear"` the straight
    edges. Then fillet or chamfer with empty `edge_names`.
-3. **A face spec.** `"face:x,y,z"` (metres) in `edge_names` treats every edge
+4. **A face spec.** `"face:x,y,z"` (metres) in `edge_names` treats every edge
    of the face containing that point.
-4. **An edge point.** `"x,y,z"` (metres) picks the nearest edge. Avoid it
+5. **An edge point.** `"x,y,z"` (metres) picks the nearest edge. Avoid it
    where two faces meet at the point (a hole rim on a flat face): it can
    pick a different edge.
+
+Not sure a pick is the one the user means? `set_point_marks` shows it on the
+part in colour; ask, then call it with `clear: true`.
 
 Selection is fragile: anything that selects or rebuilds in between clears
 it, including `get_mass_properties`, `rebuild_model`,

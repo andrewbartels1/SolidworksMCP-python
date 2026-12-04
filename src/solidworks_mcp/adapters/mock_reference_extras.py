@@ -27,6 +27,7 @@ from .base import (
     SectionPropertiesParameters,
 )
 from .body_rules import BodyState
+from .entity_ids import Pick, check_pick, pick_reply
 from .mock_appearance import face_of
 
 
@@ -84,6 +85,8 @@ class MockReferenceExtrasMixin:
     _current_model: Any
     #: From :class:`MockBodiesMixin`: the active part's box bodies.
     _bodies: Callable[[], list[BodyState]]
+    #: From :class:`MockTopologyMixin`: a point, or the middle of an id's entity.
+    _picked_point: Callable[[Pick, str], list[float]]
 
     def _reference_store(self) -> dict[int, dict[str, Any]]:
         """Each part's coordinate-system count, COM point and bounding box."""
@@ -201,15 +204,15 @@ class MockReferenceExtrasMixin:
         """
         if not self._current_model:
             return _error("No active model")
-        if len(params.face_point) != 3:
-            return _error("face_point must be [x, y, z] in mm.")
         try:
-            body, axis, side = face_of(self._bodies(), list(params.face_point))
+            check_pick(params.face_point, "face_point")
+            point = self._picked_point(params.face_point, "face")
+            body, axis, side = face_of(self._bodies(), point)
         except InputRefused as refused:
             return _error(str(refused))
         return _ok(
             {
-                "face_point": list(params.face_point),
+                **pick_reply("face", params.face_point),
                 **rectangle_section(body, axis, side),
             }
         )

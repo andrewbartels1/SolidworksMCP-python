@@ -111,7 +111,7 @@ class SolidWorksSketchMixin:
     async def create_sketch(
         self,
         plane: str | None,
-        face_point: tuple[float, float, float] | None = None,
+        face_point: tuple[float, float, float] | str | None = None,
     ) -> AdapterResult[str]:
         return _create_sketch_impl(self, plane, face_point)
 
@@ -334,7 +334,9 @@ def _select_sketch_plane(adapter: Any, plane: str) -> None:
         )
 
 
-def _select_sketch_face(adapter: Any, face_point: tuple[float, float, float]) -> None:
+def _select_sketch_face(
+    adapter: Any, face_point: tuple[float, float, float] | str
+) -> None:
     """Select the flat face of the active part at ``face_point`` for a sketch.
 
     Uses the same face lookup as ``create_reference_plane``'s ``face_point``
@@ -344,14 +346,16 @@ def _select_sketch_face(adapter: Any, face_point: tuple[float, float, float]) ->
 
     Args:
         adapter: A connected adapter with a part open.
-        face_point: ``(x, y, z)`` in mm on the face.
+        face_point: ``(x, y, z)`` in mm on the face, or the face's id.
 
     Raises:
         LookupError: When no flat face lies at the point.
     """
     from .features import _select_face_at_point
 
-    point = [float(c) for c in face_point]
+    point = (
+        face_point if isinstance(face_point, str) else [float(c) for c in face_point]
+    )
     adapter._attempt(lambda: adapter.currentModel.ClearSelection2(True), default=None)
     try:
         selected = _select_face_at_point(adapter, point, 0)
@@ -370,7 +374,7 @@ def _select_sketch_face(adapter: Any, face_point: tuple[float, float, float]) ->
 def _create_sketch_impl(
     adapter: Any,
     plane: str | None,
-    face_point: tuple[float, float, float] | None = None,
+    face_point: tuple[float, float, float] | str | None = None,
 ) -> AdapterResult[str]:
     """Open a new sketch on a named reference plane, or on a flat face.
 

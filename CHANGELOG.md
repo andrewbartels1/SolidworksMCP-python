@@ -14,6 +14,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Faces and edges by id** (queue item 45): `list_faces` and `list_edges`
+  list a part's faces and edges with their type, size, position, role
+  (hole, boss, fillet) and convexity, each with an id (`F3`, `E7`).
+  `create_sketch`, `create_reference_plane`, `set_appearance`,
+  `get_appearance`, `get_section_properties`, `add_edge_flange`,
+  `add_cosmetic_thread`, `create_thread`, `sketch_convert_entities`,
+  `add_fillet` and `add_chamfer` take the id in place of a point. An id
+  survives later features and a Save As; one whose face was removed or
+  split is refused rather than pointed at another face. `list_ray_hits`
+  casts a ray through the part, and `set_selection` selects by id.
+  `set_point_marks` shows coloured marks on the part, so you can check
+  which face, edge or point the agent means. 181 tools in all. Beta for a release.
 - **Drawing sheets** (queue item 37, first part): `list_sheets` lists a
   drawing's sheets with each one's paper size, scale and projection and
   which is active; `add_sheet` adds one with a format (`a3 - iso`), paper
@@ -92,6 +104,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `create_sweep` picks its profile as before.
 - The sweep code moved from `adapters/solidworks/features.py` into
   `adapters/solidworks/swept.py`, beside the helix.
+
+### Fixed
+
+- **A hole's rim that SolidWorks doesn't store as a circle**:
+  `select_face_edges` left it out of the circular edges and now takes it.
+  SolidWorks can't start a thread from one, so `create_thread` still refuses
+  it, and now says to start from the other rim.
+- **`create_thread` by `edge_point`** picked its edge along the view direction,
+  so the same point could find no edge, or the rim at the hole's other end. It
+  now takes the edge through the point, however the part is turned.
 
 ## [2.2.0] - 2026-11-24
 

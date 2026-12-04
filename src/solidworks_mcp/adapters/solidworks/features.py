@@ -17,6 +17,7 @@ from ..base import (
     RevolveParameters,
     SolidWorksFeature,
 )
+from ..entity_ids import Pick, id_kind, pick_name, pick_reply
 from .com_utils import as_list, selection_count
 from .com_utils import attempt as _attempt
 from .com_utils import flag as _flag
@@ -190,7 +191,7 @@ class SolidWorksFeaturesMixin:
         angle: float = 0.0,
         flip: bool = False,
         axis: str | None = None,
-        face_point: list[float] | None = None,
+        face_point: Pick | None = None,
     ) -> AdapterResult[dict[str, Any]]:
         return _create_reference_plane_impl(
             self, reference, offset, angle, flip, axis, face_point
@@ -1930,6 +1931,22 @@ def _select_edge_by_coord(
     return picker.select(entity, append, mark)
 
 
+def _select_edges_by_id(
+    adapter: Any, entity_id: str, append: bool, picker: _BodyEntityPicker
+) -> bool:
+    """Select the edge an id names, or every edge of the face it names.
+
+    Returns:
+        bool: True when all were selected.
+
+    Raises:
+        InputRefused: The id can't be resolved.
+    """
+    entity = adapter.entity_by_id(entity_id)
+    edges = [entity] if id_kind(entity_id) == "edge" else as_list(entity.GetEdges())
+    return all(picker.select(e, append or i > 0) for i, e in enumerate(edges))
+
+
 def _select_face_edges_by_coord(
     adapter: Any,
     x: float,
@@ -2041,7 +2058,9 @@ def _add_fillet_impl(
             for idx, edge_name in enumerate(edge_names):
                 sel_name, ex, ey, ez, entity_type = _parse_edge_spec(edge_name)
                 append = idx > 0  # first edge starts fresh, subsequent ones append
-                if sel_name == "" and entity_type == "FACE":
+                if id_kind(edge_name):
+                    selected = _select_edges_by_id(adapter, edge_name, append, picker)
+                elif sel_name == "" and entity_type == "FACE":
                     # A selected face makes FeatureFillet3 build nothing, so
                     # select the edges bounding it instead.
                     selected = _select_face_edges_by_coord(
@@ -2201,7 +2220,11 @@ def _add_chamfer_impl(
             for idx, edge_name in enumerate(edge_names):
                 sel_name, cx, cy, cz, entity_type = _parse_edge_spec(edge_name)
                 append = idx > 0
-                if sel_name == "":
+                if id_kind(edge_name):
+                    selected = _select_edges_by_id(
+                        adapter, edge_name, append, _BodyEntityPicker(adapter)
+                    )
+                elif sel_name == "":
                     selected = _select_edge_by_coord(
                         adapter,
                         cx,
@@ -2893,7 +2916,7 @@ def _select_reference_entity(
     return False
 
 
-def _select_face_at_point(adapter: Any, point_mm: list[float], mark: int) -> bool:
+def _select_face_at_point(adapter: Any, point_mm: Pick, mark: int) -> bool:
     """Select the planar face of the active part at ``point_mm`` under ``mark``.
 
     The face is found as ``select_face_edges`` finds it (the face whose
@@ -2902,7 +2925,7 @@ def _select_face_at_point(adapter: Any, point_mm: list[float], mark: int) -> boo
 
     Args:
         adapter: A connected adapter with a part open.
-        point_mm: ``[x, y, z]`` on the face, in millimetres.
+        point_mm: ``[x, y, z]`` on the face, in millimetres, or the face's id.
         mark: Selection mark for this reference.
 
     Returns:
@@ -2914,10 +2937,14 @@ def _select_face_at_point(adapter: Any, point_mm: list[float], mark: int) -> boo
     from .face_selection import FaceEdgeSelector
 
     selector = FaceEdgeSelector(adapter)
-    face = selector.face_at_point(selector.faces(), point_mm)
+    face = (
+        selector.face_by_id(point_mm)
+        if isinstance(point_mm, str)
+        else selector.face_at_point(selector.faces(), point_mm)
+    )
     if not face.is_planar:
         raise LookupError(
-            f"The face at {list(point_mm)} mm is not flat; a plane or a sketch needs a flat face."
+            f"The face at {pick_name(point_mm)} is not flat; a plane or a sketch needs a flat face."
         )
     sel_mgr = adapter.currentModel.SelectionManager
     _flag(adapter, sel_mgr, "CreateSelectData")
@@ -2934,7 +2961,7 @@ def reference_plane_refusal(
     offset: float,
     angle: float,
     axis: str | None,
-    face_point: list[float] | None,
+    face_point: Pick | None,
 ) -> str | None:
     """Why a reference-plane request can't be made, or None when it can.
 
@@ -2975,7 +3002,7 @@ def _create_reference_plane_impl(
     angle: float,
     flip: bool,
     axis: str | None = None,
-    face_point: list[float] | None = None,
+    face_point: Pick | None = None,
 ) -> AdapterResult[dict[str, Any]]:
     """Create a reference plane offset from, angled to, or on a plane or face.
 
@@ -3026,7 +3053,7 @@ def _create_reference_plane_impl(
         return AdapterResult(status=AdapterResultStatus.ERROR, error=refusal)
 
     described = (
-        f"the face at {list(face_point)} mm" if face_point is not None else reference
+        f"the face at {pick_name(face_point)}" if face_point is not None else reference
     )
 
     def _plane_operation() -> dict[str, Any]:
@@ -3092,7 +3119,7 @@ def _create_reference_plane_impl(
         return {
             "name": str(name),
             "reference": reference if face_point is None else None,
-            "face_point": list(face_point) if face_point is not None else None,
+            **pick_reply("face", face_point),
             "offset": offset or None,
             "angle": angle or None,
             "axis": axis if angle else None,

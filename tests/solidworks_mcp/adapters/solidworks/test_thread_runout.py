@@ -59,7 +59,9 @@ def test_an_axis_no_main_plane_holds_is_refused() -> None:
 
 
 def test_the_start_edge_gives_the_axis() -> None:
-    curve = SimpleNamespace(CircleParams=(0, 0.025, 0, 0, -2, 0, 0.003))
+    curve = SimpleNamespace(
+        IsCircle=lambda: True, CircleParams=(0, 0.025, 0, 0, -2, 0, 0.003)
+    )
     edge = SimpleNamespace(GetCurve=lambda: curve)
 
     centre, axis = _Harness(fakes.Model())._thread_axis(edge)

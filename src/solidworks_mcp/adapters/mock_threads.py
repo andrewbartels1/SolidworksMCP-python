@@ -21,6 +21,7 @@ from . import runout_rules
 from . import thread_rules as rules
 from .base import AdapterResult, AdapterResultStatus, ThreadParameters
 from .body_rules import BodyState
+from .entity_ids import Pick, pick_name
 
 #: Sizes the mock's profiles hold.
 MOCK_SIZES: dict[str, list[str]] = {
@@ -51,6 +52,8 @@ class MockThreadsMixin:
     _current_model: Any
     #: From :class:`MockBodiesMixin`: the active part's box bodies.
     _bodies: Callable[[], list[BodyState]]
+    #: From :class:`MockTopologyMixin`: a point, or the middle of an id's entity.
+    _picked_point: Callable[[Pick, str], list[float]]
 
     async def list_thread_sizes(self, standard: str) -> AdapterResult[dict[str, Any]]:
         """Mock: the sizes the mock's profiles hold.
@@ -93,9 +96,10 @@ class MockThreadsMixin:
             rules.check_inputs(params)
             runout_rules.check_runout(params)
             size = rules.match_size(MOCK_SIZES[params.standard], params.size)
+            self._picked_point(params.edge_point, "edge")
             if not self._bodies():
                 raise InputRefused(
-                    f"No edge at {list(params.edge_point)} mm; the part has no body."
+                    f"No edge at {pick_name(params.edge_point)}; the part has no body."
                 )
             runout = _mock_runout(params, size)
             lead = _mock_lead_in(params, size)

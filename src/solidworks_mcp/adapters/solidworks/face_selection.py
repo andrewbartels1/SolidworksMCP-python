@@ -28,6 +28,7 @@ from .com_utils import as_list, selection_count
 from .com_utils import attempt as _attempt
 from .com_utils import flag as _flag
 from .default_entities import entity_name
+from .edge_circles import rim_params
 
 #: Outward direction for each accepted ``side`` token (case-insensitive).
 #: Aliases follow SolidWorks' default orientation: Front = XY (+Z),
@@ -234,15 +235,18 @@ def describe_edge(adapter: Any, edge: Any) -> dict[str, Any]:
     curve = _attempt(adapter, lambda: edge.GetCurve())
     if curve is not None:
         _flag(adapter, curve, "IsCircle", "IsLine")
+        params = None
         if _attempt(adapter, lambda: curve.IsCircle(), False):
             entry["curve"] = "circular"
             params = _attempt(adapter, lambda: list(curve.CircleParams))
-            if params and len(params) >= 7:
-                entry["center_mm"] = [c * 1000 for c in params[0:3]]
-                entry["axis"] = [round(float(c), 6) + 0.0 for c in params[3:6]]
-                entry["radius_mm"] = params[6] * 1000
         elif _attempt(adapter, lambda: curve.IsLine(), False):
             entry["curve"] = "linear"
+        elif params := _attempt(adapter, lambda: rim_params(adapter, edge)):
+            entry["curve"] = "circular"
+        if params and len(params) >= 7:
+            entry["center_mm"] = [c * 1000 for c in params[0:3]]
+            entry["axis"] = [round(float(c), 6) + 0.0 for c in params[3:6]]
+            entry["radius_mm"] = params[6] * 1000
 
     points: list[Any] = []
     for getter in ("GetStartVertex", "GetEndVertex"):
@@ -306,26 +310,26 @@ class FaceEdgeSelector:
         for body in bodies:
             _flag(self._adapter, body, "GetFaces")
             for face in _attempt(self._adapter, lambda b=body: b.GetFaces()) or []:
-                _flag(self._adapter, face, *_FACE_MEMBERS)
-                normal = _attempt(self._adapter, lambda f=face: list(f.Normal)) or [
-                    0,
-                    0,
-                    0,
-                ]
-                box = (
-                    _attempt(self._adapter, lambda f=face: list(f.GetBox())) or [0] * 6
-                )
-                area = _attempt(self._adapter, lambda f=face: f.GetArea()) or 0.0
-                out.append(
-                    FaceInfo(
-                        index=len(out),
-                        normal=tuple(float(c) for c in normal[:3]),  # type: ignore[arg-type]
-                        box=tuple(float(c) for c in box[:6]),  # type: ignore[arg-type]
-                        area=float(area),
-                        handle=face,
-                    )
-                )
+                out.append(self._face_info(face, len(out)))
         return out
+
+    def _face_info(self, face: Any, index: int) -> FaceInfo:
+        """Describe one face."""
+        _flag(self._adapter, face, *_FACE_MEMBERS)
+        normal = _attempt(self._adapter, lambda: list(face.Normal)) or [0, 0, 0]
+        box = _attempt(self._adapter, lambda: list(face.GetBox())) or [0] * 6
+        area = _attempt(self._adapter, lambda: face.GetArea()) or 0.0
+        return FaceInfo(
+            index=index,
+            normal=tuple(float(c) for c in normal[:3]),  # type: ignore[arg-type]
+            box=tuple(float(c) for c in box[:6]),  # type: ignore[arg-type]
+            area=float(area),
+            handle=face,
+        )
+
+    def face_by_id(self, entity_id: str) -> FaceInfo:
+        """The active part's face an id names."""
+        return self._face_info(self._adapter.entity_by_id(entity_id, "face"), 0)
 
     def face_at_point(self, faces: list[FaceInfo], point_mm: list[float]) -> FaceInfo:
         """Return the face containing ``point_mm`` (closest within 0.01 mm)."""

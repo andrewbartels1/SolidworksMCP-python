@@ -37,14 +37,13 @@ class _Curve:
 
 class _Model:
     def __init__(self, radius_m: float | None = 0.003, made: bool = True) -> None:
-        self.edge = SimpleNamespace(GetCurve=lambda: _Curve(radius_m))
-        self.selected: Any = None
+        self.edge = SimpleNamespace(
+            GetCurve=lambda: _Curve(radius_m),
+            GetClosestPointOn=lambda *point: (0.003, 0.025, 0, 0, 0),
+        )
+        self.edges = [self.edge]
         self.data = SimpleNamespace(InitializeThreadData=lambda: None)
         self.made = made
-        self.Extension = SimpleNamespace(SelectByID2=self._select)
-        self.SelectionManager = SimpleNamespace(
-            GetSelectedObject6=lambda index, mark: self.selected
-        )
         self.FeatureManager = SimpleNamespace(
             CreateDefinition=lambda kind: self.data,
             CreateFeature=lambda data: (
@@ -52,19 +51,11 @@ class _Model:
             ),
         )
 
-    def _select(
-        self, name: str, kind: str, x: float, y: float, z: float, *rest: Any
-    ) -> bool:
-        self.selected = (
-            self.edge if (round(x, 6), round(y, 6)) == (0.003, 0.025) else None
-        )
-        return self.selected is not None
+    def GetBodies2(self, kind: int, visible_only: bool) -> list[Any]:
+        return [SimpleNamespace(GetEdges=lambda: self.edges)]
 
     def ForceRebuild3(self, top_only: bool) -> bool:
         return True
-
-    def ClearSelection2(self, everything: bool) -> None:
-        return None
 
 
 class _Harness(threads.SolidWorksThreadsMixin):
@@ -187,14 +178,14 @@ async def test_an_external_thread(folder: str) -> None:
 @pytest.mark.asyncio
 async def test_an_internal_thread_uses_the_tap(folder: str) -> None:
     model = _Model(radius_m=0.0025)
-    model.Extension = SimpleNamespace(
-        SelectByID2=lambda *args: setattr(model, "selected", model.edge) or True
-    )
+    far_rim = SimpleNamespace(GetClosestPointOn=lambda *point: (0.003, 0.015, 0, 0, 0))
+    model.edges = [far_rim, model.edge]
 
     result = await _Harness(model, folder).create_thread(_params(kind="internal"))
 
     assert result.data["profile"] == "Metric Tap"
     assert model.data.Type == "Metric Tap"
+    assert model.data.Edge is model.edge  # the rim at the point, not the far one
 
 
 @pytest.mark.asyncio

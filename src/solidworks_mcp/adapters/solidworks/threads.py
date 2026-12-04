@@ -27,8 +27,10 @@ from ...exceptions import InputRefused
 from .. import runout_rules, sw_type_info
 from .. import thread_rules as rules
 from ..base import AdapterResult, AdapterResultStatus, ThreadParameters
+from ..entity_ids import Pick, pick_name
 from . import hole_library
-from .features import _null_callout
+from .edge_circles import circle_params, rim_params
+from .features import _PICK_TOLERANCE_M, _BodyEntityPicker
 from .thread_runout import SolidWorksThreadRunoutMixin, main_plane
 
 #: ``swUserPreferenceStringValue_e.swFileLocationsThreadProfiles``.
@@ -91,47 +93,54 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
         )
         return rules.coarse_from_hole_rows(rows or [])
 
-    def _circular_edge_at(self, point: list[float]) -> tuple[Any, float]:
-        """The circular edge at ``point`` (mm) and its diameter (mm).
+    def _edge_at(self, point: list[float]) -> Any:
+        """The edge through ``point`` (mm), however the part is turned.
+
+        SolidWorks's own pick looks along the view: from below, a point on a
+        hole's far rim gave the near one (measured on 2026).
 
         Raises:
-            InputRefused: No edge at the point, or one that isn't a circle.
+            InputRefused: No edge at the point.
         """
         adapter: Any = self
-        model = adapter.currentModel
-        # New edges are not selectable by coordinates until a rebuild
-        # (COM pitfall #13).
-        adapter._attempt(lambda: model.ForceRebuild3(True))
-        adapter._attempt(lambda: model.ClearSelection2(True))
-        extension = sw_type_info.flagged(model.Extension, "IModelDocExtension")
+        adapter._attempt(lambda: adapter.currentModel.ForceRebuild3(True))
         x, y, z = (float(v) / 1000.0 for v in point)
-        picked = adapter._attempt(
-            lambda: extension.SelectByID2(
-                "", "EDGE", x, y, z, False, 0, _null_callout(), 0
-            ),
-            default=False,
-        )
-        manager = sw_type_info.flagged(model.SelectionManager, "ISelectionMgr")
-        edge = adapter._attempt(lambda: manager.GetSelectedObject6(1, -1))
-        adapter._attempt(lambda: model.ClearSelection2(True))
-        if not picked or edge is None:
+        nearest = _BodyEntityPicker(adapter).nearest("GetEdges", (x, y, z))
+        if nearest is None or nearest[1] > _PICK_TOLERANCE_M:
             raise InputRefused(
                 f"No edge at {list(point)} mm; give a point on the circular "
                 "edge where the thread starts."
             )
-        edge = sw_type_info.flagged(edge, "IEdge")
-        curve = sw_type_info.flagged(
-            adapter._attempt(lambda: edge.GetCurve()), "ICurve"
+        return nearest[0]
+
+    def _circular_edge_at(self, pick: Pick) -> tuple[Any, float]:
+        """The circular edge at a point (mm) or with an id, and its diameter (mm).
+
+        Raises:
+            InputRefused: No such edge, one that isn't a circle, or a rim
+                SolidWorks stores as another curve: its Thread feature makes
+                nothing from one, however it is set (measured on 2026).
+        """
+        adapter: Any = self
+        edge = sw_type_info.flagged(
+            adapter.entity_by_id(pick, "edge")
+            if isinstance(pick, str)
+            else self._edge_at(pick),
+            "IEdge",
         )
-        circle = adapter._attempt(lambda: curve.CircleParams)
-        if not adapter._attempt(lambda: curve.IsCircle(), default=False) or not (
-            isinstance(circle, (list, tuple)) and len(circle) >= 7
-        ):
+        circle = adapter._attempt(lambda: circle_params(adapter, edge))
+        if not circle and adapter._attempt(lambda: rim_params(adapter, edge)):
             raise InputRefused(
-                f"The edge at {list(point)} mm is not a circle; a thread starts "
+                f"SolidWorks can't start a thread at {pick_name(pick)}: it stores "
+                "that rim as a general curve. Start from the cylinder's other rim; "
+                "list_edges gives its id, without `fitted`."
+            )
+        if not circle:
+            raise InputRefused(
+                f"The edge at {pick_name(pick)} is not a circle; a thread starts "
                 "at a cylinder's circular edge."
             )
-        return edge, round(float(circle[6]) * 2000.0, 4)
+        return edge, round(circle[6] * 2000.0, 4)
 
     async def list_thread_sizes(self, standard: str) -> AdapterResult[dict[str, Any]]:
         """The sizes SolidWorks's die profile holds for a standard.

@@ -31,6 +31,7 @@ from typing import Any
 
 from ..exceptions import InputRefused
 from .base import ThreadParameters
+from .entity_ids import check_pick
 
 #: The standards and their profile names.
 STANDARDS = ("metric", "inch")
@@ -309,7 +310,6 @@ def check_inputs(params: ThreadParameters) -> None:
         raise InputRefused("kind must be 'external' or 'internal'.")
     if params.hand not in ("right", "left"):
         raise InputRefused("hand must be 'right' or 'left'.")
-    if len(params.edge_point) != 3:
-        raise InputRefused("edge_point must be [x, y, z] in mm.")
+    check_pick(params.edge_point, "edge_point")
     if params.length <= 0:
         raise InputRefused("length must be greater than 0 mm.")

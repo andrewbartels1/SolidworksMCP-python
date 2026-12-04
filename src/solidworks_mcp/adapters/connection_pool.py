@@ -6,7 +6,7 @@ multiple instances are available.
 
 import asyncio
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from datetime import datetime
 from typing import Any, TypeVar, cast
 
@@ -25,12 +25,17 @@ from .base import (
     DeleteBodiesParameters,
     ExtrusionParameters,
     HelixParameters,
+    ListEdgesParameters,
+    ListFacesParameters,
     LoftParameters,
     MassProperties,
     MoveCopyBodyParameters,
+    PointMarksParameters,
+    RayParameters,
     RevolveParameters,
     ScaleBodyParameters,
     SectionPropertiesParameters,
+    SelectionParameters,
     SolidWorksAdapter,
     SolidWorksFeature,
     SolidWorksModel,
@@ -38,6 +43,7 @@ from .base import (
     SweepParameters,
     ThreadParameters,
 )
+from .entity_ids import Pick
 
 T = TypeVar("T")
 
@@ -574,7 +580,7 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
 
     async def add_edge_flange(
         self,
-        edge_point: list[float],
+        edge_point: Pick,
         length: float,
         angle: float = 90.0,
         bend_radius: float | None = None,
@@ -813,7 +819,7 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         angle: float = 0.0,
         flip: bool = False,
         axis: str | None = None,
-        face_point: list[float] | None = None,
+        face_point: Pick | None = None,
     ) -> AdapterResult[dict[str, Any]]:
         """Create reference plane using pool."""
         return await self._execute_with_pool(
@@ -989,7 +995,7 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
 
     async def add_cosmetic_thread(
         self,
-        edge_point: list[float],
+        edge_point: Pick,
         size: str,
         diameter: float,
         end_type: str = "blind",
@@ -1006,8 +1012,8 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
 
     async def sketch_convert_entities(
         self,
-        edge_points: list[list[float]] | None = None,
-        face_point: list[float] | None = None,
+        edge_points: Sequence[Pick] | None = None,
+        face_point: Pick | None = None,
         construction: bool = False,
     ) -> AdapterResult[dict[str, Any]]:
         """Copy model edges or a face outline into the open sketch using pool."""
@@ -1178,6 +1184,46 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
             "scale_body", lambda adapter: adapter.scale_body(params)
         )
 
+    async def list_faces(
+        self, params: ListFacesParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """List the part's faces, each with an id and its geometry. Using the pool."""
+        return await self._execute_with_pool(
+            "list_faces", lambda adapter: adapter.list_faces(params)
+        )
+
+    async def list_edges(
+        self, params: ListEdgesParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """List the part's edges, or one face's, each with an id. Using the pool."""
+        return await self._execute_with_pool(
+            "list_edges", lambda adapter: adapter.list_edges(params)
+        )
+
+    async def list_ray_hits(
+        self, params: RayParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """List where a ray meets the part, nearest first. Using the pool."""
+        return await self._execute_with_pool(
+            "list_ray_hits", lambda adapter: adapter.list_ray_hits(params)
+        )
+
+    async def set_selection(
+        self, params: SelectionParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Select faces and edges by id, or clear the selection. Using the pool."""
+        return await self._execute_with_pool(
+            "set_selection", lambda adapter: adapter.set_selection(params)
+        )
+
+    async def set_point_marks(
+        self, params: PointMarksParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Show coloured marks on the part, or clear them. Using the pool."""
+        return await self._execute_with_pool(
+            "set_point_marks", lambda adapter: adapter.set_point_marks(params)
+        )
+
     async def set_appearance(
         self, params: AppearanceParameters
     ) -> AdapterResult[dict[str, Any]]:
@@ -1281,7 +1327,7 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
     async def create_sketch(
         self,
         plane: str | None,
-        face_point: tuple[float, float, float] | None = None,
+        face_point: tuple[float, float, float] | str | None = None,
     ) -> AdapterResult[str]:
         """Create sketch using pool.
 

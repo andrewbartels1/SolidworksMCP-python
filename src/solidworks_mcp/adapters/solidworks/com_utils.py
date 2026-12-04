@@ -105,6 +105,17 @@ def long_array(values: list[int]) -> Any:
         return tuple(values)
 
 
+def byte_array(value: bytes) -> Any:
+    """``VARIANT(VT_ARRAY | VT_UI1)``, e.g. a persistent reference (bytes when pywin32 is absent)."""
+    try:
+        import pythoncom
+        import win32com.client as w32
+
+        return w32.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_UI1, value)
+    except ImportError:  # non-Windows
+        return value
+
+
 def dispatch_array(values: list[Any]) -> Any:
     """``VARIANT(VT_ARRAY | VT_DISPATCH)``, e.g. edges for a flange (tuple when pywin32 is absent)."""
     try:

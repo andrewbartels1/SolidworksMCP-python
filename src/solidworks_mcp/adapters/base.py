@@ -7,7 +7,7 @@ adapter pattern from the original TypeScript implementation.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
@@ -15,6 +15,8 @@ from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel
+
+from .entity_ids import Pick
 
 
 class AdapterHealth(BaseModel):
@@ -397,6 +399,76 @@ class ScaleBodyParameters(BaseModel):
     bodies: list[str] | None = None
 
 
+class ListFacesParameters(BaseModel):
+    """Which of the part's faces to list.
+
+    Attributes:
+        body (str | None): Only this body's, as ``list_bodies`` names it.
+        type (str | None): Only this type (``topology_rules.FACE_TYPES``).
+        side (str | None): Only flat faces facing this side, e.g. ``top``.
+        limit (int): How many to list at most.
+    """
+
+    body: str | None = None
+    type: str | None = None
+    side: str | None = None
+    limit: int = 200
+
+
+class ListEdgesParameters(BaseModel):
+    """Which of the part's edges to list.
+
+    Attributes:
+        face (str | None): Only the edges of the face with this id.
+        curve (str | None): Only this type (``topology_rules.CURVE_TYPES``).
+        convexity (str | None): ``convex``, ``concave`` or ``smooth``.
+        limit (int): How many to list at most.
+    """
+
+    face: str | None = None
+    curve: str | None = None
+    convexity: str | None = None
+    limit: int = 200
+
+
+class RayParameters(BaseModel):
+    """A ray through the part.
+
+    Attributes:
+        origin (list[float]): ``[x, y, z]`` mm where it starts.
+        direction (list[float]): Which way it goes; any length but zero.
+    """
+
+    origin: list[float]
+    direction: list[float]
+
+
+class SelectionParameters(BaseModel):
+    """Faces and edges to select.
+
+    Attributes:
+        ids (list[str]): Their ids; none clears the selection.
+        append (bool): Add to the selection instead of replacing it.
+    """
+
+    ids: list[str] = []
+    append: bool = False
+
+
+class PointMarksParameters(BaseModel):
+    """What to mark on the part; nothing clears the marks.
+
+    Attributes:
+        ids (list[str]): Face and edge ids.
+        points (list[list[float]]): ``[x, y, z]`` mm each.
+        append (bool): Keep the marks already shown.
+    """
+
+    ids: list[str] = []
+    points: list[list[float]] = []
+    append: bool = False
+
+
 class AppearanceTarget(BaseModel):
     """What a colour is read from or set on: one of these, or none for the part.
 
@@ -408,7 +480,7 @@ class AppearanceTarget(BaseModel):
 
     feature: str | None = None
     body: str | None = None
-    face_point: list[float] | None = None
+    face_point: Pick | None = None
 
 
 class AppearanceParameters(AppearanceTarget):
@@ -452,7 +524,7 @@ class SectionPropertiesParameters(BaseModel):
         face_point (list[float]): ``[x, y, z]`` mm on the face.
     """
 
-    face_point: list[float]
+    face_point: Pick
 
 
 class ThreadParameters(BaseModel):
@@ -474,7 +546,7 @@ class ThreadParameters(BaseModel):
     kind: str = "external"
     standard: str = "metric"
     size: str
-    edge_point: list[float]
+    edge_point: Pick
     length: float
     hand: str = "right"
     runout: str = "none"
@@ -692,7 +764,7 @@ class SolidWorksAdapter(ABC):
 
     async def add_edge_flange(
         self,
-        edge_point: list[float],
+        edge_point: Pick,
         length: float,
         angle: float = 90.0,
         bend_radius: float | None = None,
@@ -1100,6 +1172,86 @@ class SolidWorksAdapter(ABC):
             error="create_thread is not implemented by this adapter",
         )
 
+    async def list_faces(
+        self, params: ListFacesParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """List the part's faces, each with an id and its geometry.
+
+        Args:
+            params: The filters and the cap.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="list_faces is not implemented by this adapter",
+        )
+
+    async def list_edges(
+        self, params: ListEdgesParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """List the part's edges, or one face's, each with an id.
+
+        Args:
+            params: The filters and the cap.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="list_edges is not implemented by this adapter",
+        )
+
+    async def list_ray_hits(
+        self, params: RayParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """List where a ray meets the part, nearest first.
+
+        Args:
+            params: The ray.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="list_ray_hits is not implemented by this adapter",
+        )
+
+    async def set_selection(
+        self, params: SelectionParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Select faces and edges by id, or clear the selection.
+
+        Args:
+            params: The ids, and whether to add to the selection.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="set_selection is not implemented by this adapter",
+        )
+
+    async def set_point_marks(
+        self, params: PointMarksParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Show coloured marks on the part, or clear them.
+
+        Args:
+            params: The faces, edges and points to mark.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="set_point_marks is not implemented by this adapter",
+        )
+
     async def set_appearance(
         self, params: AppearanceParameters
     ) -> AdapterResult[dict[str, Any]]:
@@ -1210,7 +1362,7 @@ class SolidWorksAdapter(ABC):
     async def create_sketch(
         self,
         plane: str | None,
-        face_point: tuple[float, float, float] | None = None,
+        face_point: tuple[float, float, float] | str | None = None,
     ) -> AdapterResult[str]:
         """Create a new sketch on a plane, or on the flat face at a point.
 
@@ -2041,7 +2193,7 @@ class SolidWorksAdapter(ABC):
         angle: float = 0.0,
         flip: bool = False,
         axis: str | None = None,
-        face_point: list[float] | None = None,
+        face_point: Pick | None = None,
     ) -> AdapterResult[dict[str, Any]]:
         """Create a reference plane offset from, angled to, or on a plane or face.
 
@@ -2268,7 +2420,7 @@ class SolidWorksAdapter(ABC):
 
     async def add_cosmetic_thread(
         self,
-        edge_point: list[float],
+        edge_point: Pick,
         size: str,
         diameter: float,
         end_type: str = "blind",
@@ -2287,8 +2439,8 @@ class SolidWorksAdapter(ABC):
 
     async def sketch_convert_entities(
         self,
-        edge_points: list[list[float]] | None = None,
-        face_point: list[float] | None = None,
+        edge_points: Sequence[Pick] | None = None,
+        face_point: Pick | None = None,
         construction: bool = False,
     ) -> AdapterResult[dict[str, Any]]:
         """Copy model edges or a face outline into the open sketch.

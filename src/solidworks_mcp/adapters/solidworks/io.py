@@ -1718,6 +1718,7 @@ class SolidWorksIOMixin:
             if save:
                 adapter._get_attr_or_call(model, "Save")
             title = adapter._get_attr_or_call(model, "GetTitle")
+            adapter.hide_point_marks()
             app.CloseDoc(title)
             adapter.currentModel = None
 

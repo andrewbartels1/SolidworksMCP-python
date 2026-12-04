@@ -6,6 +6,7 @@ measured (design.md of the appearance-and-reference-tools change).
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -175,3 +176,12 @@ def test_a_body_found_by_name_ignores_case() -> None:
     body = Body("Block")
 
     assert Harness(Model([body]))._body_named("BLOCK") is body
+
+
+def test_a_face_by_id_is_selected() -> None:
+    """``select_face_at`` takes an id in place of a point."""
+    asked: list[Any] = []
+    adapter = SimpleNamespace(select_by_id=lambda *a: asked.append(a) or "the face")
+
+    assert appearance.select_face_at(adapter, "F3") == "the face"
+    assert asked == [("F3", "face")]

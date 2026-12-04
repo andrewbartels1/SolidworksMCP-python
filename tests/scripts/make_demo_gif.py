@@ -36,6 +36,8 @@ from typing import Any
 
 from PIL import Image, ImageChops
 
+from solidworks_mcp.adapters.point_mark_rules import COLOURS
+
 #: How long a motion GIF shows its finished result before the build plays.
 POSTER_SECONDS = 2.0
 
@@ -70,7 +72,9 @@ def build_gifs(
         for image in scaled:
             padded = Image.new("RGB", size, _CAPTION_BACKGROUND)
             padded.paste(image, (0, 0))
-            images.append(padded.quantize(colors=256, method=Image.MEDIANCUT))
+            images.append(
+                padded.quantize(palette=_palette(padded), dither=Image.Dither.NONE)
+            )
         target = directory / f"{test}.gif"
         images[0].save(
             target,
@@ -218,7 +222,26 @@ def _shared_palette(paths: list[Path], scaled: Any) -> Image.Image:
     for image in sample:
         strip.paste(image, (0, y))
         y += image.height
-    return strip.quantize(colors=256, method=Image.MEDIANCUT)
+    return _palette(strip)
+
+
+def _palette(image: Image.Image) -> Image.Image:
+    """The picture's palette, with room kept for the point marks' colours.
+
+    A mark covers so few pixels that a gradient background took every entry
+    near its colour: red marks came out brown.
+    """
+    shades = [
+        round(channel * shade)
+        for _, colour in COLOURS.values()
+        for shade in (1.0, 0.8, 0.6)
+        for channel in colour
+    ]
+    room = 256 - len(shades) // 3
+    common = image.quantize(colors=room, method=Image.MEDIANCUT).getpalette() or []
+    palette = Image.new("P", (1, 1))
+    palette.putpalette([*common[: room * 3], *shades])
+    return palette
 
 
 def add_poster(path: Path, seconds: float = POSTER_SECONDS) -> bool:
