@@ -9,7 +9,8 @@ active part's solid bodies. Each entry SHALL have:
 - `feature`: the feature that made the face;
 - `type`: `plane`, `cylinder`, `cone`, `sphere`, `torus` or `freeform`;
 - `area_mm2`;
-- `point_mm`: a point that lies on the face;
+- `point_mm`: a point that lies on the face, the same one each time while it
+  stays on the face;
 - `box_mm`: `[xmin, ymin, zmin, xmax, ymax, zmax]`.
 
 The type-specific fields SHALL be:

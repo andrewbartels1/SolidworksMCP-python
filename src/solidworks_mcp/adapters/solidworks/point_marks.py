@@ -96,10 +96,10 @@ def _marks(reader: TopologyReader, params: PointMarksParameters) -> list[rules.M
     entities = reader.refs.resolve_all(params.ids)
     for entity_id, entity in zip(params.ids, entities, strict=True):
         kind = str(id_kind(entity_id))
-        point = [c * 1000 for c in reader.refs.inner_point(kind, entity)]
         if kind == "face":
-            marks.append(rules.Mark("face", point, entity_id))
+            marks.append(rules.Mark("face", reader.face_point(entity), entity_id))
         else:
+            point = [c * 1000 for c in reader.refs.inner_point(kind, entity)]
             edge = reader.edge("", entity).reply
             marks += rules.edge_marks(entity_id, edge, point)
     return marks + [rules.Mark("point", point) for point in params.points]

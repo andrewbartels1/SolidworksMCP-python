@@ -51,8 +51,8 @@ class KnownEntity:
         id: The short id, such as ``F3``.
         kind: ``face`` or ``edge``.
         reference: SolidWorks's persistent reference, newest bytes seen.
-        point_mm: A point on the entity when it was last listed. After a split
-            it says which piece the id meant.
+        point_mm: A point on the entity, kept while it stays there. After a
+            split it says which piece the id meant.
         feature: The feature that made it.
         document: The key of the document it was issued in.
     """
@@ -67,6 +67,8 @@ class KnownEntity:
 
 #: Re-reads an issued id's reference: its bytes now, or None when it is gone.
 Follow = Callable[[KnownEntity], bytes | None]
+#: Whether a point (mm) is on the entity being listed.
+Holds = Callable[[Sequence[float]], bool]
 
 
 def id_kind(entity_id: str) -> str | None:
@@ -296,7 +298,12 @@ class IdListing:
         self._followed = False
 
     def identify(
-        self, kind: str, reference: bytes, point_mm: Sequence[float], feature: str
+        self,
+        kind: str,
+        reference: bytes,
+        point_mm: Sequence[float],
+        feature: str,
+        holds: Holds | None = None,
     ) -> str:
         """The entity's id: the one it already has, or a new one.
 
@@ -305,6 +312,8 @@ class IdListing:
             reference: Its persistent reference now.
             point_mm: A point on it.
             feature: The feature that made it.
+            holds: Says whether the point it was listed with before is still on
+                it; that point is then kept, so it doesn't jump about.
 
         Returns:
             str: The id, such as ``F3``.
@@ -314,6 +323,8 @@ class IdListing:
             self._followed = True
             self._registry.follow_all(self._document, self._follow)
             known = self._registry.by_reference(kind, reference, self._document)
+        if known and holds and holds(known.point_mm):
+            point_mm = known.point_mm
         return self._registry.keep(
             known, kind, reference, point_mm, feature, self._document
         )

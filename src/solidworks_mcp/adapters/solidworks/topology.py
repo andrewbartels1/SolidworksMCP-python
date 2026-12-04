@@ -102,9 +102,17 @@ class TopologyReader:
             face = entity if kind == "face" else self._faces_of(entity)[0]
             point = [c * 1000 for c in self.refs.inner_point(kind, entity)]
             self._ids[key] = self._listing.identify(
-                kind, reference, point, self.refs.feature_name(face)
+                kind,
+                reference,
+                point,
+                self.refs.feature_name(face),
+                lambda listed: self.refs.holds(entity, listed),
             )
         return self._ids[key]
+
+    def face_point(self, face: Any) -> list[float]:
+        """The point (mm) a face is known by, the same while it is on the face."""
+        return self.refs.point_mm(self.entity_id("face", face))
 
     def _faces_of(self, edge: Any) -> list[Any]:
         """The faces an edge joins, flagged."""
@@ -330,7 +338,12 @@ class SolidWorksTopologyMixin:
                 sorted(rows, key=lambda r: r.order), params.limit
             )
             faces = [
-                {"id": reader.entity_id("face", r.entity), **r.reply} for r in shown
+                {
+                    "id": reader.entity_id("face", r.entity),
+                    **r.reply,
+                    "point_mm": reader.face_point(r.entity),
+                }
+                for r in shown
             ]
             return {"faces": faces, **counts}
 

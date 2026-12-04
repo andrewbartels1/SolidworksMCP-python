@@ -18,6 +18,7 @@ Call these inside ``_handle_com_operation``, on the connect thread.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from typing import Any
 
 from ...exceptions import InputRefused
@@ -73,6 +74,11 @@ _SURFACE = ("Identity", "EvaluateAtPoint", "GetClosestPointOn")
 _CURVE = ("Identity", "IsLine", "IsCircle", "GetLength3")
 
 
+def _away(thing: Any, point: list[float]) -> bool:
+    """Whether a point in metres is off a face, edge or surface."""
+    return math.dist(thing.GetClosestPointOn(*point)[:3], point) > _ON_M
+
+
 class EntityRefs:
     """The active part's faces and edges, by id.
 
@@ -121,6 +127,15 @@ class EntityRefs:
             return edge_at(entity, 0.5)[:3]
         centre = rules.triangle_centres(as_list(entity.GetTessTriangles(True)))[0]
         return [float(c) for c in entity.GetClosestPointOn(*centre)[:3]]
+
+    def holds(self, entity: Any, point_mm: Sequence[float]) -> bool:
+        """Whether a point in mm is on a face or edge."""
+        return not _away(entity, [c / 1000 for c in point_mm])
+
+    def point_mm(self, entity_id: str) -> list[float]:
+        """The point an id's face or edge was listed with."""
+        known = self._registry.find(entity_id, self.document)
+        return [round(c, 4) + 0.0 for c in known.point_mm]
 
     def feature(self, face: Any) -> Any:
         """The feature that made a face, flagged."""
@@ -214,19 +229,14 @@ class EntityRefs:
         It is when the point listed for the id is off this piece but still on
         the surfaces it lies on, and the body has another piece there.
         """
-        point = [c / 1000 for c in known.point_mm]
-
-        def away(thing: Any, at: list[float]) -> bool:
-            return math.dist(thing.GetClosestPointOn(*at)[:3], at) > _ON_M
-
-        if not away(entity, point):
+        if self.holds(entity, known.point_mm):
             return False
         under = self._surfaces(known.kind, entity)
 
         def along(at: list[float]) -> bool:
-            return not any(away(surface, at) for surface in under)
+            return not any(_away(surface, at) for surface in under)
 
-        if not along(point):
+        if not along([c / 1000 for c in known.point_mm]):
             return False  # the model changed size: the whole entity moved
         body = entity.GetBody()
         getter = "GetFaces" if known.kind == "face" else "GetEdges"

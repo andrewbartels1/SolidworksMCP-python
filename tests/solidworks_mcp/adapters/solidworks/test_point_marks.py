@@ -52,6 +52,31 @@ async def test_a_face_an_edge_and_a_point(adapter: TopologyHarness) -> None:
 
 
 @pytest.mark.asyncio
+async def test_a_faces_mark_stays_put(adapter: TopologyHarness) -> None:
+    """A later feature re-meshes the face; the mark moves only if it must."""
+
+    async def top() -> dict[str, Any]:
+        listed = await adapter.list_faces(ListFacesParameters(side="top"))
+        return dict(listed.data["faces"][0])
+
+    first = await top()
+    solid = adapter.currentModel.bodies[0]
+    face = next(f for f in solid.faces if f.surface.normal == [0, 1, 0])
+    face.points = [[0.015, 0.01, 0.015]]
+    assert (await marked(adapter, ids=[first["id"]]))["marks"][0]["point_mm"] == first[
+        "point_mm"
+    ]
+    assert await top() == first
+
+    face.box = [0.01, 0.01, 0.01, 0.02, 0.01, 0.02]  # cut away under the mark
+    assert (await marked(adapter, ids=[first["id"]]))["marks"][0]["point_mm"] == [
+        15,
+        10,
+        15,
+    ]
+
+
+@pytest.mark.asyncio
 async def test_marks_are_replaced_kept_or_cleared(adapter: TopologyHarness) -> None:
     await marked(adapter, points=[[0, 0, 0]])
     first = adapter.point_marks[0][1]

@@ -127,3 +127,5 @@
 - [x] 8.3 `set_point_marks`: adapter, mock, wrappers, tool, docs, tests
 - [x] 8.4 `live_demo.ps1 -ShowPoints`: the demos mark what each call picks
 - [x] 8.5 Live test `test_points_shown`, run by the user
+- [x] 8.6 A face keeps its `point_mm` while that point is on it, so its mark
+      doesn't jump when a later feature re-meshes the face
