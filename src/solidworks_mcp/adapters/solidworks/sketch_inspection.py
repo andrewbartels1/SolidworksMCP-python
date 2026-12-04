@@ -273,7 +273,7 @@ def _define(adapter: Any, relations: bool, dimensions: bool) -> int:
     SolidWorks 2026 reports success but measures from a corner of the sketch.
     """
     model, manager = adapter.currentModel, adapter.currentSketchManager
-    flag(adapter, model, "ClearSelection2")
+    flag(adapter, model, "ClearSelection2", "GraphicsRedraw2")
     flag(adapter, manager, "FullyDefineSketch")
     model.ClearSelection2(True)
     _mark_origin(adapter)
@@ -283,6 +283,8 @@ def _define(adapter: Any, relations: bool, dimensions: bool) -> int:
         manager.FullyDefineSketch(True, relations, _EVERY_RELATION, dimensions, *places)
     )
     model.ClearSelection2(True)
+    # Or the lines can stay blue on screen.
+    adapter._attempt(lambda: model.GraphicsRedraw2())
     return status
 
 

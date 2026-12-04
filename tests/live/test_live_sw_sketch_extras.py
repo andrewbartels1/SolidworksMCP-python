@@ -23,6 +23,7 @@ from typing import Any
 
 import pytest
 
+from solidworks_mcp.adapters import sw_type_info
 from tests.live.evidence import evidence
 from tests.live.test_live_sw_appearance_and_reference import _iso, _ok
 from tests.live.test_live_sw_part_features import _volume
@@ -57,6 +58,12 @@ async def _lines(tools: dict[str, Any], *points: tuple[float, float]) -> list[st
     return ids
 
 
+def _show_from_origin(model: Any) -> None:
+    """Frame the origin too: the new dimensions start there, below and to the left."""
+    sw_type_info.flag_members(model, "ViewZoomTo2")
+    model.ViewZoomTo2(-0.03, -0.03, 0.0, 0.055, 0.04, 0.0)
+
+
 async def test_a_loose_sketch_read_and_defined(scratch: Any) -> None:
     """Listed, tied together, then fully defined."""
     adapter = scratch.adapter
@@ -78,6 +85,7 @@ async def test_a_loose_sketch_read_and_defined(scratch: Any) -> None:
     call = {"entity1": right["id"], "dimension_type": "linear", "value": 25}
     await _ok(await tools["add_sketch_dimension"](call))
     defined = await _ok(await tools["sketch_fully_define"]())
+    _show_from_origin(adapter.currentModel)
     after = await _ok(await tools["list_sketch_entities"]())
     evidence("SolidWorks added what was missing", defined, call="sketch_fully_define()")
     evidence("and nothing moved", after["entities"])

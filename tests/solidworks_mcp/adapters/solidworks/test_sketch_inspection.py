@@ -295,6 +295,10 @@ def loose(monkeypatch: pytest.MonkeyPatch) -> Scene:
         return bool(scene.picked)  # type: ignore[attr-defined]
 
     scene.currentModel.Extension = SimpleNamespace(SelectByID2=by_name)
+    scene.redrawn = []  # type: ignore[attr-defined]
+    scene.currentModel.GraphicsRedraw2 = lambda: scene.redrawn.append(  # type: ignore[attr-defined]
+        scene.sketch.status
+    )
     origin = SimpleNamespace(Select4=itself)
     monkeypatch.setattr(sketch_inspection, "_sketch_origin_point", lambda _: origin)
     monkeypatch.setattr(sketch_inspection, "entity_name", lambda _, name: name)
@@ -319,6 +323,8 @@ async def test_defining_a_sketch_says_what_it_added(loose: Scene) -> None:
     assert loose.selected == [  # type: ignore[attr-defined]
         ("Point1@Origin", "EXTSKETCHPOINT", 6)
     ]
+    # Once it is defined, so the screen shows it.
+    assert loose.redrawn == [3]  # type: ignore[attr-defined]
 
 
 @pytest.mark.asyncio
