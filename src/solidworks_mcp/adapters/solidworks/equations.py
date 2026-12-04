@@ -40,6 +40,8 @@ from __future__ import annotations
 import re
 from typing import Any, cast
 
+from loguru import logger
+
 from ...exceptions import InputRefused
 from .. import sw_type_info
 from ..base import AdapterResult, AdapterResultStatus
@@ -49,6 +51,7 @@ from .configurations import (
     ALL_CONFIGURATIONS,
     THIS_CONFIGURATION,
     _active,
+    _names,
     configuration_scope,
 )
 from .documentation import _strip_document_suffix
@@ -182,7 +185,17 @@ def _set_here(manager: Any, index: int, text: str) -> bool:
         None,
         interface="IEquationMgr",
     )
-    return returned == 0 and _took(manager, index, text)
+    took = returned == 0 and _took(manager, index, text)
+    if not took:
+        logger.warning(
+            "SetEquationAndConfigurationOption({}, {}) returned {}, Status {}; stored: {}",
+            index,
+            text,
+            returned,
+            compat.read(manager, "Status", interface="IEquationMgr"),
+            compat.invoke(manager, "Equation", index, interface="IEquationMgr"),
+        )
+    return took
 
 
 def _kind(name: str, is_global: bool) -> str:
@@ -362,6 +375,9 @@ class SolidWorksEquationsMixin:
         """
         adapter: Any = self
         option, names, _array = configuration_scope(adapter, configurations)
+        if len(_names(adapter)) == 1:
+            # SolidWorks refuses to limit a new equation to the only configuration.
+            option = ALL_CONFIGURATIONS
         if "@" in name and not adapter.currentModel.Parameter(name):
             raise LookupError(
                 f"No dimension named '{name}' in the active document; read "

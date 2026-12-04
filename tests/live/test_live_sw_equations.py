@@ -10,7 +10,9 @@
    stays 30 mm;
 3. ``=Width`` typed into sketch dimensions, and ``=Width / 4`` into the depth: a
    60 x 30 x 10 mm plate, 80 x 30 x 20 once ``Width`` is 80mm. On purpose: a
-   mistyped variable is refused and adds no dimension.
+   mistyped variable is refused and adds no dimension;
+4. ``=Depth`` typed into the depth of a part with two configurations changes the
+   active one only: 30 mm in ``Default``, still 20 mm in ``Long``.
 
 Run one with::
 
@@ -210,3 +212,27 @@ async def test_a_variable_typed_into_a_dimension(scratch: Any) -> None:
     volume = await _volume(tools)
     evidence("Width is 80mm: 80 x 30 x 20 = 48000 mm³", {"volume_mm3": volume})
     assert volume == pytest.approx(48000, rel=1e-3)
+
+
+async def test_a_typed_variable_in_one_configuration(scratch: Any) -> None:
+    """=Depth in Default only; Long keeps its 20 mm."""
+    tools = await _tools(scratch.adapter)
+    await _block(tools, "typed_in_one_configuration")
+    await _ok(await tools["create_configuration"]({"name": "Long"}))
+    await _ok(await tools["set_equation"]({"name": "Depth", "expression": "30mm"}))
+
+    call = {"name": DEPTH, "value": "=Depth"}
+    typed = await _ok(await tools["set_dimension"](call))
+    default_depth = await _depth(tools)
+    await _ok(await tools["activate_configuration"]({"name": "Long"}))
+    long_depth = await _depth(tools)
+    evidence(
+        "Default follows Depth, Long keeps 20 mm",
+        {
+            "set": typed["dimension_update"],
+            "depth_default_long": [default_depth, long_depth],
+        },
+        call=f"set_dimension({call})",
+    )
+    assert default_depth == pytest.approx(30, abs=1e-6)
+    assert long_depth == pytest.approx(20, abs=1e-6)

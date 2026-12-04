@@ -126,6 +126,7 @@ class FakeModel:
         self.rebuilt = 0
         self.active: str | None = "Default"
         self.shown: list[str] = []
+        self.names: tuple[str, ...] = ("Default", "Long", "Short")
 
     def GetEquationMgr(self) -> FakeManager:
         return self.manager
@@ -137,7 +138,7 @@ class FakeModel:
         self.rebuilt += 1
 
     def GetConfigurationNames(self) -> tuple[str, ...]:
-        return ("Default", "Long", "Short")
+        return self.names
 
     def GetActiveConfiguration(self) -> Any:
         return SimpleNamespace(Name=self.active) if self.active else None
@@ -244,6 +245,15 @@ async def test_a_new_equation_for_this_configuration_is_scoped_after_adding() ->
         None,
         "Default",
     )
+    assert result.data["configurations"] == ["Default"]
+
+
+@pytest.mark.parametrize("scope", ["this", ["Default"]])
+async def test_the_only_configuration_needs_no_scoping(scope: Any) -> None:
+    adapter = _adapter()
+    adapter.currentModel.names = ("Default",)
+    result = await adapter.set_equation("Width", "60mm", scope)
+    assert _manager(adapter).calls == [("Add2", -1, '"Width" = 60mm', True)]
     assert result.data["configurations"] == ["Default"]
 
 
