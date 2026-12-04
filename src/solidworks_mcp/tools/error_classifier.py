@@ -182,10 +182,11 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
         error_type=INVALID_INPUT,
         hint=(
             "Read the saved views and display states with get_model_view, and the "
-            "planes with list_features."
+            "planes and features with list_features."
         ),
         patterns=(
             r"No view named '[^']*'\. Standard views",
+            r"No feature to edit",
             r"A view named '[^']*' exists already",
             r"No display state named '",
             r"No plane named '[^']*' to cut the view",
@@ -347,6 +348,8 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
             r"made no feature from the picked faces",
             r"SolidWorks showed no section",
             r"did not keep the view",
+            r"SolidWorks would not move ('|the rollback bar)",
+            r"SolidWorks made no folder",
         ),
     ),
     ErrorRule(

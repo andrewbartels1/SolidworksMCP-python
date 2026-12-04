@@ -44,6 +44,7 @@ from .mock_swept import MockSweptMixin
 from .mock_templates import MockTemplatesMixin
 from .mock_threads import MockThreadsMixin
 from .mock_topology import MockTopologyMixin
+from .mock_tree_edits import MockTreeEditsMixin
 from .solidworks.documentation import MATERIAL_PROPERTIES
 from .solidworks.drawing_standard import gtol_problem
 from .solidworks.features import _AXIS_PLANE_PAIRS
@@ -160,6 +161,7 @@ class MockSolidWorksAdapter(
     MockTopologyMixin,
     MockReferenceExtrasMixin,
     MockSolidEditsMixin,
+    MockTreeEditsMixin,
     MockModelViewsMixin,
     MockSketchExtrasMixin,
     MockBodiesMixin,

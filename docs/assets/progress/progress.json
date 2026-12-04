@@ -1,9 +1,9 @@
 {
  "tools": {
-  "total": 193,
+  "total": 196,
   "by_level": {
    "stable": 149,
-   "beta": 36,
+   "beta": 39,
    "experimental": 0,
    "planned": 0,
    "deprecated": 8
@@ -435,6 +435,13 @@
     "level": "stable",
     "reason": "",
     "summary": "Extrude the sketch you just closed into a solid boss, added to the active part."
+   },
+   {
+    "name": "create_feature_folder",
+    "family": "tree_edits",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Group features into a named folder in the feature tree, to keep a long tree readable."
    },
    {
     "name": "create_helix",
@@ -1004,6 +1011,13 @@
     "summary": "Move bodies of the active part by a translation and a rotation, or copy them up to 50 times."
    },
    {
+    "name": "move_feature",
+    "family": "tree_edits",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Move a feature earlier or later in the feature tree, as by dragging it."
+   },
+   {
     "name": "open_model",
     "family": "modeling",
     "level": "stable",
@@ -1228,6 +1242,13 @@
     "summary": "Show coloured marks on the active part, so the user can confirm which face, edge or point you mean."
    },
    {
+    "name": "set_rollback_bar",
+    "family": "tree_edits",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Roll the part back to an earlier feature, or forward to the end with no input."
+   },
+   {
     "name": "set_selection",
     "family": "topology",
     "level": "beta",
@@ -1365,11 +1386,11 @@
  "com": {
   "type_library": "83A33D31-27C5-11CE-BFD4-00400513BB57x0x34x0",
   "core": {
-   "covered": 346,
+   "covered": 352,
    "total": 2838
   },
   "api": {
-   "covered": 405,
+   "covered": 409,
    "total": 5985
   },
   "interfaces": [
@@ -1428,6 +1449,7 @@
      "DeleteConfiguration2",
      "EditDelete",
      "EditRebuild3",
+     "EditRollback",
      "EditSketch",
      "EditSuppress2",
      "EditUndo",
@@ -1534,6 +1556,7 @@
      "IsExploded",
      "RayIntersections",
      "RemoveMaterialProperty",
+     "ReorderFeature2",
      "SaveAs",
      "SaveAs2",
      "SaveAs3",
@@ -1547,6 +1570,7 @@
     "name": "IPartDoc",
     "covered": [
      "CreateExplodedView",
+     "EditRollback",
      "ExportToDWG2",
      "FeatureByName",
      "FeatureExtrusion2",
@@ -1627,6 +1651,7 @@
      "CreateDefinition",
      "CreateFeature",
      "CreateSaveBodyFeature",
+     "EditRollback",
      "FeatureCircularPattern5",
      "FeatureCut3",
      "FeatureCut4",
@@ -1637,6 +1662,7 @@
      "FeatureLinearPattern5",
      "FeatureRevolve2",
      "GetFeatureCount",
+     "GetFeatures",
      "GetFlatPatternFolder",
      "HoleWizard5",
      "InsertCenterOfMass",
@@ -1647,6 +1673,7 @@
      "InsertCutSwept5",
      "InsertDeleteBody2",
      "InsertFeatureChamfer",
+     "InsertFeatureTreeFolder2",
      "InsertGlobalBoundingBox",
      "InsertMirrorFeature",
      "InsertMoveCopyBody2",

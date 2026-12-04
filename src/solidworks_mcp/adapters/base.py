@@ -552,6 +552,44 @@ class ModelSectionParameters(BaseModel):
     remove: bool = False
 
 
+class MoveFeatureParameters(BaseModel):
+    """A feature to move in the tree.
+
+    Attributes:
+        name (str): The feature.
+        target (str): The feature to put it next to.
+        before (bool): Before the target, not after it.
+    """
+
+    name: str
+    target: str
+    before: bool = False
+
+
+class RollbackParameters(BaseModel):
+    """Where the rollback bar goes.
+
+    Attributes:
+        feature (str | None): After this feature; None for the end.
+        before (bool): Before it instead.
+    """
+
+    feature: str | None = None
+    before: bool = False
+
+
+class FeatureFolderParameters(BaseModel):
+    """A folder in the feature tree.
+
+    Attributes:
+        name (str): Its name.
+        features (list[str]): What goes in it.
+    """
+
+    name: str
+    features: list[str]
+
+
 class RayParameters(BaseModel):
     """A ray through the part.
 
@@ -1510,6 +1548,54 @@ class SolidWorksAdapter(ABC):
         return AdapterResult(
             status=AdapterResultStatus.ERROR,
             error="set_model_section is not implemented by this adapter",
+        )
+
+    async def move_feature(
+        self, params: MoveFeatureParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Move a feature in the tree.
+
+        Args:
+            params: The feature, and where to.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="move_feature is not implemented by this adapter",
+        )
+
+    async def set_rollback_bar(
+        self, params: RollbackParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Move the rollback bar.
+
+        Args:
+            params: The feature; None for the end.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="set_rollback_bar is not implemented by this adapter",
+        )
+
+    async def create_feature_folder(
+        self, params: FeatureFolderParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Put features into a folder.
+
+        Args:
+            params: The folder's name, and the features.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="create_feature_folder is not implemented by this adapter",
         )
 
     async def list_ray_hits(

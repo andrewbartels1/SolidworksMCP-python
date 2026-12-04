@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Feature tree edits** (queue item 49): `move_feature` changes the order, and puts
+  the feature back if the part no longer rebuilds; `set_rollback_bar` goes back to
+  an earlier step; `create_feature_folder` groups features. 196 tools in all. Beta
+  until the live demos.
 - **Choose how the model is shown** (queue item 52): `set_model_view` turns it,
   draws it shaded or as wireframe, zooms to faces and saves the view;
   `set_display_state` switches display states; `set_model_section` cuts the

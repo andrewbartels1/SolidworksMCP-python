@@ -29,6 +29,7 @@ from .base import (
     DomeParameters,
     EquationCurveParameters,
     ExtrusionParameters,
+    FeatureFolderParameters,
     HelixParameters,
     ListEdgesParameters,
     ListFacesParameters,
@@ -37,10 +38,12 @@ from .base import (
     ModelSectionParameters,
     ModelViewParameters,
     MoveCopyBodyParameters,
+    MoveFeatureParameters,
     ParabolaParameters,
     PointMarksParameters,
     RayParameters,
     RevolveParameters,
+    RollbackParameters,
     ScaleBodyParameters,
     SectionPropertiesParameters,
     SelectionParameters,
@@ -1302,6 +1305,31 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         """Show the model cut open at a plane. Using the pool."""
         return await self._execute_with_pool(
             "set_model_section", lambda adapter: adapter.set_model_section(params)
+        )
+
+    async def move_feature(
+        self, params: MoveFeatureParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Move a feature in the tree. Using the pool."""
+        return await self._execute_with_pool(
+            "move_feature", lambda adapter: adapter.move_feature(params)
+        )
+
+    async def set_rollback_bar(
+        self, params: RollbackParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Move the rollback bar. Using the pool."""
+        return await self._execute_with_pool(
+            "set_rollback_bar", lambda adapter: adapter.set_rollback_bar(params)
+        )
+
+    async def create_feature_folder(
+        self, params: FeatureFolderParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Put features into a folder. Using the pool."""
+        return await self._execute_with_pool(
+            "create_feature_folder",
+            lambda adapter: adapter.create_feature_folder(params),
         )
 
     async def list_ray_hits(

@@ -52,6 +52,7 @@ from .solidworks import (
     SolidWorksTemplatesMixin,
     SolidWorksThreadsMixin,
     SolidWorksTopologyMixin,
+    SolidWorksTreeEditsMixin,
     bitmap,
     default_entities,
 )
@@ -1749,6 +1750,7 @@ class PyWin32Adapter(
     SolidWorksBodiesMixin,
     SolidWorksSheetMetalMixin,
     SolidWorksSolidEditsMixin,
+    SolidWorksTreeEditsMixin,
     SolidWorksModelViewsMixin,
     SolidWorksSweptMixin,
     SolidWorksTemplatesMixin,

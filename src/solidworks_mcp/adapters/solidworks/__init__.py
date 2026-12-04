@@ -26,6 +26,7 @@ from .swept import SolidWorksSweptMixin
 from .templates import SolidWorksTemplatesMixin
 from .threads import SolidWorksThreadsMixin
 from .topology import SolidWorksTopologyMixin
+from .tree_edits import SolidWorksTreeEditsMixin
 
 __all__ = [
     "SolidWorksAppearanceMixin",
@@ -50,6 +51,7 @@ __all__ = [
     "SolidWorksSketchInspectionMixin",
     "SolidWorksSketchMixin",
     "SolidWorksSolidEditsMixin",
+    "SolidWorksTreeEditsMixin",
     "SolidWorksModelViewsMixin",
     "SolidWorksSweptMixin",
     "SolidWorksTemplatesMixin",

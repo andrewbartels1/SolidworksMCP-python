@@ -352,6 +352,12 @@ SUPPORT_LEVELS: dict[str, Support] = {
         SupportLevel.BETA,
         "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
     ),
+    # Queue item 49: beta until the live demos.
+    "create_feature_folder": Support(
+        SupportLevel.BETA, "new: waiting for its live demo."
+    ),
+    "move_feature": Support(SupportLevel.BETA, "new: waiting for its live demo."),
+    "set_rollback_bar": Support(SupportLevel.BETA, "new: waiting for its live demo."),
     # Queue item 52: beta until the live demos.
     "get_model_view": Support(SupportLevel.BETA, "new: waiting for its live demo."),
     "set_display_state": Support(SupportLevel.BETA, "new: waiting for its live demo."),

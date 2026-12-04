@@ -33,6 +33,7 @@ from .solid_edits import register_solid_edit_tools
 from .template_management import register_template_management_tools
 from .threads import register_thread_tools
 from .topology import register_topology_tools
+from .tree_edits import register_tree_edit_tools
 from .vba_generation import register_vba_generation_tools
 
 
@@ -54,6 +55,7 @@ async def register_tools(mcp: FastMCP, adapter: Any, config: Any) -> int:
     await register_equation_tools(mcp, adapter, config)
     await register_body_tools(mcp, adapter, config)
     await register_solid_edit_tools(mcp, adapter, config)
+    await register_tree_edit_tools(mcp, adapter, config)
     await register_model_view_tools(mcp, adapter, config)
     await register_thread_tools(mcp, adapter, config)
     await register_appearance_tools(mcp, adapter, config)

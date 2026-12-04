@@ -30,6 +30,7 @@ from .base import (
     DomeParameters,
     EquationCurveParameters,
     ExtrusionParameters,
+    FeatureFolderParameters,
     HelixParameters,
     ListEdgesParameters,
     ListFacesParameters,
@@ -38,10 +39,12 @@ from .base import (
     ModelSectionParameters,
     ModelViewParameters,
     MoveCopyBodyParameters,
+    MoveFeatureParameters,
     ParabolaParameters,
     PointMarksParameters,
     RayParameters,
     RevolveParameters,
+    RollbackParameters,
     ScaleBodyParameters,
     SectionPropertiesParameters,
     SelectionParameters,
@@ -1524,6 +1527,36 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
         return await self._execute_with_circuit_breaker(
             "set_model_section",
             lambda: self.adapter.set_model_section(params),
+            input_dict=_to_input_dict(params),
+        )
+
+    async def move_feature(
+        self, params: MoveFeatureParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Move a feature in the tree. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "move_feature",
+            lambda: self.adapter.move_feature(params),
+            input_dict=_to_input_dict(params),
+        )
+
+    async def set_rollback_bar(
+        self, params: RollbackParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Move the rollback bar. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "set_rollback_bar",
+            lambda: self.adapter.set_rollback_bar(params),
+            input_dict=_to_input_dict(params),
+        )
+
+    async def create_feature_folder(
+        self, params: FeatureFolderParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Put features into a folder. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "create_feature_folder",
+            lambda: self.adapter.create_feature_folder(params),
             input_dict=_to_input_dict(params),
         )
 

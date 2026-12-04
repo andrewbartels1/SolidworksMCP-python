@@ -117,8 +117,13 @@ async def test_a_block_cut_open(scratch: Any) -> None:
 
     whole = await _ok(await tools["set_model_section"]({"remove": True}))
     after = (await _ok(await tools["get_mass_properties"]()))["mass_properties"]
-    evidence("whole again, with the same volume", {**whole, "volume": after["volume"]})
-    assert after["volume"] == pytest.approx(before["volume"], rel=1e-9)
+    evidence(
+        "whole again, with the same volume",
+        {**whole, "volume": after["volume"]["value"]},
+    )
+    assert after["volume"]["value"] == pytest.approx(
+        before["volume"]["value"], rel=1e-9
+    )
 
 
 async def test_two_looks_of_one_part(scratch: Any) -> None:
