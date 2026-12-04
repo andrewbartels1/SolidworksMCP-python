@@ -223,6 +223,22 @@ def test_require_success_prefixes_context() -> None:
 
 
 @pytest.mark.asyncio
+async def test_an_input_the_adapter_refused_is_invalid_input_whatever_it_says() -> None:
+    @tool_boundary
+    async def tool() -> dict[str, Any]:
+        require_success(
+            AdapterResult(
+                status=AdapterResultStatus.ERROR,
+                error="[40, 8, 15] mm is not on F1",
+                refused=True,
+            )
+        )
+        raise AssertionError("not reached")
+
+    assert (await tool())["error_type"] == "invalid_input"
+
+
+@pytest.mark.asyncio
 async def test_unrecognised_adapter_failure_is_operation_failed() -> None:
     @tool_boundary
     async def tool() -> dict[str, Any]:

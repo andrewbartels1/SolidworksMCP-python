@@ -1259,3 +1259,19 @@ async def test_circuit_breaker_passes_arc_kind_and_centre_rectangle_on(cb_with_m
 
     inner.add_arc.assert_awaited_once_with(0, 0, 1, 0, 0, 1, "three_point", (2.0, 2.0))
     inner.add_rectangle.assert_awaited_once_with(0, 0, 5, 5, True)
+
+
+@pytest.mark.asyncio
+async def test_refused_inputs_do_not_open_the_breaker() -> None:
+    """Five mistyped points must not lock the tool out."""
+    breaker = CircuitBreakerAdapter(adapter=MockSolidWorksAdapter({}))
+
+    async def refuse() -> AdapterResult[None]:
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR, error="not on F1", refused=True
+        )
+
+    for _ in range(8):
+        result = await breaker._execute_with_circuit_breaker("create_hole", refuse)
+
+    assert result.error == "not on F1"

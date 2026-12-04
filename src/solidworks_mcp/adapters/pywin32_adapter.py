@@ -2100,6 +2100,7 @@ class PyWin32Adapter(
                 status=AdapterResultStatus.ERROR,
                 error=f"Error in {operation_name}: {e}",
                 execution_time=execution_time,
+                refused=isinstance(e, InputRefused),
             )
         finally:
             # After the timing above, so execution_time stays the call itself.

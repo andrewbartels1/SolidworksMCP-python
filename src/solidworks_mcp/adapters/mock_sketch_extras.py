@@ -23,6 +23,7 @@ def _refused(reason: str) -> AdapterResult[Any]:
     return AdapterResult(
         status=AdapterResultStatus.ERROR,
         error=reason,
+        refused=True,
     )
 
 

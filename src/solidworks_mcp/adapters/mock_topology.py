@@ -154,7 +154,9 @@ class MockTopologyMixin:
                 if isinstance(pick, str):
                     self._place_by_id(pick, kind)
         except InputRefused as refused:
-            return AdapterResult(status=AdapterResultStatus.ERROR, error=str(refused))
+            return AdapterResult(
+                status=AdapterResultStatus.ERROR, error=str(refused), refused=True
+            )
         return None
 
     def _solid_bodies(self) -> list[BodyState]:
@@ -179,7 +181,9 @@ class MockTopologyMixin:
         try:
             return AdapterResult(status=AdapterResultStatus.SUCCESS, data=read())
         except InputRefused as refused:
-            return AdapterResult(status=AdapterResultStatus.ERROR, error=str(refused))
+            return AdapterResult(
+                status=AdapterResultStatus.ERROR, error=str(refused), refused=True
+            )
 
     async def list_faces(
         self, params: ListFacesParameters

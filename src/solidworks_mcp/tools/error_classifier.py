@@ -513,6 +513,10 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
 )
 
 _FALLBACK_HINTS = {
+    INVALID_INPUT: (
+        "The document can't take this input, and nothing was changed. The message "
+        "says what to give instead."
+    ),
     OPERATION_FAILED: (
         "The SolidWorks operation failed. Read the message for the cause, "
         "adjust the inputs, and retry."
@@ -553,7 +557,7 @@ class ErrorClassifier:
             message: The error text the caller will see.
             exc: The exception, when the failure was raised rather than returned.
             fallback: Category for an unrecognised failure: ``operation_failed``
-                for adapter errors, ``internal`` for unexpected exceptions.
+                for adapter errors, ``invalid_input`` for an input one refused, ``internal`` for unexpected exceptions.
 
         Returns:
             Classification: The first matching rule, else the fallback.

@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Refused inputs are always `invalid_input`**, whatever the message says, and no
+  longer count towards the circuit breaker: five mistyped points can't lock a tool.
 - **Feature tree edits** (queue item 49): `move_feature` changes the order, and puts
   the feature back if the part no longer rebuilds; `set_rollback_bar` goes back to
   an earlier step; `create_feature_folder` groups features. 196 tools in all. Beta

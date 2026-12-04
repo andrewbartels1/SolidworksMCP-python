@@ -990,6 +990,7 @@ class SolidWorksPartFeaturesMixin:
             return AdapterResult(
                 status=AdapterResultStatus.ERROR,
                 error=f"{result.error} The hole {orphan} was removed again.",
+                refused=result.refused,
             )
         return result
 

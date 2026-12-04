@@ -315,7 +315,9 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
         try:
             result = await operation()
             latency_ms = (time.time() - t0) * 1000.0
-            if result.is_success or not error_results_are_failures:
+            # A refused input says nothing about SolidWorks's health.
+            healthy = result.refused or not error_results_are_failures
+            if result.is_success or healthy:
                 self._record_success(bucket)
             else:
                 self._record_failure(bucket)

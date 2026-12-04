@@ -1035,6 +1035,7 @@ class TestOperationFailureLogging:
         result = adapter._handle_com_operation("create_section_view", refused)
 
         assert result.error.endswith("doesn't cross view 'Front'.")
+        assert result.refused
         log.warning.assert_called_once()
         assert "refused its input" in log.warning.call_args.args[0]
         log.exception.assert_not_called()

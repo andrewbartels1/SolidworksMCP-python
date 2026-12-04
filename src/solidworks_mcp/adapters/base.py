@@ -101,6 +101,7 @@ class AdapterResult[T]:
         error (str | None): The error value.
         execution_time (float | None): The execution time value.
         metadata (dict[str, Any] | None): The metadata value.
+        refused (bool): The adapter refused an input (``InputRefused``).
         status (AdapterResultStatus): The status value.
     """
 
@@ -109,6 +110,7 @@ class AdapterResult[T]:
     error: str | None = None
     execution_time: float | None = None
     metadata: dict[str, Any] | None = None
+    refused: bool = False
 
     @property
     def is_success(self) -> bool:
