@@ -111,6 +111,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `select_face_edges` left it out of the circular edges and now takes it.
   SolidWorks can't start a thread from one, so `create_thread` still refuses
   it, and now says to start from the other rim.
+- **`create_thread` by `edge_point`** picked its edge along the view direction,
+  so the same point could find no edge, or the rim at the hole's other end. It
+  now takes the edge through the point, however the part is turned.
 
 ## [2.2.0] - 2026-11-24
 

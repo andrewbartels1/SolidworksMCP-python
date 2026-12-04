@@ -35,6 +35,7 @@ from tests.live.test_live_sw_appearance_and_reference import _tools as _base_too
 pytestmark = pytest.mark.asyncio
 
 _THROUGH = {"depth": 10, "end_condition": "ThroughAllBoth"}
+_BOTTOM_VIEW = 6  # swStandardViews_e.swBottomView
 
 
 async def _tools(adapter: Any) -> dict[str, Any]:
@@ -358,6 +359,23 @@ async def test_a_thread_from_a_curved_rim(scratch: Any) -> None:
         call=f"create_thread({call})",
     )
     assert made["thread"]["volume_change"] < 0
+
+    # From below, SolidWorks's own pick takes this point for the other rim.
+    removed = await adapter.delete_feature(made["thread"]["name"])
+    assert removed.is_success, removed.error
+    adapter.currentModel.ShowNamedView2("", _BOTTOM_VIEW)
+    del call["edge_id"]
+    call["edge_point"] = [0, 10, 2.5]
+    again = await _ok(await tools["create_thread"](call))
+    _iso(adapter)
+    evidence(
+        "the same thread by a point on that rim, picked with the part seen from below",
+        again["thread"],
+        call=f"create_thread({call})",
+    )
+    assert again["thread"]["volume_change"] == pytest.approx(
+        made["thread"]["volume_change"], rel=0.01
+    )
 
 
 async def _contents(tools: dict[str, Any]) -> dict[str, list[str]]:

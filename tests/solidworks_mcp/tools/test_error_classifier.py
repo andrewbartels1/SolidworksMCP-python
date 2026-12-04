@@ -99,6 +99,7 @@ def classifier() -> ErrorClassifier:
         ("No thread size 'M7x1.0' in the profile; nearest: M6x1.0", "invalid_input"),
         ("No edge at [1, 2, 3] mm; give a point on the circular edge", "invalid_input"),
         ("The edge at [1] mm is not a circle; a thread starts", "invalid_input"),
+        ("SolidWorks can't start a thread at E1: it stores that rim", "invalid_input"),
         (
             "The edge is 6 mm across but M10x1.5 external wants a rod of about",
             "invalid_input",

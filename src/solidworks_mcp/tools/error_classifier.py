@@ -321,6 +321,7 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
             r"No thread size '",
             r"No edge at \[",
             r"is not a circle; a thread starts",
+            r"can't start a thread at",
             r"wants a (rod|hole \(about the tap drill\)) of about",
             r"(standard|kind|hand) must be",
             r"length must be greater than 0",

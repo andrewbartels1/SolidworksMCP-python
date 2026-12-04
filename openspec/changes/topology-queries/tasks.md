@@ -134,3 +134,5 @@
       lofted vase, curved both ways
 - [x] 8.8 `create_thread` refuses a rim stored as a curve, which SolidWorks
       can't thread from, and says to use the other rim
+- [x] 8.9 `create_thread` finds the edge at a point whatever the view: from
+      below, SolidWorks's own pick gave the hole's other rim
