@@ -17,6 +17,7 @@ from .. import sketch_rules as rules
 from .. import sw_type_info
 from ..base import AdapterResult, AdapterResultStatus
 from .com_utils import as_list, flag
+from .default_entities import entity_name
 from .features import _null_callout
 from .sketch import (
     _CONSTRAINED_STATES,
@@ -57,8 +58,6 @@ _BASELINE = 1
 _BELOW = _LEFT = -1
 #: ``swAutodimMark_e``: the horizontal and the vertical datum.
 _DATUM_MARK = 2 | 4
-#: ``swAutodimStatus_e`` for a datum SolidWorks did not take.
-_DATUM_REFUSED = (11, 12, 13)
 
 Key = tuple[int, ...]
 
@@ -247,27 +246,42 @@ def _sketch_to_read(adapter: Any, name: str | None) -> tuple[SketchReader, str]:
     return SketchReader(adapter, feature.GetSpecificFeature2(), None), name
 
 
+def _mark_origin(adapter: Any) -> None:
+    """Select the origin as the horizontal and the vertical datum.
+
+    Raises:
+        RuntimeError: SolidWorks did not select it.
+    """
+    extension = sw_type_info.flagged(
+        adapter.currentModel.Extension, "IModelDocExtension"
+    )
+    name = f"Point1@{entity_name(adapter, 'Origin')}"
+    place = (0.0, 0.0, 0.0, False, _DATUM_MARK, _null_callout(), 0)
+    if extension.SelectByID2(name, "EXTSKETCHPOINT", *place):
+        return
+    # "Point1" is translated on other languages; the point itself isn't.
+    origin = _sketch_origin_point(adapter)
+    flag(adapter, origin, "Select4")
+    if not origin.Select4(False, _select_data(adapter, _DATUM_MARK)):
+        raise RuntimeError("SolidWorks did not select the origin to measure from.")
+
+
 def _define(adapter: Any, relations: bool, dimensions: bool) -> int:
-    """Run ``FullyDefineSketch`` from the origin; its ``swAutodimStatus_e``."""
+    """Run ``FullyDefineSketch`` from the origin; its ``swAutodimStatus_e``.
+
+    The datums are the marked selection. Given the origin point as an object,
+    SolidWorks 2026 reports success but measures from a corner of the sketch.
+    """
     model, manager = adapter.currentModel, adapter.currentSketchManager
     flag(adapter, model, "ClearSelection2")
     flag(adapter, manager, "FullyDefineSketch")
-
-    def run(datum: Any) -> int:
-        places = (_BASELINE, datum, _BASELINE, datum, _BELOW, _LEFT)
-        return int(
-            manager.FullyDefineSketch(
-                True, relations, _EVERY_RELATION, dimensions, *places
-            )
-        )
-
-    origin = _sketch_origin_point(adapter)
     model.ClearSelection2(True)
-    status = run(origin)
-    if status in _DATUM_REFUSED:
-        flag(adapter, origin, "Select4")
-        origin.Select4(False, _select_data(adapter, _DATUM_MARK))
-        status = run(_null_callout())
+    _mark_origin(adapter)
+    marked = _null_callout()
+    places = (_BASELINE, marked, _BASELINE, marked, _BELOW, _LEFT)
+    status = int(
+        manager.FullyDefineSketch(True, relations, _EVERY_RELATION, dimensions, *places)
+    )
     model.ClearSelection2(True)
     return status
 

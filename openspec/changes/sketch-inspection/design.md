@@ -9,9 +9,10 @@ polygon is one id for several segments.
    survives a fresh dispatch. A segment with no id of its own (a rectangle's side)
    gets one, plus `part_of`. Only the open sketch has usable ids, so a closed
    sketch's entities go by SolidWorks's own names.
-2. **`sketch_fully_define` measures from the origin.** The origin point is passed
-   as both datums. If SolidWorks doesn't take it that way, it is preselected with
-   the datum marks instead.
+2. **`sketch_fully_define` measures from the origin.** The origin is selected
+   with both datum marks and no datum object is passed, as the 2026 help's example
+   does. Passed as an object, SolidWorks 2026 reported success but measured from a
+   corner, so the sketch could still slide (demo of 2026-12-04).
 3. **An equation curve is checked against its own equation.** The server works out
    where the curve must start and end in mm. If SolidWorks used another length
    unit, the curve is drawn again at that scale. If the ends still differ, the
@@ -23,8 +24,7 @@ polygon is one id for several segments.
 
 ## Not yet measured
 
-- Which of the two ways `FullyDefineSketch` takes its datum.
 - The length unit `CreateEquationSpline2` uses.
 - What type SolidWorks gives the origin point in a relation.
 
-The live demo prints all three.
+The live demo prints both.

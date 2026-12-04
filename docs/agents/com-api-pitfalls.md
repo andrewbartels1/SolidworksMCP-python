@@ -1365,3 +1365,14 @@ live on SolidWorks 2026: a line's start coincident with it moves to 0, 0).
 `sketch._sketch_origin_point` does this. Pass the entities to `AddRelation` as a
 `VARIANT(VT_ARRAY | VT_DISPATCH, ...)`; a plain Python list makes SolidWorks
 throw "The server threw an exception".
+
+---
+
+## 48. `FullyDefineSketch` ignores a datum passed as an object
+
+**Symptom:** given the origin's `ISketchPoint` as both datums, it returns 0
+(success) but measures from a corner of the sketch, which stays under-defined
+(seen live on SolidWorks 2026).
+
+**Fix:** select the origin with mark 6 (horizontal datum 2 + vertical datum 4) and
+pass a null dispatch for both datums (`sketch_inspection._define`).

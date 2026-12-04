@@ -283,12 +283,22 @@ def loose(monkeypatch: pytest.MonkeyPatch) -> Scene:
     """An open sketch with one relation, not fully defined."""
     scene = Scene(Sketch())
     scene.sketch.relations = [relation(5)]
-    scene.origin = SimpleNamespace(  # type: ignore[attr-defined]
-        marks=[], Select4=lambda append, data: scene.origin.marks.append(data)
-    )
-    monkeypatch.setattr(
-        sketch_inspection, "_sketch_origin_point", lambda adapter: scene.origin
-    )
+    scene.selected = []  # type: ignore[attr-defined]
+    scene.named = scene.picked = True  # type: ignore[attr-defined]
+
+    def by_name(name: str, kind: str, *place: Any) -> bool:
+        scene.selected.append((name, kind, place[4]))  # type: ignore[attr-defined]
+        return bool(scene.named)  # type: ignore[attr-defined]
+
+    def itself(append: bool, mark: int) -> bool:
+        scene.selected.append(("the point", mark))  # type: ignore[attr-defined]
+        return bool(scene.picked)  # type: ignore[attr-defined]
+
+    scene.currentModel.Extension = SimpleNamespace(SelectByID2=by_name)
+    origin = SimpleNamespace(Select4=itself)
+    monkeypatch.setattr(sketch_inspection, "_sketch_origin_point", lambda _: origin)
+    monkeypatch.setattr(sketch_inspection, "entity_name", lambda _, name: name)
+    monkeypatch.setattr(sketch_inspection, "_null_callout", lambda: None)
     monkeypatch.setattr(sketch_inspection, "_select_data", lambda adapter, mark: mark)
     return scene
 
@@ -304,18 +314,25 @@ async def test_defining_a_sketch_says_what_it_added(loose: Scene) -> None:
         "after": "fully_defined",
         "added": [{"type": "horizontal", "entities": []}],
     }
-    origin = loose.origin  # type: ignore[attr-defined]
-    assert defining.calls == [(True, True, 1023, False, 1, origin, 1, origin, -1, -1)]
+    # Measured from the marked selection: no datum objects.
+    assert defining.calls == [(True, True, 1023, False, 1, None, 1, None, -1, -1)]
+    assert loose.selected == [  # type: ignore[attr-defined]
+        ("Point1@Origin", "EXTSKETCHPOINT", 6)
+    ]
 
 
 @pytest.mark.asyncio
-async def test_the_origin_is_preselected_when_it_is_not_taken(loose: Scene) -> None:
-    defining = Defining(loose, 11, 0)
+async def test_the_origin_is_found_whatever_its_point_is_called(loose: Scene) -> None:
+    defining = Defining(loose, 0)
+    loose.named = False  # type: ignore[attr-defined]
 
     result = await loose.sketch_fully_define()
+    loose.picked = False  # type: ignore[attr-defined]
+    neither = await loose.sketch_fully_define()
 
-    assert result.is_success and len(defining.calls) == 2
-    assert loose.origin.marks == [6]  # type: ignore[attr-defined]
+    assert result.is_success and len(defining.calls) == 1
+    assert loose.selected[1] == ("the point", 6)  # type: ignore[attr-defined]
+    assert "did not select the origin" in str(neither.error)
 
 
 @pytest.mark.asyncio
