@@ -55,6 +55,7 @@ nav:
       - Threads: user-guide/tool-catalog/threads.md
       - Appearance: user-guide/tool-catalog/appearance.md
       - Cuts, Domes and Deleted Faces: user-guide/tool-catalog/solid-edits.md
+      - Model Views: user-guide/tool-catalog/model-views.md
       - Faces and Edges: user-guide/tool-catalog/topology.md
       - Reference Extras: user-guide/tool-catalog/reference-extras.md
       - Assembly: user-guide/tool-catalog/assembly.md

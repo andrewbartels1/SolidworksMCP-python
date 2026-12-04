@@ -179,6 +179,19 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
         patterns=(r"no active (model|document)",),
     ),
     ErrorRule(
+        error_type=INVALID_INPUT,
+        hint=(
+            "Read the saved views and display states with get_model_view, and the "
+            "planes with list_features."
+        ),
+        patterns=(
+            r"No view named '[^']*'\. Standard views",
+            r"A view named '[^']*' exists already",
+            r"No display state named '",
+            r"No plane named '[^']*' to cut the view",
+        ),
+    ),
+    ErrorRule(
         error_type="feature_not_built",
         hint=(
             "SolidWorks accepted the call but the geometry gave it nothing to "
@@ -332,6 +345,8 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
             r"SolidWorks did not keep the colour",
             r"SolidWorks cut nothing (by turning|between the profiles)",
             r"made no feature from the picked faces",
+            r"SolidWorks showed no section",
+            r"did not keep the view",
         ),
     ),
     ErrorRule(

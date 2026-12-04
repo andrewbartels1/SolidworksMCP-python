@@ -35,6 +35,8 @@ from .base import (
     ListFacesParameters,
     LoftParameters,
     MassProperties,
+    ModelSectionParameters,
+    ModelViewParameters,
     MoveCopyBodyParameters,
     ParabolaParameters,
     PointMarksParameters,
@@ -1486,6 +1488,42 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
         return await self._execute_with_circuit_breaker(
             "delete_faces",
             lambda: self.adapter.delete_faces(params),
+            input_dict=_to_input_dict(params),
+        )
+
+    async def get_model_view(self) -> AdapterResult[dict[str, Any]]:
+        """How the model is shown now. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "get_model_view", lambda: self.adapter.get_model_view(), input_dict={}
+        )
+
+    async def set_model_view(
+        self, params: ModelViewParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Turn, draw, zoom or save the view. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "set_model_view",
+            lambda: self.adapter.set_model_view(params),
+            input_dict=_to_input_dict(params),
+        )
+
+    async def set_display_state(
+        self, name: str, create: bool = False
+    ) -> AdapterResult[dict[str, Any]]:
+        """Switch to a display state. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "set_display_state",
+            lambda: self.adapter.set_display_state(name, create),
+            input_dict={"name": name, "create": create},
+        )
+
+    async def set_model_section(
+        self, params: ModelSectionParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Show the model cut open at a plane. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "set_model_section",
+            lambda: self.adapter.set_model_section(params),
             input_dict=_to_input_dict(params),
         )
 

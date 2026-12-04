@@ -38,6 +38,7 @@ from .solidworks import (
     SolidWorksEquationsMixin,
     SolidWorksFeaturesMixin,
     SolidWorksIOMixin,
+    SolidWorksModelViewsMixin,
     SolidWorksPartFeaturesMixin,
     SolidWorksPointMarksMixin,
     SolidWorksReferenceExtrasMixin,
@@ -59,6 +60,7 @@ from .solidworks.dialog_watch import DialogWatch, waited_message
 from .solidworks.feature_walk import walk_feature_tree
 from .solidworks.features import _null_callout, _select_feature_by_name
 from .solidworks.io import _byref_int
+from .view_rules import STANDARD_VIEWS
 
 try:
     import pythoncom
@@ -1747,6 +1749,7 @@ class PyWin32Adapter(
     SolidWorksBodiesMixin,
     SolidWorksSheetMetalMixin,
     SolidWorksSolidEditsMixin,
+    SolidWorksModelViewsMixin,
     SolidWorksSweptMixin,
     SolidWorksTemplatesMixin,
     SolidWorksDrawingPackMixin,
@@ -2394,19 +2397,6 @@ class PyWin32Adapter(
         width = int(payload.get("width", 1280))
         height = int(payload.get("height", 720))
 
-        # Map orientation names to SolidWorks swStandardViews_e constants
-        _VIEW_CONSTANTS = {
-            "front": 1,  # swFrontView
-            "back": 2,  # swBackView
-            "left": 3,  # swLeftView
-            "right": 4,  # swRightView
-            "top": 5,  # swTopView
-            "bottom": 6,  # swBottomView
-            "isometric": 7,  # swIsometricView
-            "dimetric": 8,  # swDimetricView
-            "trimetric": 9,  # swTriMetricView
-        }
-
         def _screenshot_operation() -> dict:
             """Build internal screenshot operation.
 
@@ -2443,12 +2433,13 @@ class PyWin32Adapter(
             self._attempt(lambda: self.swApp.Frame.SetFocus())  # type: ignore[union-attr]
 
             # Set view orientation if requested
-            if orientation != "current" and orientation in _VIEW_CONSTANTS:
-                view_const = _VIEW_CONSTANTS[orientation]
+            if orientation in STANDARD_VIEWS:
+                view_const = STANDARD_VIEWS[orientation]
                 self._set_view_orientation(target_doc, orientation, view_const)
 
             # Zoom to fit so the model fills the viewport before capture
-            self._zoom_to_fit(target_doc)
+            if not payload.get("keep_zoom"):
+                self._zoom_to_fit(target_doc)
 
             # Remove any pre-existing file so SolidWorks never shows the
             # "already exists — replace?" confirmation dialog.

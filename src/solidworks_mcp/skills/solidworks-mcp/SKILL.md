@@ -102,6 +102,8 @@ that the geometry is what you meant. After a feature:
   expected values before building. A `fail` verdict still has
   `status: success`; read `verdict`.
 - For one size, `measure_entities` or `get_dimension`.
+- To look at one place, `set_model_view` with `zoom_to`, or `set_model_section` to
+  see inside, then `export_image` with `current` and `keep_zoom`.
 
 ## When something fails
 

@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Choose how the model is shown** (queue item 52): `set_model_view` turns it,
+  draws it shaded or as wireframe, zooms to faces and saves the view;
+  `set_display_state` switches display states; `set_model_section` cuts the
+  picture open at a plane; `get_model_view` reads all of it. `export_image` takes
+  `keep_zoom` for a close-up, and its dimetric and trimetric views are no longer
+  swapped. 193 tools in all. Beta until the live demos.
 - **More cuts, domes and deleted faces** (queue item 47): `create_cut_revolve`
   and `create_cut_loft` remove material; `add_dome` raises or sinks a face;
   `delete_faces` removes a hole or fillet from a part with no features, and

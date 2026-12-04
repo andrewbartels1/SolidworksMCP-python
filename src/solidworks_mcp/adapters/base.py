@@ -520,6 +520,38 @@ class DeleteFacesParameters(BaseModel):
     fill: bool = False
 
 
+class ModelViewParameters(BaseModel):
+    """How to show the model.
+
+    Attributes:
+        orientation (str | None): A standard or saved view.
+        display_mode (str | None): A key of ``view_rules.DISPLAY_MODES``.
+        zoom_to (list[str]): Ids of faces or edges to fill the window with.
+        save_as (str | None): Save the view under this name.
+    """
+
+    orientation: str | None = None
+    display_mode: str | None = None
+    zoom_to: list[str] = []
+    save_as: str | None = None
+
+
+class ModelSectionParameters(BaseModel):
+    """Where to show the model cut open.
+
+    Attributes:
+        plane (str): The plane to cut at.
+        offset (float): How far from it, mm.
+        reverse_direction (bool): Hide the other half.
+        remove (bool): Show the model whole again.
+    """
+
+    plane: str = "Front"
+    offset: float = 0.0
+    reverse_direction: bool = False
+    remove: bool = False
+
+
 class RayParameters(BaseModel):
     """A ray through the part.
 
@@ -1418,6 +1450,66 @@ class SolidWorksAdapter(ABC):
         return AdapterResult(
             status=AdapterResultStatus.ERROR,
             error="delete_faces is not implemented by this adapter",
+        )
+
+    async def get_model_view(self) -> AdapterResult[dict[str, Any]]:
+        """How the model is shown now.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="get_model_view is not implemented by this adapter",
+        )
+
+    async def set_model_view(
+        self, params: ModelViewParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Turn, draw, zoom or save the view.
+
+        Args:
+            params: What to set.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="set_model_view is not implemented by this adapter",
+        )
+
+    async def set_display_state(
+        self, name: str, create: bool = False
+    ) -> AdapterResult[dict[str, Any]]:
+        """Switch to a display state.
+
+        Args:
+            name: The display state.
+            create: Add it when there is none of that name.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="set_display_state is not implemented by this adapter",
+        )
+
+    async def set_model_section(
+        self, params: ModelSectionParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Show the model cut open at a plane.
+
+        Args:
+            params: The plane, or to remove the cut.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="set_model_section is not implemented by this adapter",
         )
 
     async def list_ray_hits(

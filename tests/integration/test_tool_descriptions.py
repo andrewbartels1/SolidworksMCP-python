@@ -33,6 +33,7 @@ _MODULES = [
     "export",
     "file_management",
     "macro_recording",
+    "model_views",
     "modeling",
     "reference_extras",
     "server_admin",

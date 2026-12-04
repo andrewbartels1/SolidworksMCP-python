@@ -1,6 +1,6 @@
 # Tools Overview
 
-The SolidWorks MCP Server provides 189 specialized tools for CAD automation. This page is a navigation map: each card links to the family's catalog page, which lists every tool with its inputs and a sample call.
+The SolidWorks MCP Server provides 193 specialized tools for CAD automation. This page is a navigation map: each card links to the family's catalog page, which lists every tool with its inputs and a sample call.
 
 ## Read this first
 
@@ -241,7 +241,7 @@ These read SolidWorks' installed files and never start it
 
 </div>
 
-**Total: 189 Tools**
+**Total: 193 Tools**
 
 ## Deprecated tools
 

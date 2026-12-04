@@ -1,6 +1,6 @@
-# Tool Catalog — All 189 Tools
+# Tool Catalog — All 193 Tools
 
-This reference documents all **189 MCP tools** registered by the SolidWorks MCP server.
+This reference documents all **193 MCP tools** registered by the SolidWorks MCP server.
 Each section covers one functional category with parameter tables and copy-paste sample calls.
 
 ![Tool categories overview — 109 tools across 12 functional areas](../../assets/images/tool-categories-overview.svg)
@@ -16,6 +16,7 @@ Each section covers one functional category with parameter tables and copy-paste
 | [Appearance Tools](appearance.md) | 2 | Colour the part, a feature, a body or one face, and read back the colour that shows and where it comes from. |
 | [Reference and Analysis Extras](reference-extras.md) | 4 | A coordinate system at a point, the centre-of-mass point, the bounding box with the stock size, and a planar face's section properties. |
 | [Cut, Dome and Face Tools](solid-edits.md) | 4 | Cuts by revolving and lofting, domed faces, and faces deleted to remove a hole or fillet from an imported part. |
+| [Model View Tools](model-views.md) | 4 | How the model is shown: standard and saved views, wireframe or shaded, zoomed to a face, display states, and cut open at a plane. |
 | [Face and Edge Tools](topology.md) | 5 | The part's faces and edges by type, size, side and convexity, each with an id other tools take instead of a point; a ray through the part; selecting by id; marks that show you a pick. |
 | [Assembly Tools](assembly.md) | 5 | Exploded views, component patterns and mirrors, and replacing a component with another file. |
 | [Sketching Tools](sketching.md) | 27 | Sketches on a plane or a flat face: lines, circles, arcs, slots, splines, polygons, text, fillets, chamfers, trim and extend, construction geometry, relations, dimensions, offsets, mirrors and patterns. |

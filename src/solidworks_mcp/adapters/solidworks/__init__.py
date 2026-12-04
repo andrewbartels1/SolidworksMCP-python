@@ -12,6 +12,7 @@ from .entity_refs import SolidWorksEntityIdsMixin
 from .equations import SolidWorksEquationsMixin
 from .features import SolidWorksFeaturesMixin
 from .io import SolidWorksIOMixin
+from .model_views import SolidWorksModelViewsMixin
 from .part_features import SolidWorksPartFeaturesMixin
 from .point_marks import SolidWorksPointMarksMixin
 from .reference_extras import SolidWorksReferenceExtrasMixin
@@ -49,6 +50,7 @@ __all__ = [
     "SolidWorksSketchInspectionMixin",
     "SolidWorksSketchMixin",
     "SolidWorksSolidEditsMixin",
+    "SolidWorksModelViewsMixin",
     "SolidWorksSweptMixin",
     "SolidWorksTemplatesMixin",
     "SolidWorksThreadsMixin",

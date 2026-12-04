@@ -1,9 +1,9 @@
 {
  "tools": {
-  "total": 189,
+  "total": 193,
   "by_level": {
    "stable": 149,
-   "beta": 32,
+   "beta": 36,
    "experimental": 0,
    "planned": 0,
    "deprecated": 8
@@ -794,6 +794,13 @@
     "summary": "Report the active document's title, path, type, configuration, unsaved changes, feature count, rebuild status and file details."
    },
    {
+    "name": "get_model_view",
+    "family": "model_views",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Read how the active part or assembly is shown."
+   },
+   {
     "name": "get_section_properties",
     "family": "reference_extras",
     "level": "beta",
@@ -1165,6 +1172,13 @@
     "summary": "Change one length dimension of the active model, in mm, and rebuild."
    },
    {
+    "name": "set_display_state",
+    "family": "model_views",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Switch the model to a display state, which holds its colours and what is hidden."
+   },
+   {
     "name": "set_equation",
     "family": "equations",
     "level": "stable",
@@ -1191,6 +1205,20 @@
     "level": "stable",
     "reason": "",
     "summary": "Assign a library material to the active part, e.g. \"AISI 1020\" or \"6061-T6 (SS)\"."
+   },
+   {
+    "name": "set_model_section",
+    "family": "model_views",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Show the model cut open at a plane, to see inside it, or whole again with `remove`."
+   },
+   {
+    "name": "set_model_view",
+    "family": "model_views",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Turn the model to a view, choose how it is drawn, zoom to faces, or save the view."
    },
    {
     "name": "set_point_marks",
@@ -1337,11 +1365,11 @@
  "com": {
   "type_library": "83A33D31-27C5-11CE-BFD4-00400513BB57x0x34x0",
   "core": {
-   "covered": 342,
+   "covered": 346,
    "total": 2838
   },
   "api": {
-   "covered": 396,
+   "covered": 405,
    "total": 5985
   },
   "interfaces": [
@@ -1453,6 +1481,7 @@
      "InsertSketchText",
      "IsExploded",
      "Lock",
+     "NameView",
      "Parameter",
      "RayIntersections",
      "Save",
@@ -1475,6 +1504,7 @@
      "SketchTrim",
      "SketchUseEdge",
      "SummaryInfo",
+     "ViewZoomToSelection",
      "ViewZoomtofit",
      "ViewZoomtofit2"
     ],
@@ -1488,6 +1518,7 @@
      "CreateMeasure",
      "CustomPropertyManager",
      "DeleteSelection2",
+     "DisplayMode",
      "GetAnnotations",
      "GetCoordinateSystemTransformByName",
      "GetMassProperties",
@@ -1572,6 +1603,7 @@
      "CreateAutoBalloonOptions",
      "CreateDetailViewAt4",
      "CreateDrawViewFromModelView3",
+     "CreateSectionView",
      "CreateSectionViewAt5",
      "EditSheet",
      "EditSketch",

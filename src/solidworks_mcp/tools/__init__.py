@@ -23,6 +23,7 @@ from .equations import register_equation_tools
 from .export import register_export_tools
 from .file_management import register_file_management_tools
 from .macro_recording import register_macro_recording_tools
+from .model_views import register_model_view_tools
 from .modeling import register_modeling_tools
 from .reference_extras import register_reference_extras_tools
 from .server_admin import register_server_admin_tools
@@ -53,6 +54,7 @@ async def register_tools(mcp: FastMCP, adapter: Any, config: Any) -> int:
     await register_equation_tools(mcp, adapter, config)
     await register_body_tools(mcp, adapter, config)
     await register_solid_edit_tools(mcp, adapter, config)
+    await register_model_view_tools(mcp, adapter, config)
     await register_thread_tools(mcp, adapter, config)
     await register_appearance_tools(mcp, adapter, config)
     await register_reference_extras_tools(mcp, adapter, config)

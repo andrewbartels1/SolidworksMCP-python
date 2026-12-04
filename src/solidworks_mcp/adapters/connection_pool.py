@@ -34,6 +34,8 @@ from .base import (
     ListFacesParameters,
     LoftParameters,
     MassProperties,
+    ModelSectionParameters,
+    ModelViewParameters,
     MoveCopyBodyParameters,
     ParabolaParameters,
     PointMarksParameters,
@@ -1270,6 +1272,36 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         """Delete faces and close the gap. Using the pool."""
         return await self._execute_with_pool(
             "delete_faces", lambda adapter: adapter.delete_faces(params)
+        )
+
+    async def get_model_view(self) -> AdapterResult[dict[str, Any]]:
+        """How the model is shown now. Using the pool."""
+        return await self._execute_with_pool(
+            "get_model_view", lambda adapter: adapter.get_model_view()
+        )
+
+    async def set_model_view(
+        self, params: ModelViewParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Turn, draw, zoom or save the view. Using the pool."""
+        return await self._execute_with_pool(
+            "set_model_view", lambda adapter: adapter.set_model_view(params)
+        )
+
+    async def set_display_state(
+        self, name: str, create: bool = False
+    ) -> AdapterResult[dict[str, Any]]:
+        """Switch to a display state. Using the pool."""
+        return await self._execute_with_pool(
+            "set_display_state", lambda adapter: adapter.set_display_state(name, create)
+        )
+
+    async def set_model_section(
+        self, params: ModelSectionParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Show the model cut open at a plane. Using the pool."""
+        return await self._execute_with_pool(
+            "set_model_section", lambda adapter: adapter.set_model_section(params)
         )
 
     async def list_ray_hits(
