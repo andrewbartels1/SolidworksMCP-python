@@ -255,6 +255,28 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
     ErrorRule(
         error_type=INVALID_INPUT,
         hint=(
+            "Give expressions in t, such as x 't' and y '5*sin(t/5)', with a value "
+            "over the whole range, and two ends that differ."
+        ),
+        patterns=(
+            r"Can't work out '",
+            r"' isn't an expression in t",
+            r"' has no value at t =",
+            r"The curve starts and ends at \[",
+        ),
+    ),
+    ErrorRule(
+        error_type=INVALID_INPUT,
+        hint="list_features names the sketches; leave sketch_name out for the open one.",
+        patterns=(
+            r"No sketch is open; give sketch_name",
+            r"No sketch is called '",
+            r"' is not a sketch\.",
+        ),
+    ),
+    ErrorRule(
+        error_type=INVALID_INPUT,
+        hint=(
             "List the faces or edges again with list_faces or list_edges and use "
             "an id from that reply. An id works only in the part it was listed in."
         ),

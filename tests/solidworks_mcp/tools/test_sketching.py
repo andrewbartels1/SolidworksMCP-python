@@ -997,7 +997,7 @@ async def test_add_ellipse_passes_its_angle_on(mcp_server, mock_config):
     turned = await tool(input_data={"major_axis": 13, "minor_axis": 2.6, "angle": 15})
     plain = await tool(input_data={"major_axis": 13, "minor_axis": 2.6})
 
-    assert adapter.add_ellipse.await_args_list[0].args == (0.0, 0.0, 13, 2.6, 15)
+    assert adapter.add_ellipse.await_args_list[0].args == (0.0, 0.0, 13, 2.6, 15, None)
     assert turned["ellipse"]["angle"] == 15
     assert plain["ellipse"]["angle"] == 0.0
 

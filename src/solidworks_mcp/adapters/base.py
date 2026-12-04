@@ -431,6 +431,38 @@ class ListEdgesParameters(BaseModel):
     limit: int = 200
 
 
+class ParabolaParameters(BaseModel):
+    """A parabola in the open sketch, each point ``[x, y]`` in sketch mm.
+
+    Attributes:
+        focus (list[float]): Its focus.
+        vertex (list[float]): Its vertex.
+        start (list[float]): One end.
+        end (list[float]): The other end.
+    """
+
+    focus: list[float]
+    vertex: list[float]
+    start: list[float]
+    end: list[float]
+
+
+class EquationCurveParameters(BaseModel):
+    """A curve in the open sketch given by two expressions in ``t``.
+
+    Attributes:
+        x (str): The x coordinate in sketch mm.
+        y (str): The y coordinate in sketch mm.
+        t_start (float): Where ``t`` starts.
+        t_end (float): Where ``t`` ends.
+    """
+
+    x: str
+    y: str
+    t_start: float
+    t_end: float
+
+
 class RayParameters(BaseModel):
     """A ray through the part.
 
@@ -1204,6 +1236,71 @@ class SolidWorksAdapter(ABC):
             error="list_edges is not implemented by this adapter",
         )
 
+    async def list_sketch_entities(
+        self, sketch_name: str | None = None
+    ) -> AdapterResult[dict[str, Any]]:
+        """List the open sketch's entities and relations, or a named sketch's.
+
+        Args:
+            sketch_name: A closed sketch; None for the open one.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="list_sketch_entities is not implemented by this adapter",
+        )
+
+    async def sketch_fully_define(
+        self, relations: bool = True, dimensions: bool = True
+    ) -> AdapterResult[dict[str, Any]]:
+        """Add what the open sketch lacks to be fully defined.
+
+        Args:
+            relations: Add relations.
+            dimensions: Add dimensions.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="sketch_fully_define is not implemented by this adapter",
+        )
+
+    async def add_parabola(
+        self, params: ParabolaParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Draw a parabola in the open sketch.
+
+        Args:
+            params: Its focus, vertex and ends.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="add_parabola is not implemented by this adapter",
+        )
+
+    async def add_equation_curve(
+        self, params: EquationCurveParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Draw a curve in the open sketch from its equation.
+
+        Args:
+            params: The expressions and the range of ``t``.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="add_equation_curve is not implemented by this adapter",
+        )
+
     async def list_ray_hits(
         self, params: RayParameters
     ) -> AdapterResult[dict[str, Any]]:
@@ -1523,6 +1620,7 @@ class SolidWorksAdapter(ABC):
         major_axis: float,
         minor_axis: float,
         angle: float = 0.0,
+        arc: tuple[float, float] | None = None,
     ) -> AdapterResult[str]:
         """Add an ellipse to the current sketch.
 
@@ -1532,6 +1630,8 @@ class SolidWorksAdapter(ABC):
             major_axis (float): The major axis value.
             minor_axis (float): The minor axis value.
             angle (float): The major axis's turn from +x, in degrees.
+            arc (tuple[float, float] | None): Draw only from one angle to the
+                other, degrees anticlockwise from the major axis.
 
         Returns:
             AdapterResult[str]: The result produced by the operation.

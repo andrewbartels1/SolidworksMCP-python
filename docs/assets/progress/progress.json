@@ -1,9 +1,9 @@
 {
  "tools": {
-  "total": 181,
+  "total": 185,
   "by_level": {
    "stable": 149,
-   "beta": 24,
+   "beta": 28,
    "experimental": 0,
    "planned": 0,
    "deprecated": 8
@@ -115,6 +115,13 @@
     "summary": "Draw an ellipse in the open sketch from its centre and axis lengths, in mm."
    },
    {
+    "name": "add_equation_curve",
+    "family": "sketch_extras",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Draw a curve in the open sketch from an equation: x and y in mm as t runs over a range."
+   },
+   {
     "name": "add_fillet",
     "family": "modeling",
     "level": "stable",
@@ -148,6 +155,13 @@
     "level": "stable",
     "reason": "",
     "summary": "Place a text note on the active drawing sheet at a position in millimetres."
+   },
+   {
+    "name": "add_parabola",
+    "family": "sketch_extras",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Draw a parabola in the open sketch from its focus, vertex and two ends, in mm."
    },
    {
     "name": "add_polygon",
@@ -885,6 +899,13 @@
     "summary": "List the active drawing's sheets with each one's paper size, scale and projection, and which is active."
    },
    {
+    "name": "list_sketch_entities",
+    "family": "sketch_extras",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "List a sketch's lines, curves and points, and the relations and dimensions between them."
+   },
+   {
     "name": "list_thread_sizes",
     "family": "threads",
     "level": "beta",
@@ -1200,6 +1221,13 @@
     "summary": "Lengthen a sketch entity from its end nearest a point until it meets the next entity."
    },
    {
+    "name": "sketch_fully_define",
+    "family": "sketch_extras",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Add the relations and dimensions the open sketch lacks, so nothing in it can move."
+   },
+   {
     "name": "sketch_linear_pattern",
     "family": "sketching",
     "level": "stable",
@@ -1281,11 +1309,11 @@
  "com": {
   "type_library": "83A33D31-27C5-11CE-BFD4-00400513BB57x0x34x0",
   "core": {
-   "covered": 332,
+   "covered": 337,
    "total": 2838
   },
   "api": {
-   "covered": 381,
+   "covered": 393,
    "total": 5985
   },
   "interfaces": [
@@ -1583,14 +1611,18 @@
      "CreateCircularSketchStepAndRepeat",
      "CreateCornerRectangle",
      "CreateEllipse",
+     "CreateEllipticalArc",
+     "CreateEquationSpline2",
      "CreateFillet",
      "CreateLine",
      "CreateLinearSketchStepAndRepeat",
+     "CreateParabola",
      "CreatePoint",
      "CreatePolygon",
      "CreateSketchSlot",
      "CreateSpline2",
      "CreateTangentArc",
+     "FullyDefineSketch",
      "Insert3DSketch",
      "InsertSketch",
      "SketchExtend",
@@ -1652,6 +1684,7 @@
      "GetBox",
      "GetChildren",
      "GetDefinition",
+     "GetDisplayDimension",
      "GetErrorCode2",
      "GetFaces",
      "GetFirstDisplayDimension",

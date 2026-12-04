@@ -1147,6 +1147,20 @@ def test_an_ellipse_angle_turns_its_axes() -> None:
     assert args[7] == pytest.approx(1.3 * math.cos(turn) / 1000)
 
 
+def test_part_of_an_ellipse() -> None:
+    """From one end of the major axis to the other, anticlockwise."""
+    adapter = _FakeSketchAdapter()
+    create = Mock(return_value=object())
+    adapter.currentSketchManager = SimpleNamespace(CreateEllipticalArc=create)
+
+    result = sketch._add_ellipse_impl(adapter, 0, 0, 20, 10, arc=(0, 180))
+
+    assert result.is_success, result.error
+    assert create.call_args.args == pytest.approx(
+        (0, 0, 0, 0.01, 0, 0, 0, 0.005, 0, 0.01, 0, 0, -0.01, 0, 0, 1)
+    )
+
+
 class _Point:
     """A sketch point that records whether it was selected."""
 

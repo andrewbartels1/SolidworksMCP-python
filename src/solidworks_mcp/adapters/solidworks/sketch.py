@@ -9,6 +9,7 @@ from typing import Any, cast
 
 from .. import sw_type_info as _sw_type_info
 from ..base import AdapterResult, AdapterResultStatus
+from ..sketch_rules import ellipse_point
 from .com_utils import as_list, double_array
 from .com_utils import flag as _flag_members
 from .default_entities import entity_name
@@ -33,6 +34,8 @@ RELATION_NAME_MAP: dict[str, int] = {
     "collinear": 27,  # swConstraintType_COLINEAR (single-l spelling)
 }
 
+#: ``CreateEllipticalArc``'s ``Direction``, as ``CreateArc``'s.
+_ANTICLOCKWISE = 1
 #: ``swTangentArcTypes_e.swForward``: a tangent arc that carries on in the
 #: direction the entity it starts from was going.
 _TANGENT_FORWARD = 1
@@ -170,9 +173,10 @@ class SolidWorksSketchMixin:
         major_axis: float,
         minor_axis: float,
         angle: float = 0.0,
+        arc: tuple[float, float] | None = None,
     ) -> AdapterResult[str]:
         return _add_ellipse_impl(
-            self, center_x, center_y, major_axis, minor_axis, angle
+            self, center_x, center_y, major_axis, minor_axis, angle, arc
         )
 
     async def add_sketch_text(
@@ -1004,6 +1008,7 @@ def _add_ellipse_impl(
     major_axis: float,
     minor_axis: float,
     angle: float = 0.0,
+    arc: tuple[float, float] | None = None,
 ) -> AdapterResult[str]:
     """Add an ellipse to the active sketch, its major axis turned by ``angle``.
 
@@ -1025,6 +1030,8 @@ def _add_ellipse_impl(
         minor_axis: Full minor-axis length in **millimetres** (half is used
             as the offset from centre).
         angle: The major axis's turn from +X, in degrees.
+        arc: Draw only from one angle to the other (``CreateEllipticalArc``),
+            degrees anticlockwise from the major axis.
 
     Returns:
         AdapterResult[str]: On success, ``data`` is the registered entity ID
@@ -1056,16 +1063,21 @@ def _add_ellipse_impl(
         turn = math.radians(angle)
         cos, sin = math.cos(turn), math.sin(turn)
         major, minor = major_axis / 2, minor_axis / 2
-        ellipse = adapter.currentSketchManager.CreateEllipse(
-            center_x / 1000.0,
-            center_y / 1000.0,
-            0,
-            (center_x + major * cos) / 1000.0,
-            (center_y + major * sin) / 1000.0,
-            0,
-            (center_x - minor * sin) / 1000.0,
-            (center_y + minor * cos) / 1000.0,
-            0,
+        places = [
+            (center_x, center_y),
+            (center_x + major * cos, center_y + major * sin),
+            (center_x - minor * sin, center_y + minor * cos),
+        ]
+        places += [
+            ellipse_point((center_x, center_y), (major_axis, minor_axis), angle, end)
+            for end in arc or ()
+        ]
+        metres = [c for x, y in places for c in (x / 1000.0, y / 1000.0, 0)]
+        manager = adapter.currentSketchManager
+        ellipse = (
+            manager.CreateEllipticalArc(*metres, _ANTICLOCKWISE)
+            if arc
+            else manager.CreateEllipse(*metres)
         )
         if not ellipse:
             raise Exception("Failed to create ellipse")
@@ -1277,8 +1289,14 @@ def _set_sketch_text_impl(
 _UNKNOWN_ENTITY = (
     "Unknown sketch entity '{id}'. Use the IDs returned by add_line, add_arc, "
     "add_circle, add_spline or add_centerline, '<id>.start' or '<id>.end' for a "
-    "line's or arc's end point, or 'origin'."
+    "line's or arc's end point, '<id>.center', or 'origin'."
 )
+#: The points a relation can take from an entity.
+_POINT_GETTERS = {
+    "start": "GetStartPoint2",
+    "end": "GetEndPoint2",
+    "center": "GetCenterPoint2",
+}
 
 
 def _sketch_origin_point(adapter: Any) -> Any:
@@ -1337,7 +1355,8 @@ def _relation_entity(adapter: Any, entity_id: str) -> Any:
     """The sketch object a relation takes for ``entity_id``.
 
     A registered id (``Line_1``), ``<id>.start`` or ``<id>.end`` (a line's or
-    arc's end point), or ``origin``.
+    arc's end point), ``<id>.center`` (an arc's, circle's or ellipse's), or
+    ``origin``.
 
     Raises:
         Exception: An id the sketch doesn't have, naming what it accepts.
@@ -1346,10 +1365,10 @@ def _relation_entity(adapter: Any, entity_id: str) -> Any:
     if key.lower() == "origin":
         return _sketch_origin_point(adapter)
     base, _, end = key.rpartition(".")
-    if base and end.lower() in ("start", "end"):
+    if base and end.lower() in _POINT_GETTERS:
         segment = adapter._sketch_entities.get(base)
         if segment is not None:
-            getter = "GetStartPoint2" if end.lower() == "start" else "GetEndPoint2"
+            getter = _POINT_GETTERS[end.lower()]
             _flag_members(adapter, segment, getter)
             point = adapter._attempt(lambda: getattr(segment, getter)(), None)
             if point is not None:

@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Sketches read back** (queue item 46): `list_sketch_entities` lists a
+  sketch's entities, which of them can still move, and its relations and
+  dimensions. Each side of a rectangle gets its own id. `sketch_fully_define`
+  adds what is missing. `add_parabola` and `add_equation_curve` draw new
+  curves, `add_ellipse` can draw part of an ellipse, and
+  `add_sketch_constraint` takes `<id>.center`. 185 tools in all. Beta until the
+  live demos.
 - **Faces and edges by id** (queue item 45): `list_faces` and `list_edges`
   list a part's faces and edges with their type, size, position, role
   (hole, boss, fillet) and convexity, each with an id (`F3`, `E7`).

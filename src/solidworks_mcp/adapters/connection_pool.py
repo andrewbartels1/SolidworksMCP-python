@@ -23,6 +23,7 @@ from .base import (
     CombineBodiesParameters,
     CoordinateSystemParameters,
     DeleteBodiesParameters,
+    EquationCurveParameters,
     ExtrusionParameters,
     HelixParameters,
     ListEdgesParameters,
@@ -30,6 +31,7 @@ from .base import (
     LoftParameters,
     MassProperties,
     MoveCopyBodyParameters,
+    ParabolaParameters,
     PointMarksParameters,
     RayParameters,
     RevolveParameters,
@@ -1202,6 +1204,40 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
             "list_edges", lambda adapter: adapter.list_edges(params)
         )
 
+    async def list_sketch_entities(
+        self, sketch_name: str | None = None
+    ) -> AdapterResult[dict[str, Any]]:
+        """List the open sketch's entities and relations, or a named sketch's. Using the pool."""
+        return await self._execute_with_pool(
+            "list_sketch_entities",
+            lambda adapter: adapter.list_sketch_entities(sketch_name),
+        )
+
+    async def sketch_fully_define(
+        self, relations: bool = True, dimensions: bool = True
+    ) -> AdapterResult[dict[str, Any]]:
+        """Add what the open sketch lacks to be fully defined. Using the pool."""
+        return await self._execute_with_pool(
+            "sketch_fully_define",
+            lambda adapter: adapter.sketch_fully_define(relations, dimensions),
+        )
+
+    async def add_parabola(
+        self, params: ParabolaParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Draw a parabola in the open sketch. Using the pool."""
+        return await self._execute_with_pool(
+            "add_parabola", lambda adapter: adapter.add_parabola(params)
+        )
+
+    async def add_equation_curve(
+        self, params: EquationCurveParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Draw a curve in the open sketch from its equation. Using the pool."""
+        return await self._execute_with_pool(
+            "add_equation_curve", lambda adapter: adapter.add_equation_curve(params)
+        )
+
     async def list_ray_hits(
         self, params: RayParameters
     ) -> AdapterResult[dict[str, Any]]:
@@ -1506,6 +1542,7 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         major_axis: float,
         minor_axis: float,
         angle: float = 0.0,
+        arc: tuple[float, float] | None = None,
     ) -> AdapterResult[str]:
         """Add ellipse using pool.
 
@@ -1515,6 +1552,8 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
             major_axis (float): The major axis value.
             minor_axis (float): The minor axis value.
             angle (float): The major axis's turn from +x, in degrees.
+            arc (tuple[float, float] | None): Draw only from one angle to the
+                other, degrees anticlockwise from the major axis.
 
         Returns:
             AdapterResult[str]: The result produced by the operation.
@@ -1522,7 +1561,7 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         return await self._execute_with_pool(
             "add_ellipse",
             lambda adapter: adapter.add_ellipse(
-                center_x, center_y, major_axis, minor_axis, angle
+                center_x, center_y, major_axis, minor_axis, angle, arc
             ),
         )
 

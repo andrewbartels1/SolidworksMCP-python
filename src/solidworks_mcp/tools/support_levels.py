@@ -352,6 +352,15 @@ SUPPORT_LEVELS: dict[str, Support] = {
         SupportLevel.BETA,
         "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
     ),
+    # Queue item 46: beta until the sketch live demos.
+    "add_equation_curve": Support(SupportLevel.BETA, "new: waiting for its live demo."),
+    "add_parabola": Support(SupportLevel.BETA, "new: waiting for its live demo."),
+    "sketch_fully_define": Support(
+        SupportLevel.BETA, "new: waiting for its live demo."
+    ),
+    "list_sketch_entities": Support(
+        SupportLevel.BETA, "new: waiting for its live demo."
+    ),
     # Queue item 45: passed the live demos 2026-12-03; beta for a release.
     "list_edges": Support(
         SupportLevel.BETA, "new: passed its live demo, not yet in wide use."

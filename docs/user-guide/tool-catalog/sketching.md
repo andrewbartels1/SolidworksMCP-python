@@ -279,7 +279,7 @@ Draw a regular polygon (e.g. a hexagon) in the open sketch from its centre, radi
 
 ### `add_ellipse`
 
-Draw an ellipse in the open sketch from its centre and axis lengths, in mm.
+Draw an ellipse in the open sketch from its centre and axis lengths, in mm. With `start_angle` and `end_angle`, draw only that part of it: degrees anticlockwise from the major axis.
 
 **Prerequisite:** Active sketch edit mode
 

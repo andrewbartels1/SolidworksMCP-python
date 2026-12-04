@@ -40,6 +40,7 @@ _MODULES = [
     "template_management",
     "threads",
     "topology",
+    "sketch_extras",
     "vba_generation",
 ]
 

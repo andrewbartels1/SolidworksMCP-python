@@ -37,6 +37,7 @@ from .mock_drawing_sheets import MockDrawingSheetsMixin
 from .mock_equations import MockEquationsMixin
 from .mock_reference_extras import MockReferenceExtrasMixin
 from .mock_sheet_metal import MockSheetMetalMixin
+from .mock_sketch_extras import MockSketchExtrasMixin
 from .mock_swept import MockSweptMixin
 from .mock_templates import MockTemplatesMixin
 from .mock_threads import MockThreadsMixin
@@ -156,6 +157,7 @@ class MockSolidWorksAdapter(
     MockAppearanceMixin,
     MockTopologyMixin,
     MockReferenceExtrasMixin,
+    MockSketchExtrasMixin,
     MockBodiesMixin,
     MockSheetMetalMixin,
     MockSweptMixin,
@@ -1980,6 +1982,7 @@ class MockSolidWorksAdapter(
         major_axis: float,
         minor_axis: float,
         angle: float = 0.0,
+        arc: tuple[float, float] | None = None,
     ) -> AdapterResult[str]:
         """Mock adding an ellipse to sketch.
 
@@ -1989,6 +1992,8 @@ class MockSolidWorksAdapter(
             major_axis (float): Full major-axis length in millimetres.
             minor_axis (float): Full minor-axis length in millimetres.
             angle (float): The major axis's turn from +x, in degrees.
+            arc (tuple[float, float] | None): Draw only from one angle to the
+                other, degrees anticlockwise from the major axis.
 
         Returns:
             AdapterResult[str]: The result produced by the operation.
@@ -2752,7 +2757,8 @@ class MockSolidWorksAdapter(
         # so the mock surfaces the same "Unknown sketch entity" error as the
         # real adapter (which checks adapter._sketch_entities).
         for ent in (entity1, entity2, entity3):
-            if ent is not None and ent not in self._sketch_entity_ids:
+            names = {ent, (ent or "").rpartition(".")[0]}
+            if ent is not None and not names & {"origin", *self._sketch_entity_ids}:
                 return AdapterResult(
                     status=AdapterResultStatus.ERROR,
                     error=(

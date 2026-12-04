@@ -24,6 +24,7 @@ from .base import (
     CombineBodiesParameters,
     CoordinateSystemParameters,
     DeleteBodiesParameters,
+    EquationCurveParameters,
     ExtrusionParameters,
     HelixParameters,
     ListEdgesParameters,
@@ -31,6 +32,7 @@ from .base import (
     LoftParameters,
     MassProperties,
     MoveCopyBodyParameters,
+    ParabolaParameters,
     PointMarksParameters,
     RayParameters,
     RevolveParameters,
@@ -1407,6 +1409,44 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
             input_dict=_to_input_dict(params),
         )
 
+    async def list_sketch_entities(
+        self, sketch_name: str | None = None
+    ) -> AdapterResult[dict[str, Any]]:
+        """List the open sketch's entities and relations, or a named sketch's. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "list_sketch_entities",
+            lambda: self.adapter.list_sketch_entities(sketch_name),
+        )
+
+    async def sketch_fully_define(
+        self, relations: bool = True, dimensions: bool = True
+    ) -> AdapterResult[dict[str, Any]]:
+        """Add what the open sketch lacks to be fully defined. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "sketch_fully_define",
+            lambda: self.adapter.sketch_fully_define(relations, dimensions),
+        )
+
+    async def add_parabola(
+        self, params: ParabolaParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Draw a parabola in the open sketch. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "add_parabola",
+            lambda: self.adapter.add_parabola(params),
+            input_dict=_to_input_dict(params),
+        )
+
+    async def add_equation_curve(
+        self, params: EquationCurveParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Draw a curve in the open sketch from its equation. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "add_equation_curve",
+            lambda: self.adapter.add_equation_curve(params),
+            input_dict=_to_input_dict(params),
+        )
+
     async def list_ray_hits(
         self, params: RayParameters
     ) -> AdapterResult[dict[str, Any]]:
@@ -1728,12 +1768,13 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
         major_axis: float,
         minor_axis: float,
         angle: float = 0.0,
+        arc: tuple[float, float] | None = None,
     ) -> AdapterResult[str]:
         """Add ellipse through circuit breaker."""
         return await self._execute_with_circuit_breaker(
             "add_ellipse",
             lambda: self.adapter.add_ellipse(
-                center_x, center_y, major_axis, minor_axis, angle
+                center_x, center_y, major_axis, minor_axis, angle, arc
             ),
             input_dict={
                 "center_x": center_x,
