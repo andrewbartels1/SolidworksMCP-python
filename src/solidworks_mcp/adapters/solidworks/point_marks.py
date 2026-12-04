@@ -3,10 +3,15 @@
 A mark is a temporary body: SolidWorks draws it, but it is not in the feature
 tree, is never saved and can't be picked. It shows until ``IBody2.Hide``, so the
 adapter keeps each one with the document it is shown in.
+
+While one shows, SolidWorks 2026 stops drawing the part when a feature is built,
+until the marks are hidden; no redraw call helps (measured 2026-12-03). So they
+are hidden and shown again after each operation that changed the part.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, cast
 
 from .. import point_mark_rules as rules
@@ -19,11 +24,44 @@ from .topology import TopologyReader
 _NOT_SELECTABLE = 0
 
 
+@dataclass
+class ShownMark:
+    """A mark on the part.
+
+    Attributes:
+        model: The document it is shown in.
+        body: Its temporary body.
+        colour: As a COLORREF.
+        stamp: The document's ``GetUpdateStamp`` when it was last shown.
+    """
+
+    model: Any
+    body: Any
+    colour: int
+    stamp: int = -1
+
+    def show(self) -> None:
+        """Draw it."""
+        self.body.Display3(self.model, self.colour, _NOT_SELECTABLE)
+        self.stamp = self.model.GetUpdateStamp()
+
+    def hide(self) -> None:
+        """Stop drawing it."""
+        self.body.Hide(self.model)
+
+    def part_changed(self) -> bool:
+        """Whether the part changed since, and no sketch is open in it."""
+        return (
+            self.model.GetUpdateStamp() != self.stamp
+            and self.model.SketchManager.ActiveSketch is None
+        )
+
+
 class SolidWorksPointMarksMixin:
     """``set_point_marks``."""
 
-    #: The marks shown: the document and the temporary body.
-    point_marks: list[tuple[Any, Any]]
+    #: The marks shown.
+    point_marks: list[ShownMark]
 
     async def set_point_marks(
         self, params: PointMarksParameters
@@ -56,9 +94,17 @@ class SolidWorksPointMarksMixin:
 
     def hide_point_marks(self) -> None:
         """Remove every mark; one whose document is gone is only forgotten."""
-        for model, body in self.point_marks:
-            attempt(self, lambda m=model, b=body: b.Hide(m))
+        for mark in self.point_marks:
+            attempt(self, mark.hide)
         self.point_marks.clear()
+
+    def refresh_point_marks(self) -> None:
+        """Hide and show the marks on a part that changed, so it is drawn."""
+        changed = [m for m in self.point_marks if attempt(self, m.part_changed)]
+        for mark in changed:
+            attempt(self, mark.hide)
+        for mark in changed:
+            attempt(self, mark.show)
 
     def _draw(self, marks: list[rules.Mark]) -> None:
         """Show a cube centred on each mark's point.
@@ -72,6 +118,7 @@ class SolidWorksPointMarksMixin:
         flag(adapter, adapter.swApp, "GetModeler")
         modeler = adapter.swApp.GetModeler()
         flag(adapter, modeler, "CreateBodyFromBox3")
+        flag(adapter, model, "GetUpdateStamp")
         for mark in marks:
             x, y, z = (c / 1000 for c in mark.point_mm)
             # The base's centre, the way up, then width, length and height.
@@ -81,9 +128,9 @@ class SolidWorksPointMarksMixin:
                 raise RuntimeError(f"SolidWorks made no mark at {mark.point_mm} mm.")
             flag(adapter, body, "Display3", "Hide")
             red, green, blue = rules.COLOURS[mark.shows][1]
-            colour = red | green << 8 | blue << 16
-            body.Display3(model, colour, _NOT_SELECTABLE)
-            self.point_marks.append((model, body))
+            shown = ShownMark(model, body, red | green << 8 | blue << 16)
+            self.point_marks.append(shown)
+            shown.show()
 
 
 def _marks(reader: TopologyReader, params: PointMarksParameters) -> list[rules.Mark]:

@@ -14,7 +14,7 @@ from solidworks_mcp.adapters.base import (
 )
 from solidworks_mcp.adapters.solidworks import entity_refs, point_marks
 
-from .topology_fakes import Feature, Part, TopologyHarness, block
+from .topology_fakes import Feature, Part, TemporaryBody, TopologyHarness, block
 
 
 @pytest.fixture
@@ -46,7 +46,7 @@ async def test_a_face_an_edge_and_a_point(adapter: TopologyHarness) -> None:
         (edge["id"], "yellow", edge["end_mm"]),
         (None, "red", [0, 10, 0]),
     ]
-    red = adapter.point_marks[-1][1]
+    red = adapter.point_marks[-1].body
     assert red.shown == {"colour": 255, "selectable": 0}
     assert red.box[:6] == [0, 0.01, 0, 0, 0, 1]
 
@@ -79,7 +79,7 @@ async def test_a_faces_mark_stays_put(adapter: TopologyHarness) -> None:
 @pytest.mark.asyncio
 async def test_marks_are_replaced_kept_or_cleared(adapter: TopologyHarness) -> None:
     await marked(adapter, points=[[0, 0, 0]])
-    first = adapter.point_marks[0][1]
+    first = adapter.point_marks[0].body
     await marked(adapter, points=[[1, 0, 0]], append=True)
     assert first.shown and len(adapter.point_marks) == 2
 
@@ -92,6 +92,31 @@ async def test_marks_are_replaced_kept_or_cleared(adapter: TopologyHarness) -> N
 
     assert (await marked(adapter)) == {"marks": [], "count": 0}
     assert adapter.point_marks == []
+
+
+@pytest.mark.asyncio
+async def test_marks_are_shown_again_once_the_part_changed(
+    adapter: TopologyHarness, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Else SolidWorks leaves the part undrawn after a feature is built."""
+    await marked(adapter, points=[[0, 0, 0], [1, 0, 0]])
+    calls: list[str] = []
+    for name in ("Hide", "Display3"):
+        monkeypatch.setattr(TemporaryBody, name, lambda *args, n=name: calls.append(n))
+    part = adapter.currentModel
+
+    adapter.refresh_point_marks()
+    assert calls == []
+
+    part.stamp += 1
+    part.SketchManager.ActiveSketch = object()
+    adapter.refresh_point_marks()
+    assert calls == []
+
+    part.SketchManager.ActiveSketch = None
+    adapter.refresh_point_marks()
+    adapter.refresh_point_marks()
+    assert calls == ["Hide", "Hide", "Display3", "Display3"]
 
 
 @pytest.mark.asyncio

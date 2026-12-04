@@ -341,6 +341,11 @@ cube in memory and `IBody2.Display3` shows it, with
 it. Nothing enters the feature tree.
 
 - A mark's side is 2 % of the part's bounding-box diagonal.
+- While a mark shows, SolidWorks stops drawing the part when a feature is
+  built. Waiting 4 s, `GraphicsRedraw2`, `WindowRedraw` and reading a face's
+  triangles didn't bring it back; hiding the marks did, and it stayed when they
+  were shown again (measured 2026-12-03). So after each operation that changed
+  `GetUpdateStamp`, with no sketch open, they are hidden and shown again.
 - The adapter holds each body, with the document it is shown in, until it is
   hidden. `close_model` hides them first, and `disconnect` drops them before
   COM is released.

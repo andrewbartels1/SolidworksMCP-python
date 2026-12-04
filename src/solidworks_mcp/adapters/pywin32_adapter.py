@@ -2092,6 +2092,7 @@ class PyWin32Adapter(
             )
         finally:
             # After the timing above, so execution_time stays the call itself.
+            self.refresh_point_marks()
             _settle_after(operation_name)
 
     def _attempt(

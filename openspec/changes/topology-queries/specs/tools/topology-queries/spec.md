@@ -212,6 +212,8 @@ nothing a later pick can select. Closing the document with `close_model` SHALL
 remove them. If any id can't be resolved, the tool SHALL fail with
 `invalid_input` and leave the marks as they were.
 
+The part SHALL stay drawn while marks show, whatever is built on it.
+
 #### Scenario: Confirm a face with the user
 - **WHEN** it is called with the top face's id
 - **THEN** one blue mark stands on the top face, `count` is 1, and

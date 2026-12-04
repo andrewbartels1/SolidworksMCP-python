@@ -297,6 +297,8 @@ class Part:
         self.features: dict[str, Feature] = {}
         self.selected: list[tuple[int, Any]] = []
         self.selectable = True
+        self.stamp = 1
+        self.SketchManager = SimpleNamespace(ActiveSketch=None)
         self.ray: tuple[list[float], list[Any]] = ([], [])
         self.SelectionManager = SimpleNamespace(
             CreateSelectData=lambda: SimpleNamespace(Mark=0),
@@ -338,6 +340,9 @@ class Part:
 
     def FeatureFillet3(self, *args: Any) -> int:
         return 1
+
+    def GetUpdateStamp(self) -> int:
+        return self.stamp
 
     def GetTitle(self) -> str:
         return self.title

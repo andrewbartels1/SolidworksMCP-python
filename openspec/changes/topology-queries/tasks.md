@@ -136,3 +136,4 @@
       can't thread from, and says to use the other rim
 - [x] 8.9 `create_thread` finds the edge at a point whatever the view: from
       below, SolidWorks's own pick gave the hole's other rim
+- [x] 8.10 The part stays drawn when a feature is built while marks show

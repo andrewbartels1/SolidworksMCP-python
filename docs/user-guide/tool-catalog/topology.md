@@ -127,7 +127,7 @@ Show coloured marks on the active part, so you can confirm which face, edge or p
 | Green | a circle's or an arc's centre |
 | Red | a point given in `points` |
 
-The marks don't change the part: they aren't in the feature tree, aren't saved and can't be selected. They stay visible when the part's body is hidden, until you clear them.
+The marks don't change the part: they aren't in the feature tree, aren't saved and can't be selected.
 
 **Prerequisite:** Active part.
 
