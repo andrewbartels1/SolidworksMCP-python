@@ -324,7 +324,9 @@ async def test_a_thread_from_a_curved_rim(scratch: Any) -> None:
     tools = await _tools(adapter)
     mcp: Any = FastMCP("topology-threads")
     await register_thread_tools(mcp, adapter, {})
-    tools.update({t.name: t.fn for t in await mcp.list_tools()})
+    added = {t.name: t.fn for t in await mcp.list_tools()}
+    mark = {"set_point_marks": tools["set_point_marks"]}
+    tools.update(showing_picks({**added, **mark}))
     await _block(tools, "topology_thread")
     await _circle(tools, 0, 0, 2.5)
     await _ok(await tools["create_cut_extrude"](_THROUGH))
