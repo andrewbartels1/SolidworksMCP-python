@@ -9,8 +9,8 @@ import pytest
 
 from solidworks_mcp.adapters.solidworks import edge_circles
 from solidworks_mcp.adapters.solidworks.face_selection import describe_edge
-from solidworks_mcp.adapters.solidworks.thread_runout import SolidWorksThreadRunoutMixin
 from solidworks_mcp.adapters.solidworks.threads import SolidWorksThreadsMixin
+from solidworks_mcp.exceptions import InputRefused
 
 from .topology_fakes import Edge, Face, Feature, Plane, Round, rim
 
@@ -44,7 +44,8 @@ def test_a_circle_a_line_and_a_rim_kept_as_a_curve() -> None:
     assert edge_circles.circle_params(_adapter(), stored) == CIRCLE
     assert edge_circles.circle_params(_adapter(), straight) == []
     curve = _stored_as_curve([None, FLOOR, WALL])
-    assert edge_circles.circle_params(_adapter(), curve) == pytest.approx(CIRCLE)
+    assert edge_circles.circle_params(_adapter(), curve) == []
+    assert edge_circles.rim_params(_adapter(), curve) == pytest.approx(CIRCLE)
 
 
 def test_a_curve_off_any_cylinder_or_slanting_is_no_circle() -> None:
@@ -54,7 +55,7 @@ def test_a_curve_off_any_cylinder_or_slanting_is_no_circle() -> None:
     assert edge_circles.rim_params(_adapter(), slant) == []
 
 
-def test_the_edge_tools_take_a_rim_kept_as_a_curve() -> None:
+def test_a_rim_kept_as_a_curve_is_selected_but_not_threaded() -> None:
     edge = _stored_as_curve([FLOOR, WALL])
 
     found = describe_edge(_adapter(), edge)
@@ -64,8 +65,8 @@ def test_the_edge_tools_take_a_rim_kept_as_a_curve() -> None:
     threads: Any = SolidWorksThreadsMixin()
     threads._attempt = _adapter()._attempt
     threads.entity_by_id = lambda entity_id, kind: edge
-    assert threads._circular_edge_at("E20") == (edge, 6)
-    assert SolidWorksThreadRunoutMixin._thread_axis(threads, edge) == (
-        pytest.approx([0, 0, 0]),
-        [0, 1, 0],
-    )
+    with pytest.raises(InputRefused, match="at E20: it stores that rim .* other rim"):
+        threads._circular_edge_at("E20")
+
+    edge = rim(b"other", [0, 0, 0], 0.003, [FLOOR, WALL])
+    assert threads._circular_edge_at("E21") == (edge, 6)

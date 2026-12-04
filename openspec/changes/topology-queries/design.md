@@ -232,8 +232,11 @@ The full algorithm and its sources are in
   seen in the live demo on 2026-12-02, one rim of two). An edge that runs
   round a cylindrical face at one height is reported as a circle with the
   cylinder's radius, and `fitted: true`.
-  `create_thread` and `select_face_edges` use the same check
-  (`solidworks/edge_circles.py`), so they take such a rim too.
+  `select_face_edges` uses the same check (`solidworks/edge_circles.py`), so
+  it takes such a rim too. SolidWorks's Thread feature doesn't: it made
+  nothing from one by id or by point, with or without an offset, in either
+  direction (measured 2026-12-03), while the hole's other rim, a true circle,
+  worked. `create_thread` therefore refuses it and names the way out.
 - **Closed or open.** `closed` comes from `GetCurveParams3`, which the help
   says shows "if a circular edge is a complete circle or an arc", or from
   equal start and end points. A circle reports `angle_deg`, which is

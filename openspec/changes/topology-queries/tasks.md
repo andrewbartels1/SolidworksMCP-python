@@ -132,3 +132,5 @@
 - [x] 8.7 A freeform face's `min_radius_mm` is its tightest radius, not that of
       its flattest part; the demo checks it against a known one and adds a
       lofted vase, curved both ways
+- [x] 8.8 `create_thread` refuses a rim stored as a curve, which SolidWorks
+      can't thread from, and says to use the other rim

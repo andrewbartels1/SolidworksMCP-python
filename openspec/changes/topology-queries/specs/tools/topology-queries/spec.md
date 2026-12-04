@@ -109,6 +109,8 @@ the ids of the edges tangent to it, end to end.
 
 An edge that runs round a cylindrical face at one height SHALL be listed as
 a circle even when SolidWorks stores it as another curve, with `fitted` true.
+`create_thread` SHALL refuse to start from such an edge, with `error_type`
+`invalid_input` and a message saying to start from the cylinder's other rim.
 
 Optional filters SHALL keep one `curve` type and one `convexity`. The
 reply SHALL also give `count`. Edges SHALL be listed in the same fixed

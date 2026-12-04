@@ -29,7 +29,7 @@ from .. import thread_rules as rules
 from ..base import AdapterResult, AdapterResultStatus, ThreadParameters
 from ..entity_ids import Pick, pick_name
 from . import hole_library
-from .edge_circles import circle_params
+from .edge_circles import circle_params, rim_params
 from .features import _null_callout
 from .thread_runout import SolidWorksThreadRunoutMixin, main_plane
 
@@ -127,7 +127,9 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
         """The circular edge at a point (mm) or with an id, and its diameter (mm).
 
         Raises:
-            InputRefused: No such edge, or one that isn't a circle.
+            InputRefused: No such edge, one that isn't a circle, or a rim
+                SolidWorks stores as another curve: its Thread feature makes
+                nothing from one, however it is set (measured on 2026).
         """
         adapter: Any = self
         edge = sw_type_info.flagged(
@@ -137,6 +139,12 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
             "IEdge",
         )
         circle = adapter._attempt(lambda: circle_params(adapter, edge))
+        if not circle and adapter._attempt(lambda: rim_params(adapter, edge)):
+            raise InputRefused(
+                f"SolidWorks can't start a thread at {pick_name(pick)}: it stores "
+                "that rim as a general curve. Start from the cylinder's other rim; "
+                "list_edges gives its id, without `fitted`."
+            )
         if not circle:
             raise InputRefused(
                 f"The edge at {pick_name(pick)} is not a circle; a thread starts "

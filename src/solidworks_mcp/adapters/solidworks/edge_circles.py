@@ -1,8 +1,8 @@
-"""Whether an edge is a circle, however SolidWorks stores it (queue item 45).
+"""An edge's circle, stored as one or not (queue item 45).
 
 SolidWorks can keep one rim of a hole as a curve on a surface, for which
 ``ICurve.IsCircle`` is false and ``CircleParams`` is empty (seen live on 2026).
-Every tool that needs a circular edge asks here, so each accepts such a rim.
+It is still listed and selected as a circle, but a thread can't start from it.
 
 Call these inside ``_handle_com_operation``, on the connect thread.
 """
@@ -59,7 +59,7 @@ def rim_params(adapter: Any, edge: Any) -> list[float]:
 
 
 def circle_params(adapter: Any, edge: Any) -> list[float]:
-    """An edge's circle.
+    """The circle of an edge SolidWorks stores as one.
 
     Args:
         adapter: The connected adapter.
@@ -67,11 +67,11 @@ def circle_params(adapter: Any, edge: Any) -> list[float]:
 
     Returns:
         list[float]: Centre, axis and radius, laid out as
-        ``ICurve.CircleParams`` (metres), or empty when it isn't a circle.
+        ``ICurve.CircleParams`` (metres), or empty for any other curve.
     """
     flag(adapter, edge, "GetCurve")
     curve = edge.GetCurve()
-    flag(adapter, curve, "IsCircle", "IsLine")
-    if curve.IsCircle():
-        return [float(v) for v in as_list(curve.CircleParams)]
-    return [] if curve.IsLine() else rim_params(adapter, edge)
+    flag(adapter, curve, "IsCircle")
+    if not curve.IsCircle():
+        return []
+    return [float(v) for v in as_list(curve.CircleParams)]

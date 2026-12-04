@@ -315,7 +315,7 @@ async def test_freeform_faces(scratch: Any) -> None:
 
 
 async def test_a_thread_from_a_curved_rim(scratch: Any) -> None:
-    """An internal M6 thread from a rim SolidWorks keeps as a curve."""
+    """A rim SolidWorks keeps as a curve is refused; the hole's other rim threads."""
     from fastmcp import FastMCP
 
     from solidworks_mcp.tools.threads import register_thread_tools
@@ -343,15 +343,17 @@ async def test_a_thread_from_a_curved_rim(scratch: Any) -> None:
     if not curved:
         pytest.skip("SolidWorks stored both rims as circles; nothing to prove")
 
-    call = {
-        "kind": "internal",
-        "size": "M6x1.0",
-        "edge_id": curved[0],
-        "length": 6,
-    }
+    (good,) = [e["id"] for e in rims if not e.get("fitted")]
+    call = {"kind": "internal", "size": "M6x1.0", "length": 6}
+    refused = await tools["create_thread"]({**call, "edge_id": curved[0]})
+    evidence("on purpose, a thread from the fitted rim is refused", refused)
+    assert refused["error_type"] == "invalid_input"
+    assert "other rim" in refused["message"]
+
+    call["edge_id"] = good
     made = await _ok(await tools["create_thread"](call))
     evidence(
-        "an M6 thread cut from that rim",
+        "an M6 thread cut from the hole's other rim",
         made["thread"],
         call=f"create_thread({call})",
     )
