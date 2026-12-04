@@ -23,7 +23,7 @@ List again to get current ids. Ids last for the server's session. `create_hole` 
 
 List the active part's faces, with their type, size, position and role.
 
-`type` is `plane`, `cylinder`, `cone`, `sphere`, `torus` or `freeform`. A round face's `role` says whether it is a `hole`, a `boss` or a `fillet`. A spline face that is really a plane or a cylinder is listed as one, with `fitted: true`; any other freeform face gets a `curvature` summary.
+`type` is `plane`, `cylinder`, `cone`, `sphere`, `torus` or `freeform`. A round face's `role` says whether it is a `hole`, a `boss` or a `fillet`. A spline face that is really a plane or a cylinder is listed as one, with `fitted: true`; any other curved face, including a spline extruded straight, is `freeform` and gets a `curvature` summary: its `shape` is `ridge` or `valley` when it bends one way only, and `min_radius_mm` is its tightest radius.
 
 **Prerequisite:** Active part.
 

@@ -186,9 +186,12 @@ The full algorithm and its sources are in
   `IFace2.ReverseEvaluate`, which the help says is corrected for periodic
   surfaces.
 - **Freeform faces** (spline, blend, offset, extruded, revolved
-  surfaces) report a `curvature` summary. It comes from up to 16
+  surfaces) report a `curvature` summary. It comes from
   `EvaluateAtPoint` samples taken at display-triangle centroids, which
-  always lie on the trimmed face:
+  always lie on the trimmed face: 16 spread from the largest triangle to
+  the smallest, then 16 more round the tightest bend found. (The 16 largest
+  alone lie where the face is flattest: the live demo gave 38.8 mm for a
+  wall whose tightest radius is 16.7 mm.)
   - `min_radius_mm`, from the samples;
   - `max_radius_mm`;
   - `shape`, from the signs of the Gaussian and mean curvature (Besl & Jain's

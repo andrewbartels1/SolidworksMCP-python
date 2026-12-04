@@ -9,6 +9,7 @@ thread.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, cast
@@ -36,7 +37,7 @@ _PARAMS = {
     "sphere": "SphereParams",
     "torus": "TorusParams",
 }
-#: How many points of a freeform face are sampled.
+#: How many points of a freeform face are sampled, and again round its tightest.
 _SAMPLES = 16
 #: ``swSelectType_e``: the selected entities that have ids.
 _SELECTED = {1: "edge", 2: "face"}
@@ -194,13 +195,21 @@ class TopologyReader:
 
     def _freeform(self, face: Any, first: rules.SurfaceSample) -> dict[str, Any]:
         """A freeform face's curvature, or the simple surface it really is."""
-        centres = rules.triangle_centres(as_list(face.GetTessTriangles(True)), _SAMPLES)
-        samples = [
-            self._sample(face, [float(c) for c in face.GetClosestPointOn(*centre)[:3]])
-            for centre in centres
-        ]
+
+        def sampled(points: list[Any]) -> list[rules.SurfaceSample]:
+            return [
+                self._sample(face, [float(c) for c in face.GetClosestPointOn(*p)[:3]])
+                for p in points
+            ]
+
+        centres = rules.triangle_centres(as_list(face.GetTessTriangles(True)))
+        samples = sampled(rules.spread(centres, _SAMPLES))
         fitted = rules.fit_analytic(samples)
         if fitted is None:
+            # Look again around the tightest bend found, for its true radius.
+            bend = [c / 1000 for c in rules.tightest(samples).point]
+            centres.sort(key=lambda c: math.dist(c, bend))
+            samples += sampled(centres[:_SAMPLES])
             return {"curvature": rules.curvature_summary(samples)}
         if fitted["type"] != "plane":
             fitted["role"] = rules.face_role(fitted, first, False)

@@ -8,7 +8,7 @@
    both ids are refused.
 3. Fillets by id, last in the tree: four selected edges, then every edge round
    the top face by the face's id. The fillets are listed as such.
-4. A wall drawn with a spline: a freeform face.
+4. Freeform faces: a wall drawn with a spline, and a lofted vase.
 5. A thread cut from a hole's rim that SolidWorks doesn't store as a circle.
 6. Coloured marks on the part at faces, edges and points, and off again.
 
@@ -266,8 +266,8 @@ async def test_fillets_by_id(scratch: Any) -> None:
     assert all(e["convexity"] == "smooth" and e["tangent_chain"] for e in loop)
 
 
-async def test_a_freeform_wall(scratch: Any) -> None:
-    """A wall drawn with a spline gets a curvature summary."""
+async def test_freeform_faces(scratch: Any) -> None:
+    """A wall bent one way, its radius known, and a vase curved both ways."""
     adapter = scratch.adapter
     tools = await _tools(adapter)
     await _ok(await tools["create_part"]({"name": "topology_freeform"}))
@@ -277,16 +277,41 @@ async def test_a_freeform_wall(scratch: Any) -> None:
     await _ok(await tools["add_line"]({"x1": -20, "y1": 0, "x2": 20, "y2": 0}))
     await _ok(await tools["exit_sketch"]())
     await _ok(await tools["create_extrusion"]({"depth": 10}))
+
+    # The vase: three circles, the middle one smaller and off to one side.
+    profiles = []
+    for height, x, radius in ((0, 60, 15), (20, 64, 8), (40, 60, 15)):
+        plane = "Top"
+        if height:
+            made = await _ok(
+                await tools["create_reference_plane"](
+                    {"reference": "Top Plane", "offset": height}
+                )
+            )
+            plane = made["plane"]["name"]
+        sketch = await _ok(await tools["create_sketch"]({"plane": plane}))
+        profiles.append(sketch["sketch"]["name"])
+        circle = {"center_x": x, "center_y": 0, "radius": radius}
+        await _ok(await tools["add_circle"](circle))
+        await _ok(await tools["exit_sketch"]())
+    loft = await _ok(await tools["create_loft"]({"profiles": profiles}))
     _iso(adapter)
 
-    (wall,) = await _faces(tools, type="freeform")
+    found = await _faces(tools, type="freeform")
+    vase = [f for f in found if f["feature"] == loft["loft"]["name"]]
+    (wall,) = [f for f in found if f not in vase]
+    await _ok(await tools["set_point_marks"]({"ids": [f["id"] for f in found]}))
     evidence(
-        "the spline wall: freeform, with its tightest radius",
+        "the spline wall bends one way; its tightest radius is 16.67 mm, at the peak",
         wall,
         call="list_faces({'type': 'freeform'})",
     )
-    assert wall["curvature"]["min_radius_mm"] > 0
-    assert wall["curvature"]["shape"] in {"ridge", "mixed"}
+    assert wall["curvature"]["shape"] == "ridge"
+    assert wall["curvature"]["min_radius_mm"] == pytest.approx(50 / 3, rel=0.03)
+
+    evidence("the vase's side curves both ways", vase)
+    assert vase and {f["curvature"]["shape"] for f in vase} <= {"saddle", "mixed"}
+    assert 4 < min(f["curvature"]["min_radius_mm"] for f in vase) < 9
 
 
 async def test_a_thread_from_a_curved_rim(scratch: Any) -> None:

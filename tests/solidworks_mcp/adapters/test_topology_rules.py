@@ -54,11 +54,17 @@ def test_types() -> None:
     assert [rules.curve_type(i) for i in range(3001, 3005)] == list(rules.CURVE_TYPES)
 
 
+def test_samples_come_from_every_size_of_triangle() -> None:
+    centres = [[float(i)] for i in range(101)]
+    assert rules.spread(centres, 5) == [[0], [25], [50], [75], [100]]
+    assert rules.spread(centres[:3], 5) == centres[:3]
+
+
 def test_the_largest_triangle_gives_the_point() -> None:
     small = [0, 0, 0, 1, 0, 0, 0, 1, 0]
     large = [0, 0, 5, 6, 0, 5, 0, 6, 5]
-    assert rules.triangle_centres(small + large) == [[2, 2, 5]]
-    assert len(rules.triangle_centres(small + large, 16)) == 2
+    assert rules.triangle_centres(small + large)[0] == [2, 2, 5]
+    assert len(rules.triangle_centres(small + large)) == 2
     assert rules.triangle_centres([]) == []
 
 

@@ -152,6 +152,41 @@ async def test_a_rounded_corner_is_a_fillet() -> None:
     assert next(chain[0] for chain in ids.values() if chain) in ids
 
 
+class Arch(Plane):
+    """ISurface: y = 0.012 - 30 x^2, the wall of the 2026-12-03 demo.
+
+    Its tightest radius, 1 / 60 m, is at x = 0.
+    """
+
+    identity = 4006
+
+    def EvaluateAtPoint(self, *point: float) -> list[float]:
+        bend = 60 / (1 + (60 * point[0]) ** 2) ** 1.5
+        return [0, 1, 0, 1, 0, 0, 0, 0, 1, bend, 0]
+
+    def GetClosestPointOn(self, *point: float) -> list[float]:
+        return [*point, 0, 0]
+
+
+@pytest.mark.asyncio
+async def test_a_freeform_faces_tightest_radius_is_found() -> None:
+    """The largest triangles are the flat ends; the bend is between the small ones."""
+    wall = Face(
+        b"arch", Arch([0, 0, 0], [0, 1, 0]), [-0.02, 0, 0, 0.02, 0.012, 0.01], BOSS
+    )
+    triangles: list[float] = []
+    for i in range(-100, 100):
+        x, width = i * 2e-4, 1e-4 + abs(i) * 1e-6
+        triangles += [x, 0.005, 0, x + width, 0.005, 0, x, 0.005, 0.01]
+    wall.GetTessTriangles = lambda _: triangles  # type: ignore[method-assign]
+    adapter = TopologyHarness(Part(Solid("Body", [wall], [])))
+
+    (found,) = await faces(adapter, type="freeform")
+
+    assert found["curvature"]["shape"] == "ridge"
+    assert found["curvature"]["min_radius_mm"] == pytest.approx(16.667, rel=0.01)
+
+
 @pytest.mark.asyncio
 async def test_freeform_faces() -> None:
     spots = [[0.001 * i, 0, 0.001 * j] for i in range(2) for j in range(2)]

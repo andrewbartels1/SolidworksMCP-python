@@ -129,3 +129,6 @@
 - [x] 8.5 Live test `test_points_shown`, run by the user
 - [x] 8.6 A face keeps its `point_mm` while that point is on it, so its mark
       doesn't jump when a later feature re-meshes the face
+- [x] 8.7 A freeform face's `min_radius_mm` is its tightest radius, not that of
+      its flattest part; the demo checks it against a known one and adds a
+      lofted vase, curved both ways

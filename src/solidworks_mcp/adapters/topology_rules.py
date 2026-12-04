@@ -117,12 +117,11 @@ def curve_type(identity: int) -> str:
 # ---- faces ----------------------------------------------------------------
 
 
-def triangle_centres(triangles: Vector, limit: int = 1) -> list[list[float]]:
-    """The centroids of the largest display triangles, which lie on the face.
+def triangle_centres(triangles: Vector) -> list[list[float]]:
+    """The centroids of a face's display triangles, which lie on the face.
 
     Args:
         triangles: Nine numbers per triangle (``IFace2.GetTessTriangles``).
-        limit: How many to give at most.
 
     Returns:
         list[list[float]]: The centroids, the largest triangle's first.
@@ -134,9 +133,27 @@ def triangle_centres(triangles: Vector, limit: int = 1) -> list[list[float]]:
     corners.sort(
         key=lambda t: -math.hypot(*cross(minus(t[1], t[0]), minus(t[2], t[0])))
     )
-    return [
-        [sum(p) / 3 for p in zip(a, b, c, strict=True)] for a, b, c in corners[:limit]
-    ]
+    return [[sum(p) / 3 for p in zip(a, b, c, strict=True)] for a, b, c in corners]
+
+
+def spread(centres: Sequence[Vector], count: int) -> list[Vector]:
+    """Up to ``count`` centres, evenly from the largest triangle to the smallest.
+
+    The largest lie where a face is flattest, so they alone miss its bends.
+
+    Example:
+        >>> spread([[9], [7], [5], [3], [1]], 3)
+        [[9], [5], [1]]
+    """
+    if len(centres) <= count:
+        return list(centres)
+    step = (len(centres) - 1) / (count - 1)
+    return [centres[round(i * step)] for i in range(count)]
+
+
+def tightest(samples: Sequence[SurfaceSample]) -> SurfaceSample:
+    """The sample where the surface bends most."""
+    return max(samples, key=lambda s: max(abs(k) for k in s.curvatures))
 
 
 def _mm(point: Vector) -> list[float]:
