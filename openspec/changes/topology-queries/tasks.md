@@ -115,7 +115,7 @@
 - [x] 7.1 The tool-catalog page, index and counts, and the tools
       overview. The skill's selection guidance: list, then use ids; points
       still work. The CHANGELOG, `llms.txt`, and the doc-links check.
-- [ ] 7.2 The work-queue row. A demo section and GIF once the user has seen
+- [x] 7.2 The work-queue row. A demo section and GIF once the user has seen
       the live demo.
 
 ## 8. Found in the live demos

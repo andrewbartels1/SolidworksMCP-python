@@ -352,14 +352,22 @@ SUPPORT_LEVELS: dict[str, Support] = {
         SupportLevel.BETA,
         "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
     ),
-    # Queue item 45: beta until the topology live demo.
-    "list_edges": Support(SupportLevel.BETA, "new: not yet checked by a live demo."),
-    "list_faces": Support(SupportLevel.BETA, "new: not yet checked by a live demo."),
-    "list_ray_hits": Support(SupportLevel.BETA, "new: not yet checked by a live demo."),
-    "set_point_marks": Support(
-        SupportLevel.BETA, "new: not yet checked by a live demo."
+    # Queue item 45: passed the live demos 2026-12-03; beta for a release.
+    "list_edges": Support(
+        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
     ),
-    "set_selection": Support(SupportLevel.BETA, "new: not yet checked by a live demo."),
+    "list_faces": Support(
+        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
+    ),
+    "list_ray_hits": Support(
+        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
+    ),
+    "set_point_marks": Support(
+        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
+    ),
+    "set_selection": Support(
+        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
+    ),
     # Queue item 43: beta until the threads live demo.
     "create_thread": Support(
         SupportLevel.BETA,

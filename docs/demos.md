@@ -1352,6 +1352,75 @@ The second Center of Mass point is refused **on purpose**.
 4. `create_center_of_mass_point()`, twice; the second is refused on purpose
 5. `create_bounding_box()`
 
+## Faces and edges by id {#face-ids}
+
+Source: [`tests/live/test_live_sw_topology.py`](https://github.com/andrewbartels1/SolidworksMCP-python/blob/main/tests/live/test_live_sw_topology.py).
+
+### Showing what the agent means {#point-marks}
+
+![A 40 x 10 x 40 mm block with a 6 mm hole: a blue cube on its top face, yellow cubes at an edge's two ends, a green cube at the hole's centre and a red cube at a given point, then all of them removed](assets/demos/topology-queries/test_points_shown-motion.gif)
+
+> *Example prompt:* Before you change anything, show me on the part which
+> face, edge and hole you mean.
+
+**What it shows.** `list_faces` and `list_edges` give every face and edge an
+id, and `set_point_marks` shows those ids on the part as coloured cubes, so
+you can check the agent has the right one. The marks are for display only:
+
+| Step | Tools | Expected | Measured |
+| --- | --- | --- | --- |
+| The top face, F1 | `set_point_marks` | blue, on the face | (−14.3, 10, 0.26) |
+| A straight edge, E1 | `set_point_marks` | yellow, at both ends | (−20, 10, −20) and (−20, 10, 20) |
+| The hole's rim, E5 | `set_point_marks` | green, at its centre | (0, 10, 0) |
+| A point | `set_point_marks` | red, at (15, 10, 15) | (15, 10, 15) |
+| A rebuild | `rebuild_model` | no new feature or body | none; the marks stay |
+| An id never given, F999 | `set_point_marks` | refused, the marks stay | `invalid_input` |
+| Clear | `set_point_marks` | no marks | 0 marks |
+
+F999 is refused **on purpose**.
+
+**Tool calls**
+
+1. A 40 x 40 mm square on the Top Plane extruded 10 mm, with a 6 mm hole through its middle
+2. `list_faces({"side": "top"})`, then `list_edges({"face": "F1"})`
+3. `set_point_marks({"ids": ["F1", "E1", "E5"], "points": [[15, 10, 15]]})`
+4. `rebuild_model()`
+5. `set_point_marks({"ids": ["F999"]})`, refused on purpose
+6. `set_point_marks({"clear": true})`
+
+### An id keeps naming the same face {#ids-in-use}
+
+![A block's top face marked with a blue cube, a boss drawn on it by its id, the face coloured blue by the same id, the part saved, then a slot cut across the face and the id refused](assets/demos/topology-queries/test_ids_in_use-motion.gif)
+
+> *Example prompt:* Put a 6 mm boss on the top face, then make that face
+> blue.
+
+**What it shows.** Tools that take a point on a face or edge take its id
+instead. The id still names the same face after a boss is built on it and
+after a Save As. Once a slot cuts the face in two, the id is refused, because
+it no longer names one face:
+
+| Step | Tools | Expected | Measured |
+| --- | --- | --- | --- |
+| A boss drawn on F1 | `create_sketch`, `create_extrusion` | F1 is still a top face; the boss's end is a new one | F1 and F6 |
+| F1 coloured | `set_appearance` | `#1f77b4` | `#1f77b4` |
+| After a Save As | `get_appearance` | F1's colour, `#1f77b4` | `#1f77b4` |
+| A slot through F1 and its front edge, E3 | `set_selection` | both refused | `invalid_input`: "a later feature removed or split it" |
+| Listed again | `list_faces` | new ids for the two halves and the slot's floor | F7, F8, F9; the boss's end is still F6 |
+
+F1 and E3 are refused **on purpose**. The blue cube marks the last id the
+demo used successfully, so it stays where F1 was.
+
+**Tool calls**
+
+1. A 40 x 40 mm square on the Top Plane extruded 10 mm
+2. `list_faces({"side": "top"})`, then `list_edges({"face": "F1"})`
+3. `create_sketch({"face_id": "F1"})`, `add_circle({"center_x": -14, "center_y": 0, "radius": 3})`, `exit_sketch`, `create_extrusion({"depth": 8})`
+4. `set_appearance({"face_id": "F1", "color": "#1f77b4"})`
+5. A Save As, then `get_appearance({"face_id": "F1"})`
+6. A slot 5 mm deep across the top, then `set_selection({"ids": ["F1"]})` and `set_selection({"ids": ["E3"]})`, both refused on purpose
+7. `list_faces({"side": "top"})`
+
 ## Run a demo yourself
 
 The demos need Windows, SolidWorks open and idle, and the project's `.venv`.
@@ -1373,7 +1442,8 @@ powershell -ExecutionPolicy Bypass -File tests\scripts\live_demo.ps1 `
 ```
 
 With `-Record`, a 10 s countdown comes first: bring SolidWorks to the front
-and leave it uncovered, as the recorder copies the screen.
+and leave it uncovered, as the recorder copies the screen. Add `-ShowPoints`
+to a [face and edge id](#face-ids) demo to mark what each call picks.
 
 The repository also has standalone demo scripts, which build a part without
 the test harness:

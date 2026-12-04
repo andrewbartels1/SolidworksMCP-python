@@ -196,6 +196,8 @@ Each GIF is a live test driving SolidWorks 2026 through the MCP tools, with the 
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#thread-runouts"><img src="docs/assets/demos/modelled-threads/test_thread_runouts-motion.gif" alt="An M6 thread whose groove fades out along the helix's tangent, then an M6 bolt threaded to its collar with a DIN 76-1 undercut and a chamfered end" width="100%"></a><br><sub>A threaded M6 bolt: a faded runout, then a DIN 76-1 undercut at the collar</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#point-marks"><img src="docs/assets/demos/topology-queries/test_points_shown-motion.gif" alt="Coloured cubes on a block marking a face, an edge's ends, a hole's centre and a point" width="100%"></a><br><sub>The agent marks the face, edge and hole it means</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#ids-in-use"><img src="docs/assets/demos/topology-queries/test_ids_in_use-motion.gif" alt="A boss drawn on a face by its id, the face coloured, then a slot that splits it" width="100%"></a><br><sub>A face's id survives later features, and is refused once the face is split</sub></td>
 </tr>
 </table>
 

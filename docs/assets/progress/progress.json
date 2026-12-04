@@ -825,7 +825,7 @@
     "name": "list_edges",
     "family": "topology",
     "level": "beta",
-    "reason": "new: not yet checked by a live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "List the active part's edges, or one face's, each with an id for `add_fillet`, `add_chamfer` and other tools."
    },
    {
@@ -839,7 +839,7 @@
     "name": "list_faces",
     "family": "topology",
     "level": "beta",
-    "reason": "new: not yet checked by a live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "List the active part's faces, each with an id that other tools take instead of a point."
    },
    {
@@ -874,7 +874,7 @@
     "name": "list_ray_hits",
     "family": "topology",
     "level": "beta",
-    "reason": "new: not yet checked by a live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "List where a straight line through the active part goes in and out, nearest first."
    },
    {
@@ -1147,14 +1147,14 @@
     "name": "set_point_marks",
     "family": "topology",
     "level": "beta",
-    "reason": "new: not yet checked by a live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Show coloured marks on the active part, so the user can confirm which face, edge or point you mean."
    },
    {
     "name": "set_selection",
     "family": "topology",
     "level": "beta",
-    "reason": "new: not yet checked by a live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Select faces and edges of the active part by id, or clear the selection."
    },
    {
