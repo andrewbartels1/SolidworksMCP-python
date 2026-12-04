@@ -94,7 +94,7 @@
 
 - [x] 6.1 Unit tests mirroring src, with 100% coverage, ruff and mypy
       clean
-- [ ] 6.2 Live test `tests/live/test_live_sw_topology.py`:
+- [x] 6.2 Live test `tests/live/test_live_sw_topology.py`:
       - the block's six faces and twelve edges against its dimensions;
       - every edge convex at 90°;
       - the hole's wall (`role` hole) and rims (closed, 360°);
