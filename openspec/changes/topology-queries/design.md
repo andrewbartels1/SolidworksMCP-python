@@ -119,9 +119,12 @@ A **split** face is worse: it resolves, with state 0, to one of its pieces.
 Using that piece would be a quiet guess. The id is refused as split when:
 
 - the point it was listed with is no longer on the piece, but is still on
-  the piece's surface or curve; and
-- the body has another piece on that surface or curve (for a face, made by
-  the same feature).
+  the piece's surface, or for an edge on both its faces' surfaces; and
+- the body has another piece there (for a face, made by the same feature).
+
+An edge's own curve can't be asked: the second probe showed
+`ICurve.GetClosestPointOn` stops at the edge's ends, just as
+`IEdge.GetClosestPointOn` does. Surfaces run on.
 
 A face that only shrank, or moved with its feature, keeps its id. So does
 the piece that still holds the listed point: that is the piece the agent
@@ -387,7 +390,9 @@ The pattern follows `appearance.py` and `mock_appearance.py`.
   resolve in all those cases. Unsuppressing a feature brings back the same
   bytes.
 - **Stale states.** State 1 and no object, for a suppressed face and a
-  cut-away face alike. A split face resolves to one piece with state 0.
+  cut-away face alike. A split face resolves to one piece with state 0. So
+  does a split straight edge; a hole's rim cut open gives no object
+  (second probe, 2026-12-03).
 - **Ray alignment.** The topology array lines up with the points. Hit type
   17 is a face going in, 33 a face coming out.
 - **Curvature signs.** Positive on a boss (+0.2 for radius 5) and a fillet

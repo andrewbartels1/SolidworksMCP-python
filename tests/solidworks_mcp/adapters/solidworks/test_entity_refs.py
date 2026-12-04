@@ -84,7 +84,7 @@ async def test_a_split_face_is_refused_not_re_pointed(scene: Scene) -> None:
 
 
 @pytest.mark.asyncio
-async def test_a_split_edge_is_refused(scene: Scene) -> None:
+async def test_a_split_edge_is_refused_a_shortened_one_is_not(scene: Scene) -> None:
     listed = await scene.adapter.list_edges(ListEdgesParameters(curve="line"))
     gone = scene.body.edges[0]
     edge_id = next(
@@ -104,6 +104,10 @@ async def test_a_split_edge_is_refused(scene: Scene) -> None:
 
     with pytest.raises(InputRefused, match=f"{edge_id} no longer exists"):
         scene.adapter.entity_by_id(edge_id)
+
+    # Only one piece left: the edge was cut short past its old middle.
+    scene.body.edges.remove(pieces[1])
+    assert scene.adapter.entity_by_id(edge_id) is pieces[0]
 
 
 @pytest.mark.asyncio

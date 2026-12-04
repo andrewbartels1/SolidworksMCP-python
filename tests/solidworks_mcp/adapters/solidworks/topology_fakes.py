@@ -182,7 +182,6 @@ class Edge:
             IsCircle=lambda: self.CircleParams is not None,
             CircleParams=self.CircleParams,
             GetLength3=lambda low, high: self.length,
-            GetClosestPointOn=lambda *p: self._near(p, -1e9, 1e9),
         )
 
     def GetCurveParams3(self) -> Any:
@@ -217,12 +216,9 @@ class Edge:
         return dot(cross(*normals), middle[3:6]) > 0
 
     def GetClosestPointOn(self, *point: float) -> Point:
-        return self._near(point, 0.0, 1.0)
-
-    def _near(self, point: Any, low: float, high: float) -> Point:
         start, way = self.path(0), minus(self.path(1), self.path(0))
         u = dot(minus(point, start), way) / dot(way, way)
-        return along(start, way, min(max(u, low), high))
+        return along(start, way, min(max(u, 0.0), 1.0))
 
 
 class Solid:

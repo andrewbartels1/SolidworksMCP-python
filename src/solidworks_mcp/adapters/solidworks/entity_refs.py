@@ -9,7 +9,8 @@ the ``topology-queries`` change):
 - a removed face and one whose feature is suppressed both give no object and
   the same code, 1, so the feature is asked which it is;
 - a face that a cut splits resolves to one of the pieces, with no error. That
-  is refused here, as the id no longer names one thing.
+  is refused here, as the id no longer names one thing. So does a straight
+  edge (2026-12-03), and its curve then stops at the piece's ends.
 
 Call these inside ``_handle_com_operation``, on the connect thread.
 """
@@ -69,7 +70,7 @@ EDGE_MEMBERS = (
     "EdgeInFaceSense",
 )
 _SURFACE = ("Identity", "EvaluateAtPoint", "GetClosestPointOn")
-_CURVE = ("Identity", "IsLine", "IsCircle", "GetLength3", "GetClosestPointOn")
+_CURVE = ("Identity", "IsLine", "IsCircle", "GetLength3")
 
 
 class EntityRefs:
@@ -198,11 +199,20 @@ class EntityRefs:
         flag(self._adapter, feature, "IsSuppressed", "IsRolledBack")
         return bool(feature.IsSuppressed() or feature.IsRolledBack())
 
+    def _surfaces(self, kind: str, entity: Any) -> list[Any]:
+        """The surfaces a face or edge lies on, which run on past its ends.
+
+        An edge lies where its two faces' surfaces meet. Its own curve won't
+        do: SolidWorks ends it where the edge ends.
+        """
+        faces = [entity] if kind == "face" else as_list(entity.GetTwoAdjacentFaces2())
+        return [self.support("face", self.flagged("face", face)) for face in faces]
+
     def _split(self, known: KnownEntity, entity: Any) -> bool:
         """Whether ``entity`` is only one piece of what the id named.
 
         It is when the point listed for the id is off this piece but still on
-        its surface or curve, and the body has another piece there.
+        the surfaces it lies on, and the body has another piece there.
         """
         point = [c / 1000 for c in known.point_mm]
 
@@ -211,8 +221,12 @@ class EntityRefs:
 
         if not away(entity, point):
             return False
-        under = self.support(known.kind, entity)
-        if away(under, point):
+        under = self._surfaces(known.kind, entity)
+
+        def along(at: list[float]) -> bool:
+            return not any(away(surface, at) for surface in under)
+
+        if not along(point):
             return False  # the model changed size: the whole entity moved
         body = entity.GetBody()
         getter = "GetFaces" if known.kind == "face" else "GetEdges"
@@ -223,7 +237,7 @@ class EntityRefs:
             if (
                 self.reference(other) != mine
                 and (known.kind == "edge" or self.feature_name(other) == known.feature)
-                and not away(under, self.inner_point(known.kind, other))
+                and along(self.inner_point(known.kind, other))
             ):
                 return True
         return False

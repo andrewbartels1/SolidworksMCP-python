@@ -122,8 +122,8 @@
 
 - [x] 8.1 `set_selection` read edges as faces and faces as edges
       (`swSelectType_e`: edge 1, face 2)
-- [ ] 8.2 A split edge is refused, not resolved to one piece. A probe first:
+- [x] 8.2 A split edge is refused, not resolved to one piece. A probe first:
       what `IEdge` and `ICurve.GetClosestPointOn` give beyond an edge's ends
 - [x] 8.3 `set_point_marks`: adapter, mock, wrappers, tool, docs, tests
 - [x] 8.4 `live_demo.ps1 -ShowPoints`: the demos mark what each call picks
-- [ ] 8.5 Live test `test_points_shown`, run by the user
+- [x] 8.5 Live test `test_points_shown`, run by the user

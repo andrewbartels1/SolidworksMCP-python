@@ -38,14 +38,16 @@ _THROUGH = {"depth": 10, "end_condition": "ThroughAllBoth"}
 
 
 async def _tools(adapter: Any) -> dict[str, Any]:
-    """The modelling tools plus the four topology tools."""
+    """The modelling and topology tools, and the feature list."""
     from fastmcp import FastMCP
 
+    from solidworks_mcp.tools.file_management import register_file_management_tools
     from solidworks_mcp.tools.topology import register_topology_tools
 
     tools = await _base_tools(adapter)
     mcp: Any = FastMCP("topology-live")
     await register_topology_tools(mcp, adapter, {})
+    await register_file_management_tools(mcp, adapter, {})
     tools.update({t.name: t.fn for t in await mcp.list_tools()})
     return showing_picks(tools)
 
@@ -329,6 +331,16 @@ async def test_a_thread_from_a_curved_rim(scratch: Any) -> None:
     assert made["thread"]["volume_change"] < 0
 
 
+async def _contents(tools: dict[str, Any]) -> dict[str, list[str]]:
+    """The names of the part's features and of its solid bodies."""
+    features = await _ok(await tools["list_features"]({}))
+    bodies = await _ok(await tools["list_bodies"]())
+    return {
+        "features": [f["name"] for f in features["features"]],
+        "bodies": [b["name"] for b in bodies["bodies"]],
+    }
+
+
 async def test_points_shown(scratch: Any) -> None:
     """Marks on a face, an edge, a rim and a point; the part itself unchanged."""
     adapter = scratch.adapter
@@ -337,7 +349,7 @@ async def test_points_shown(scratch: Any) -> None:
     await _circle(tools, 0, 0, 3)
     await _ok(await tools["create_cut_extrude"](_THROUGH))
     _iso(adapter)
-    before = [await _ok(await tools[n]()) for n in ("list_features", "list_bodies")]
+    before = await _contents(tools)
     (top,) = await _faces(tools, side="top")
     edges = await _edges(tools, face=top["id"])
     rim = next(e["id"] for e in edges if e["curve"] == "circle")
@@ -360,13 +372,12 @@ async def test_points_shown(scratch: Any) -> None:
     ]
 
     await _ok(await tools["rebuild_model"]())
-    after = [await _ok(await tools[n]()) for n in ("list_features", "list_bodies")]
+    after = await _contents(tools)
     evidence(
         "after a rebuild: are the marks still there? The part has no new feature or body",
-        {"features": len(after[0]["features"]), "bodies": after[1]["bodies"]},
+        after,
     )
-    assert len(after[0]["features"]) == len(before[0]["features"])
-    assert after[1]["bodies"] == before[1]["bodies"]
+    assert after == before
 
     # On purpose: an id that was never issued.
     refused = await tools["set_point_marks"]({"ids": ["F999"]})
