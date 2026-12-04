@@ -3608,3 +3608,27 @@ async def test_the_mixin_passes_sketch_essentials_on() -> None:
     assert (await bound("set_construction_geometry")(["Line_1"])).is_success
     assert (await bound("add_rectangle")(0, 0, 1, 1, True)).is_success
     assert (await bound("add_arc")(0, 0, 1, 0, 0, 1, "tangent")).is_success
+
+
+@pytest.mark.parametrize(
+    ("kind", "given"), [("radial", "=Width / 2"), ("major_axis", "(Width / 2) / 2")]
+)
+def test_a_dimension_driven_by_a_variable(kind: str, given: str) -> None:
+    """Its names are checked first; an ellipse's dimension shows half the axis."""
+    end = _Point(0.0065)
+    ellipse = SimpleNamespace(
+        GetCenterPoint2=lambda: _Point(0.0), GetMajorPoint2=lambda: end
+    )
+    adapter, _ = _ellipse_adapter(ellipse, _display(0.0065, []))
+    adapter.currentModel.AddRadialDimension2 = lambda *place: "shown"
+    steps: list[Any] = []
+    adapter._check_expression = steps.append
+    adapter._drive_dimension = lambda display, expression: steps.append(expression)
+    adapter._select_sketch_entity = lambda entity, append: True
+
+    result = sketch._add_sketch_dimension_impl(
+        adapter, "Ellipse_1", None, kind, "=Width / 2"
+    )
+
+    assert result.is_success, result.error
+    assert steps == ["=Width / 2", given]

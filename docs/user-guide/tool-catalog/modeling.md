@@ -232,7 +232,7 @@ Read one dimension of the active model by its full name, e.g. "D1@Sketch1".
 
 Change one length dimension of the active model, in mm, and rebuild.
 
-It changes the active configuration only, unless `configurations` is `"all"` or a list of names; the reply's `configurations` names where it was set. An unknown name is refused (`invalid_input`) before anything changes.
+It changes the active configuration only, unless `configurations` is `"all"` or a list of names; the reply's `configurations` names where it was set. An unknown name is refused (`invalid_input`) before anything changes. With `=Width`, a global variable from `set_equation` drives the dimension from then on; `delete_equation` undoes that.
 
 **Prerequisite:** Active document with named dimensions
 
@@ -242,7 +242,7 @@ It changes the active configuration only, unless `configurations` is `"all"` or 
 |-----------|------|----------|---------|-------------|
 | `name` | `str?` | — | `None` | Dimension name (e.g., 'D1@Sketch1', 'D1@Boss-Extrude1') |
 | `dimension_name` | `str?` | — | `None` | Dimension name alias |
-| `value` | `float` | ✅ | `` | New dimension value in millimeters |
+| `value` | `float \| str` | ✅ | `` | New value in millimeters, or an equation such as `=Width / 2` |
 | `units` | `str?` | — | `None` | Units alias |
 | `configurations` | `str \| list[str]` | — | `this` | `this` (the active configuration), `all`, or names from `list_configurations` |
 

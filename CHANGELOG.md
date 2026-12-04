@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Type `=Width` into a dimension** (#301): `add_sketch_dimension` and
+  `set_dimension` take a global variable or an expression as well as a number, so
+  changing the variable resizes the part. Variable names no longer need quotes, in
+  `set_equation` either.
 - **Refused inputs are always `invalid_input`**, whatever the message says, and no
   longer count towards the circuit breaker: five mistyped points can't lock a tool.
 - **Feature tree edits** (queue item 49): `move_feature` changes the order, and puts

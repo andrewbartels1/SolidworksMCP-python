@@ -300,12 +300,13 @@ class _CodeGen:
         e2 = inp.get("entity2")
         dim_type = inp.get("dimension_type", "linear")
         value = inp.get("value", 0.0)
+        size = _r(value) if isinstance(value, str) else _fmt_num(value)
         ref1 = self._entity_ref(e1)
         ref2 = self._entity_ref(e2) if e2 else "None"
         self._emit(
             f"require(await adapter.add_sketch_dimension("
-            f"{ref1}, {ref2}, {_r(dim_type)}, {_fmt_num(value)}), "
-            f'"dimension {_fmt_num(value)}")'
+            f"{ref1}, {ref2}, {_r(dim_type)}, {size}), "
+            f"{_r(f'dimension {value}')})"
         )
 
     def emit_create_extrusion(self, inp: dict[str, Any], _out: dict[str, Any]) -> None:

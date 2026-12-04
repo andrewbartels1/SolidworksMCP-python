@@ -20,6 +20,7 @@ from ..adapters.base import (
     SweepParameters,
 )
 from ..adapters.entity_ids import Pick
+from .dimension_values import DimensionValue
 from .entity_picks import id_field, pick, require_one_pick
 from .input_compat import CompatInput
 from .tool_boundary import (
@@ -557,7 +558,9 @@ class SetDimensionInput(CompatInput):
         description="Dimension name (e.g., 'D1@Sketch1', 'D1@Boss-Extrude1')",
     )
     dimension_name: str | None = Field(default=None, description="Dimension name alias")
-    value: float = Field(description="New dimension value in millimeters")
+    value: DimensionValue = Field(
+        description="New value in millimeters, or an equation: '=Width', '=Width / 2'"
+    )
     units: str | None = Field(default=None, description="Units alias")
     configurations: Literal["this", "all"] | list[str] = Field(
         default="this",
@@ -582,6 +585,43 @@ class SetDimensionInput(CompatInput):
         if not self.name:
             raise ValueError("name is required")
         _check_configurations(self.configurations)
+
+
+async def _drive_dimension(
+    adapter: SolidWorksAdapter,
+    name: str,
+    expression: str,
+    configurations: str | list[str],
+) -> dict[str, Any]:
+    """Give a dimension an equation; ``set_dimension``'s reply.
+
+    Args:
+        adapter: The connected adapter.
+        name: The dimension, e.g. ``D1@Sketch1``.
+        expression: E.g. ``=Width / 2``.
+        configurations: Where it applies.
+
+    Returns:
+        dict[str, Any]: The old and new values, and the equation.
+    """
+    before = await adapter.get_dimension(name)
+    result = await adapter.set_equation(name, expression, configurations)
+    require_success(result, context="Failed to set dimension")
+    after = await adapter.get_dimension(name)
+    equation = result.data or {}
+    return {
+        "status": "success",
+        "message": f"Set dimension {name} = {equation.get('expression')}",
+        "dimension_update": {
+            "name": name,
+            "old_value": _result_value(before.data, "value"),
+            "new_value": _result_value(after.data, "value"),
+            "units": _result_value(after.data, "units"),
+            "expression": equation.get("expression"),
+            "configurations": equation.get("configurations", []),
+        },
+        "execution_time": result.execution_time,
+    }
 
 
 class SetUnitsInput(CompatInput):
@@ -2082,22 +2122,29 @@ async def register_modeling_tools(
 
         Use it to resize an existing model; find the full name with
         `list_model_dimensions` and check the result with `rebuild_model` or
-        `verify_model`. The value is always millimetres. It changes the active
+        `verify_model`. The value is millimetres, or `=Width` for a global variable
+        from `set_equation` to drive it from then on (`delete_equation` undoes that).
+        It changes the active
         configuration only, unless `configurations` is "all" or a list of names.
         Needs: an open part or assembly. Changes: the dimension and the geometry it
         drives. Returns: `dimension_update` with `name`, `old_value`, `new_value`
         and `configurations` (the names it was set in).
 
         Args:
-            input_data: The change. `value` (mm) is required, with `name` (or
+            input_data: The change. `value` (mm, or `=` and an expression) is required, with `name` (or
                 `dimension_name`) such as "D1@Sketch1"; `units` is not used.
 
         Returns:
             dict[str, Any]: The old and new values.
         """
         input_data = normalize_input(input_data, SetDimensionInput)
+        name = cast(str, input_data.name)
+        if isinstance(input_data.value, str):
+            return await _drive_dimension(
+                adapter, name, input_data.value, input_data.configurations
+            )
         result = await adapter.set_dimension(
-            cast(str, input_data.name), input_data.value, input_data.configurations
+            name, input_data.value, input_data.configurations
         )
 
         require_success(result, context="Failed to set dimension")

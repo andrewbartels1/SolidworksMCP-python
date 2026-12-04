@@ -1956,7 +1956,7 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         entity1: str,
         entity2: str | None,
         dimension_type: str,
-        value: float,
+        value: float | str,
     ) -> AdapterResult[str]:
         """Add sketch dimension using pool."""
         return await self._execute_with_pool(

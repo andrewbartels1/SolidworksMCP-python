@@ -16,8 +16,11 @@ from solidworks_mcp.adapters.solidworks import equations as eq
 from solidworks_mcp.adapters.solidworks.equations import (
     SolidWorksEquationsMixin,
     equation_text,
+    quote_names,
     split_equation,
+    unknown_names,
 )
+from solidworks_mcp.exceptions import InputRefused
 
 pytestmark = pytest.mark.asyncio
 
@@ -389,3 +392,63 @@ async def test_delete_an_unknown_name_lists_the_names(
 ) -> None:
     result = await _adapter(*texts).delete_equation("Ghost")
     assert result.error == f"No equation named 'Ghost'; the model has {known}."
+
+
+@pytest.mark.parametrize(
+    ("typed", "text"),
+    [
+        ("=Width", '"Width"'),
+        (" = width / 2", '"Width" / 2'),
+        ('="Width" / 2', '"Width" / 2'),
+        ("=Wall Thickness + Wall", '"Wall Thickness" + "Wall"'),
+        ("=Widths + 5mm", "Widths + 5mm"),
+        ('="Width@Sketch1" + Width@Sketch1', '"Width@Sketch1" + Width@Sketch1'),
+    ],
+)
+def test_variables_need_no_quotes(typed: str, text: str) -> None:
+    assert quote_names(typed, ["Width", "Wall", "Wall Thickness"]) == text
+
+
+def test_the_variables_a_model_does_not_have() -> None:
+    known = ["Width"]
+    fine = '"width" * sin(30deg) + pi + 5mm + 2 in + "D1@Sketch1"'
+    assert unknown_names(fine, known) == []
+    assert unknown_names('"Height" + Widht', known) == ["Height", "Widht"]
+
+
+async def test_an_open_sketch_is_not_rebuilt() -> None:
+    adapter = _adapter()
+    model = adapter.currentModel
+    redrawn: list[bool] = []
+    model.SketchManager = SimpleNamespace(ActiveSketch=object())
+    model.GraphicsRedraw2 = lambda: redrawn.append(True)
+    await adapter.set_equation("Width", "60mm")
+    assert redrawn == [True] and model.rebuilt == 0
+
+
+def _new_dimension(adapter: FakeAdapter) -> Any:
+    """A display dimension just added to Sketch1."""
+    adapter.currentModel.ClearSelection2 = lambda everything: None
+    dimension = SimpleNamespace(FullName="D1@Sketch1@Part1.Part")
+    return SimpleNamespace(GetDimension2=lambda configuration: dimension)
+
+
+async def test_a_new_dimension_takes_an_equation() -> None:
+    adapter = _adapter('"Width" = 60mm')
+    adapter._check_expression("=Width / 2")
+    adapter._drive_dimension(_new_dimension(adapter), "=Width / 2")
+    assert _manager(adapter).texts[1] == '"D1@Sketch1" = "Width" / 2'
+
+
+async def test_a_mistyped_variable_names_the_ones_there_are() -> None:
+    with pytest.raises(InputRefused, match="'Widht'; the model has Width, Depth"):
+        _adapter('"Width" = 60mm', '"Depth" = 5mm')._check_expression("=Widht")
+    with pytest.raises(InputRefused, match="the model has none"):
+        _adapter()._check_expression("=Width")
+
+
+async def test_a_refused_equation_says_the_dimension_was_kept() -> None:
+    adapter = _adapter('"Width" = 60mm')
+    _manager(adapter).refuse_add = True
+    with pytest.raises(ValueError, match="D1@Sketch1 keeps the size"):
+        adapter._drive_dimension(_new_dimension(adapter), "=Width +")

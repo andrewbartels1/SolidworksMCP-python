@@ -206,7 +206,11 @@ class SolidWorksSketchMixin:
         )
 
     async def add_sketch_dimension(
-        self, entity1: str, entity2: str | None, dimension_type: str, value: float
+        self,
+        entity1: str,
+        entity2: str | None,
+        dimension_type: str,
+        value: float | str,
     ) -> AdapterResult[str]:
         return _add_sketch_dimension_impl(self, entity1, entity2, dimension_type, value)
 
@@ -1544,7 +1548,7 @@ def _add_sketch_dimension_impl(
     entity1: str,
     entity2: str | None,
     dimension_type: str,
-    value: float,
+    value: float | str,
 ) -> AdapterResult[str]:
     """Add a driven dimension to one or two registered sketch entities.
 
@@ -1580,7 +1584,7 @@ def _add_sketch_dimension_impl(
         dimension_type: ``"linear"``, ``"angular"``, ``"radial"``, or
             ``"diameter"`` (case-insensitive).
         value: Dimension value. Millimetres for linear, radial, and diameter;
-            degrees for angular.
+            degrees for angular. Or an expression such as ``=Width``.
 
     Returns:
         AdapterResult[str]: On success, ``data`` is the registered entity ID
@@ -1622,8 +1626,6 @@ def _add_sketch_dimension_impl(
             Exception: If entity IDs are unknown, placement cannot be
                 determined, or the COM call fails.
         """
-        import math as _math_dim
-
         # Re-assert per-call: SolidWorks resets swInputDimValOnCreate (10)
         # when entering a new sketch, so the global connect-time suppression
         # is not sufficient. Setting it to False here prevents the Modify
@@ -1639,7 +1641,8 @@ def _add_sketch_dimension_impl(
 
             Avoids additional COM geometry reads that can block on some live sessions.
             """
-            offset = max(0.01, min(0.05, abs(value) / 1000.0 + 0.01))
+            size = 0.0 if isinstance(value, str) else abs(value)
+            offset = max(0.01, min(0.05, size / 1000.0 + 0.01))
             return (
                 offset,
                 offset,
@@ -1655,6 +1658,9 @@ def _add_sketch_dimension_impl(
             raise Exception(
                 f"Unknown sketch entity '{entity1}'. Use IDs returned by add_line/add_arc/add_circle/add_spline/add_centerline."
             )
+
+        if isinstance(value, str):
+            adapter._check_expression(value)
 
         if isinstance(entity1_obj, (tuple, list)) and (
             (dimension_type or "").strip().lower() in {"radial", "diameter"}
@@ -1674,7 +1680,13 @@ def _add_sketch_dimension_impl(
             display_ellipse = _ellipse_axis_dimension(
                 adapter, entity1_obj, entity1, dim_type
             )
-            _set_dimension_value(adapter, display_ellipse, value / 2 / 1000.0)
+            # The dimension shows half the axis.
+            half = (
+                f"({value.strip().removeprefix('=')}) / 2"
+                if isinstance(value, str)
+                else value / 2
+            )
+            _size_dimension(adapter, display_ellipse, half, 0.001)
             return adapter._register_sketch_entity("Dimension", display_ellipse)  # type: ignore[no-any-return]
         placement = None
         if dim_type == "angular" and entity2_obj is not None:
@@ -1787,17 +1799,24 @@ def _add_sketch_dimension_impl(
         if not display_dim:
             raise Exception("SolidWorks failed to create sketch dimension")
 
-        if dim_type == "angular":
-            value_si = value * _math_dim.pi / 180.0
-        else:
-            value_si = value / 1000.0
-        _set_dimension_value(adapter, display_dim, value_si)
+        unit = math.pi / 180.0 if dim_type == "angular" else 0.001
+        _size_dimension(adapter, display_dim, value, unit)
         return adapter._register_sketch_entity("Dimension", display_dim)  # type: ignore[no-any-return]
 
     return cast(
         AdapterResult[str],
         adapter._handle_com_operation("add_sketch_dimension", _dimension_operation),
     )
+
+
+def _size_dimension(
+    adapter: Any, display_dim: Any, value: float | str, unit: float
+) -> None:
+    """Set a new dimension to a number of ``unit`` (in SI), or give it an equation."""
+    if isinstance(value, str):
+        adapter._drive_dimension(display_dim, value)
+    else:
+        _set_dimension_value(adapter, display_dim, value * unit)
 
 
 def _set_dimension_value(adapter: Any, display_dim: Any, value_si: float) -> None:

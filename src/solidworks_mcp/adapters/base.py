@@ -2274,7 +2274,7 @@ class SolidWorksAdapter(ABC):
         entity1: str,
         entity2: str | None,
         dimension_type: str,
-        value: float,
+        value: float | str,
     ) -> AdapterResult[str]:
         """Add a sketch dimension.
 
@@ -2282,7 +2282,7 @@ class SolidWorksAdapter(ABC):
             entity1 (str): The entity1 value.
             entity2 (str | None): The entity2 value.
             dimension_type (str): The dimension type value.
-            value (float): The value value.
+            value (float | str): mm or degrees, or an expression such as ``=Width``.
 
         Returns:
             AdapterResult[str]: The result produced by the operation.

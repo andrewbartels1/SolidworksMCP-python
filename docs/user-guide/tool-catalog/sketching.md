@@ -574,6 +574,8 @@ Add a geometric relation between sketch entities: horizontal, vertical, parallel
 
 Add a driving dimension to sketch entities: linear, angular, radial or diameter.
 
+Give `value` a number, or a global variable from `set_equation` as you would type it in SolidWorks: `=Width` or `=Width / 2`. Changing the variable later resizes the sketch. A variable that doesn't exist is refused before anything is drawn.
+
 **Prerequisite:** Active sketch edit mode
 
 **SolidWorks automation note:** In real SolidWorks sessions, sketch dimension creation can open the interactive `Modify` approval dialog and block unattended runs. The implementation keeps the sketch-input preferences disabled for the full automation session and uses `AddRadialDimension2` or `AddDiameterDimension2` for radial and diameter dimensions so these calls stay non-interactive.
@@ -585,7 +587,7 @@ Add a driving dimension to sketch entities: linear, angular, radial or diameter.
 | `entity1` | `str` | ✅ | `` | First entity name or ID |
 | `entity2` | `str?` | — | `None` | Second entity name or ID (for distance dimensions) |
 | `dimension_type` | `str` | — | `linear` | Dimension type (linear, radial, angular, etc.) |
-| `value` | `float` | ✅ | `` | Dimension value in mm or degrees |
+| `value` | `float \| str` | ✅ | `` | Size in mm or degrees, or an equation such as `=Width / 2` |
 
 **Sample call:**
 

@@ -267,6 +267,13 @@ def test_generate_script_add_sketch_dimension():
     assert "10" in script
 
 
+def test_generate_script_dimension_driven_by_a_variable():
+    inputs = {"entity1": "Line_1", "value": '="Width" / 2'}
+    script = generate_script([_rec("add_sketch_dimension", inputs, {}, rec_id=1)])
+    assert """'linear', '="Width" / 2')""" in script
+    compile(script, "script", "exec")
+
+
 def test_generate_script_add_sketch_constraint():
     line_out = {"data": {"entity_id": "Line_1"}}
     line_rec = _rec(

@@ -2154,7 +2154,7 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
         entity1: str,
         entity2: str | None,
         dimension_type: str,
-        value: float,
+        value: float | str,
     ) -> AdapterResult[str]:
         """Add sketch dimension through circuit breaker."""
         return await self._execute_with_circuit_breaker(

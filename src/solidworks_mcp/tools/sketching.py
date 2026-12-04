@@ -11,6 +11,7 @@ from fastmcp import FastMCP
 from pydantic import BaseModel, Field, model_validator
 
 from ..adapters.base import SolidWorksAdapter
+from .dimension_values import DimensionValue
 from .entity_picks import id_field, pick, require_one_pick
 from .input_compat import CompatInput
 from .tool_boundary import (
@@ -287,7 +288,7 @@ class AddDimensionInput(BaseModel):
         dimension_type (str): The dimension type value.
         entity1 (str): The entity1 value.
         entity2 (str | None): The entity2 value.
-        value (float): The value value.
+        value (float | str): The size, or an equation such as ``=Width``.
     """
 
     entity1: str = Field(description="First entity name or ID")
@@ -297,7 +298,14 @@ class AddDimensionInput(BaseModel):
     dimension_type: str = Field(
         default="linear", description="Dimension type (linear, radial, angular, etc.)"
     )
-    value: float = Field(description="Dimension value in mm or degrees")
+    value: DimensionValue = Field(
+        description="Size in mm or degrees, or an equation: '=Width', '=Width / 2'"
+    )
+
+
+def _sized(value: float | str) -> str:
+    """How a message says a dimension's size."""
+    return value.strip() if isinstance(value, str) else f"of {value}mm"
 
 
 class AddRelationInput(BaseModel):
@@ -1281,13 +1289,15 @@ async def register_sketching_tools(
         with `set_dimension`. Entities are the `id`s the add_* tools returned; two
         connected lines for angular, a circle or arc for radial or diameter, an
         ellipse for `major_axis` or `minor_axis` (`value` is the whole axis; the
-        dimension runs from the centre, so it shows half). No dialog opens. Needs: an open sketch (`create_sketch`). Changes: adds the dimension and
-        resizes the geometry to `value`. Returns: `dimension` with `id`, `type`, `value`
+        dimension runs from the centre, so it shows half). `value` can be `=Width`, a
+        global variable from `set_equation`: changing it later resizes the sketch. No
+        dialog opens. Needs: an open sketch (`create_sketch`). Changes: adds the
+        dimension and resizes the geometry to `value`. Returns: `dimension` with `id`, `type`, `value`
         and the entities.
 
         Args:
             input_data: The dimension. `entity1` and `value` (mm, or degrees for
-                angular) are required; `entity2` and `dimension_type` (linear) have
+                angular, or `=` and an expression) are required; `entity2` and `dimension_type` (linear) have
                 defaults.
 
         Returns:
@@ -1305,7 +1315,7 @@ async def register_sketching_tools(
         dimension_id = result.data
         return {
             "status": "success",
-            "message": f"Added {input_data.dimension_type} dimension of {input_data.value}mm to {input_data.entity1}",
+            "message": f"Added {input_data.dimension_type} dimension {_sized(input_data.value)} to {input_data.entity1}",
             "dimension": {
                 "id": dimension_id,
                 "type": input_data.dimension_type,

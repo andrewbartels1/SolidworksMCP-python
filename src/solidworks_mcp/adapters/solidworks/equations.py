@@ -40,18 +40,63 @@ from __future__ import annotations
 import re
 from typing import Any, cast
 
+from ...exceptions import InputRefused
 from .. import sw_type_info
 from ..base import AdapterResult, AdapterResultStatus
 from . import compat
+from .com_utils import flag
 from .configurations import (
     ALL_CONFIGURATIONS,
     THIS_CONFIGURATION,
     _active,
     configuration_scope,
 )
+from .documentation import _strip_document_suffix
 
 #: The left-hand side of an equation: the text between its first quotes.
 _NAME = re.compile(r'^\s*"([^"]*)"')
+
+
+#: Words an expression can hold that aren't variables.
+_UNITS = frozenset("pi mm cm m in ft deg rad um nm mil".split())
+_WORD = re.compile(r"(?<![\w.])[^\W\d]\w*(?!\w|\s*\()")
+
+
+def quote_names(expression: str, names: list[str]) -> str:
+    """``expression`` as SolidWorks wants it: no leading ``=``, variables quoted.
+
+    Args:
+        expression: E.g. ``=Width / 2``.
+        names: The model's global variables.
+
+    Returns:
+        E.g. ``"Width" / 2``. Text in quotes, and words that aren't in ``names``,
+        stay as they are.
+    """
+    text = expression.strip().removeprefix("=").strip()
+    if not names:
+        return text
+    known = {name.lower(): name for name in names}
+    # The longest first: "Wall Thickness" before "Wall".
+    either = "|".join(re.escape(n) for n in sorted(known, key=len, reverse=True))
+    bare = re.compile(rf"(?<![\w.@])(?:{either})(?![\w@]|\s*\()", re.IGNORECASE)
+    parts = text.split('"')
+    parts[::2] = [
+        bare.sub(lambda m: f'"{known[m.group().lower()]}"', part) for part in parts[::2]
+    ]
+    return '"'.join(parts)
+
+
+def unknown_names(expression: str, names: list[str]) -> list[str]:
+    """The variables a quoted ``expression`` uses that aren't in ``names``.
+
+    A dimension's name (with ``@``) isn't looked up.
+    """
+    parts = expression.split('"')
+    known = {name.lower() for name in names}
+    quoted = [p for p in parts[1::2] if "@" not in p and p.lower() not in known]
+    words = [word for part in parts[::2] for word in _WORD.findall(part)]
+    return quoted + [word for word in words if word.lower() not in _UNITS]
 
 
 def equation_text(name: str, expression: str) -> str:
@@ -249,14 +294,53 @@ class SolidWorksEquationsMixin:
                 adapter.currentModel.ShowConfiguration2(previous)
         return took
 
+    def _variables(self) -> list[str]:
+        """The active model's global variables."""
+        rows = self._equations(self._equation_manager())
+        return [row["name"] for row in rows if row["kind"] == "global_variable"]
+
+    def _check_expression(self, expression: str) -> None:
+        """Refuse an expression that names a variable the model doesn't have.
+
+        Raises:
+            InputRefused: It does.
+        """
+        names = self._variables()
+        unknown = unknown_names(quote_names(expression, names), names)
+        if unknown:
+            raise InputRefused(
+                f"No equation named '{unknown[0]}'; the model has "
+                f"{', '.join(names) or 'none'}. Add it first with set_equation."
+            )
+
+    def _drive_dimension(self, display: Any, expression: str) -> None:
+        """Give a new display dimension an equation."""
+        adapter: Any = self
+        shown = sw_type_info.flagged(display, "IDisplayDimension")
+        dimension = sw_type_info.flagged(shown.GetDimension2(0), "IDimension")
+        name = str(_strip_document_suffix(dimension.FullName))
+        try:
+            self._write_equation(name, expression, "all")
+        except ValueError as error:
+            raise ValueError(
+                f"{error} The dimension {name} keeps the size it was drawn at."
+            ) from error
+        adapter.currentModel.ClearSelection2(True)
+
     def _solve(self, manager: Any) -> None:
-        """Solve every equation, then rebuild."""
+        """Solve every equation, then rebuild; only redraw while a sketch is open."""
         adapter: Any = self
         adapter._attempt(
             lambda: compat.invoke(manager, "EvaluateAll", interface="IEquationMgr"),
             None,
         )
-        adapter._attempt(lambda: adapter.currentModel.ForceRebuild3(False), None)
+        model = adapter.currentModel
+        if adapter._attempt(lambda: model.SketchManager.ActiveSketch, None):
+            # A rebuild could close the sketch.
+            flag(adapter, model, "GraphicsRedraw2")
+            adapter._attempt(lambda: model.GraphicsRedraw2(), None)
+            return
+        adapter._attempt(lambda: model.ForceRebuild3(False), None)
 
     def _on_model(self, operation: str, build: Any) -> AdapterResult[Any]:
         """Run ``build`` on the COM thread when a model is open."""
@@ -266,6 +350,81 @@ class SolidWorksEquationsMixin:
                 status=AdapterResultStatus.ERROR, error="No active model"
             )
         return cast(AdapterResult[Any], adapter._handle_com_operation(operation, build))
+
+    def _write_equation(
+        self, name: str, expression: str, configurations: str | list[str]
+    ) -> dict[str, Any]:
+        """Add or change the equation for ``name``; see :meth:`set_equation`.
+
+        Raises:
+            LookupError: No such dimension.
+            ValueError: SolidWorks refused the equation.
+        """
+        adapter: Any = self
+        option, names, _array = configuration_scope(adapter, configurations)
+        if "@" in name and not adapter.currentModel.Parameter(name):
+            raise LookupError(
+                f"No dimension named '{name}' in the active document; read "
+                "the names with list_model_dimensions."
+            )
+        manager = self._equation_manager()
+        expression = quote_names(expression, self._variables())
+        text = equation_text(name, expression)
+        values: dict[str, Any] = {}
+        existing = next(
+            (
+                row
+                for row in self._equations(manager)
+                if row["name"].lower() == name.lower()
+            ),
+            None,
+        )
+        if existing is None:
+            index = _add(manager, -1, text)
+            if index < 0:
+                raise ValueError(
+                    f"SolidWorks refused the equation {text}; nothing was added."
+                )
+            if option != ALL_CONFIGURATIONS and not self._set(
+                index, text, option, names, values
+            ):
+                compat.invoke(
+                    self._equation_manager(),
+                    "Delete",
+                    index,
+                    interface="IEquationMgr",
+                )
+                raise ValueError(
+                    f"SolidWorks refused the equation {text} in "
+                    f"{', '.join(names)}; nothing was added."
+                )
+            action = "added"
+        else:
+            index = existing["index"]
+            previous = str(
+                compat.invoke(manager, "Equation", index, interface="IEquationMgr")
+            )
+            if not self._set(index, text, option, names, values):
+                self._set(index, previous, option, names)
+                raise ValueError(
+                    f"SolidWorks refused the equation {text}; the equation "
+                    f"was left as {previous}."
+                )
+            action = "changed"
+        manager = self._equation_manager()
+        self._solve(manager)
+        row = self._equations(manager)[index]
+        if values:
+            # The row is read in the active configuration; say what was
+            # set instead: the expression, its value in the first named
+            # configuration, and in each one it was set in.
+            row = {
+                **row,
+                "expression": expression,
+                "value": values[names[0]],
+                "values": values,
+            }
+        return {**row, "action": action, "configurations": names}
 
     async def list_equations(self) -> AdapterResult[list[dict[str, Any]]]:
         """Every equation and global variable of the active model.
@@ -299,74 +458,10 @@ class SolidWorksEquationsMixin:
             configurations, the expression set and ``values``, its solved
             value in each of them.
         """
-        adapter: Any = self
-
-        def build() -> dict[str, Any]:
-            option, names, _array = configuration_scope(adapter, configurations)
-            if "@" in name and not adapter.currentModel.Parameter(name):
-                raise LookupError(
-                    f"No dimension named '{name}' in the active document; read "
-                    "the names with list_model_dimensions."
-                )
-            manager = self._equation_manager()
-            text = equation_text(name, expression)
-            values: dict[str, Any] = {}
-            existing = next(
-                (
-                    row
-                    for row in self._equations(manager)
-                    if row["name"].lower() == name.lower()
-                ),
-                None,
-            )
-            if existing is None:
-                index = _add(manager, -1, text)
-                if index < 0:
-                    raise ValueError(
-                        f"SolidWorks refused the equation {text}; nothing was added."
-                    )
-                if option != ALL_CONFIGURATIONS and not self._set(
-                    index, text, option, names, values
-                ):
-                    compat.invoke(
-                        self._equation_manager(),
-                        "Delete",
-                        index,
-                        interface="IEquationMgr",
-                    )
-                    raise ValueError(
-                        f"SolidWorks refused the equation {text} in "
-                        f"{', '.join(names)}; nothing was added."
-                    )
-                action = "added"
-            else:
-                index = existing["index"]
-                previous = str(
-                    compat.invoke(manager, "Equation", index, interface="IEquationMgr")
-                )
-                if not self._set(index, text, option, names, values):
-                    self._set(index, previous, option, names)
-                    raise ValueError(
-                        f"SolidWorks refused the equation {text}; the equation "
-                        f"was left as {previous}."
-                    )
-                action = "changed"
-            manager = self._equation_manager()
-            self._solve(manager)
-            row = self._equations(manager)[index]
-            if values:
-                # The row is read in the active configuration; say what was
-                # set instead: the expression, its value in the first named
-                # configuration, and in each one it was set in.
-                row = {
-                    **row,
-                    "expression": expression.strip(),
-                    "value": values[names[0]],
-                    "values": values,
-                }
-            return {**row, "action": action, "configurations": names}
-
-        return self._on_model("set_equation", build)
+        return self._on_model(
+            "set_equation",
+            lambda: self._write_equation(name, expression, configurations),
+        )
 
     async def delete_equation(self, name: str) -> AdapterResult[dict[str, Any]]:
         """Delete the equation for ``name``.

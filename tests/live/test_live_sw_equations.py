@@ -7,7 +7,10 @@
    naming a variable that doesn't exist is refused as ``equation_refused``
    and the list is unchanged. Deleting the depth equation keeps 45 mm;
 2. ``Depth`` = 50mm in ``Long`` only: ``Long`` is 50 mm deep, ``Default``
-   stays 30 mm.
+   stays 30 mm;
+3. ``=Width`` typed into sketch dimensions, and ``=Width / 4`` into the depth: a
+   60 x 30 x 10 mm plate, 80 x 30 x 20 once ``Width`` is 80mm. On purpose: a
+   mistyped variable is refused and adds no dimension.
 
 Run one with::
 
@@ -24,7 +27,9 @@ from typing import Any
 import pytest
 
 from tests.live.evidence import evidence
+from tests.live.test_live_sw_appearance_and_reference import _iso, _ok
 from tests.live.test_live_sw_beta_tools import _sketch
+from tests.live.test_live_sw_part_features import _volume
 
 pytestmark = pytest.mark.asyncio
 
@@ -40,6 +45,7 @@ async def _tools(adapter: Any) -> dict[str, Any]:
     from solidworks_mcp.tools.equations import register_equation_tools
     from solidworks_mcp.tools.file_management import register_file_management_tools
     from solidworks_mcp.tools.modeling import register_modeling_tools
+    from solidworks_mcp.tools.sketch_extras import register_sketch_extras_tools
     from solidworks_mcp.tools.sketching import register_sketching_tools
 
     mcp = FastMCP("equations-live")
@@ -50,6 +56,7 @@ async def _tools(adapter: Any) -> dict[str, Any]:
         register_analysis_tools,
         register_engineering_data_tools,
         register_equation_tools,
+        register_sketch_extras_tools,
     ):
         await register(mcp, adapter, {})
     return {t.name: t.fn for t in await mcp.list_tools()}
@@ -156,3 +163,50 @@ async def test_an_equation_in_one_configuration(scratch: Any) -> None:
     assert long_only["status"] == "success", long_only
     assert default_depth == pytest.approx(30.0, abs=1e-6)
     assert long_depth == pytest.approx(50.0, abs=1e-6)
+
+
+async def test_a_variable_typed_into_a_dimension(scratch: Any) -> None:
+    """=Width sizes the sketch, and resizes the part when Width changes."""
+    tools = await _tools(scratch.adapter)
+    await _ok(await tools["create_part"]({"name": "typed_variables"}))
+    for name, size in (("Width", "60mm"), ("Height", "30mm")):
+        await _ok(await tools["set_equation"]({"name": name, "expression": size}))
+    await _ok(await tools["create_sketch"]({"plane": "Front"}))
+    corners = {"x1": 0, "y1": 0, "x2": 45, "y2": 20}
+    await _ok(await tools["add_rectangle"](corners))
+    drawn = await _ok(await tools["list_sketch_entities"]())
+    sides = [e for e in drawn["entities"] if "part_of" in e]
+    bottom = next(s for s in sides if s["start"][1] == s["end"][1] == 0)
+    right = next(s for s in sides if s["start"][0] == s["end"][0] == 45)
+
+    typo = {"entity1": bottom["id"], "value": "=Widht"}
+    refused = await tools["add_sketch_dimension"](typo)
+    after = await _ok(await tools["list_sketch_entities"]())
+    evidence("a mistyped variable is refused, and adds nothing", refused)
+    assert refused["error_type"] == "invalid_input", refused
+    assert after["relations"] == drawn["relations"]
+
+    for side, value in ((bottom, "=Width"), (right, "=Height")):
+        call = {"entity1": side["id"], "value": value}
+        added = await _ok(await tools["add_sketch_dimension"](call))
+        scratch.adapter._zoom_to_fit(scratch.adapter.currentModel)
+        evidence(f"{value} in a dimension", added, call=f"add_sketch_dimension({call})")
+    sized = await _ok(await tools["list_sketch_entities"]())
+    lengths = sorted(e["length_mm"] for e in sized["entities"] if "part_of" in e)
+    evidence("the open sketch took the variables' sizes", {"sides_mm": lengths})
+    assert lengths == pytest.approx([30, 30, 60, 60], abs=1e-3)
+
+    await _ok(await tools["exit_sketch"]())
+    await _ok(await tools["create_extrusion"]({"depth": 10}))
+    _iso(scratch.adapter)
+    assert await _volume(tools) == pytest.approx(18000, rel=1e-3)
+    call = {"name": DEPTH, "value": "=Width / 4"}
+    depth = await _ok(await tools["set_dimension"](call))
+    evidence("the depth follows Width too", depth, call=f"set_dimension({call})")
+    assert depth["dimension_update"]["new_value"] == pytest.approx(15, abs=1e-6)
+
+    await _ok(await tools["set_equation"]({"name": "Width", "expression": "80mm"}))
+    _iso(scratch.adapter)
+    volume = await _volume(tools)
+    evidence("Width is 80mm: 80 x 30 x 20 = 48000 mm³", {"volume_mm3": volume})
+    assert volume == pytest.approx(48000, rel=1e-3)
