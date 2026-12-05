@@ -1,7 +1,7 @@
 """Revolved and lofted cuts, a dome and a deleted hole (queue item 47), on real SolidWorks.
 
 1. A rod 20 mm across and 40 mm long: an O-ring groove turned into it, then its end
-   domed by 4 mm. On purpose: a sketch beside the rod cuts nothing and is undone.
+   domed by 4 mm. On purpose: a sketch beside the rod cuts nothing, and its leftover sketch is deleted.
 2. A 40 x 40 x 10 mm block with a funnel: 20 mm square at the top, 10 mm at the
    bottom.
 3. A block with a hole: the hole's wall is deleted, as on an imported part. On
@@ -91,6 +91,13 @@ async def test_a_grooved_rod(scratch: Any) -> None:
     missed = await tools["create_cut_revolve"]()
     evidence("a sketch beside the rod cuts nothing", missed)
     assert missed["status"] == "error", missed
+    # The refused cut leaves only its sketch: delete it, so the rod ends as built.
+    stray = scratch.adapter._last_sketch_name
+    await _ok(await tools["delete_feature"]({"name": stray}))
+    _iso(scratch.adapter)
+    built = await _ok(await tools["list_features"]({}))
+    names = [f["name"] for f in built["features"] if "Sketch" not in f["name"]]
+    evidence("the finished rod: the boss, its groove and the dome", names[-3:])
 
 
 async def test_a_funnel(scratch: Any) -> None:
