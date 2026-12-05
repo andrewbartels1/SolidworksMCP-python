@@ -106,8 +106,8 @@ class SolidWorksSolidEditsMixin:
                 0,  # ThinType
                 0.0,
                 0.0,
-                False,  # Merge
-                False,  # UseFeatScope
+                True,  # Merge
+                True,  # UseFeatScope
                 True,  # UseAutoSelect
             )
             if not feature:

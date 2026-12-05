@@ -333,10 +333,14 @@ async def test_the_origin_is_found_whatever_its_point_is_called(loose: Scene) ->
     loose.named = False  # type: ignore[attr-defined]
 
     result = await loose.sketch_fully_define()
+    again = await loose.sketch_fully_define()
+    loose.sketch.status = 2
     loose.picked = False  # type: ignore[attr-defined]
     neither = await loose.sketch_fully_define()
 
     assert result.is_success and len(defining.calls) == 1
+    # Already defined: there was nothing to add.
+    assert again.data["added"] == []
     assert loose.selected[1] == ("the point", 6)  # type: ignore[attr-defined]
     assert "did not select the origin" in str(neither.error)
 

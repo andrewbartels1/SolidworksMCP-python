@@ -18,6 +18,7 @@ from ..base import (
     SolidWorksFeature,
 )
 from ..entity_ids import Pick, id_kind, pick_name, pick_reply
+from ..sketch_rules import LINE
 from .com_utils import as_list, selection_count
 from .com_utils import attempt as _attempt
 from .com_utils import flag as _flag
@@ -743,7 +744,26 @@ def _select_revolve_inputs(adapter: Any, params: RevolveParameters) -> str | Non
                 "create_axis, or leave axis_entity out to use the sketch's "
                 "centreline."
             )
+    else:
+        # A selected sketch needs its axis selected too (pitfall 46).
+        _select_centreline(adapter, sketch)
     return sketch
+
+
+def _select_centreline(adapter: Any, sketch: str) -> None:
+    """Select a closed sketch's construction line as the axis, if it has just one."""
+    feature = sw_type_info.flagged(
+        adapter.currentModel.FeatureByName(sketch), "IFeature"
+    )
+    profile = sw_type_info.flagged(feature.GetSpecificFeature2(), "ISketch")
+    lines = [
+        segment
+        for raw in as_list(profile.GetSketchSegments())
+        if (segment := sw_type_info.flagged(raw, "ISketchSegment")).GetType() == LINE
+        and segment.ConstructionGeometry
+    ]
+    if len(lines) == 1:
+        _select_closed_line(adapter, lines[0], sketch)
 
 
 # Added in 2.2.0: a sketch line's id as the revolve axis.
@@ -776,6 +796,11 @@ def _select_sketch_axis(adapter: Any, axis: str, sketch: str) -> bool:
     segment = closed.get(axis) if closed_name == sketch else None
     if segment is None or isinstance(segment, (list, tuple)):
         return False
+    return _select_closed_line(adapter, segment, sketch)
+
+
+def _select_closed_line(adapter: Any, segment: Any, sketch: str) -> bool:
+    """Append a closed sketch's line to the selection, as the revolve axis."""
     line = sw_type_info.flagged(segment, "ISketchSegment")
     name = adapter._attempt(lambda: line.GetName(), default=None)
     if not name:

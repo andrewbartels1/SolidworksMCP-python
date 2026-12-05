@@ -349,6 +349,8 @@ class SolidWorksSketchInspectionMixin:
 
         def run() -> dict[str, Any]:
             before, had = look()
+            if before == "fully_defined":
+                return {"before": before, "after": before, "added": []}
             status = _define(adapter, relations, dimensions)
             if status:
                 why = rules.FULLY_DEFINE_FAILURES.get(status, f"status {status}")

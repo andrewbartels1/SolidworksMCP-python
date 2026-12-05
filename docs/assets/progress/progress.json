@@ -602,7 +602,7 @@
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Close the open sketch so a feature can use it."
+    "summary": "Fully define the open sketch and close it, so a feature can use it."
    },
    {
     "name": "export_dwg",

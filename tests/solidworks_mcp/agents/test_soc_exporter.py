@@ -650,3 +650,15 @@ def test_render_single_matches_generate_script_for_stateless_call():
     standalone = render_single("create_part", json.dumps({"name": "widget"}), None)
     in_script = generate_script([_rec("create_part", {"name": "widget"})])
     assert standalone in in_script
+
+
+def test_generate_script_defines_the_sketch():
+    """Listing the open sketch names the sides a later dimension uses."""
+    listed = _rec("list_sketch_entities", {"sketch_name": None}, {}, rec_id=1)
+    closed = _rec("list_sketch_entities", {"sketch_name": "Sketch1"}, {}, rec_id=2)
+    defined = {"relations": True, "dimensions": False}
+    script = generate_script(
+        [listed, closed, _rec("sketch_fully_define", defined, {}, rec_id=3)]
+    )
+    assert script.count("adapter.list_sketch_entities()") == 1
+    assert "adapter.sketch_fully_define(True, False)" in script

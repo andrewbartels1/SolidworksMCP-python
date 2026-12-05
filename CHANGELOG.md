@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Sketches are fully defined, and sized as they are drawn** (#302): `exit_sketch`
+  adds the dimensions and relations a sketch still lacks (`fully_define: false` turns
+  that off). `add_rectangle` takes `width` and `height`, and `add_circle` takes
+  `diameter`: a number or `=Width`, added as a smart dimension.
 - **Type `=Width` into a dimension** (#301): `add_sketch_dimension` and
   `set_dimension` take a global variable or an expression as well as a number, so
   changing the variable resizes the part. Variable names no longer need quotes, in

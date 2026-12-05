@@ -718,6 +718,10 @@ class _SketchAdapterStub:
         """Test helper for exit sketch."""
         return _ok(None)
 
+    async def sketch_fully_define(self):
+        """Nothing to add."""
+        return _ok({"after": "fully_defined"})
+
     async def add_arc(self, *_args):
         """Test helper for add arc."""
         return _ok("Arc1")

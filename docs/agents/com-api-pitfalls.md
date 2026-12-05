@@ -1350,6 +1350,10 @@ axis that way.
 while the handle is held and select `"Line1@Sketch1"` as `EXTSKETCHSEGMENT`,
 appended with mark 4 for `FeatureRevolve2` (`features._select_sketch_axis`).
 
+**Also:** when the sketch itself is selected, `FeatureRevolve2` doesn't look for its
+centreline: a revolved cut made nothing until the axis was selected as well (seen
+live on 2026-12-04).
+
 ---
 
 ## 47. A sketch point's name is translated: don't select the origin as `Point1@Origin`

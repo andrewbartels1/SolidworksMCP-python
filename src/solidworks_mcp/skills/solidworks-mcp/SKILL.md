@@ -37,8 +37,13 @@ A solid feature always comes from a closed sketch:
 3. Draw: `add_rectangle`, `add_circle`, `add_line`, `add_arc`, `add_polygon`,
    and so on. For a revolve, add the axis with `add_centerline` in this
    sketch, or make a reference axis with `create_axis`.
-4. `exit_sketch`. If the sketch must not move, first add the dimensions that
-   matter, then `sketch_fully_define`; `list_sketch_entities` shows what is loose.
+   **Size it as you draw it.** Make a variable for each size that may change
+   (`set_equation`, before the sketch), then use it: `width: "=Width"` and
+   `height` in `add_rectangle`, `diameter` in `add_circle`, or
+   `add_sketch_dimension` with `value: "=Width"`.
+4. `exit_sketch`. Every sketch should be fully defined: it adds the dimensions and
+   relations that are missing, and `definition` in the reply says how the sketch was
+   left. `list_sketch_entities` shows what is loose.
 5. The feature: `create_extrusion` (add material), `create_cut_extrude`
    (remove it), `create_revolve` or `create_cut_revolve`, `create_sweep` or `create_cut_sweep`
    (along a sketch or a `create_helix` curve), `create_loft`.

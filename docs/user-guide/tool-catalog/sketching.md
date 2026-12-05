@@ -94,6 +94,7 @@ Draw a circle in the open sketch from its centre and radius, in mm.
 | `center_x` | `float` | ✅ | `` | Circle center X coordinate in mm |
 | `center_y` | `float` | ✅ | `` | Circle center Y coordinate in mm |
 | `radius` | `float` | ✅ | `` | Circle radius in mm |
+| `diameter` | `float \| str` | — | `None` | Also dimension it: mm, or an equation such as `=Bore` |
 | `construction` | `bool` | — | `False` | Construction geometry flag |
 
 **Sample call:**
@@ -122,6 +123,8 @@ Draw a closed, axis-aligned rectangle in the open sketch from two opposite corne
 | `y1` | `float?` | — | `None` | First corner Y coordinate in mm |
 | `x2` | `float?` | — | `None` | Opposite corner X coordinate in mm |
 | `y2` | `float?` | — | `None` | Opposite corner Y coordinate in mm |
+| `width` | `float \| str` | — | `None` | Also dimension it along x: mm, or an equation such as `=Width` |
+| `height` | `float \| str` | — | `None` | Also dimension it along y: mm, or an equation such as `=Height` |
 | `corner1_x` | `float?` | — | `None` | Corner 1 X alias |
 | `corner1_y` | `float?` | — | `None` | Corner 1 Y alias |
 | `corner2_x` | `float?` | — | `None` | Corner 2 X alias |
@@ -144,9 +147,17 @@ Draw a closed, axis-aligned rectangle in the open sketch from two opposite corne
 
 ### `exit_sketch`
 
-Close the open sketch so a feature can use it.
+Fully define the open sketch and close it, so a feature can use it.
+
+Add the dimensions that matter first: it adds the dimensions and relations that are still missing. The reply's `definition` says how the sketch was left, `dimensions_added` lists what it added, and `definition_note` says why a sketch isn't fully defined.
 
 **Prerequisite:** Active sketch edit mode
+
+**Parameters:**
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `fully_define` | `bool` | — | `True` | Add the dimensions and relations it lacks to be fully defined |
 
 **Sample call:**
 

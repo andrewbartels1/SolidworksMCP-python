@@ -13,7 +13,10 @@
    mistyped variable is refused and adds no dimension;
 4. ``=Depth`` typed into the depth of a part with two configurations: 30 mm in
    ``Default``, 50 mm in ``Long`` once ``Depth`` is 50mm there. On purpose: the
-   equation in ``Long`` only is refused and changes nothing.
+   equation in ``Long`` only is refused and changes nothing;
+5. a plate and its bore sized by variables as they are drawn, in a fully defined
+   sketch: 60 x 30 x 10 mm, then 80 mm wide. On purpose: a mistyped variable is
+   refused and draws nothing.
 
 Run one with::
 
@@ -239,3 +242,36 @@ async def test_a_typed_variable_with_two_configurations(scratch: Any) -> None:
     depths = {"Default": default_depth, "Long": await _depth(tools)}
     evidence("Depth is 50mm in Long", depths, call=f"set_equation({longer})")
     assert depths == pytest.approx({"Default": 30, "Long": 50}, abs=1e-6)
+
+
+async def test_a_plate_sized_as_it_is_drawn(scratch: Any) -> None:
+    """Variables first, one sketch, nothing to go back for."""
+    tools = await _tools(scratch.adapter)
+    await _ok(await tools["create_part"]({"name": "sized_as_drawn"}))
+    for name, size in (("Width", "60mm"), ("Height", "30mm"), ("Bore", "10mm")):
+        await _ok(await tools["set_equation"]({"name": name, "expression": size}))
+    await _ok(await tools["create_sketch"]({"plane": "Front"}))
+
+    plate = {"x1": 0, "y1": 0, "x2": 20, "y2": 10, "from_center": True}
+    typo = await tools["add_rectangle"]({**plate, "width": "=Widht"})
+    evidence("a mistyped variable is refused, and draws nothing", typo)
+    assert typo["error_type"] == "invalid_input", typo
+    assert (await _ok(await tools["list_sketch_entities"]()))["entities"] == []
+
+    call = {**plate, "width": "=Width", "height": "=Height"}
+    drawn = (await _ok(await tools["add_rectangle"](call)))["rectangle"]
+    evidence("a rectangle sized as it is drawn", drawn, call=f"add_rectangle({call})")
+    assert [drawn["width"], drawn["height"]] == pytest.approx([60, 30], abs=1e-3)
+    bore = {"center_x": 0, "center_y": 0, "radius": 3, "diameter": "=Bore"}
+    circle = (await _ok(await tools["add_circle"](bore)))["circle"]
+    assert circle["diameter"] == pytest.approx(10, abs=1e-3)
+
+    closed = await _ok(await tools["exit_sketch"]())
+    evidence("closed fully defined", closed, call="exit_sketch()")
+    assert closed["definition"] == "fully_defined"
+    await _ok(await tools["create_extrusion"]({"depth": 10}))
+    await _ok(await tools["set_equation"]({"name": "Width", "expression": "80mm"}))
+    _iso(scratch.adapter)
+    volume = await _volume(tools)
+    evidence("Width is 80mm: (80 x 30 - 25 pi) x 10 = 23214.6 mm³", volume)
+    assert volume == pytest.approx(23214.6, rel=1e-3)

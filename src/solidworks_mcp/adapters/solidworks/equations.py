@@ -102,6 +102,17 @@ def unknown_names(expression: str, names: list[str]) -> list[str]:
     return quoted + [word for word in words if word.lower() not in _UNITS]
 
 
+def unknown_variable(expression: str, names: list[str]) -> str | None:
+    """Why ``expression`` can't be used, or None when ``names`` has all it uses."""
+    unknown = unknown_names(quote_names(expression, names), names)
+    if not unknown:
+        return None
+    return (
+        f"No equation named '{unknown[0]}'; the model has "
+        f"{', '.join(names) or 'none'}. Add it first with set_equation."
+    )
+
+
 def equation_text(name: str, expression: str) -> str:
     """The equation SolidWorks stores for ``name`` = ``expression``."""
     return f'"{name}" = {expression.strip()}'
@@ -318,13 +329,9 @@ class SolidWorksEquationsMixin:
         Raises:
             InputRefused: It does.
         """
-        names = self._variables()
-        unknown = unknown_names(quote_names(expression, names), names)
-        if unknown:
-            raise InputRefused(
-                f"No equation named '{unknown[0]}'; the model has "
-                f"{', '.join(names) or 'none'}. Add it first with set_equation."
-            )
+        problem = unknown_variable(expression, self._variables())
+        if problem:
+            raise InputRefused(problem)
 
     def _drive_dimension(self, display: Any, expression: str) -> None:
         """Give a new display dimension an equation."""

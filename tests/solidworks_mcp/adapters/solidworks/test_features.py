@@ -3664,6 +3664,33 @@ def test_a_centreline_id_is_the_revolve_axis(monkeypatch: pytest.MonkeyPatch) ->
     assert adapter.picks == [("Line1@Sketch1", "EXTSKETCHSEGMENT", True, 4)]
 
 
+@pytest.mark.parametrize(("centrelines", "picked"), [(1, True), (0, False), (2, False)])
+def test_a_named_sketch_brings_its_only_centreline(
+    monkeypatch: pytest.MonkeyPatch, centrelines: int, picked: bool
+) -> None:
+    """A selected sketch needs its axis selected too (pitfall 46)."""
+    adapter = _revolve_adapter(axis_selects=False)
+    _with_lines(adapter, monkeypatch)
+
+    def line(construction: bool) -> Any:
+        return SimpleNamespace(
+            GetType=lambda: 0,
+            ConstructionGeometry=construction,
+            GetName=lambda: "Line5",
+        )
+
+    segments = [line(False), *(line(True) for _ in range(centrelines))]
+    sketch = SimpleNamespace(GetSketchSegments=lambda: segments)
+    adapter.currentModel.FeatureByName = lambda _name: SimpleNamespace(
+        GetSpecificFeature2=lambda: sketch
+    )
+    params = SimpleNamespace(sketch_name="Sketch1", axis_entity=None)
+
+    assert features._select_revolve_inputs(adapter, params) == "Sketch1"
+    wanted = [("Line5@Sketch1", "EXTSKETCHSEGMENT", True, 4)]
+    assert adapter.picks == (wanted if picked else [])
+
+
 def test_a_centreline_id_from_another_sketch_is_not_used(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

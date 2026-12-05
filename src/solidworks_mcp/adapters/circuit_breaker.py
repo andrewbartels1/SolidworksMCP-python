@@ -1427,6 +1427,7 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
         return await self._execute_with_circuit_breaker(
             "list_sketch_entities",
             lambda: self.adapter.list_sketch_entities(sketch_name),
+            input_dict={"sketch_name": sketch_name},
         )
 
     async def sketch_fully_define(
@@ -1436,6 +1437,7 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
         return await self._execute_with_circuit_breaker(
             "sketch_fully_define",
             lambda: self.adapter.sketch_fully_define(relations, dimensions),
+            input_dict={"relations": relations, "dimensions": dimensions},
         )
 
     async def add_parabola(
