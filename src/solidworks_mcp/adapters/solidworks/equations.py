@@ -371,6 +371,7 @@ class SolidWorksEquationsMixin:
 
         Raises:
             LookupError: No such dimension.
+            InputRefused: A dimension's first equation, in some configurations only.
             ValueError: SolidWorks refused the equation.
         """
         adapter: Any = self
@@ -395,6 +396,13 @@ class SolidWorksEquationsMixin:
             ),
             None,
         )
+        if existing is None and "@" in name and option != ALL_CONFIGURATIONS:
+            # Pitfall 36: refused, and the dimension would already have changed.
+            raise InputRefused(
+                f"SolidWorks can't give {name} an equation in {', '.join(names)} "
+                "only. Use configurations 'all', then give the variable a value per "
+                "configuration with set_equation."
+            )
         if existing is None:
             index = _add(manager, -1, text)
             if index < 0:

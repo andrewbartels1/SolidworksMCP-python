@@ -1047,6 +1047,7 @@ reads `-1`, and nothing is added or changed, for any equation text.
 | `SetEquationAndConfigurationOption(i, text, 1, None)` with the configuration active | `0`: set in that configuration only |
 | `SetEquationAndConfigurationOption(i, text, 2, None)` | `0` on a 2-equation part, `-1` on a 19-equation one, even for the same text |
 | `Equation(i)` property put (through `IDispatch.Invoke`, `DISPATCH_PROPERTYPUT`) | changes it in every configuration; a bad text leaves it and sets `Status` to `-1` |
+| the same, on a dimension's equation just added with `Add2` | refused (2026-12-04), so the tool refuses first: give the variable a value per configuration instead |
 | `EvaluateAll()` | returned `-1` on a part that solved: don't trust its return |
 
 **Fix:** add with `Add2`; change in every configuration with the property put; set

@@ -232,7 +232,7 @@ Read one dimension of the active model by its full name, e.g. "D1@Sketch1".
 
 Change one length dimension of the active model, in mm, and rebuild.
 
-It changes the active configuration only, unless `configurations` is `"all"` or a list of names; the reply's `configurations` names where it was set. An unknown name is refused (`invalid_input`) before anything changes. With `=Width`, a global variable from `set_equation` drives the dimension from then on; `delete_equation` undoes that.
+It changes the active configuration only, unless `configurations` is `"all"` or a list of names; the reply's `configurations` names where it was set. An unknown name is refused (`invalid_input`) before anything changes. With `=Width`, a global variable from `set_equation` drives the dimension from then on, in every configuration; `delete_equation` undoes that. For a different size in one configuration, give the variable its own value there with `set_equation`.
 
 **Prerequisite:** Active document with named dimensions
 

@@ -6,6 +6,7 @@ Spec: tools/equations.
 from __future__ import annotations
 
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from fastmcp import FastMCP
@@ -112,8 +113,11 @@ async def test_set_dimension_takes_an_equation() -> None:
     tools = {t.name: t.fn for t in await mcp.list_tools()}
     await adapter.set_equation("Width", "60mm")
 
-    change = {"name": "D1@Sketch1", "value": "=Width / 2", "configurations": "all"}
-    reply = await tools["set_dimension"](change)
+    change = {"name": "D1@Sketch1", "value": "=Width / 2"}
+    with patch.object(adapter, "set_equation", wraps=adapter.set_equation) as given:
+        reply = await tools["set_dimension"](change)
+        await tools["set_dimension"]({**change, "configurations": "this"})
+    assert [call.args[2] for call in given.call_args_list] == ["all", "this"]
     typo = await tools["set_dimension"]({"name": "D1@Sketch1", "value": '="Widht"'})
     text = await tools["set_dimension"]({"name": "D1@Sketch1", "value": "Width"})
 

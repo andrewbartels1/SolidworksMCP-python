@@ -257,6 +257,13 @@ async def test_the_only_configuration_needs_no_scoping(scope: Any) -> None:
     assert result.data["configurations"] == ["Default"]
 
 
+async def test_a_dimension_is_not_driven_in_some_configurations_only() -> None:
+    adapter = _adapter()
+    result = await adapter.set_equation("D1@Sketch1", "5mm", "this")
+    assert "can't give D1@Sketch1 an equation in Default only" in result.error
+    assert _manager(adapter).calls == []
+
+
 async def test_named_configurations_are_set_one_at_a_time_then_shown_back() -> None:
     adapter = _adapter('"Width" = 60mm')
     result = await adapter.set_equation("width", "80mm", ["Long", "Short"])

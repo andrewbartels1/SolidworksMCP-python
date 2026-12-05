@@ -11,8 +11,9 @@
 3. ``=Width`` typed into sketch dimensions, and ``=Width / 4`` into the depth: a
    60 x 30 x 10 mm plate, 80 x 30 x 20 once ``Width`` is 80mm. On purpose: a
    mistyped variable is refused and adds no dimension;
-4. ``=Depth`` typed into the depth of a part with two configurations changes the
-   active one only: 30 mm in ``Default``, still 20 mm in ``Long``.
+4. ``=Depth`` typed into the depth of a part with two configurations: 30 mm in
+   ``Default``, 50 mm in ``Long`` once ``Depth`` is 50mm there. On purpose: the
+   equation in ``Long`` only is refused and changes nothing.
 
 Run one with::
 
@@ -214,25 +215,27 @@ async def test_a_variable_typed_into_a_dimension(scratch: Any) -> None:
     assert volume == pytest.approx(48000, rel=1e-3)
 
 
-async def test_a_typed_variable_in_one_configuration(scratch: Any) -> None:
-    """=Depth in Default only; Long keeps its 20 mm."""
+async def test_a_typed_variable_with_two_configurations(scratch: Any) -> None:
+    """One =Depth, and a Depth of its own in each configuration."""
     tools = await _tools(scratch.adapter)
-    await _block(tools, "typed_in_one_configuration")
+    await _block(tools, "typed_two_configurations")
     await _ok(await tools["create_configuration"]({"name": "Long"}))
     await _ok(await tools["set_equation"]({"name": "Depth", "expression": "30mm"}))
 
+    one = {"name": DEPTH, "value": "=Depth", "configurations": ["Long"]}
+    refused = await tools["set_dimension"](one)
+    evidence("an equation in Long only is refused, and changes nothing", refused)
+    assert refused["error_type"] == "invalid_input", refused
+    assert await _depth(tools) == pytest.approx(20, abs=1e-6)
+
     call = {"name": DEPTH, "value": "=Depth"}
     typed = await _ok(await tools["set_dimension"](call))
+    evidence("=Depth drives both", typed, call=f"set_dimension({call})")
+    longer = {"name": "Depth", "expression": "50mm", "configurations": ["Long"]}
+    await _ok(await tools["set_equation"](longer))
     default_depth = await _depth(tools)
     await _ok(await tools["activate_configuration"]({"name": "Long"}))
-    long_depth = await _depth(tools)
-    evidence(
-        "Default follows Depth, Long keeps 20 mm",
-        {
-            "set": typed["dimension_update"],
-            "depth_default_long": [default_depth, long_depth],
-        },
-        call=f"set_dimension({call})",
-    )
-    assert default_depth == pytest.approx(30, abs=1e-6)
-    assert long_depth == pytest.approx(20, abs=1e-6)
+    _iso(scratch.adapter)
+    depths = {"Default": default_depth, "Long": await _depth(tools)}
+    evidence("Depth is 50mm in Long", depths, call=f"set_equation({longer})")
+    assert depths == pytest.approx({"Default": 30, "Long": 50}, abs=1e-6)

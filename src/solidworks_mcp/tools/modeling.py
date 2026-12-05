@@ -564,8 +564,8 @@ class SetDimensionInput(CompatInput):
     units: str | None = Field(default=None, description="Units alias")
     configurations: Literal["this", "all"] | list[str] = Field(
         default="this",
-        description="Where it applies: 'this' (the active configuration), 'all', "
-        "or a list of configuration names from `list_configurations`",
+        description="Where a number applies: 'this' (the active configuration), 'all', "
+        "or a list of names from `list_configurations`. Leave it out for an equation",
     )
 
     def model_post_init(self, __context: Any) -> None:
@@ -2124,8 +2124,8 @@ async def register_modeling_tools(
         `list_model_dimensions` and check the result with `rebuild_model` or
         `verify_model`. The value is millimetres, or `=Width` for a global variable
         from `set_equation` to drive it from then on (`delete_equation` undoes that).
-        It changes the active
-        configuration only, unless `configurations` is "all" or a list of names.
+        A number changes the active configuration only, unless `configurations` is
+        "all" or a list of names; an equation applies in every configuration.
         Needs: an open part or assembly. Changes: the dimension and the geometry it
         drives. Returns: `dimension_update` with `name`, `old_value`, `new_value`
         and `configurations` (the names it was set in).
@@ -2140,9 +2140,10 @@ async def register_modeling_tools(
         input_data = normalize_input(input_data, SetDimensionInput)
         name = cast(str, input_data.name)
         if isinstance(input_data.value, str):
-            return await _drive_dimension(
-                adapter, name, input_data.value, input_data.configurations
-            )
+            # SolidWorks adds a dimension's equation to every configuration.
+            given = "configurations" in input_data.model_fields_set
+            where_set = input_data.configurations if given else "all"
+            return await _drive_dimension(adapter, name, input_data.value, where_set)
         result = await adapter.set_dimension(
             name, input_data.value, input_data.configurations
         )
