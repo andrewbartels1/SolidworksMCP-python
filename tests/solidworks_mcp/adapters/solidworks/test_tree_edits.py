@@ -30,6 +30,9 @@ class Feature:
     def __init__(self, name: str, model: Model) -> None:
         self.Name, self.model = name, model
 
+    def GetTypeName2(self) -> str:
+        return "OriginProfileFeature" if self.Name == "Origin" else "Feature"
+
     def IsRolledBack(self) -> bool:
         return self.model.names().index(self.Name) >= self.model.bar
 
@@ -132,7 +135,7 @@ async def test_a_part_that_never_rebuilt_may_still_be_reordered() -> None:
 @pytest.mark.parametrize(
     ("name", "target", "words"),
     [
-        ("Nope", "Cut", "named 'Nope'. There are: Right, Boss, Cut, Fillet."),
+        ("Nope", "Cut", "named 'Nope'. The part's features: Right, Boss, Cut, Fillet."),
         ("Cut", "Cut", "the same feature"),
         ("Cut", "Boss", "would not move 'Cut'. A feature stays"),
     ],
@@ -146,6 +149,22 @@ async def test_moves_refused(name: str, target: str, words: str) -> None:
     )
 
     assert words in str(result.error)
+
+
+@pytest.mark.asyncio
+async def test_a_refusal_lists_only_the_features_after_the_origin() -> None:
+    model = Model()
+    model.features.insert(1, Feature("Origin", model))
+    tree = Tree(model)
+
+    moved = await tree.move_feature(MoveFeatureParameters(name="Nope", target="Cut"))
+    rolled = await tree.set_rollback_bar(RollbackParameters(feature="Nope"))
+    folder = await tree.create_feature_folder(
+        FeatureFolderParameters(name="Holes", features=["Nope"])
+    )
+
+    for result in (moved, rolled, folder):
+        assert str(result.error).endswith("The part's features: Boss, Cut, Fillet.")
 
 
 @pytest.mark.asyncio

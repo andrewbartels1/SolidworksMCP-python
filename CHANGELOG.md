@@ -26,26 +26,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   longer count towards the circuit breaker: five mistyped points can't lock a tool.
 - **Feature tree edits** (queue item 49): `move_feature` changes the order, and puts
   the feature back if the part no longer rebuilds; `set_rollback_bar` goes back to
-  an earlier step; `create_feature_folder` groups features. 196 tools in all. Beta
-  until the live demos.
+  an earlier step; `create_feature_folder` groups features. 196 tools in all. Beta for a
+  release; the live demos passed.
 - **Choose how the model is shown** (queue item 52): `set_model_view` turns it,
   draws it shaded or as wireframe, zooms to faces and saves the view;
   `set_display_state` switches display states; `set_model_section` cuts the
   picture open at a plane; `get_model_view` reads all of it. `export_image` takes
   `keep_zoom` for a close-up, and its dimetric and trimetric views are no longer
-  swapped. 193 tools in all. Beta until the live demos.
+  swapped. 193 tools in all. Beta for a release; the live demos passed. A colour
+  from `set_appearance` is the part's and shows in every display state.
 - **More cuts, domes and deleted faces** (queue item 47): `create_cut_revolve`
   and `create_cut_loft` remove material; `add_dome` raises or sinks a face;
   `delete_faces` removes a hole or fillet from a part with no features, and
   closes the gap. Each is undone if the volume doesn't change the right way.
-  189 tools in all. Beta until the live demos.
+  189 tools in all. Beta for a release; the live demos passed.
 - **Sketches read back** (queue item 46): `list_sketch_entities` lists a
   sketch's entities, which of them can still move, and its relations and
   dimensions. Each side of a rectangle gets its own id. `sketch_fully_define`
   adds what is missing. `add_parabola` and `add_equation_curve` draw new
   curves, `add_ellipse` can draw part of an ellipse, and
-  `add_sketch_constraint` takes `<id>.center`. 185 tools in all. Beta until the
-  live demos.
+  `add_sketch_constraint` takes `<id>.center`. 185 tools in all. Beta for a
+  release; the live demos passed.
 - **Faces and edges by id** (queue item 45): `list_faces` and `list_edges`
   list a part's faces and edges with their type, size, position, role
   (hole, boss, fillet) and convexity, each with an id (`F3`, `E7`).
@@ -139,6 +140,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A feature-tree edit naming a feature that isn't there** listed SolidWorks'
+  own folders and default planes (Comments, Favorites, Lights and Cameras ...)
+  and pointed at the saved views. It now lists only the part's own features,
+  those after the origin, and points at `list_features`.
 - **A hole's rim that SolidWorks doesn't store as a circle**:
   `select_face_edges` left it out of the circular edges and now takes it.
   SolidWorks can't start a thread from one, so `create_thread` still refuses

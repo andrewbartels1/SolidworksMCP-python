@@ -12,5 +12,5 @@
 ## 3. Tests and docs
 
 - [x] 3.1 Unit tests, 100% coverage, ruff and mypy clean
-- [ ] 3.2 Live demos. Given to the user to run.
+- [x] 3.2 Live demos passed 2026-12-05.
 - [x] 3.3 Tool catalogue, CHANGELOG, queue row, progress files

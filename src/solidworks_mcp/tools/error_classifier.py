@@ -181,12 +181,19 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
     ErrorRule(
         error_type=INVALID_INPUT,
         hint=(
+            "Use a name from the part's features the message lists, or read them "
+            "with list_features."
+        ),
+        patterns=(r"No feature to edit",),
+    ),
+    ErrorRule(
+        error_type=INVALID_INPUT,
+        hint=(
             "Read the saved views and display states with get_model_view, and the "
-            "planes and features with list_features."
+            "planes with list_features."
         ),
         patterns=(
             r"No view named '[^']*'\. Standard views",
-            r"No feature to edit",
             r"A view named '[^']*' exists already",
             r"No display state named '",
             r"No plane named '[^']*' to cut the view",

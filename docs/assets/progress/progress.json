@@ -90,7 +90,7 @@
     "name": "add_dome",
     "family": "solid_edits",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Dome a face of the active part: raise it into a smooth cap, or sink it with `concave`."
    },
    {
@@ -125,7 +125,7 @@
     "name": "add_equation_curve",
     "family": "sketch_extras",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Draw a curve in the open sketch from an equation: x and y in mm as t runs over a range."
    },
    {
@@ -167,7 +167,7 @@
     "name": "add_parabola",
     "family": "sketch_extras",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Draw a parabola in the open sketch from its focus, vertex and two ends, in mm."
    },
    {
@@ -384,14 +384,14 @@
     "name": "create_cut_loft",
     "family": "solid_edits",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Loft through two or more closed sketches to remove material (Insert > Cut > Loft)."
    },
    {
     "name": "create_cut_revolve",
     "family": "solid_edits",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Turn a closed sketch about an axis to remove material (Insert > Cut > Revolve)."
    },
    {
@@ -440,7 +440,7 @@
     "name": "create_feature_folder",
     "family": "tree_edits",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Group features into a named folder in the feature tree, to keep a long tree readable."
    },
    {
@@ -573,7 +573,7 @@
     "name": "delete_faces",
     "family": "solid_edits",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Delete faces of the active part and close the gap, such as to remove a hole or a fillet."
    },
    {
@@ -804,7 +804,7 @@
     "name": "get_model_view",
     "family": "model_views",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Read how the active part or assembly is shown."
    },
    {
@@ -944,7 +944,7 @@
     "name": "list_sketch_entities",
     "family": "sketch_extras",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "List a sketch's lines, curves and points, and the relations and dimensions between them."
    },
    {
@@ -1014,7 +1014,7 @@
     "name": "move_feature",
     "family": "tree_edits",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Move a feature earlier or later in the feature tree, as by dragging it."
    },
    {
@@ -1189,8 +1189,8 @@
     "name": "set_display_state",
     "family": "model_views",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
-    "summary": "Switch the model to a display state, which holds its colours and what is hidden."
+    "reason": "new: passed its live demo, not yet in wide use.",
+    "summary": "Switch the model to a display state, which holds what is hidden; a part colour shows in every state."
    },
    {
     "name": "set_equation",
@@ -1224,14 +1224,14 @@
     "name": "set_model_section",
     "family": "model_views",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Show the model cut open at a plane, to see inside it, or whole again with `remove`."
    },
    {
     "name": "set_model_view",
     "family": "model_views",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Turn the model to a view, choose how it is drawn, zoom to faces, or save the view."
    },
    {
@@ -1245,7 +1245,7 @@
     "name": "set_rollback_bar",
     "family": "tree_edits",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Roll the part back to an earlier feature, or forward to the end with no input."
    },
    {
@@ -1301,7 +1301,7 @@
     "name": "sketch_fully_define",
     "family": "sketch_extras",
     "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "reason": "new: passed its live demo, not yet in wide use.",
     "summary": "Add the relations and dimensions the open sketch lacks, so nothing in it can move."
    },
    {

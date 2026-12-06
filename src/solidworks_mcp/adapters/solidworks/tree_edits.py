@@ -25,6 +25,8 @@ _BAR_END, _BAR_BEFORE, _BAR_AFTER = 1, 3, 4
 _CONTAINING = 2
 #: SolidWorks marks a folder's end with a feature of this name.
 _FOLDER_END = "___EndTag___"
+#: ``IFeature.GetTypeName2`` of the origin, the last of the default features.
+_ORIGIN = "OriginProfileFeature"
 
 
 def _manager(adapter: Any) -> Any:
@@ -43,6 +45,19 @@ def _tree(adapter: Any) -> dict[str, Any]:
         for feature in features
         if _FOLDER_END not in str(feature.Name)
     }
+
+
+def _editable(tree: dict[str, Any]) -> list[str]:
+    """The part's own features: those after the origin, which ends the defaults.
+
+    The folders, the default planes and the origin come first in every tree,
+    whatever the language; the whole tree if there is no origin.
+    """
+    names = list(tree)
+    for index, feature in enumerate(tree.values()):
+        if str(feature.GetTypeName2()) == _ORIGIN:
+            return names[index + 1 :]
+    return names
 
 
 def _rolled_back(adapter: Any) -> list[str]:
@@ -67,8 +82,9 @@ class SolidWorksTreeEditsMixin:
         adapter: Any = self
 
         def build() -> dict[str, Any]:
-            before = list(_tree(adapter))
-            check_features([params.name, params.target], before)
+            tree = _tree(adapter)
+            before = list(tree)
+            check_features([params.name, params.target], before, _editable(tree))
             check_move(params.name, params.target)
             model = adapter.currentModel
             extension = sw_type_info.flagged(model.Extension, "IModelDocExtension")
@@ -113,7 +129,8 @@ class SolidWorksTreeEditsMixin:
         def build() -> dict[str, Any]:
             name, where = params.feature or "", _BAR_END
             if name:
-                check_features([name], list(_tree(adapter)))
+                tree = _tree(adapter)
+                check_features([name], list(tree), _editable(tree))
                 where = _BAR_BEFORE if params.before else _BAR_AFTER
             if not _manager(adapter).EditRollback(where, name):
                 raise RuntimeError("SolidWorks would not move the rollback bar there.")
@@ -139,7 +156,7 @@ class SolidWorksTreeEditsMixin:
 
         def build() -> dict[str, Any]:
             tree = _tree(adapter)
-            check_features(params.features, list(tree))
+            check_features(params.features, list(tree), _editable(tree))
             model = adapter.currentModel
             for index, name in enumerate(params.features):
                 tree[name].Select2(index > 0, 0)

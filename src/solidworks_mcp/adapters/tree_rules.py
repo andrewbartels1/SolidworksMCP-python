@@ -5,12 +5,16 @@ from __future__ import annotations
 from ..exceptions import InputRefused
 
 
-def check_features(names: list[str], tree: list[str]) -> None:
+def check_features(
+    names: list[str], tree: list[str], editable: list[str] | None = None
+) -> None:
     """Refuse names the feature tree doesn't have.
 
     Args:
         names: The features asked for.
         tree: The features there are, in order.
+        editable: The ones to list in a refusal: the part's own features,
+            without SolidWorks' folders and default planes. None lists the tree.
 
     Raises:
         InputRefused: One isn't in the tree.
@@ -18,8 +22,8 @@ def check_features(names: list[str], tree: list[str]) -> None:
     missing = [name for name in names if name not in tree]
     if missing:
         raise InputRefused(
-            f"No feature to edit named {', '.join(repr(n) for n in missing)}. There "
-            f"are: {', '.join(tree) or 'none'}."
+            f"No feature to edit named {', '.join(repr(n) for n in missing)}. The "
+            f"part's features: {', '.join(tree if editable is None else editable) or 'none'}."
         )
 
 
