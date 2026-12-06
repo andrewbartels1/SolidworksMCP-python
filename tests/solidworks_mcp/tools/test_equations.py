@@ -6,12 +6,16 @@ Spec: tools/equations.
 from __future__ import annotations
 
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from fastmcp import FastMCP
 
+from solidworks_mcp.adapters.base import AdapterResult, AdapterResultStatus
 from solidworks_mcp.adapters.mock_adapter import MockSolidWorksAdapter
 from solidworks_mcp.tools.equations import register_equation_tools
+from solidworks_mcp.tools.modeling import register_modeling_tools
+from solidworks_mcp.tools.sketching import register_sketching_tools
 
 pytestmark = pytest.mark.asyncio
 
@@ -98,3 +102,46 @@ async def test_no_open_document_is_no_active_document() -> None:
     await adapter.connect()
     result = await (await _tools(adapter))["list_equations"]()
     assert result["error_type"] == "no_active_document"
+
+
+async def test_set_dimension_takes_an_equation() -> None:
+    adapter = MockSolidWorksAdapter({})
+    await adapter.connect()
+    await adapter.create_part()
+    mcp = FastMCP("dimensions")
+    await register_modeling_tools(mcp, adapter, {})
+    tools = {t.name: t.fn for t in await mcp.list_tools()}
+    await adapter.set_equation("Width", "60mm")
+
+    change = {"name": "D1@Sketch1", "value": "=Width / 2"}
+    with patch.object(adapter, "set_equation", wraps=adapter.set_equation) as given:
+        reply = await tools["set_dimension"](change)
+        await tools["set_dimension"]({**change, "configurations": "this"})
+    assert [call.args[2] for call in given.call_args_list] == ["all", "this"]
+    typo = await tools["set_dimension"]({"name": "D1@Sketch1", "value": '="Widht"'})
+    text = await tools["set_dimension"]({"name": "D1@Sketch1", "value": "Width"})
+
+    assert reply["dimension_update"]["new_value"] == 30.0
+    assert reply["message"] == 'Set dimension D1@Sketch1 = "Width" / 2'
+    assert typo["error_type"] == "equation_refused"
+    assert text["error_type"] == "invalid_input"
+
+
+async def test_add_sketch_dimension_takes_an_equation() -> None:
+    adapter = MockSolidWorksAdapter({})
+    given: list[Any] = []
+
+    async def add(*args: Any) -> AdapterResult[str]:
+        given.append(args)
+        return AdapterResult(status=AdapterResultStatus.SUCCESS, data="Dimension_1")
+
+    adapter.add_sketch_dimension = add  # type: ignore[method-assign]
+    mcp = FastMCP("dimensions")
+    await register_sketching_tools(mcp, adapter, {})
+    tools = {t.name: t.fn for t in await mcp.list_tools()}
+
+    driven = {"entity1": "Line_1", "value": "=Width"}
+    reply = await tools["add_sketch_dimension"](driven)
+
+    assert given == [("Line_1", None, "linear", "=Width")]
+    assert reply["message"] == "Added linear dimension =Width to Line_1"

@@ -54,10 +54,14 @@ nav:
       - Drawing Sheets: user-guide/tool-catalog/drawing-sheets.md
       - Threads: user-guide/tool-catalog/threads.md
       - Appearance: user-guide/tool-catalog/appearance.md
+      - Cuts, Domes and Deleted Faces: user-guide/tool-catalog/solid-edits.md
+      - Model Views: user-guide/tool-catalog/model-views.md
+      - Feature Tree: user-guide/tool-catalog/tree-edits.md
       - Faces and Edges: user-guide/tool-catalog/topology.md
       - Reference Extras: user-guide/tool-catalog/reference-extras.md
       - Assembly: user-guide/tool-catalog/assembly.md
       - Sketching: user-guide/tool-catalog/sketching.md
+      - Sketch Reading and Curves: user-guide/tool-catalog/sketch-extras.md
       - Drawing: user-guide/tool-catalog/drawing.md
       - Drawing Analysis: user-guide/tool-catalog/drawing-analysis.md
       - Drawing Automation: user-guide/tool-catalog/drawing-automation.md

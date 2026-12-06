@@ -22,17 +22,28 @@ from .base import (
     BoundingBoxParameters,
     CombineBodiesParameters,
     CoordinateSystemParameters,
+    CutLoftParameters,
+    CutRevolveParameters,
     DeleteBodiesParameters,
+    DeleteFacesParameters,
+    DomeParameters,
+    EquationCurveParameters,
     ExtrusionParameters,
+    FeatureFolderParameters,
     HelixParameters,
     ListEdgesParameters,
     ListFacesParameters,
     LoftParameters,
     MassProperties,
+    ModelSectionParameters,
+    ModelViewParameters,
     MoveCopyBodyParameters,
+    MoveFeatureParameters,
+    ParabolaParameters,
     PointMarksParameters,
     RayParameters,
     RevolveParameters,
+    RollbackParameters,
     ScaleBodyParameters,
     SectionPropertiesParameters,
     SelectionParameters,
@@ -977,6 +988,7 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         depth: float | None = None,
         positions: list[list[float]] | None = None,
         fastener: str | None = None,
+        face_id: str | None = None,
     ) -> AdapterResult[dict[str, Any]]:
         """Add a Hole Wizard hole at a point on a flat face using pool."""
         return await self._execute_with_pool(
@@ -990,6 +1002,7 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
                 depth,
                 positions,
                 fastener,
+                face_id,
             ),
         )
 
@@ -1198,6 +1211,125 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         """List the part's edges, or one face's, each with an id. Using the pool."""
         return await self._execute_with_pool(
             "list_edges", lambda adapter: adapter.list_edges(params)
+        )
+
+    async def list_sketch_entities(
+        self, sketch_name: str | None = None
+    ) -> AdapterResult[dict[str, Any]]:
+        """List the open sketch's entities and relations, or a named sketch's. Using the pool."""
+        return await self._execute_with_pool(
+            "list_sketch_entities",
+            lambda adapter: adapter.list_sketch_entities(sketch_name),
+        )
+
+    async def sketch_fully_define(
+        self, relations: bool = True, dimensions: bool = True
+    ) -> AdapterResult[dict[str, Any]]:
+        """Add what the open sketch lacks to be fully defined. Using the pool."""
+        return await self._execute_with_pool(
+            "sketch_fully_define",
+            lambda adapter: adapter.sketch_fully_define(relations, dimensions),
+        )
+
+    async def add_parabola(
+        self, params: ParabolaParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Draw a parabola in the open sketch. Using the pool."""
+        return await self._execute_with_pool(
+            "add_parabola", lambda adapter: adapter.add_parabola(params)
+        )
+
+    async def add_equation_curve(
+        self, params: EquationCurveParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Draw a curve in the open sketch from its equation. Using the pool."""
+        return await self._execute_with_pool(
+            "add_equation_curve", lambda adapter: adapter.add_equation_curve(params)
+        )
+
+    async def create_cut_revolve(
+        self, params: CutRevolveParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Cut by turning a closed sketch about an axis. Using the pool."""
+        return await self._execute_with_pool(
+            "create_cut_revolve", lambda adapter: adapter.create_cut_revolve(params)
+        )
+
+    async def create_cut_loft(
+        self, params: CutLoftParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Cut by lofting through closed sketches. Using the pool."""
+        return await self._execute_with_pool(
+            "create_cut_loft", lambda adapter: adapter.create_cut_loft(params)
+        )
+
+    async def add_dome(self, params: DomeParameters) -> AdapterResult[dict[str, Any]]:
+        """Dome a face. Using the pool."""
+        return await self._execute_with_pool(
+            "add_dome", lambda adapter: adapter.add_dome(params)
+        )
+
+    async def delete_faces(
+        self, params: DeleteFacesParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Delete faces and close the gap. Using the pool."""
+        return await self._execute_with_pool(
+            "delete_faces", lambda adapter: adapter.delete_faces(params)
+        )
+
+    async def get_model_view(self) -> AdapterResult[dict[str, Any]]:
+        """How the model is shown now. Using the pool."""
+        return await self._execute_with_pool(
+            "get_model_view", lambda adapter: adapter.get_model_view()
+        )
+
+    async def set_model_view(
+        self, params: ModelViewParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Turn, draw, zoom or save the view. Using the pool."""
+        return await self._execute_with_pool(
+            "set_model_view", lambda adapter: adapter.set_model_view(params)
+        )
+
+    async def set_display_state(
+        self, name: str, create: bool = False
+    ) -> AdapterResult[dict[str, Any]]:
+        """Switch to a display state. Using the pool."""
+        return await self._execute_with_pool(
+            "set_display_state", lambda adapter: adapter.set_display_state(name, create)
+        )
+
+    async def set_model_section(
+        self, params: ModelSectionParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Show the model cut open at a plane. Using the pool."""
+        return await self._execute_with_pool(
+            "set_model_section", lambda adapter: adapter.set_model_section(params)
+        )
+
+    async def move_feature(
+        self, params: MoveFeatureParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Move a feature in the tree. Using the pool."""
+        return await self._execute_with_pool(
+            "move_feature", lambda adapter: adapter.move_feature(params)
+        )
+
+    async def set_rollback_bar(
+        self, params: RollbackParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Move the rollback bar. Using the pool."""
+        return await self._execute_with_pool(
+            "set_rollback_bar", lambda adapter: adapter.set_rollback_bar(params)
+        )
+
+    async def create_feature_folder(
+        self, params: FeatureFolderParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Put features into a folder. Using the pool."""
+        return await self._execute_with_pool(
+            "create_feature_folder",
+            lambda adapter: adapter.create_feature_folder(params),
         )
 
     async def list_ray_hits(
@@ -1504,6 +1636,7 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         major_axis: float,
         minor_axis: float,
         angle: float = 0.0,
+        arc: tuple[float, float] | None = None,
     ) -> AdapterResult[str]:
         """Add ellipse using pool.
 
@@ -1513,6 +1646,8 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
             major_axis (float): The major axis value.
             minor_axis (float): The minor axis value.
             angle (float): The major axis's turn from +x, in degrees.
+            arc (tuple[float, float] | None): Draw only from one angle to the
+                other, degrees anticlockwise from the major axis.
 
         Returns:
             AdapterResult[str]: The result produced by the operation.
@@ -1520,7 +1655,7 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         return await self._execute_with_pool(
             "add_ellipse",
             lambda adapter: adapter.add_ellipse(
-                center_x, center_y, major_axis, minor_axis, angle
+                center_x, center_y, major_axis, minor_axis, angle, arc
             ),
         )
 
@@ -1821,7 +1956,7 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         entity1: str,
         entity2: str | None,
         dimension_type: str,
-        value: float,
+        value: float | str,
     ) -> AdapterResult[str]:
         """Add sketch dimension using pool."""
         return await self._execute_with_pool(

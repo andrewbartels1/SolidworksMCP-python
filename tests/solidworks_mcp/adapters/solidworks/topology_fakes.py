@@ -113,6 +113,10 @@ class Face:
         self.edges: list[Any] = []
         self.body: Any = None
 
+    @property
+    def Normal(self) -> Point:
+        return getattr(self.surface, "normal", [0.0, 0.0, 0.0])
+
     def GetSurface(self) -> Any:
         return self.surface
 

@@ -16,7 +16,7 @@ import re
 from typing import Any
 
 from .base import AdapterResult, AdapterResultStatus
-from .solidworks.equations import equation_text
+from .solidworks.equations import equation_text, quote_names
 
 _OPERATORS: dict[type, Any] = {
     ast.Add: operator.add,
@@ -151,6 +151,9 @@ class MockEquationsMixin:
             None,
         )
         values = {r["name"].lower(): r["value"] for r in self._mock_solve()}
+        expression = quote_names(
+            expression, [r["name"] for r in rows if r["kind"] == "global_variable"]
+        )
         try:
             mock_value(expression, values)
         except LookupError:
@@ -160,7 +163,7 @@ class MockEquationsMixin:
                 "nothing was changed.",
             )
         kind = "dimension" if "@" in name else "global_variable"
-        row = {"name": name, "expression": expression.strip(), "kind": kind}
+        row = {"name": name, "expression": expression, "kind": kind}
         if index is None:
             rows.append(row)
             index, action = len(rows) - 1, "added"

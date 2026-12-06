@@ -148,6 +148,7 @@ Save a picture of the active model in a standard view, as PNG or JPG, at a chose
 | `height` | `int` | — | `1080` | Image height in pixels |
 | `resolution` | `str?` | — | `None` | Resolution alias |
 | `view_orientation` | `str` | — | `isometric` | View orientation (front, top, right, isometric, current) |
+| `keep_zoom` | `bool` | — | `false` | Keep the zoom instead of fitting the whole model |
 | `orientation` | `str?` | — | `None` | Alternative orientation field |
 
 **Sample call:**

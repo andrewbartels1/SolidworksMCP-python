@@ -11,9 +11,17 @@ from fastmcp import FastMCP
 from pydantic import BaseModel, Field, model_validator
 
 from ..adapters.base import SolidWorksAdapter
+from .dimension_values import DimensionValue
 from .entity_picks import id_field, pick, require_one_pick
 from .input_compat import CompatInput
+from .sketch_sizes import (
+    define_open_sketch,
+    require_variables,
+    size_circle,
+    size_rectangle,
+)
 from .tool_boundary import (
+    InvalidInputError,
     normalize_input,
     require_success,
     with_tool_boundary,
@@ -129,11 +137,15 @@ class AddCircleInput(CompatInput):
         center_y (float): The center y value.
         construction (bool): The construction value.
         radius (float): The radius value.
+        diameter (float | str | None): A smart dimension to add.
     """
 
     center_x: float = Field(description="Circle center X coordinate in mm")
     center_y: float = Field(description="Circle center Y coordinate in mm")
     radius: float = Field(description="Circle radius in mm")
+    diameter: DimensionValue | None = Field(
+        default=None, description="Also dimension it: mm, or an equation ('=Bore')"
+    )
     construction: bool = Field(default=False, description="Construction geometry flag")
 
     def model_post_init(self, __context: Any) -> None:
@@ -166,6 +178,8 @@ class AddRectangleInput(CompatInput):
         x2 (float | None): The x2 value.
         y1 (float | None): The y1 value.
         y2 (float | None): The y2 value.
+        width (float | str | None): A smart dimension to add along x.
+        height (float | str | None): A smart dimension to add along y.
     """
 
     x1: float | None = Field(
@@ -179,6 +193,12 @@ class AddRectangleInput(CompatInput):
     )
     y2: float | None = Field(
         default=None, description="Opposite corner Y coordinate in mm"
+    )
+    width: DimensionValue | None = Field(
+        default=None, description="Also dimension it along x: mm, or '=Width'"
+    )
+    height: DimensionValue | None = Field(
+        default=None, description="Also dimension it along y: mm, or '=Height'"
     )
     corner1_x: float | None = Field(default=None, description="Corner 1 X alias")
     corner1_y: float | None = Field(default=None, description="Corner 1 Y alias")
@@ -286,7 +306,7 @@ class AddDimensionInput(BaseModel):
         dimension_type (str): The dimension type value.
         entity1 (str): The entity1 value.
         entity2 (str | None): The entity2 value.
-        value (float): The value value.
+        value (float | str): The size, or an equation such as ``=Width``.
     """
 
     entity1: str = Field(description="First entity name or ID")
@@ -296,7 +316,14 @@ class AddDimensionInput(BaseModel):
     dimension_type: str = Field(
         default="linear", description="Dimension type (linear, radial, angular, etc.)"
     )
-    value: float = Field(description="Dimension value in mm or degrees")
+    value: DimensionValue = Field(
+        description="Size in mm or degrees, or an equation: '=Width', '=Width / 2'"
+    )
+
+
+def _sized(value: float | str) -> str:
+    """How a message says a dimension's size."""
+    return value.strip() if isinstance(value, str) else f"of {value}mm"
 
 
 class AddRelationInput(BaseModel):
@@ -379,6 +406,19 @@ class SetSketchTextInput(CompatInput):
         min_length=1,
         description='The new text; give the same $PRP:"name" text to re-read a '
         "linked property after the model changed",
+    )
+
+
+class ExitSketchInput(CompatInput):
+    """Input schema for closing a sketch.
+
+    Attributes:
+        fully_define (bool): Add what it lacks to be fully defined.
+    """
+
+    fully_define: bool = Field(
+        default=True,
+        description="Add the dimensions and relations it lacks to be fully defined",
     )
 
 
@@ -756,12 +796,14 @@ async def register_sketching_tools(
 
         Args:
             input_data: The circle. `center_x`, `center_y` and `radius` (mm) are
-                required; `construction` is off.
+                required; `construction` is off. `diameter` adds a smart dimension:
+                mm, or `=Bore` for a global variable.
 
         Returns:
             dict[str, Any]: The circle added.
         """
         input_data = normalize_input(input_data, AddCircleInput)
+        await require_variables(adapter, input_data.diameter)
         if hasattr(adapter, "add_sketch_circle"):
             result = await adapter.add_sketch_circle(
                 input_data.center_x,
@@ -781,15 +823,18 @@ async def register_sketching_tools(
             else result.data
         )
         await _honour_construction(circle_id, input_data.construction)
+        radius = input_data.radius
+        if input_data.diameter is not None:
+            radius = await size_circle(adapter, str(circle_id), input_data.diameter)
         return {
             "status": "success",
-            "message": f"Added circle at ({input_data.center_x}, {input_data.center_y}) with radius {input_data.radius}mm",
+            "message": f"Added circle at ({input_data.center_x}, {input_data.center_y}) with radius {radius}mm",
             "circle": {
                 "id": circle_id,
                 "center": {"x": input_data.center_x, "y": input_data.center_y},
-                "radius": input_data.radius,
+                "radius": radius,
                 "construction": input_data.construction,
-                "diameter": input_data.radius * 2,
+                "diameter": radius * 2,
             },
             "execution_time": result.execution_time,
         }
@@ -805,12 +850,14 @@ async def register_sketching_tools(
 
         Args:
             input_data: The rectangle. Give `x1`, `y1`, `x2`, `y2` (mm; or
-                `corner1_x` ... `corner2_y`); `construction` is off.
+                `corner1_x` ... `corner2_y`); `construction` is off. `width` and
+                `height` add smart dimensions: mm, or `=Width` for a global variable.
 
         Returns:
             dict[str, Any]: The rectangle added.
         """
         input_data = normalize_input(input_data, AddRectangleInput)
+        await require_variables(adapter, input_data.width, input_data.height)
         if input_data.from_center:
             result = await adapter.add_rectangle(
                 input_data.x1,  # type: ignore[arg-type]
@@ -847,6 +894,10 @@ async def register_sketching_tools(
         if input_data.from_center:
             # x1, y1 is the centre: the real corners mirror x2, y2 through it.
             rx1, ry1 = 2 * rx1 - rx2, 2 * ry1 - ry2
+        if input_data.width is not None or input_data.height is not None:
+            (rx1, ry1), (rx2, ry2) = await size_rectangle(
+                adapter, str(rect_id), input_data.width, input_data.height
+            )
         width = abs(rx2 - rx1)
         height = abs(ry2 - ry1)
 
@@ -867,23 +918,37 @@ async def register_sketching_tools(
         }
 
     @mcp.tool()
-    async def exit_sketch() -> dict[str, Any]:
-        """Close the open sketch so a feature can use it.
+    async def exit_sketch(
+        input_data: ExitSketchInput | None = None,
+    ) -> dict[str, Any]:
+        """Fully define the open sketch and close it, so a feature can use it.
 
         Call it after drawing and before `create_extrusion`, `create_revolve` or
-        `create_cut_extrude`; those use the sketch closed last. Needs: an open sketch.
+        `create_cut_extrude`; those use the sketch closed last. Add the dimensions that
+        matter first; it adds the rest. Needs: an open sketch.
         Changes: leaves sketch editing; the sketch stays in the feature tree, renamed
-        to the `sketch_name` `create_sketch` was given. Returns: a message, plus, after
+        to the `sketch_name` `create_sketch` was given. Returns: a message,
+        `definition`, `dimensions_added` and, if it isn't fully defined,
+        `definition_note`; plus, after
         a `sketch_name`, `sketch` with `name` (the name in the feature tree, which later
         tools take as `sketch_name`) and a `warning` when the name couldn't be given
         (another feature has it).
+
+        Args:
+            input_data: Nothing is required; `fully_define` is on.
+
+        Returns:
+            dict[str, Any]: How the sketch was left.
         """
+        input_data = normalize_input(input_data, ExitSketchInput)
+        defined = await define_open_sketch(adapter) if input_data.fully_define else {}
         result = await adapter.exit_sketch()
 
         require_success(result, context="Failed to exit sketch")
         reply: dict[str, Any] = {
             "status": "success",
             "message": "Exited sketch editing mode",
+            **defined,
             "execution_time": result.execution_time,
         }
         if names_on_exit:
@@ -1114,14 +1179,17 @@ async def register_sketching_tools(
     async def add_ellipse(input_data: dict[str, Any]) -> dict[str, Any]:
         """Draw an ellipse in the open sketch from its centre and axis lengths, in mm.
 
-        Use it for oval holes and bosses. Needs: an open sketch (`create_sketch`).
-        Changes: adds an ellipse. Returns: `ellipse` with `id`, `center`, `major_axis`,
-        `minor_axis` and `angle`.
+        Use it for oval holes and bosses, or with `start_angle` and `end_angle` for
+        part of an ellipse. Needs: an open sketch (`create_sketch`). Changes: adds an
+        ellipse. Returns: `ellipse` with `id`, `center`, `major_axis`, `minor_axis` and
+        `angle`.
 
         Args:
             input_data: A mapping: `center_x`, `center_y` (mm, default 0),
                 `major_axis` (default 20) and `minor_axis` (default 10), in mm, and
                 `angle`, the major axis's turn from +x in degrees (default 0).
+                `start_angle` and `end_angle`, together, draw only that part:
+                degrees anticlockwise from the major axis.
 
         Returns:
             dict[str, Any]: The ellipse added.
@@ -1132,8 +1200,15 @@ async def register_sketching_tools(
         minor_axis = input_data.get("minor_axis", 10.0)
         angle = input_data.get("angle", 0.0)
 
+        start, end = input_data.get("start_angle"), input_data.get("end_angle")
+        if (start is None) != (end is None) or (start is not None and start == end):
+            raise InvalidInputError(
+                "Give start_angle and end_angle together, and different, or neither."
+            )
+        arc = None if start is None or end is None else (float(start), float(end))
+
         result = await adapter.add_ellipse(
-            center_x, center_y, major_axis, minor_axis, angle
+            center_x, center_y, major_axis, minor_axis, angle, arc
         )
 
         require_success(result, context="Failed to add ellipse")
@@ -1147,6 +1222,7 @@ async def register_sketching_tools(
                 "major_axis": major_axis,
                 "minor_axis": minor_axis,
                 "angle": angle,
+                **({"start_angle": arc[0], "end_angle": arc[1]} if arc else {}),
             },
             "execution_time": result.execution_time,
         }
@@ -1269,13 +1345,15 @@ async def register_sketching_tools(
         with `set_dimension`. Entities are the `id`s the add_* tools returned; two
         connected lines for angular, a circle or arc for radial or diameter, an
         ellipse for `major_axis` or `minor_axis` (`value` is the whole axis; the
-        dimension runs from the centre, so it shows half). No dialog opens. Needs: an open sketch (`create_sketch`). Changes: adds the dimension and
-        resizes the geometry to `value`. Returns: `dimension` with `id`, `type`, `value`
+        dimension runs from the centre, so it shows half). `value` can be `=Width`, a
+        global variable from `set_equation`: changing it later resizes the sketch. No
+        dialog opens. Needs: an open sketch (`create_sketch`). Changes: adds the
+        dimension and resizes the geometry to `value`. Returns: `dimension` with `id`, `type`, `value`
         and the entities.
 
         Args:
             input_data: The dimension. `entity1` and `value` (mm, or degrees for
-                angular) are required; `entity2` and `dimension_type` (linear) have
+                angular, or `=` and an expression) are required; `entity2` and `dimension_type` (linear) have
                 defaults.
 
         Returns:
@@ -1293,7 +1371,7 @@ async def register_sketching_tools(
         dimension_id = result.data
         return {
             "status": "success",
-            "message": f"Added {input_data.dimension_type} dimension of {input_data.value}mm to {input_data.entity1}",
+            "message": f"Added {input_data.dimension_type} dimension {_sized(input_data.value)} to {input_data.entity1}",
             "dimension": {
                 "id": dimension_id,
                 "type": input_data.dimension_type,

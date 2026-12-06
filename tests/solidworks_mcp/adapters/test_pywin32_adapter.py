@@ -184,6 +184,36 @@ async def test_screenshot_replaces_an_existing_file_without_prompting(
     assert target.read_bytes() == b"fresh"
 
 
+@pytest.mark.asyncio
+async def test_export_image_turns_to_the_view_named_and_may_keep_the_zoom(
+    adapter, tmp_path, monkeypatch
+) -> None:
+    """Dimetric and trimetric were swapped (#298)."""
+    shown: list[object] = []
+
+    def _save(_doc, path, _w, _h):
+        tmp_path.joinpath(path).write_bytes(b"image")
+        return True
+
+    document = SimpleNamespace(ShowNamedView2=lambda name, view: shown.append(view))
+    adapter.swApp = SimpleNamespace(ActiveDoc=None)
+    adapter.currentModel = SimpleNamespace()
+    monkeypatch.setattr(adapter, "_resolve_export_target_doc", lambda: document)
+    monkeypatch.setattr(adapter, "_document_identity", lambda _doc: (None, None))
+    monkeypatch.setattr(adapter, "_zoom_to_fit", lambda _doc: shown.append("fit"))
+    monkeypatch.setattr(adapter, "_save_screenshot_sized", _save)
+
+    for view, keep in (("dimetric", False), ("trimetric", False), ("current", True)):
+        payload = {
+            "file_path": str(tmp_path / f"{view}.png"),
+            "view_orientation": view,
+            "keep_zoom": keep,
+        }
+        assert (await adapter.export_image(payload)).is_success
+
+    assert shown == [9, "fit", 8, "fit"]
+
+
 class TestPyWin32AdapterInitialization:
     """Test PyWin32Adapter initialization and platform checks."""
 
@@ -1005,6 +1035,7 @@ class TestOperationFailureLogging:
         result = adapter._handle_com_operation("create_section_view", refused)
 
         assert result.error.endswith("doesn't cross view 'Front'.")
+        assert result.refused
         log.warning.assert_called_once()
         assert "refused its input" in log.warning.call_args.args[0]
         log.exception.assert_not_called()

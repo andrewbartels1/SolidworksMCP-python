@@ -518,16 +518,16 @@ class TestVBAGenerationBranchCoverage:
             side_effect=RuntimeError("boom extrusion")
         )
         mock_adapter.generate_vba_revolve = AsyncMock(
-            return_value=Mock(is_success=False, error=None)
+            return_value=Mock(is_success=False, refused=False, error=None)
         )
         mock_adapter.generate_vba_assembly_insert = AsyncMock(
-            return_value=Mock(is_success=False, error=None)
+            return_value=Mock(is_success=False, refused=False, error=None)
         )
         mock_adapter.generate_vba_drawing_views = AsyncMock(
-            return_value=Mock(is_success=False, error=None)
+            return_value=Mock(is_success=False, refused=False, error=None)
         )
         mock_adapter.generate_vba_batch_export = AsyncMock(
-            return_value=Mock(is_success=False, error=None)
+            return_value=Mock(is_success=False, refused=False, error=None)
         )
 
         by_name = {t.name: t.fn for t in await mcp_server.list_tools()}

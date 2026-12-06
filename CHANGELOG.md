@@ -14,6 +14,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Sketches are fully defined, and sized as they are drawn** (#302): `exit_sketch`
+  adds the dimensions and relations a sketch still lacks (`fully_define: false` turns
+  that off). `add_rectangle` takes `width` and `height`, and `add_circle` takes
+  `diameter`: a number or `=Width`, added as a smart dimension.
+- **Type `=Width` into a dimension** (#301): `add_sketch_dimension` and
+  `set_dimension` take a global variable or an expression as well as a number, so
+  changing the variable resizes the part. Variable names no longer need quotes, in
+  `set_equation` either.
+- **Refused inputs are always `invalid_input`**, whatever the message says, and no
+  longer count towards the circuit breaker: five mistyped points can't lock a tool.
+- **Feature tree edits** (queue item 49): `move_feature` changes the order, and puts
+  the feature back if the part no longer rebuilds; `set_rollback_bar` goes back to
+  an earlier step; `create_feature_folder` groups features. 196 tools in all. Beta for a
+  release; the live demos passed.
+- **Choose how the model is shown** (queue item 52): `set_model_view` turns it,
+  draws it shaded or as wireframe, zooms to faces and saves the view;
+  `set_display_state` switches display states; `set_model_section` cuts the
+  picture open at a plane; `get_model_view` reads all of it. `export_image` takes
+  `keep_zoom` for a close-up, and its dimetric and trimetric views are no longer
+  swapped. 193 tools in all. Beta for a release; the live demos passed. A colour
+  from `set_appearance` is the part's and shows in every display state.
+- **More cuts, domes and deleted faces** (queue item 47): `create_cut_revolve`
+  and `create_cut_loft` remove material; `add_dome` raises or sinks a face;
+  `delete_faces` removes a hole or fillet from a part with no features, and
+  closes the gap. Each is undone if the volume doesn't change the right way.
+  189 tools in all. Beta for a release; the live demos passed.
+- **Sketches read back** (queue item 46): `list_sketch_entities` lists a
+  sketch's entities, which of them can still move, and its relations and
+  dimensions. Each side of a rectangle gets its own id. `sketch_fully_define`
+  adds what is missing. `add_parabola` and `add_equation_curve` draw new
+  curves, `add_ellipse` can draw part of an ellipse, and
+  `add_sketch_constraint` takes `<id>.center`. 185 tools in all. Beta for a
+  release; the live demos passed.
 - **Faces and edges by id** (queue item 45): `list_faces` and `list_edges`
   list a part's faces and edges with their type, size, position, role
   (hole, boss, fillet) and convexity, each with an id (`F3`, `E7`).
@@ -107,6 +140,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A feature-tree edit naming a feature that isn't there** listed SolidWorks'
+  own folders and default planes (Comments, Favorites, Lights and Cameras ...)
+  and pointed at the saved views. It now lists only the part's own features,
+  those after the origin, and points at `list_features`.
 - **A hole's rim that SolidWorks doesn't store as a circle**:
   `select_face_edges` left it out of the circular edges and now takes it.
   SolidWorks can't start a thread from one, so `create_thread` still refuses
@@ -114,6 +151,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`create_thread` by `edge_point`** picked its edge along the view direction,
   so the same point could find no edge, or the rim at the hole's other end. It
   now takes the edge through the point, however the part is turned.
+- **`create_hole`, `set_appearance`, `get_appearance` and
+  `get_section_properties`** picked their face along the view direction too
+  (#290). They now take the face the point is on. `create_hole` also takes a
+  `face_id`, for a point on an edge, and its reply gives `face_normal`.
 
 ## [2.2.0] - 2026-11-24
 

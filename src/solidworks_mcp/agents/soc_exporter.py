@@ -300,13 +300,27 @@ class _CodeGen:
         e2 = inp.get("entity2")
         dim_type = inp.get("dimension_type", "linear")
         value = inp.get("value", 0.0)
+        size = _r(value) if isinstance(value, str) else _fmt_num(value)
         ref1 = self._entity_ref(e1)
         ref2 = self._entity_ref(e2) if e2 else "None"
         self._emit(
             f"require(await adapter.add_sketch_dimension("
-            f"{ref1}, {ref2}, {_r(dim_type)}, {_fmt_num(value)}), "
-            f'"dimension {_fmt_num(value)}")'
+            f"{ref1}, {ref2}, {_r(dim_type)}, {size}), "
+            f"{_r(f'dimension {value}')})"
         )
+
+    def emit_list_sketch_entities(
+        self, inp: dict[str, Any], _out: dict[str, Any]
+    ) -> None:
+        if not inp.get("sketch_name"):
+            # Listing the open sketch gives each side the id a dimension names.
+            self._emit("await adapter.list_sketch_entities()")
+
+    def emit_sketch_fully_define(
+        self, inp: dict[str, Any], _out: dict[str, Any]
+    ) -> None:
+        what = f"{inp.get('relations', True)}, {inp.get('dimensions', True)}"
+        self._emit(f"await adapter.sketch_fully_define({what})")
 
     def emit_create_extrusion(self, inp: dict[str, Any], _out: dict[str, Any]) -> None:
         depth = inp.get("depth", 10.0)
@@ -448,6 +462,8 @@ class _CodeGen:
         "add_ellipse": "emit_add_ellipse",
         "add_sketch_constraint": "emit_add_sketch_constraint",
         "add_sketch_dimension": "emit_add_sketch_dimension",
+        "list_sketch_entities": "emit_list_sketch_entities",
+        "sketch_fully_define": "emit_sketch_fully_define",
         "create_extrusion": "emit_create_extrusion",
         "create_cut_extrude": "emit_create_cut_extrude",
         "save_file": "emit_save_file",

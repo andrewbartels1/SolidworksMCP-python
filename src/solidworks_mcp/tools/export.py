@@ -51,6 +51,7 @@ class ExportImageInput(CompatInput):
         format_type (str): The format type value.
         height (int): The height value.
         image_format (str | None): The image format value.
+        keep_zoom (bool): Don't zoom to fit first.
         model_path (str | None): The model path value.
         orientation (str | None): The orientation value.
         output_path (str | None): The output path value.
@@ -78,6 +79,9 @@ class ExportImageInput(CompatInput):
     )
     orientation: str | None = Field(
         default=None, description="Alternative orientation field"
+    )
+    keep_zoom: bool = Field(
+        default=False, description="Keep the zoom instead of fitting the whole model"
     )
 
     def model_post_init(self, __context: Any) -> None:
@@ -381,6 +385,7 @@ async def register_export_tools(
             input_data: The image. `file_path` (or `output_path`) is needed; the
                 format follows its extension. `width`/`height` (or `resolution` as
                 "1920x1080") and `view_orientation` (isometric) have defaults.
+                `keep_zoom` with `current` keeps a close-up.
 
         Returns:
             dict[str, Any]: The image written.

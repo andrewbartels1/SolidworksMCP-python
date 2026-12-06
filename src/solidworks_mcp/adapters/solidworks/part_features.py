@@ -26,6 +26,7 @@ from .. import sw_type_info
 from ..base import AdapterResult, AdapterResultStatus
 from ..entity_ids import Pick
 from .com_utils import as_list, double_array
+from .face_picks import find_flat_face, select_face
 from .features import (
     _PICK_TOLERANCE_M,
     _BodyEntityPicker,
@@ -240,7 +241,11 @@ def _sketch_points(adapter: Any, sketch: Any) -> list[list[float]]:
 
 
 def _position_sketch(adapter: Any, feature: Any, first_m: list[float]) -> Any:
-    """The hole's position sketch feature: its sketch has a point at ``first_m``.
+    """The hole's position sketch feature.
+
+    It is the sketch with a point at ``first_m``; or, when SolidWorks started
+    the hole elsewhere on the face, the one on the face's plane with a single
+    point (the hole's profile sketch has many).
 
     Args:
         adapter: The connected adapter.
@@ -251,9 +256,10 @@ def _position_sketch(adapter: Any, feature: Any, first_m: list[float]) -> Any:
         ``(sketch_feature, sketch)``.
 
     Raises:
-        LookupError: When no sub-feature sketch holds that point.
+        LookupError: When no sub-feature sketch is either.
     """
     hole = sw_type_info.flagged(feature, "IFeature")
+    elsewhere = None
     sub = adapter._attempt(lambda: hole.GetFirstSubFeature(), default=None)
     while sub is not None:
         sub = sw_type_info.flagged(sub, "IFeature")
@@ -265,13 +271,15 @@ def _position_sketch(adapter: Any, feature: Any, first_m: list[float]) -> Any:
             )
             if sketch is not None:
                 at = _to_sketch(adapter, sketch, first_m)
-                if any(
-                    math.dist(at, p) <= _PICK_TOLERANCE_M
-                    for p in _sketch_points(adapter, sketch)
-                ):
+                points = _sketch_points(adapter, sketch)
+                if any(math.dist(at, p) <= _PICK_TOLERANCE_M for p in points):
                     return sub, sketch
+                if len(points) == 1 and abs(at[2]) <= _PICK_TOLERANCE_M:
+                    elsewhere = elsewhere or (sub, sketch)
         sub = adapter._attempt(lambda s=sub: s.GetNextSubFeature(), default=None)
-    raise LookupError("The hole's position sketch couldn't be found.")
+    if elsewhere is None:
+        raise LookupError("The hole's position sketch couldn't be found.")
+    return elsewhere
 
 
 #: How far (metres) the first hole's sketch point may be from the requested
@@ -290,8 +298,8 @@ def _place_holes(
 ) -> int:
     """Put the first hole exactly at ``first_mm`` and one at each position.
 
-    ``HoleWizard5`` puts the hole where ``SelectByID2`` picked the face, which
-    lands about 0.04 mm from the point asked for. So the hole's position
+    ``HoleWizard5`` puts the hole where the face was picked, not exactly at the
+    point asked for. So the hole's position
     sketch is edited: its first point is moved onto the exact point
     (``ISketchPoint.SetCoords``), and each further point is added, as
     clicking points on the Hole Wizard's Positions tab does. Closing the
@@ -859,13 +867,13 @@ class SolidWorksPartFeaturesMixin:
         depth: float | None = None,
         positions: list[list[float]] | None = None,
         fastener: str | None = None,
+        face_id: str | None = None,
     ) -> AdapterResult[dict[str, Any]]:
         """Hole Wizard holes at points on a flat face (``HoleWizard5``).
 
-        The face is selected at ``face_point`` with ``SelectByID2``, and
-        SolidWorks puts the hole where the pick landed, about 0.04 mm off; the
-        hole's position sketch point is then moved exactly onto
-        ``face_point``. Dimensions not given are -1, which leaves them to the
+        The face is the one ``face_point`` lies on, whatever the view (#290).
+        SolidWorks puts the hole where the pick landed, so the hole's position
+        sketch point is then moved exactly onto ``face_point``. Dimensions not given are -1, which leaves them to the
         standard's table for the size. Each point of ``positions`` is added to
         the same position sketch, so one feature holds every hole
         (:func:`_place_holes`). A simple hole that
@@ -883,10 +891,11 @@ class SolidWorksPartFeaturesMixin:
             positions: Further ``[x, y, z]`` mm points on the same face.
             fastener: The hole type's name from ``list_hole_sizes``; the
                 default for the kind and size when ``None``.
+            face_id: The face's id, when the point is on an edge two share.
 
         Returns:
-            The hole's name, inputs, ``fastener``, ``hole_count``,
-            ``end_condition_used`` and volume change. A size the library
+            The hole's name, inputs, ``face_normal``, ``fastener``,
+            ``hole_count``, ``end_condition_used`` and volume change. A size the library
             lacks is refused before any COM call, with the nearest sizes.
             When adding the positions fails, the hole is removed again and
             the error says why.
@@ -902,18 +911,12 @@ class SolidWorksPartFeaturesMixin:
         def build() -> dict[str, Any]:
             model = adapter.currentModel
             model.ClearSelection2(True)
-            adapter._attempt(lambda: model.ForceRebuild3(True), default=None)
-            x, y, z = (_mm(v) for v in face_point)
+            face, normal = find_flat_face(adapter, face_point, face_id)
             manager = sw_type_info.flagged(model.FeatureManager, "IFeatureManager")
 
             def make(end: str, depth_m: float) -> Any:
                 model.ClearSelection2(True)
-                if not model.Extension.SelectByID2(
-                    "", "FACE", x, y, z, False, 0, _null_callout(), 0
-                ):
-                    raise LookupError(
-                        f"No face at {list(face_point)} mm to put the hole on."
-                    )
+                select_face(adapter, face, face_point)
                 return manager.HoleWizard5(
                     HOLE_TYPES[hole_type],  # GenericHoleType
                     HOLE_STANDARDS[standard],  # StandardIndex
@@ -973,6 +976,7 @@ class SolidWorksPartFeaturesMixin:
                 "end_condition_used": end_used,
                 "depth_mm": depth if end_used == end_condition else blind_depth * 1000,
                 "at_mm": list(face_point),
+                "face_normal": normal,
                 "positions_mm": extra,
             }
             if warnings:
@@ -986,6 +990,7 @@ class SolidWorksPartFeaturesMixin:
             return AdapterResult(
                 status=AdapterResultStatus.ERROR,
                 error=f"{result.error} The hole {orphan} was removed again.",
+                refused=result.refused,
             )
         return result
 

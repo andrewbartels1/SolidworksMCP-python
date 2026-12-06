@@ -35,8 +35,8 @@ from ..base import (
     SectionPropertiesParameters,
 )
 from ..entity_ids import check_pick, pick_reply
-from .appearance import select_face_at
 from .com_utils import long_ref
+from .face_picks import find_face, select_face
 from .features import _null_callout
 
 #: ``swGlobalBoundingBoxFitOptions_e.swBoundingBoxType_BestFit``.
@@ -243,7 +243,7 @@ class SolidWorksReferenceExtrasMixin:
 
         def build() -> dict[str, Any]:
             check_pick(params.face_point, "face_point")
-            select_face_at(adapter, params.face_point)
+            select_face(adapter, find_face(adapter, params.face_point))
             # GetSectionProperties2 reads the selection; an array of the
             # face returned status 1 and zeros (probe, SolidWorks 2026).
             values = adapter._attempt(

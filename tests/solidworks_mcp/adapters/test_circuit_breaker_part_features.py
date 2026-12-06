@@ -9,6 +9,7 @@ import pytest
 from solidworks_mcp.adapters.circuit_breaker import CircuitBreakerAdapter
 from solidworks_mcp.adapters.mock_adapter import MockSolidWorksAdapter
 
+from .body_calls import recorder_for
 from .part_feature_calls import CALLS, IDS
 
 
@@ -23,3 +24,12 @@ async def test_each_part_feature_passes_through(
     result = await getattr(CircuitBreakerAdapter(adapter=inner), name)(*args, **kwargs)
 
     assert result.is_success, result.error
+
+
+@pytest.mark.asyncio
+async def test_a_holes_face_id_passes_through() -> None:
+    breaker = CircuitBreakerAdapter(adapter=recorder_for(["create_hole"]))
+
+    result = await breaker.create_hole([0, 0, 20], "simple", "iso", "M6", face_id="F3")
+
+    assert result.data["create_hole"][0][-1] == "F3"

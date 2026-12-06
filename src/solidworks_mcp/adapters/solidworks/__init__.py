@@ -12,16 +12,21 @@ from .entity_refs import SolidWorksEntityIdsMixin
 from .equations import SolidWorksEquationsMixin
 from .features import SolidWorksFeaturesMixin
 from .io import SolidWorksIOMixin
+from .model_views import SolidWorksModelViewsMixin
 from .part_features import SolidWorksPartFeaturesMixin
 from .point_marks import SolidWorksPointMarksMixin
 from .reference_extras import SolidWorksReferenceExtrasMixin
 from .selection import SolidWorksSelectionMixin
 from .sheet_metal import SolidWorksSheetMetalMixin
 from .sketch import SolidWorksSketchMixin
+from .sketch_curves import SolidWorksSketchCurvesMixin
+from .sketch_inspection import SolidWorksSketchInspectionMixin
+from .solid_edits import SolidWorksSolidEditsMixin
 from .swept import SolidWorksSweptMixin
 from .templates import SolidWorksTemplatesMixin
 from .threads import SolidWorksThreadsMixin
 from .topology import SolidWorksTopologyMixin
+from .tree_edits import SolidWorksTreeEditsMixin
 
 __all__ = [
     "SolidWorksAppearanceMixin",
@@ -42,7 +47,12 @@ __all__ = [
     "SolidWorksReferenceExtrasMixin",
     "SolidWorksSelectionMixin",
     "SolidWorksSheetMetalMixin",
+    "SolidWorksSketchCurvesMixin",
+    "SolidWorksSketchInspectionMixin",
     "SolidWorksSketchMixin",
+    "SolidWorksSolidEditsMixin",
+    "SolidWorksTreeEditsMixin",
+    "SolidWorksModelViewsMixin",
     "SolidWorksSweptMixin",
     "SolidWorksTemplatesMixin",
     "SolidWorksThreadsMixin",

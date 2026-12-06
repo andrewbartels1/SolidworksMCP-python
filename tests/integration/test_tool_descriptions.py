@@ -33,13 +33,17 @@ _MODULES = [
     "export",
     "file_management",
     "macro_recording",
+    "model_views",
     "modeling",
     "reference_extras",
     "server_admin",
+    "sketch_extras",
     "sketching",
+    "solid_edits",
     "template_management",
     "threads",
     "topology",
+    "tree_edits",
     "vba_generation",
 ]
 

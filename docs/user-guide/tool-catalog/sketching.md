@@ -94,6 +94,7 @@ Draw a circle in the open sketch from its centre and radius, in mm.
 | `center_x` | `float` | ✅ | `` | Circle center X coordinate in mm |
 | `center_y` | `float` | ✅ | `` | Circle center Y coordinate in mm |
 | `radius` | `float` | ✅ | `` | Circle radius in mm |
+| `diameter` | `float \| str` | — | `None` | Also dimension it: mm, or an equation such as `=Bore` |
 | `construction` | `bool` | — | `False` | Construction geometry flag |
 
 **Sample call:**
@@ -122,6 +123,8 @@ Draw a closed, axis-aligned rectangle in the open sketch from two opposite corne
 | `y1` | `float?` | — | `None` | First corner Y coordinate in mm |
 | `x2` | `float?` | — | `None` | Opposite corner X coordinate in mm |
 | `y2` | `float?` | — | `None` | Opposite corner Y coordinate in mm |
+| `width` | `float \| str` | — | `None` | Also dimension it along x: mm, or an equation such as `=Width` |
+| `height` | `float \| str` | — | `None` | Also dimension it along y: mm, or an equation such as `=Height` |
 | `corner1_x` | `float?` | — | `None` | Corner 1 X alias |
 | `corner1_y` | `float?` | — | `None` | Corner 1 Y alias |
 | `corner2_x` | `float?` | — | `None` | Corner 2 X alias |
@@ -144,9 +147,17 @@ Draw a closed, axis-aligned rectangle in the open sketch from two opposite corne
 
 ### `exit_sketch`
 
-Close the open sketch so a feature can use it.
+Fully define the open sketch and close it, so a feature can use it.
+
+Add the dimensions that matter first: it adds the dimensions and relations that are still missing. The reply's `definition` says how the sketch was left, `dimensions_added` lists what it added, and `definition_note` says why a sketch isn't fully defined.
 
 **Prerequisite:** Active sketch edit mode
+
+**Parameters:**
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `fully_define` | `bool` | — | `True` | Add the dimensions and relations it lacks to be fully defined |
 
 **Sample call:**
 
@@ -279,7 +290,7 @@ Draw a regular polygon (e.g. a hexagon) in the open sketch from its centre, radi
 
 ### `add_ellipse`
 
-Draw an ellipse in the open sketch from its centre and axis lengths, in mm.
+Draw an ellipse in the open sketch from its centre and axis lengths, in mm. With `start_angle` and `end_angle`, draw only that part of it: degrees anticlockwise from the major axis.
 
 **Prerequisite:** Active sketch edit mode
 
@@ -574,6 +585,8 @@ Add a geometric relation between sketch entities: horizontal, vertical, parallel
 
 Add a driving dimension to sketch entities: linear, angular, radial or diameter.
 
+Give `value` a number, or a global variable from `set_equation` as you would type it in SolidWorks: `=Width` or `=Width / 2`. Changing the variable later resizes the sketch. A variable that doesn't exist is refused before anything is drawn.
+
 **Prerequisite:** Active sketch edit mode
 
 **SolidWorks automation note:** In real SolidWorks sessions, sketch dimension creation can open the interactive `Modify` approval dialog and block unattended runs. The implementation keeps the sketch-input preferences disabled for the full automation session and uses `AddRadialDimension2` or `AddDiameterDimension2` for radial and diameter dimensions so these calls stay non-interactive.
@@ -585,7 +598,7 @@ Add a driving dimension to sketch entities: linear, angular, radial or diameter.
 | `entity1` | `str` | ✅ | `` | First entity name or ID |
 | `entity2` | `str?` | — | `None` | Second entity name or ID (for distance dimensions) |
 | `dimension_type` | `str` | — | `linear` | Dimension type (linear, radial, angular, etc.) |
-| `value` | `float` | ✅ | `` | Dimension value in mm or degrees |
+| `value` | `float \| str` | ✅ | `` | Size in mm or degrees, or an equation such as `=Width / 2` |
 
 **Sample call:**
 

@@ -179,6 +179,27 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
         patterns=(r"no active (model|document)",),
     ),
     ErrorRule(
+        error_type=INVALID_INPUT,
+        hint=(
+            "Use a name from the part's features the message lists, or read them "
+            "with list_features."
+        ),
+        patterns=(r"No feature to edit",),
+    ),
+    ErrorRule(
+        error_type=INVALID_INPUT,
+        hint=(
+            "Read the saved views and display states with get_model_view, and the "
+            "planes with list_features."
+        ),
+        patterns=(
+            r"No view named '[^']*'\. Standard views",
+            r"A view named '[^']*' exists already",
+            r"No display state named '",
+            r"No plane named '[^']*' to cut the view",
+        ),
+    ),
+    ErrorRule(
         error_type="feature_not_built",
         hint=(
             "SolidWorks accepted the call but the geometry gave it nothing to "
@@ -255,6 +276,28 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
     ErrorRule(
         error_type=INVALID_INPUT,
         hint=(
+            "Give expressions in t, such as x 't' and y '5*sin(t/5)', with a value "
+            "over the whole range, and two ends that differ."
+        ),
+        patterns=(
+            r"Can't work out '",
+            r"' isn't an expression in t",
+            r"' has no value at t =",
+            r"The curve starts and ends at \[",
+        ),
+    ),
+    ErrorRule(
+        error_type=INVALID_INPUT,
+        hint="list_features names the sketches; leave sketch_name out for the open one.",
+        patterns=(
+            r"No sketch is open; give sketch_name",
+            r"No sketch is called '",
+            r"' is not a sketch\.",
+        ),
+    ),
+    ErrorRule(
+        error_type=INVALID_INPUT,
+        hint=(
             "List the faces or edges again with list_faces or list_edges and use "
             "an id from that reply. An id works only in the part it was listed in."
         ),
@@ -308,6 +351,12 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
             r"SolidWorks (made no|drew no) (coordinate system|Center of Mass "
             r"point|bounding box|origin point)",
             r"SolidWorks did not keep the colour",
+            r"SolidWorks cut nothing (by turning|between the profiles)",
+            r"made no feature from the picked faces",
+            r"SolidWorks showed no section",
+            r"did not keep the view",
+            r"SolidWorks would not move ('|the rollback bar)",
+            r"SolidWorks made no folder",
         ),
     ),
     ErrorRule(
@@ -471,6 +520,10 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
 )
 
 _FALLBACK_HINTS = {
+    INVALID_INPUT: (
+        "The document can't take this input, and nothing was changed. The message "
+        "says what to give instead."
+    ),
     OPERATION_FAILED: (
         "The SolidWorks operation failed. Read the message for the cause, "
         "adjust the inputs, and retry."
@@ -511,7 +564,7 @@ class ErrorClassifier:
             message: The error text the caller will see.
             exc: The exception, when the failure was raised rather than returned.
             fallback: Category for an unrecognised failure: ``operation_failed``
-                for adapter errors, ``internal`` for unexpected exceptions.
+                for adapter errors, ``invalid_input`` for an input one refused, ``internal`` for unexpected exceptions.
 
         Returns:
             Classification: The first matching rule, else the fallback.

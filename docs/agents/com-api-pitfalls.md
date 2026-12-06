@@ -1047,6 +1047,7 @@ reads `-1`, and nothing is added or changed, for any equation text.
 | `SetEquationAndConfigurationOption(i, text, 1, None)` with the configuration active | `0`: set in that configuration only |
 | `SetEquationAndConfigurationOption(i, text, 2, None)` | `0` on a 2-equation part, `-1` on a 19-equation one, even for the same text |
 | `Equation(i)` property put (through `IDispatch.Invoke`, `DISPATCH_PROPERTYPUT`) | changes it in every configuration; a bad text leaves it and sets `Status` to `-1` |
+| the same, on a dimension's equation just added with `Add2` | refused (2026-12-04), so the tool refuses first: give the variable a value per configuration instead |
 | `EvaluateAll()` | returned `-1` on a part that solved: don't trust its return |
 
 **Fix:** add with `Add2`; change in every configuration with the property put; set
@@ -1328,9 +1329,13 @@ had its axis at (-20.043, -12.039) on SolidWorks 2026, radius exact. The hole
 goes where the selection point landed, and the pick is not exact.
 
 **Fix:** after the hole is made, find its position sketch (the sub-feature
-sketch with a point near the pick), move that point onto the exact point with
+sketch with a point near the pick, or the one on the face's plane with a single
+point), move that point onto the exact point with
 `ISketchPoint.SetCoords` inside `EditSketch` / `InsertSketch(True)`, and read
 it back (`part_features._place_holes`).
+
+The face itself is found by distance and selected with `IEntity.Select4`, not
+with `SelectByID2`, which picks along the view (pitfall 34, #290).
 
 ---
 
@@ -1344,6 +1349,10 @@ axis that way.
 **Fix:** read the segment's name (`ISketchSegment.GetName()`, e.g. `Line1`)
 while the handle is held and select `"Line1@Sketch1"` as `EXTSKETCHSEGMENT`,
 appended with mark 4 for `FeatureRevolve2` (`features._select_sketch_axis`).
+
+**Also:** when the sketch itself is selected, `FeatureRevolve2` doesn't look for its
+centreline: a revolved cut made nothing until the axis was selected as well (seen
+live on 2026-12-04).
 
 ---
 
@@ -1361,3 +1370,14 @@ live on SolidWorks 2026: a line's start coincident with it moves to 0, 0).
 `sketch._sketch_origin_point` does this. Pass the entities to `AddRelation` as a
 `VARIANT(VT_ARRAY | VT_DISPATCH, ...)`; a plain Python list makes SolidWorks
 throw "The server threw an exception".
+
+---
+
+## 48. `FullyDefineSketch` ignores a datum passed as an object
+
+**Symptom:** given the origin's `ISketchPoint` as both datums, it returns 0
+(success) but measures from a corner of the sketch, which stays under-defined
+(seen live on SolidWorks 2026).
+
+**Fix:** select the origin with mark 6 (horizontal datum 2 + vertical datum 4) and
+pass a null dispatch for both datums (`sketch_inspection._define`).

@@ -35,12 +35,16 @@ from .mock_bodies import MockBodiesMixin
 from .mock_drawing_pack import MockDrawingPackMixin
 from .mock_drawing_sheets import MockDrawingSheetsMixin
 from .mock_equations import MockEquationsMixin
+from .mock_model_views import MockModelViewsMixin
 from .mock_reference_extras import MockReferenceExtrasMixin
 from .mock_sheet_metal import MockSheetMetalMixin
+from .mock_sketch_extras import MockSketchExtrasMixin
+from .mock_solid_edits import MockSolidEditsMixin
 from .mock_swept import MockSweptMixin
 from .mock_templates import MockTemplatesMixin
 from .mock_threads import MockThreadsMixin
 from .mock_topology import MockTopologyMixin
+from .mock_tree_edits import MockTreeEditsMixin
 from .solidworks.documentation import MATERIAL_PROPERTIES
 from .solidworks.drawing_standard import gtol_problem
 from .solidworks.features import _AXIS_PLANE_PAIRS
@@ -156,6 +160,10 @@ class MockSolidWorksAdapter(
     MockAppearanceMixin,
     MockTopologyMixin,
     MockReferenceExtrasMixin,
+    MockSolidEditsMixin,
+    MockTreeEditsMixin,
+    MockModelViewsMixin,
+    MockSketchExtrasMixin,
     MockBodiesMixin,
     MockSheetMetalMixin,
     MockSweptMixin,
@@ -1980,6 +1988,7 @@ class MockSolidWorksAdapter(
         major_axis: float,
         minor_axis: float,
         angle: float = 0.0,
+        arc: tuple[float, float] | None = None,
     ) -> AdapterResult[str]:
         """Mock adding an ellipse to sketch.
 
@@ -1989,6 +1998,8 @@ class MockSolidWorksAdapter(
             major_axis (float): Full major-axis length in millimetres.
             minor_axis (float): Full minor-axis length in millimetres.
             angle (float): The major axis's turn from +x, in degrees.
+            arc (tuple[float, float] | None): Draw only from one angle to the
+                other, degrees anticlockwise from the major axis.
 
         Returns:
             AdapterResult[str]: The result produced by the operation.
@@ -2752,7 +2763,8 @@ class MockSolidWorksAdapter(
         # so the mock surfaces the same "Unknown sketch entity" error as the
         # real adapter (which checks adapter._sketch_entities).
         for ent in (entity1, entity2, entity3):
-            if ent is not None and ent not in self._sketch_entity_ids:
+            names = {ent, (ent or "").rpartition(".")[0]}
+            if ent is not None and not names & {"origin", *self._sketch_entity_ids}:
                 return AdapterResult(
                     status=AdapterResultStatus.ERROR,
                     error=(
@@ -4549,6 +4561,7 @@ class MockSolidWorksAdapter(
         depth: float | None = None,
         positions: list[list[float]] | None = None,
         fastener: str | None = None,
+        face_id: str | None = None,
     ) -> AdapterResult[dict[str, Any]]:
         """Mock holes: cylinders of the size's diameter, checked like the real ones.
 
@@ -4564,6 +4577,7 @@ class MockSolidWorksAdapter(
             depth: Blind depth, mm.
             positions: Further points, mm; one more hole each.
             fastener: The hole type's name; the default when ``None``.
+            face_id: The face's id, checked like the real one.
 
         Returns:
             AdapterResult[dict[str, Any]]: The holes and their volume change,
@@ -4573,6 +4587,8 @@ class MockSolidWorksAdapter(
             chosen = _MOCK_HOLES.resolve(standard, hole_type, size, fastener)
         except HoleSizeError as exc:
             return AdapterResult(status=AdapterResultStatus.ERROR, error=str(exc))
+        if refused := self._pick_refusal("face", face_id):
+            return refused
         found = re.search(r"\d+(?:\.\d+)?", chosen.size)
         diameter = float(found.group(0)) if found and standard != "ansi_inch" else 6.0
         radius = diameter / 2.0

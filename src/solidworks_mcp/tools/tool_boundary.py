@@ -36,6 +36,7 @@ from .error_classifier import (
     INVALID_INPUT,
     NOT_SUPPORTED,
     NOT_SUPPORTED_HINT,
+    OPERATION_FAILED,
     Classification,
     ErrorClassifier,
 )
@@ -62,6 +63,8 @@ class ToolOperationError(Exception):
         execution_time: The adapter's timing for the failed call, if any.
         data: Diagnostic data that explains the failure (e.g. rebuild errors),
             returned to the caller under ``data``.
+        refused: The adapter refused an input, so an unrecognised message is
+            ``invalid_input``.
     """
 
     def __init__(
@@ -69,8 +72,10 @@ class ToolOperationError(Exception):
         message: str,
         execution_time: float | None = None,
         data: Any = None,
+        refused: bool = False,
     ) -> None:
         super().__init__(message)
+        self.refused = refused
         self.execution_time = execution_time
         self.data = data
 
@@ -160,6 +165,7 @@ def require_success[TResult](
             f"{context}: {message}" if context else message,
             result.execution_time,
             result.data if with_data else None,
+            result.refused,
         )
     return result
 
@@ -289,9 +295,9 @@ def tool_boundary(
             # Adapter guards (wrong document type, no active model) reject a
             # call before timing it; fall back to the tool's own wall time.
             timing = exc.execution_time if exc.execution_time is not None else elapsed()
-            return error_payload(
-                message, classifier.classify(message), timing, exc.data
-            )
+            fallback = INVALID_INPUT if exc.refused else OPERATION_FAILED
+            kind = classifier.classify(message, fallback=fallback)
+            return error_payload(message, kind, timing, exc.data)
         except Exception as exc:
             logger.exception("Tool {} raised", tool_name)
             message = f"{tool_name} failed: {type(exc).__name__}: {exc}"

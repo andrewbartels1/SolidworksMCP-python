@@ -18,6 +18,7 @@ from ..base import (
     SolidWorksFeature,
 )
 from ..entity_ids import Pick, id_kind, pick_name, pick_reply
+from ..sketch_rules import LINE
 from .com_utils import as_list, selection_count
 from .com_utils import attempt as _attempt
 from .com_utils import flag as _flag
@@ -743,7 +744,26 @@ def _select_revolve_inputs(adapter: Any, params: RevolveParameters) -> str | Non
                 "create_axis, or leave axis_entity out to use the sketch's "
                 "centreline."
             )
+    else:
+        # A selected sketch needs its axis selected too (pitfall 46).
+        _select_centreline(adapter, sketch)
     return sketch
+
+
+def _select_centreline(adapter: Any, sketch: str) -> None:
+    """Select a closed sketch's construction line as the axis, if it has just one."""
+    feature = sw_type_info.flagged(
+        adapter.currentModel.FeatureByName(sketch), "IFeature"
+    )
+    profile = sw_type_info.flagged(feature.GetSpecificFeature2(), "ISketch")
+    lines = [
+        segment
+        for raw in as_list(profile.GetSketchSegments())
+        if (segment := sw_type_info.flagged(raw, "ISketchSegment")).GetType() == LINE
+        and segment.ConstructionGeometry
+    ]
+    if len(lines) == 1:
+        _select_closed_line(adapter, lines[0], sketch)
 
 
 # Added in 2.2.0: a sketch line's id as the revolve axis.
@@ -776,6 +796,11 @@ def _select_sketch_axis(adapter: Any, axis: str, sketch: str) -> bool:
     segment = closed.get(axis) if closed_name == sketch else None
     if segment is None or isinstance(segment, (list, tuple)):
         return False
+    return _select_closed_line(adapter, segment, sketch)
+
+
+def _select_closed_line(adapter: Any, segment: Any, sketch: str) -> bool:
+    """Append a closed sketch's line to the selection, as the revolve axis."""
     line = sw_type_info.flagged(segment, "ISketchSegment")
     name = adapter._attempt(lambda: line.GetName(), default=None)
     if not name:
@@ -1118,6 +1143,28 @@ def _tree_features(adapter: Any) -> list[tuple[str, str]]:
     return found
 
 
+def _select_loft_inputs(
+    adapter: Any, profiles: list[str], guide_curves: list[str]
+) -> None:
+    """Select a loft's profiles, in order, and its guide curves.
+
+    Raises:
+        Exception: One can't be selected.
+    """
+    adapter._attempt(lambda: adapter.currentModel.ClearSelection2(True), default=None)
+
+    # Profiles under mark 1, in order. First replaces the selection set,
+    # the rest append so SW sees them as an ordered profile group.
+    for index, profile in enumerate(profiles):
+        if not _select_named_feature(adapter, profile, 1, append=index > 0):
+            raise Exception(f"Failed to select loft profile sketch: {profile}")
+
+    # Optional guide curves under mark 2 (a sketch or a reference curve).
+    for guide in guide_curves:
+        if not _select_named_feature(adapter, guide, 2, append=True):
+            raise Exception(f"Failed to select loft guide curve: {guide}")
+
+
 def _create_loft_impl(
     adapter: Any, params: LoftParameters
 ) -> AdapterResult[SolidWorksFeature]:
@@ -1180,20 +1227,7 @@ def _create_loft_impl(
         """
         guide_curves = list(getattr(params, "guide_curves", None) or [])
 
-        adapter._attempt(
-            lambda: adapter.currentModel.ClearSelection2(True), default=None
-        )
-
-        # Profiles under mark 1, in order. First replaces the selection set,
-        # the rest append so SW sees them as an ordered profile group.
-        for index, profile in enumerate(profiles):
-            if not _select_named_feature(adapter, profile, 1, append=index > 0):
-                raise Exception(f"Failed to select loft profile sketch: {profile}")
-
-        # Optional guide curves under mark 2 (a sketch or a reference curve).
-        for guide in guide_curves:
-            if not _select_named_feature(adapter, guide, 2, append=True):
-                raise Exception(f"Failed to select loft guide curve: {guide}")
+        _select_loft_inputs(adapter, profiles, guide_curves)
 
         # swTangencyType_e: 0 = none, 1 = tangent to profile normal.
         def _tangency(value: str | None) -> int:
@@ -1785,19 +1819,33 @@ class _BodyEntityPicker:
         """Return ``(entity, distance_m)`` for the closest entity, or ``None``."""
         best: tuple[Any, float] | None = None
         for entity in self.entities(getter):
-            _flag(self._adapter, entity, "GetClosestPointOn")
-            closest = _attempt(
-                self._adapter, lambda e=entity: list(e.GetClosestPointOn(*point))
-            )
-            if not closest or len(closest) < 3:
-                continue
-            distance = math.dist([float(c) for c in closest[:3]], point)
-            if best is None or distance < best[1]:
+            distance = self.distance(entity, point)
+            if distance is not None and (best is None or distance < best[1]):
                 best = (entity, distance)
         return best
 
-    def select(self, entity: Any, append: bool, mark: int = 0) -> bool:
-        """Select ``entity`` with ``IEntity.Select4`` under ``mark``."""
+    def distance(self, entity: Any, point: tuple[float, float, float]) -> float | None:
+        """Metres from ``point`` to an edge or face, or None when unreadable."""
+        _flag(self._adapter, entity, "GetClosestPointOn")
+        closest = _attempt(
+            self._adapter, lambda: list(entity.GetClosestPointOn(*point))
+        )
+        if not closest or len(closest) < 3:
+            return None
+        return math.dist([float(c) for c in closest[:3]], point)
+
+    def select(
+        self,
+        entity: Any,
+        append: bool,
+        mark: int = 0,
+        point: list[float] | None = None,
+    ) -> bool:
+        """Select ``entity`` with ``IEntity.Select4`` under ``mark``.
+
+        ``point`` (metres) is where the pick landed, for a feature that is
+        placed there.
+        """
         model = self._adapter.currentModel
         sel_mgr = _attempt(self._adapter, lambda: model.SelectionManager)
         _flag(self._adapter, sel_mgr, "CreateSelectData")
@@ -1806,10 +1854,16 @@ class _BodyEntityPicker:
             return False
         if mark:
             _attempt(self._adapter, lambda: setattr(select_data, "Mark", mark))
+        if point is not None:
+            select_data.X, select_data.Y, select_data.Z = point
         _flag(self._adapter, entity, "Select4")
-        return bool(
+        selected = bool(
             _attempt(self._adapter, lambda: entity.Select4(append, select_data), False)
         )
+        if selected and point is not None:
+            _flag(self._adapter, sel_mgr, "SetSelectionPoint2")
+            _attempt(self._adapter, lambda: sel_mgr.SetSelectionPoint2(1, -1, *point))
+        return selected
 
 
 def _select_by_view_pick(

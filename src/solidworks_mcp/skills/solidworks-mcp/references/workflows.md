@@ -206,9 +206,8 @@ To turn a feature off without deleting it, `suppress_feature`. After
 
 1. `set_equation` with a global variable: `name` `Width`, `expression`
    `60mm` (give units; a bare number is in the document's units).
-2. `list_model_dimensions` for the full name of each dimension to drive,
-   then `set_equation` with `name` `D1@Sketch1` and `expression`
-   `"Width" / 2` (names inside an expression go in double quotes).
+2. Give a dimension `=Width / 2` as its `value`: `add_sketch_dimension` for a
+   new one, `set_dimension` for one `list_model_dimensions` names.
 3. Change `Width` with `set_equation` again: the model is solved and
    rebuilt, and every dimension that uses it follows. `verify_model` then.
 

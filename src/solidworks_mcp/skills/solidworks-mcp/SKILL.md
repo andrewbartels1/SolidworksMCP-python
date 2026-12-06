@@ -37,9 +37,15 @@ A solid feature always comes from a closed sketch:
 3. Draw: `add_rectangle`, `add_circle`, `add_line`, `add_arc`, `add_polygon`,
    and so on. For a revolve, add the axis with `add_centerline` in this
    sketch, or make a reference axis with `create_axis`.
-4. `exit_sketch`.
+   **Size it as you draw it.** Make a variable for each size that may change
+   (`set_equation`, before the sketch), then use it: `width: "=Width"` and
+   `height` in `add_rectangle`, `diameter` in `add_circle`, or
+   `add_sketch_dimension` with `value: "=Width"`.
+4. `exit_sketch`. Every sketch should be fully defined: it adds the dimensions and
+   relations that are missing, and `definition` in the reply says how the sketch was
+   left. `list_sketch_entities` shows what is loose.
 5. The feature: `create_extrusion` (add material), `create_cut_extrude`
-   (remove it), `create_revolve`, `create_sweep` or `create_cut_sweep`
+   (remove it), `create_revolve` or `create_cut_revolve`, `create_sweep` or `create_cut_sweep`
    (along a sketch or a `create_helix` curve), `create_loft`.
    Each takes `sketch_name`; without it, the sketch you closed last is
    used. With `merge_result: false` a boss stays its own body; the body
@@ -101,6 +107,8 @@ that the geometry is what you meant. After a feature:
   expected values before building. A `fail` verdict still has
   `status: success`; read `verdict`.
 - For one size, `measure_entities` or `get_dimension`.
+- To look at one place, `set_model_view` with `zoom_to`, or `set_model_section` to
+  see inside, then `export_image` with `current` and `keep_zoom`.
 
 ## When something fails
 
