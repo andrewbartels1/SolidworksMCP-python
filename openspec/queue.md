@@ -6,7 +6,7 @@ reviewed, then implemented, signed off live where it touches SolidWorks,
 and archived after its PR merges. Update this file when an item is done
 or the order changes.
 
-Last updated 2026-12-03.
+Last updated 2026-12-05.
 
 | # | Item | Issue | OpenSpec change | State |
 | --- | --- | --- | --- | --- |
@@ -71,6 +71,12 @@ Last updated 2026-12-03.
 | 58 | `lookup_api_method` also returns a member's remarks (array layouts, units, obsolete members), not just the type library's signature and one-line description. Decide the source first: the API help site refuses automated clients (403), so the server must not fetch from it unless Dassault permits it; an API help file the user has installed or downloaded is the other route. Don't bundle their text in the package | none | not yet written | Planned |
 | 59 | Type `=Width` into a dimension: `add_sketch_dimension` and `set_dimension` take a global variable or an expression | #301 | `equation-dimensions` | Built 2026-12-04; demos passed |
 | 60 | Every sketch fully defined as it closes, with its sizes and variables set while drawing | #302 | `defined-sketches` | Built 2026-12-04; live demo to run |
+| 61 | A sketch held by a Fix relation isn't defined by design: `exit_sketch` and `get_sketch` report the Fix relations, and `fully_define` refuses to call a sketch defined while one holds a size or position a dimension should set | none | not yet written | Planned (the user's choice 2026-12-05) |
+| 62 | Act on the document you meant: an optional `expect_document` (a saved path or title) on the tools that change a model, refused when another document is active, so a write never lands in the window the user switched to mid-run | none | not yet written | Planned (the user's choice 2026-12-05) |
+| 63 | Exports say whether they wrote the file this run: each `export_*` and `save_*` reply carries `written_this_run`, from the file's hash and size before and after, so an unchanged or stale file is never reported as new | none | not yet written | Planned (the user's choice 2026-12-05) |
+| 64 | Read a drawing back to review it: each view's dimensions with their values and tolerances, the notes' text, and the tables' cells (BOM, revision, hole), beside `check_drawing`'s completeness findings | #158 (part) | not yet written | Planned (the user's choice 2026-12-05) |
+| 65 | Design-rule checks as a read tool: thinnest wall, hole distance from an edge, smallest inside radius and draft, reported against limits by face and edge id (item 45), with rule sets for machined, sheet metal and moulded parts | none | not yet written | Planned (the user's choice 2026-12-05) |
+| 66 | Each tool records the SolidWorks versions it was checked live on (year and service pack), shown on the support-levels page and in the compatibility report, so a report from another version can be sorted quickly | none | not yet written | Planned (the user's choice 2026-12-05) |
 
 ## Removed tools (item 10, release 2.1.0)
 

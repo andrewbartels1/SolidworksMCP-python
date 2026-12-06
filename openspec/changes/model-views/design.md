@@ -13,4 +13,4 @@
 
 - Whether `ISectionViewData.FirstPlane` takes the plane's feature or its `IRefPlane`.
   Both are tried.
-- Whether a colour set in one display state shows in the others. The demo prints it.
+- Measured 2026-12-05 (the two-looks demo): `set_appearance` sets the part's colour, and a part-level colour shows in every display state. Both states read back #f28c1a. A colour kept per display state needs the appearance set on the display state itself; not built.

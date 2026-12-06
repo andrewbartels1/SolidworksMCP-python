@@ -7,5 +7,5 @@
 ## 2. Tests and docs
 
 - [x] 2.1 Unit tests, 100% coverage, ruff and mypy clean
-- [ ] 2.2 Live demo. Given to the user to run.
+- [x] 2.2 Live demo. Passed 2026-12-05: the plate sized as it is drawn (fully defined, nothing added, 23214.6 mm³ after Width = 80) and the grooved rod.
 - [x] 2.3 Tool catalogue, CHANGELOG, queue row

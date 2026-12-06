@@ -160,9 +160,9 @@ async def register_model_view_tools(
 
     @mcp.tool()
     async def set_display_state(input_data: SetDisplayStateInput) -> dict[str, Any]:
-        """Switch the model to a display state, which holds its colours and what is hidden.
+        """Switch the model to a display state, which holds what is hidden; a part colour shows in every state.
 
-        Use it to keep two looks of one model, such as finished and see-through. For
+        Use it to keep two looks of one model, such as with and without its hidden parts. For
         different sizes or features, use `create_configuration`. Needs: an open part or
         assembly. Changes: the active display state, and adds one with `create`.
         Returns: `view`, as `get_model_view` gives it.

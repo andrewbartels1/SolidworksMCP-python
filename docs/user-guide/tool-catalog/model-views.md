@@ -47,7 +47,7 @@ Turn the model, choose how it is drawn, zoom to faces or edges, and save the vie
 
 ### `set_display_state`
 
-Switch to a display state, which holds the model's colours and what is hidden.
+Switch to a display state, which holds what is hidden. A colour from `set_appearance` is set on the part and shows in every display state.
 
 **Prerequisite:** An open part or assembly
 
