@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..adapters import sketch_rules
 from ..adapters.base import SolidWorksAdapter
 from ..adapters.solidworks.equations import unknown_variable
 from .dimension_values import DimensionValue
@@ -110,6 +111,47 @@ async def size_rectangle(
     return [min(xs), min(ys)], [max(xs), max(ys)]
 
 
+def fix_report(state: str, fixed: list[str]) -> dict[str, Any]:
+    """``fixed`` and ``defined_by_design``, and a note when only a Fix defines it.
+
+    Args:
+        state: The sketch's definition, as SolidWorks reports it.
+        fixed: The entities a Fix relation holds.
+
+    Returns:
+        dict[str, Any]: The keys to add to a reply.
+    """
+    report: dict[str, Any] = {
+        "fixed": fixed,
+        "defined_by_design": sketch_rules.defined_by_design(state, fixed),
+    }
+    if fixed and state == "fully_defined":
+        report["definition_note"] = sketch_rules.fix_note(fixed)
+    return report
+
+
+async def read_fix_report(
+    adapter: SolidWorksAdapter, sketch_name: str | None
+) -> dict[str, Any]:
+    """Read a sketch back for its definition and what a Fix holds.
+
+    Args:
+        adapter: The connected adapter.
+        sketch_name: A closed sketch; None for the open one.
+
+    Returns:
+        dict[str, Any]: ``definition`` and :func:`fix_report`'s keys; empty when
+        the sketch can't be read back.
+    """
+    result = await adapter.list_sketch_entities(sketch_name)
+    if not result.is_success:
+        return {}
+    data = result.data or {}
+    state = str(data.get("definition", "unknown"))
+    fixed = sketch_rules.fixed_entities(data.get("relations", []))
+    return {"definition": state, **fix_report(state, fixed)}
+
+
 async def define_open_sketch(adapter: SolidWorksAdapter) -> dict[str, Any]:
     """Add what the open sketch lacks to be fully defined.
 
@@ -117,8 +159,9 @@ async def define_open_sketch(adapter: SolidWorksAdapter) -> dict[str, Any]:
         adapter: The connected adapter.
 
     Returns:
-        dict[str, Any]: ``definition``, ``dimensions_added`` and, when it is not
-        fully defined, ``definition_note``.
+        dict[str, Any]: ``definition``, ``dimensions_added``, ``fixed``,
+        ``defined_by_design`` and, when it is not fully defined or only a Fix
+        defines it, ``definition_note``.
     """
     result = await adapter.sketch_fully_define()
     data = result.data or {}
@@ -128,7 +171,11 @@ async def define_open_sketch(adapter: SolidWorksAdapter) -> dict[str, Any]:
         for row in data.get("added", [])
         if "dimension" in row
     ]
-    reply: dict[str, Any] = {"definition": state, "dimensions_added": added}
+    reply: dict[str, Any] = {
+        "definition": state,
+        "dimensions_added": added,
+        **fix_report(state, list(data.get("fixed", []))),
+    }
     if state != "fully_defined":
         reply["definition_note"] = (
             f"The sketch isn't fully defined: {result.error or state}. Open it again "

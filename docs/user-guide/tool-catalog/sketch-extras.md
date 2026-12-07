@@ -10,7 +10,7 @@ Read a sketch back, let SolidWorks finish defining it, and draw curves from an e
 
 List a sketch's lines, curves and points, and the relations and dimensions between them.
 
-In the open sketch every entity has an `id` that the other sketch tools take, including each side of a rectangle or polygon (`part_of` names the shape). Each one's `definition` says whether it can still move. A closed sketch's entities go by SolidWorks's own names.
+In the open sketch every entity has an `id` that the other sketch tools take, including each side of a rectangle or polygon (`part_of` names the shape). Each one's `definition` says whether it can still move. A closed sketch's entities go by SolidWorks's own names. `fixed` lists what a Fix relation holds, and `defined_by_design` is true only when the sketch is fully defined with nothing fixed.
 
 **Prerequisite:** Active part.
 
@@ -32,7 +32,7 @@ In the open sketch every entity has an `id` that the other sketch tools take, in
 
 Add the relations and dimensions the open sketch lacks, so nothing in it can move.
 
-Add the dimensions you care about first with `add_sketch_dimension`. This adds the rest, measured from the origin, and keeps the sizes as drawn.
+Add the dimensions you care about first with `add_sketch_dimension`. This adds the rest, measured from the origin, and keeps the sizes as drawn. It never adds a Fix relation; the reply's `fixed` names any that were already there.
 
 **Prerequisite:** Active sketch edit mode
 

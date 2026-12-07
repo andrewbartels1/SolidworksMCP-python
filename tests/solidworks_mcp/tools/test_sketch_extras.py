@@ -96,3 +96,19 @@ async def test_half_an_ellipse(tools: dict[str, Any]) -> None:
     half = await tools["add_ellipse"]({"start_angle": 0, "end_angle": 180})
 
     assert half["ellipse"]["end_angle"] == 180
+
+
+@pytest.mark.asyncio
+async def test_a_fixed_circle_is_named(tools: dict[str, Any]) -> None:
+    await tools["create_sketch"]({"plane": "Front"})
+    circle = await tools["add_circle"]({"center_x": 0, "center_y": 0, "radius": 5})
+    circle_id = circle["circle"]["id"]
+    await tools["add_sketch_constraint"]({"entity1": circle_id, "relation_type": "fix"})
+
+    listed = await tools["list_sketch_entities"]()
+    defined = await tools["sketch_fully_define"]()
+
+    for reply in (listed, defined):
+        assert reply["fixed"] == [circle_id]
+        assert reply["defined_by_design"] is False
+        assert "Fix on" in reply["definition_note"]

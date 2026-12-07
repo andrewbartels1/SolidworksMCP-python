@@ -160,6 +160,46 @@ async def test_a_sketch_that_stays_loose_still_closes(
     assert note in reply["definition_note"]
 
 
-async def test_defining_can_be_turned_off() -> None:
-    tools = await _tools(Sketching())
-    assert "definition" not in await tools["exit_sketch"]({"fully_define": False})
+async def test_a_fix_is_named_when_the_sketch_closes() -> None:
+    adapter = Sketching()
+    adapter.result = _done({"after": "fully_defined", "fixed": ["Circle_1"]})
+    tools = await _tools(adapter)
+    reply = await tools["exit_sketch"]()
+    assert reply["status"] == "success"
+    assert reply["fixed"] == ["Circle_1"]
+    assert reply["defined_by_design"] is False
+    assert reply["definition_note"].startswith(
+        "Fully defined only by a Fix on Circle_1"
+    )
+
+
+class ReadBack(Sketching):
+    """A sketch that reads back held by a Fix, or can't be read."""
+
+    def __init__(self, readable: bool) -> None:
+        super().__init__()
+        self.readable = readable
+
+    async def list_sketch_entities(
+        self, sketch_name: str | None = None
+    ) -> AdapterResult[dict[str, Any]]:
+        if not self.readable:
+            return AdapterResult(status=AdapterResultStatus.ERROR, error="gone")
+        fix = {"type": "fix", "entities": ["Line_1"]}
+        return _done({"definition": "fully_defined", "relations": [fix]})
+
+
+async def test_defining_can_be_turned_off_and_the_sketch_is_still_read() -> None:
+    adapter = ReadBack(readable=True)
+    tools = await _tools(adapter)
+    reply = await tools["exit_sketch"]({"fully_define": False})
+    assert reply["definition"] == "fully_defined"
+    assert "dimensions_added" not in reply
+    assert reply["fixed"] == ["Line_1"] and reply["defined_by_design"] is False
+
+
+async def test_a_sketch_that_cant_be_read_back_still_closes() -> None:
+    tools = await _tools(ReadBack(readable=False))
+    reply = await tools["exit_sketch"]({"fully_define": False})
+    assert reply["status"] == "success"
+    assert "definition" not in reply and "fixed" not in reply

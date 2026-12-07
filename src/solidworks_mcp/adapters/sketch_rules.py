@@ -11,6 +11,7 @@ import math
 import operator
 import re
 from collections.abc import Callable
+from typing import Any
 
 from ..exceptions import InputRefused
 
@@ -54,7 +55,11 @@ RELATION_TYPES = {
     44: "arc length",
     47: "offset",
     57: "patterned",
+    70: "block fixed",
+    74: "fixed slot",
 }
+#: The relations that pin geometry where it was drawn instead of sizing it.
+FIX_RELATIONS = frozenset({"fix", "block fixed", "fixed slot"})
 #: The ``swConstraintType_e`` whose dimension is an angle.
 ANGLE = 2
 #: ``swAutodimStatus_e`` (0 is success).
@@ -70,6 +75,39 @@ FULLY_DEFINE_FAILURES = {
     17: "its solver failed",
     18: "it found no solution",
 }
+
+
+def fixed_entities(relations: list[dict[str, Any]]) -> list[str]:
+    """The entities a Fix relation holds, in order, each once.
+
+    Args:
+        relations: The sketch's relations, as the read-back lists them.
+
+    Returns:
+        list[str]: Their labels.
+    """
+    held = [
+        name
+        for relation in relations
+        if relation.get("type") in FIX_RELATIONS
+        for name in relation.get("entities", [])
+    ]
+    return list(dict.fromkeys(held))
+
+
+def defined_by_design(state: str, fixed: list[str]) -> bool:
+    """Whether dimensions and relations, not Fix relations, define the sketch."""
+    return state == "fully_defined" and not fixed
+
+
+def fix_note(fixed: list[str]) -> str:
+    """What to do about the Fix relations holding a sketch."""
+    return (
+        f"Fully defined only by a Fix on {', '.join(fixed)}: replace each with a "
+        "dimension (add_sketch_dimension) or a relation to other geometry, so the "
+        "sketch follows its variables."
+    )
+
 
 _OPERATORS: dict[type, Callable[[float, float], float]] = {
     ast.Add: operator.add,

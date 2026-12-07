@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A sketch held by a Fix relation isn't defined by design** (#305): `exit_sketch`,
+  `sketch_fully_define`, `list_sketch_entities` and `check_sketch_fully_defined`
+  report `fixed` (what a Fix holds) and `defined_by_design`. A sketch that only a Fix
+  defines still closes, with a note saying to replace each Fix with a dimension or a
+  relation. The automatic full definition never adds a Fix.
 - **Sketches are fully defined, and sized as they are drawn** (#302): `exit_sketch`
   adds the dimensions and relations a sketch still lacks (`fully_define: false` turns
   that off). `add_rectangle` takes `width` and `height`, and `add_circle` takes

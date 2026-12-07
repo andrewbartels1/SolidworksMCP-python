@@ -149,7 +149,7 @@ Draw a closed, axis-aligned rectangle in the open sketch from two opposite corne
 
 Fully define the open sketch and close it, so a feature can use it.
 
-Add the dimensions that matter first: it adds the dimensions and relations that are still missing. The reply's `definition` says how the sketch was left, `dimensions_added` lists what it added, and `definition_note` says why a sketch isn't fully defined.
+Add the dimensions that matter first: it adds the dimensions and relations that are still missing. The reply's `definition` says how the sketch was left, `dimensions_added` lists what it added, and `definition_note` says why a sketch isn't fully defined. `fixed` lists what a Fix relation holds, and `defined_by_design` is true only when dimensions and relations, not a Fix, define the whole sketch; a sketch held by a Fix gets a note saying what to replace.
 
 **Prerequisite:** Active sketch edit mode
 
@@ -498,6 +498,8 @@ Make sketch entities construction geometry, or normal again, by id.
 
 Add a geometric relation between sketch entities: horizontal, vertical, parallel, perpendicular, tangent, coincident, concentric, equal, symmetric, collinear or fix.
 
+Avoid `fix`: it pins an entity where it was drawn, so the sketch stops following its dimensions and variables. Give it a dimension with `add_sketch_dimension` instead.
+
 **Prerequisite:** Active sketch edit mode with named entities
 
 **SolidWorks automation note:** Implemented via `ISketchRelationManager.AddRelation(entities, swConstraintType_e)`. Entities must be IDs returned from a previous `add_line` / `add_circle` / `add_arc` call (e.g. `"Line_1"`).
@@ -718,6 +720,8 @@ Demonstrate the sketch steps: draw a 5 mm circle at the origin on the Top plane 
 ### `check_sketch_fully_defined`
 
 Check whether a sketch is fully defined, under-defined or over-defined.
+
+When the sketch can be read back, the reply also has `fixed` and `defined_by_design`: a sketch held by a Fix relation is fully defined in SolidWorks but doesn't follow its dimensions.
 
 **Parameters:**
 

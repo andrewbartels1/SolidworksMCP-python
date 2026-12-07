@@ -588,6 +588,9 @@ class TestSketchingToolsBranchCoverage:
         stub.check_sketch_fully_defined = AsyncMock(
             return_value=Mock(is_success=True, data=None, execution_time=0.1)
         )
+        stub.list_sketch_entities = AsyncMock(
+            return_value=Mock(is_success=False, data=None)
+        )
         await register_sketching_tools(mcp_server, stub, mock_config)
         by_name = {t.name: t.fn for t in await mcp_server.list_tools()}
 
@@ -600,6 +603,36 @@ class TestSketchingToolsBranchCoverage:
         failure = await by_name["check_sketch_fully_defined"]()
         assert failure["status"] == "error"
         assert failure["error_type"] == "internal"
+
+    @pytest.mark.asyncio
+    async def test_check_sketch_fully_defined_names_a_fix(
+        self, mcp_server, mock_config
+    ):
+        """A sketch that reads back held by a Fix is not defined by design."""
+        stub = SimpleNamespace()
+        stub.check_sketch_fully_defined = AsyncMock(
+            return_value=Mock(
+                is_success=True,
+                data={"definition_state": "fully_defined"},
+                execution_time=0.1,
+            )
+        )
+        fix = {"type": "fix", "entities": ["Line_1"]}
+        stub.list_sketch_entities = AsyncMock(
+            return_value=Mock(
+                is_success=True,
+                data={"definition": "fully_defined", "relations": [fix]},
+            )
+        )
+        await register_sketching_tools(mcp_server, stub, mock_config)
+        by_name = {t.name: t.fn for t in await mcp_server.list_tools()}
+
+        reply = await by_name["check_sketch_fully_defined"]({"sketch_name": "S1"})
+
+        assert reply["sketch"]["fixed"] == ["Line_1"]
+        assert reply["sketch"]["defined_by_design"] is False
+        assert "definition" not in reply["sketch"]
+        stub.list_sketch_entities.assert_awaited_once_with("S1")
 
     @pytest.mark.asyncio
     async def test_sketch_tutorial_hole_add_circle_failure(

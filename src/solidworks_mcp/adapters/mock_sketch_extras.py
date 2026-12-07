@@ -33,6 +33,7 @@ class MockSketchExtrasMixin:
     _current_sketch: str | None
     _sketches: dict[str, Any]
     _sketch_entity_ids: set[str]
+    _sketch_fixed: dict[str, list[str]]
 
     def _drawn(self, prefix: str, ends: list[list[float]]) -> AdapterResult[Any]:
         """A new curve, or the "No active sketch" error."""
@@ -69,7 +70,10 @@ class MockSketchExtrasMixin:
                 "sketch": name,
                 "definition": "fully_defined",
                 "entities": [{"id": i} for i in sorted(self._sketch_entity_ids)],
-                "relations": [],
+                "relations": [
+                    {"type": "fix", "entities": [held]}
+                    for held in self._sketch_fixed.get(name, [])
+                ],
             },
         )
 
@@ -90,9 +94,10 @@ class MockSketchExtrasMixin:
                 status=AdapterResultStatus.ERROR, error="No active sketch"
             )
         state = "fully_defined"
+        fixed = list(self._sketch_fixed.get(str(self._current_sketch), []))
         return AdapterResult(
             status=AdapterResultStatus.SUCCESS,
-            data={"before": state, "after": state, "added": []},
+            data={"before": state, "after": state, "added": [], "fixed": fixed},
         )
 
     async def add_parabola(

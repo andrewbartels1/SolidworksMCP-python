@@ -317,6 +317,7 @@ async def test_defining_a_sketch_says_what_it_added(loose: Scene) -> None:
         "before": "under_defined",
         "after": "fully_defined",
         "added": [{"type": "horizontal", "entities": []}],
+        "fixed": [],
     }
     # Measured from the marked selection: no datum objects.
     assert defining.calls == [(True, True, 1023, False, 1, None, 1, None, -1, -1)]
@@ -357,3 +358,34 @@ async def test_a_refusal_in_words(loose: Scene) -> None:
     assert "already over-defined" in str(over.error)
     assert "status 99" in str(odd.error)
     assert none_open.error == "No active sketch"
+
+
+@pytest.mark.asyncio
+async def test_what_a_fix_holds_is_named(loose: Scene) -> None:
+    a, b = point(1, 0, 0), point(2, 20, 0)
+    side = line(1, a, b)
+    loose.sketch.segments, loose.sketch.points = (side,), (a, b)
+    loose.sketch.relations = [relation(17, (side, 3)), relation(74, (side, 3))]
+    loose.sketch.status = 3
+
+    result = await loose.sketch_fully_define()
+
+    assert result.data is not None
+    assert result.data["added"] == [] and result.data["fixed"] == ["Line_1"]
+
+
+@pytest.mark.asyncio
+async def test_a_fix_left_after_defining_is_named(loose: Scene) -> None:
+    Defining(loose, 0)
+    loose.sketch.relations = [relation(17, (point(77, 4, 5), 2))]
+
+    result = await loose.sketch_fully_define()
+
+    assert result.data is not None
+    assert result.data["fixed"] == ["point at [4.0, 5.0]"]
+
+
+def test_the_automatic_definition_never_adds_a_fix() -> None:
+    # swSketchFullyDefineRelationType_e: ten bits, equal (1) to coincident (512);
+    # there is no Fix bit to set (SolidWorks 2026 type library).
+    assert sketch_inspection._EVERY_RELATION == sum(1 << bit for bit in range(10))

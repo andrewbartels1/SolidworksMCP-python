@@ -16,6 +16,7 @@ from .entity_picks import id_field, pick, require_one_pick
 from .input_compat import CompatInput
 from .sketch_sizes import (
     define_open_sketch,
+    read_fix_report,
     require_variables,
     size_circle,
     size_rectangle,
@@ -928,8 +929,9 @@ async def register_sketching_tools(
         matter first; it adds the rest. Needs: an open sketch.
         Changes: leaves sketch editing; the sketch stays in the feature tree, renamed
         to the `sketch_name` `create_sketch` was given. Returns: a message,
-        `definition`, `dimensions_added` and, if it isn't fully defined,
-        `definition_note`; plus, after
+        `definition`, `dimensions_added`, `fixed` (what a Fix relation holds),
+        `defined_by_design` (fully defined with nothing fixed) and, if it isn't
+        fully defined or only a Fix defines it, `definition_note`; plus, after
         a `sketch_name`, `sketch` with `name` (the name in the feature tree, which later
         tools take as `sketch_name`) and a `warning` when the name couldn't be given
         (another feature has it).
@@ -941,7 +943,11 @@ async def register_sketching_tools(
             dict[str, Any]: How the sketch was left.
         """
         input_data = normalize_input(input_data, ExitSketchInput)
-        defined = await define_open_sketch(adapter) if input_data.fully_define else {}
+        defined = (
+            await define_open_sketch(adapter)
+            if input_data.fully_define
+            else await read_fix_report(adapter, None)
+        )
         result = await adapter.exit_sketch()
 
         require_success(result, context="Failed to exit sketch")
@@ -973,8 +979,9 @@ async def register_sketching_tools(
 
         Use it after adding relations and dimensions, to see if the sketch still has
         free geometry. Needs: an open part with the sketch. Read-only. Returns: `sketch`
-        with `sketch_name`, `is_fully_defined` (null when unknown), `definition_state`
-        and where the answer came from (`source`).
+        with `sketch_name`, `is_fully_defined` (null when unknown), `definition_state`,
+        where the answer came from (`source`) and, when the sketch can be read back,
+        `fixed` and `defined_by_design` (a Fix relation is not design intent).
 
         Args:
             input_data: Nothing is required: give `sketch_name`, or omit it for the
@@ -991,7 +998,16 @@ async def register_sketching_tools(
 
         require_success(result, context="Failed to inspect sketch definition")
 
-        payload = result.data or {}
+        payload = {
+            **(result.data or {}),
+            **{
+                key: value
+                for key, value in (
+                    await read_fix_report(adapter, normalized.sketch_name)
+                ).items()
+                if key != "definition"
+            },
+        }
         state = payload.get("definition_state", "unknown")
         return {
             "status": "success",
@@ -1302,7 +1318,10 @@ async def register_sketching_tools(
         """Add a geometric relation between sketch entities: horizontal, vertical, parallel, perpendicular, tangent, coincident, concentric, equal, symmetric, collinear or fix.
 
         Use it to hold design intent, then check with `check_sketch_fully_defined`.
-        Entities are the `id`s the add_* tools returned. Needs: an open sketch
+        Avoid `fix`: it pins an entity where it was drawn, so the sketch stops
+        following its dimensions and variables; give it a dimension
+        (`add_sketch_dimension`) instead. Entities are the `id`s the add_* tools
+        returned. Needs: an open sketch
         (`create_sketch`). Changes: adds the relation. Returns: `constraint` with `id`,
         `type` and the entities.
 
