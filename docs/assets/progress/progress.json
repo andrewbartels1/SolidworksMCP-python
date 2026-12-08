@@ -1,9 +1,9 @@
 {
  "tools": {
-  "total": 196,
+  "total": 197,
   "by_level": {
    "stable": 149,
-   "beta": 39,
+   "beta": 40,
    "experimental": 0,
    "planned": 0,
    "deprecated": 8
@@ -773,6 +773,13 @@
     "summary": "Read one dimension of the active model by its full name, e.g. \"D1@Sketch1\"."
    },
    {
+    "name": "get_drawing_contents",
+    "family": "drawing",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Read back what the active drawing sheet says: each view's dimensions with tolerances, notes and tables."
+   },
+   {
     "name": "get_file_properties",
     "family": "file_management",
     "level": "deprecated",
@@ -1390,7 +1397,7 @@
    "total": 2838
   },
   "api": {
-   "covered": 409,
+   "covered": 412,
    "total": 5985
   },
   "interfaces": [

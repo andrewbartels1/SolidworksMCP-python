@@ -767,6 +767,48 @@ async def register_drawing_tools(
         }
 
     @mcp.tool()
+    async def get_drawing_contents() -> dict[str, Any]:
+        """Read back what the active drawing sheet says: each view's dimensions with tolerances, notes and tables.
+
+        Use it to review a drawing: the values and tolerances shown, the notes'
+        text and the BOM, revision or hole table cells as displayed, beside
+        `check_drawing`'s completeness findings. Views come in sheet order, the
+        sheet itself first (its notes and tables). Read-only. Needs: an open,
+        active drawing; other sheets need `activate_sheet` first. Returns: `views`
+        (each `name`, `type`, `dimensions` with `name`, `kind` (length or angle),
+        `value` in mm or degrees and `tolerance` (null, or `type` with `lower` and
+        `upper`), `notes`, and `tables` with `type`, `rows`, `columns`, `cells` and
+        `truncated` past 100 rows or 20 columns), then `passed`, `errors`,
+        `warnings` and `findings` as `check_drawing` gives them.
+        """
+        require_capability(
+            adapter,
+            "read_drawing",
+            "Active adapter can't read a drawing back; nothing was read.",
+        )
+        content = require_success(
+            await adapter.read_drawing(), context="Failed to read the drawing"
+        )
+        report = require_success(
+            await adapter.drawing_report(), context="Failed to check the drawing"
+        )
+        views = (content.data or {}).get("views", [])
+        verdict = check(report.data or {})
+        dimensions = sum(len(view["dimensions"]) for view in views)
+        return {
+            "status": "success",
+            "message": (
+                f"{len(views)} view(s), {dimensions} dimension(s); "
+                + ("passed" if verdict["passed"] else f"{verdict['errors']} error(s)")
+                + f", {verdict['warnings']} warning(s)"
+            ),
+            # The verdict's own `views` (names only) would hide the content.
+            **{key: value for key, value in verdict.items() if key != "views"},
+            "views": views,
+            "execution_time": content.execution_time,
+        }
+
+    @mcp.tool()
     async def create_technical_drawing(
         input_data: DrawingCreationInput,
     ) -> dict[str, Any]:
@@ -970,5 +1012,5 @@ async def register_drawing_tools(
             "execution_time": result.execution_time,
         }
 
-    tool_count = 14  # Number of tools registered
+    tool_count = 15  # Number of tools registered
     return tool_count

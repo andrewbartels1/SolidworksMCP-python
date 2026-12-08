@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before and after the call (modification time, size and SHA-256), so a file left at
   the path by an earlier run is never reported as new: the reply says `false` and
   warns, naming the file.
+- **Read a drawing back for review** (#310): `get_drawing_contents` returns, for each
+  view of the active sheet, its dimensions (value in mm or degrees, and the tolerance
+  with its lower and upper deviation), its notes' text and its tables' cells (BOM,
+  revision, hole and the rest) as displayed, beside `check_drawing`'s findings.
 - **A sketch held by a Fix relation isn't defined by design** (#305): `exit_sketch`,
   `sketch_fully_define`, `list_sketch_entities` and `check_sketch_fully_defined`
   report `fixed` (what a Fix holds) and `defined_by_design`. A sketch that only a Fix

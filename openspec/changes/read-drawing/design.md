@@ -6,7 +6,7 @@
 
 ## Goals / Non-Goals
 
-**Goals:** one read-only call returns what the active sheet says (dimensions with values and tolerances, notes, table cells) and what it lacks (`check_drawing`'s findings).
+**Goals:** one read-only call, `get_drawing_contents`, returns what the active sheet says (dimensions with values and tolerances, notes, table cells) and what it lacks (`check_drawing`'s findings).
 
 **Non-Goals:**
 - Other sheets: `activate_sheet` first, as for `check_drawing`.
@@ -32,7 +32,7 @@
    - `INote.GetText()`.
    - `ITableAnnotation.Type`, `RowCount` and `ColumnCount`, and each cell through `compat.invoke(table, "DisplayedText2", row, column, False, interface="ITableAnnotation")`.
 3a. **Tolerance values.** The type library describes `GetMinValue` and `GetMaxValue` only as "the tolerance min/max value". They are taken as the lower and upper deviation in system units, converted with the dimension's own unit, and the live demo confirms it (task 2.2). If they turn out to be limits rather than deviations, the rule changes in one place.
-4. **The tool composes two reads.** `read_drawing` calls `adapter.read_drawing()` for the content and `adapter.drawing_report()` for the check, and returns both. The check logic isn't duplicated.
+4. **The tool composes two reads.** `get_drawing_contents` calls `adapter.read_drawing()` for the content and `adapter.drawing_report()` for the check, and returns both. The check logic isn't duplicated.
 5. **The mock** returns a fixed sheet: one view with a toleranced length and an angle, a note, and a two-row BOM on the sheet. Tool tests run on it.
 6. **The tool starts at beta.** It is `read_only` and idempotent in the hints, in the `drawing` toolset.
 

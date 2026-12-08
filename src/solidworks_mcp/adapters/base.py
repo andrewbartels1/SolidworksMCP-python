@@ -3277,6 +3277,17 @@ class SolidWorksAdapter(ABC):
             error="drawing_report is not implemented by this adapter",
         )
 
+    async def read_drawing(self) -> AdapterResult[dict[str, Any]]:
+        """Read the active sheet's dimensions, notes and tables, view by view.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Not implemented by this adapter.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="read_drawing is not implemented by this adapter",
+        )
+
     async def list_drawing_views(self) -> AdapterResult[list[str]]:
         """List the views on the active drawing.
 
