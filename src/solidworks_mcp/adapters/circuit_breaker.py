@@ -1564,6 +1564,16 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
             input_dict=_to_input_dict(params),
         )
 
+    async def measure_design(
+        self, direction: list[float]
+    ) -> AdapterResult[dict[str, Any]]:
+        """Measure the active part for the design rules. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "measure_design",
+            lambda: self.adapter.measure_design(direction),
+            input_dict={"direction": direction},
+        )
+
     async def list_ray_hits(
         self, params: RayParameters
     ) -> AdapterResult[dict[str, Any]]:

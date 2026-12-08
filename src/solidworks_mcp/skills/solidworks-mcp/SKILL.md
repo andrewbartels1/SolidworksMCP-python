@@ -109,6 +109,9 @@ that the geometry is what you meant. After a feature:
   assembly `component_count`, `mate_count`, `no_interference`. Work out the
   expected values before building. A `fail` verdict still has
   `status: success`; read `verdict`.
+- For a part that will be made, `check_design_rules` with its `rule_set`: machined,
+  sheet metal or moulded. It finds thin walls, holes near edges, sharp
+  inside corners and missing draft, each finding with face and edge ids.
 - For one size, `measure_entities` or `get_dimension`.
 - To look at one place, `set_model_view` with `zoom_to`, or `set_model_section` to
   see inside, then `export_image` with `current` and `keep_zoom`.

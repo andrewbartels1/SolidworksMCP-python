@@ -31,7 +31,7 @@ class TestAnalysisTools:
         tool_count = await register_analysis_tools(
             mcp_server, mock_adapter, mock_config
         )
-        assert tool_count == 4
+        assert tool_count == 5
 
     @pytest.mark.asyncio
     async def test_calculate_mass_properties_success(

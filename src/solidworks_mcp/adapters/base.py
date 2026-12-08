@@ -1600,6 +1600,22 @@ class SolidWorksAdapter(ABC):
             error="create_feature_folder is not implemented by this adapter",
         )
 
+    async def measure_design(
+        self, direction: list[float]
+    ) -> AdapterResult[dict[str, Any]]:
+        """Measure the active part's walls, holes, inside radii and drafts.
+
+        Args:
+            direction: The pull direction or the cutter's axis.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="measure_design is not implemented by this adapter",
+        )
+
     async def list_ray_hits(
         self, params: RayParameters
     ) -> AdapterResult[dict[str, Any]]:

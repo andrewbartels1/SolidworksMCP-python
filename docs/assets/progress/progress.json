@@ -1,9 +1,9 @@
 {
  "tools": {
-  "total": 196,
+  "total": 197,
   "by_level": {
    "stable": 149,
-   "beta": 39,
+   "beta": 40,
    "experimental": 0,
    "planned": 0,
    "deprecated": 8
@@ -267,6 +267,13 @@
     "level": "deprecated",
     "reason": "use `get_mass_properties`.",
     "summary": "Measure the active part or assembly's mass properties (the old name of `get_mass_properties`)."
+   },
+   {
+    "name": "check_design_rules",
+    "family": "analysis",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Check the active part against design rules for making it: thin walls, holes near edges, tight inside corners and draft."
    },
    {
     "name": "check_drawing",

@@ -101,6 +101,7 @@ TOOL_HINTS: dict[str, ToolHints] = {
     "get_mass_properties": _reads("Get Mass Properties"),
     "check_interference": _reads("Check Assembly Interference"),
     "verify_model": _reads("Verify Model Against Expectations"),
+    "check_design_rules": _reads("Check Design Rules"),
     # automation
     "generate_vba_code": _reads("Generate VBA Code"),
     # docs_discovery

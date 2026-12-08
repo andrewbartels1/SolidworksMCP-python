@@ -188,6 +188,7 @@ SUPPORT_LEVELS: dict[str, Support] = {
     "check_interference": _STABLE,
     "get_mass_properties": _STABLE,
     "verify_model": _STABLE,
+    "check_design_rules": Support(SupportLevel.BETA, "new: waiting for its live demo."),
     # automation
     "generate_vba_code": _STABLE,
     # docs_discovery

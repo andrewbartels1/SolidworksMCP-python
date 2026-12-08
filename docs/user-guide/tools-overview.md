@@ -1,6 +1,6 @@
 # Tools Overview
 
-The SolidWorks MCP Server provides 196 specialized tools for CAD automation. This page is a navigation map: each card links to the family's catalog page, which lists every tool with its inputs and a sample call.
+The SolidWorks MCP Server provides 197 specialized tools for CAD automation. This page is a navigation map: each card links to the family's catalog page, which lists every tool with its inputs and a sample call.
 
 ## Read this first
 
@@ -163,9 +163,9 @@ These read SolidWorks' installed files and never start it
 
     ---
 
-    Check a build against expected values, mass properties and interference.
+    Check a build against expected values, mass properties, interference and design rules.
 
-    [**4 tools available** :octicons-arrow-right-24:](tool-catalog/analysis.md)
+    [**5 tools available** :octicons-arrow-right-24:](tool-catalog/analysis.md)
 
 - :material-export:{ .lg .middle } **Export Tools**
 
@@ -241,7 +241,7 @@ These read SolidWorks' installed files and never start it
 
 </div>
 
-**Total: 196 Tools**
+**Total: 197 Tools**
 
 ## Deprecated tools
 
