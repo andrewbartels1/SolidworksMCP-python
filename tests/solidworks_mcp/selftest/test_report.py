@@ -103,3 +103,38 @@ def test_render_falls_back_to_the_plain_form(monkeypatch) -> None:
 
     assert "Cleanup" not in text
     assert text.rstrip().endswith("paste the summary above:\n" + report.ISSUE_FORM_URL)
+
+
+def _with_revision(revision: str | None) -> dict:
+    return {**_ENV, "solidworks": {**_ENV["solidworks"], "revision": revision}}
+
+
+def test_the_tools_not_checked_on_this_release_are_named() -> None:
+    record = {"create_part": ["2026 SP4.0"], "create_sketch": ["2025 SP2.0"]}
+
+    on_2026 = report.summary_markdown(_ENV, [_PART], record)
+    on_2025 = report.summary_markdown(_with_revision("33.2.0"), [_PART], record)
+    on_2024 = report.summary_markdown(_with_revision("32.0.0"), [_PART], record)
+
+    assert "| Not yet checked live on 2026 SP4.0 | `create_sketch` |" in on_2026
+    assert "| Not yet checked live on 2025 SP2.0 | `create_part` |" in on_2025
+    assert (
+        "| Not yet checked live on 2024 SP0.0 | `create_part`, `create_sketch` |"
+        in on_2024
+    )
+
+
+def test_every_tool_checked_or_the_release_unknown() -> None:
+    record = {"create_part": ["2026 SP4.0"], "create_sketch": ["2026 SP4.0"]}
+
+    checked = report.summary_markdown(_ENV, [_PART], record)
+    unknown = report.summary_markdown(_with_revision(None), [_PART], record)
+
+    assert "| Checked live on 2026 SP4.0 | every tool called |" in checked
+    assert "| Checked live on this release | release unknown |" in unknown
+
+
+def test_the_committed_record_is_read_by_default() -> None:
+    summary = report.summary_markdown(_ENV, [_PART])
+
+    assert "| Checked live on 2026 SP4.0 | every tool called |" in summary

@@ -24,6 +24,13 @@ carry it as `warning`.
 A fixed fault, or a new live test, moves a tool up a level: the table is
 `src/solidworks_mcp/tools/support_levels.py`.
 
+**Checked live on** lists the SolidWorks releases a live test has passed with the
+tool, such as `2026 SP4.0`. Each passing test in `tests/live/` adds its release to
+every tool it called that answered `status: success`; the record is
+`src/solidworks_mcp/tools/live_checks.json`. A dash means no live test has
+recorded the tool yet. Set `SOLIDWORKS_MCP_RECORD_LIVE_CHECKS=0` to run live tests
+without recording.
+
 ## Every tool
 
 <div class="progress-filters" hidden></div>

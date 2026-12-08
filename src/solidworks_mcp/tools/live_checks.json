@@ -1,0 +1,67 @@
+{
+ "tools": {
+  "activate_document": [
+   "2026 SP4.0"
+  ],
+  "add_circle": [
+   "2026 SP4.0"
+  ],
+  "add_drawing_view": [
+   "2026 SP4.0"
+  ],
+  "add_fillet": [
+   "2026 SP4.0"
+  ],
+  "add_mate": [
+   "2026 SP4.0"
+  ],
+  "add_rectangle": [
+   "2026 SP4.0"
+  ],
+  "close_model": [
+   "2026 SP4.0"
+  ],
+  "create_assembly": [
+   "2026 SP4.0"
+  ],
+  "create_cut_extrude": [
+   "2026 SP4.0"
+  ],
+  "create_drawing": [
+   "2026 SP4.0"
+  ],
+  "create_extrusion": [
+   "2026 SP4.0"
+  ],
+  "create_part": [
+   "2026 SP4.0"
+  ],
+  "create_sketch": [
+   "2026 SP4.0"
+  ],
+  "exit_sketch": [
+   "2026 SP4.0"
+  ],
+  "export_step": [
+   "2026 SP4.0"
+  ],
+  "insert_component": [
+   "2026 SP4.0"
+  ],
+  "list_components": [
+   "2026 SP4.0"
+  ],
+  "list_drawing_views": [
+   "2026 SP4.0"
+  ],
+  "list_open_documents": [
+   "2026 SP4.0"
+  ],
+  "save_as": [
+   "2026 SP4.0"
+  ],
+  "verify_model": [
+   "2026 SP4.0"
+  ]
+ }
+}
