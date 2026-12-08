@@ -472,6 +472,7 @@ async def _tool(mcp_server, name: str):
 #: guards each tool with ``require_capability(adapter, "<name>", ...)``, so a rename here
 #: leaves the tool refusing forever with every adapter test still green.
 GATED_ON_THIS_BRANCH = [
+    "read_drawing",
     "add_drawing_view",
     "create_technical_drawing",
     "auto_center_marks",
@@ -606,3 +607,89 @@ def test_a_view_message_names_a_kept_scale_or_an_overflow(
 
     assert said in _view_message(made, data)
     assert made.fit_sheet_scale is False
+
+
+def _result(data: object) -> AdapterResult:
+    return AdapterResult(status=AdapterResultStatus.SUCCESS, data=data)
+
+
+@pytest.mark.asyncio
+async def test_get_drawing_contents_reads_the_sheet_and_checks_it(
+    mcp_server, mock_config
+) -> None:
+    view = {
+        "name": "Drawing View1",
+        "type": "standard",
+        "dimensions": [{"name": "D1@Sketch1", "kind": "length", "value": 40.0}],
+        "notes": [],
+        "tables": [],
+    }
+    adapter = Mock()
+    adapter.read_drawing = AsyncMock(return_value=_result({"views": [view]}))
+    adapter.drawing_report = AsyncMock(
+        return_value=_result({"views": [{"name": "Drawing View1"}], "dangling": 1})
+    )
+    await register_drawing_tools(mcp_server, adapter, mock_config)
+    tool = await _tool(mcp_server, "get_drawing_contents")
+
+    reply = await tool()
+
+    assert reply["status"] == "success"
+    assert reply["views"] == [view]
+    assert reply["passed"] is False
+    assert reply["message"].startswith("1 view(s), 1 dimension(s); ")
+    assert "1 error(s)" in reply["message"]
+
+
+@pytest.mark.asyncio
+async def test_get_drawing_contents_says_passed(mcp_server, mock_config) -> None:
+    adapter = Mock()
+    adapter.read_drawing = AsyncMock(return_value=_result({"views": []}))
+    adapter.drawing_report = AsyncMock(return_value=_result({}))
+    await register_drawing_tools(mcp_server, adapter, mock_config)
+    tool = await _tool(mcp_server, "get_drawing_contents")
+
+    reply = await tool()
+
+    assert reply["message"].startswith("0 view(s), 0 dimension(s); passed")
+    assert reply["views"] == []
+
+
+@pytest.mark.asyncio
+async def test_get_drawing_contents_on_the_mock(
+    mcp_server, mock_adapter, mock_config
+) -> None:
+    await mock_adapter.create_drawing()
+    await register_drawing_tools(mcp_server, mock_adapter, mock_config)
+    tool = await _tool(mcp_server, "get_drawing_contents")
+
+    reply = await tool()
+
+    assert reply["status"] == "success"
+    assert reply["views"][0]["notes"] == ["BREAK ALL EDGES"]
+
+
+@pytest.mark.asyncio
+async def test_get_drawing_contents_refusals(mcp_server, mock_config) -> None:
+    await register_drawing_tools(mcp_server, object(), mock_config)
+    missing = await (await _tool(mcp_server, "get_drawing_contents"))()
+
+    assert missing["error_type"] == "not_supported"
+
+
+@pytest.mark.asyncio
+async def test_get_drawing_contents_needs_a_drawing(mcp_server, mock_config) -> None:
+    adapter = Mock()
+    adapter.read_drawing = AsyncMock(
+        return_value=AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="read_drawing requires an active drawing document",
+        )
+    )
+    await register_drawing_tools(mcp_server, adapter, mock_config)
+
+    reply = await (await _tool(mcp_server, "get_drawing_contents"))()
+
+    assert reply["status"] == "error"
+    assert "Failed to read the drawing" in reply["message"]
+    adapter.drawing_report.assert_not_called()

@@ -121,6 +121,7 @@ TOOL_HINTS: dict[str, ToolHints] = {
     "update_sheet_format": _sets("Update Sheet Format"),
     "auto_dimension_view": _adds("Auto-Dimension Drawing View"),
     "check_drawing": _reads("Check Drawing Completeness"),
+    "get_drawing_contents": _reads("Get Drawing Contents"),
     "create_technical_drawing": _adds("Create Technical Drawing"),
     "add_drawing_view": _adds("Add Drawing View"),
     "update_title_block": _sets("Update Title Block"),

@@ -2609,6 +2609,14 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
             input_dict={},
         )
 
+    async def read_drawing(self) -> AdapterResult[dict[str, Any]]:
+        """Read the active sheet's content through circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "read_drawing",
+            lambda: self.adapter.read_drawing(),
+            input_dict={},
+        )
+
     async def list_drawing_views(self) -> AdapterResult[list[str]]:
         """List drawing views through circuit breaker.
 

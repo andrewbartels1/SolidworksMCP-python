@@ -33,6 +33,7 @@ from .entity_ids import Pick, id_kind, pick_name, pick_reply
 from .mock_appearance import MockAppearanceMixin
 from .mock_bodies import MockBodiesMixin
 from .mock_drawing_pack import MockDrawingPackMixin
+from .mock_drawing_review import MockDrawingReviewMixin
 from .mock_drawing_sheets import MockDrawingSheetsMixin
 from .mock_equations import MockEquationsMixin
 from .mock_model_views import MockModelViewsMixin
@@ -169,6 +170,7 @@ class MockSolidWorksAdapter(
     MockSweptMixin,
     MockTemplatesMixin,
     MockDrawingPackMixin,
+    MockDrawingReviewMixin,
     MockEquationsMixin,
     SolidWorksAdapter,
 ):

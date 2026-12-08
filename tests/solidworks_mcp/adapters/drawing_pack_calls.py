@@ -24,6 +24,7 @@ CALLS: list[tuple[str, tuple[Any, ...], dict[str, Any]]] = [
     ("update_sheet_format", ("a2 - iso",), {"paper_size": "a2"}),
     ("update_title_block", ({"revision": "B"},), {}),
     ("drawing_report", (), {}),
+    ("read_drawing", (), {}),
 ]
 
 IDS = [call[0] for call in CALLS]

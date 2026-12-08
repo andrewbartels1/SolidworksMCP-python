@@ -1,6 +1,6 @@
-# Tool Catalog — All 196 Tools
+# Tool Catalog — All 197 Tools
 
-This reference documents all **196 MCP tools** registered by the SolidWorks MCP server.
+This reference documents all **197 MCP tools** registered by the SolidWorks MCP server.
 Each section covers one functional category with parameter tables and copy-paste sample calls.
 
 ![Tool categories overview — 109 tools across 12 functional areas](../../assets/images/tool-categories-overview.svg)
@@ -22,7 +22,7 @@ Each section covers one functional category with parameter tables and copy-paste
 | [Assembly Tools](assembly.md) | 5 | Exploded views, component patterns and mirrors, and replacing a component with another file. |
 | [Sketching Tools](sketching.md) | 27 | Sketches on a plane or a flat face: lines, circles, arcs, slots, splines, polygons, text, fillets, chamfers, trim and extend, construction geometry, relations, dimensions, offsets, mirrors and patterns. |
 | [Sketch Reading and Curve Tools](sketch-extras.md) | 4 | A sketch's entities and relations read back, SolidWorks's own full definition, parabolas and curves from an equation. |
-| [Drawing Tools](drawing.md) | 14 | Drawings from a model: standard, section, detail and exploded views, dimensions, notes, balloons, centre marks, the sheet format and title block, and a drawing check. |
+| [Drawing Tools](drawing.md) | 15 | Drawings from a model: standard, section, detail and exploded views, dimensions, notes, balloons, centre marks, the sheet format and title block, a drawing check, and a read-back of what a sheet says. |
 | [Drawing Sheet Tools](drawing-sheets.md) | 3 | A drawing's sheets: list them with paper, scale and projection, add one, and choose the active one. |
 | [Drawing Analysis Tools](drawing-analysis.md) | 1 | Compare two versions of a drawing file. |
 | [Drawing Automation Tools](drawing-automation.md) | 7 | Model dimensions laid out without overlaps, datum tags, tolerances, BOM tables, sheet scale and complete A3 drawings. |

@@ -4,7 +4,7 @@
 
 ## What Changes
 
-- A new read-only tool, `read_drawing`, for the active sheet of the active drawing. For each view, including the sheet itself, it returns:
+- A new read-only tool, `get_drawing_contents` (`get_`: it reads one thing, the sheet), for the active sheet of the active drawing. For each view, including the sheet itself, it returns:
   - **`dimensions`:** the model name (`D1@Sketch1`), `kind` (`length` or `angle`), `value` in mm or degrees, and `tolerance`. The tolerance is null when there is none, else its `type` and, where the type has them, `lower` and `upper` in the same unit.
   - **`notes`:** the text of each note as displayed.
   - **`tables`:** each table's `type` (`bom`, `revision`, `hole`, `general`, `title_block`, `weld`, `bend`, `punch`, `cut_list`, `general_tolerance`, `family`), its `rows` and `columns`, and `cells`, the displayed text row by row. Cells are capped at 100 rows by 20 columns, with `truncated: true` past that.
@@ -14,7 +14,7 @@
 ## Capabilities
 
 ### New Capabilities
-- `tools/drawing-review`: the `read_drawing` tool and its reply.
+- `tools/drawing-review`: the `get_drawing_contents` tool and its reply.
 
 ### Modified Capabilities
 (none)

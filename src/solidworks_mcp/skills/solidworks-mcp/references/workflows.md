@@ -255,7 +255,9 @@ Step by step instead:
 2. `insert_model_dimensions`, then `arrange_dimensions` (it reports any
    overlap it couldn't clear; `set_sheet_scale` gives more room).
 3. `auto_center_marks`, `add_note`, and for an assembly `insert_bom_table`.
-4. `check_drawing`, then fix what it finds.
+4. `check_drawing`, then fix what it finds. To review what the sheet
+   says (each dimension's value and tolerance, the notes, the BOM's
+   cells), `get_drawing_contents` returns that and the same findings.
 5. `save_file` with a `.slddrw` path, and `export_pdf`.
 
 Finishing a drawing: `create_section_view` (a line across a view, in sheet

@@ -2,12 +2,13 @@
 
 Create and edit 2-D technical drawings: views, section and detail views, notes,
 centre marks, dimensions by hand or automatically, the title block and sheet
-format, and a check that the drawing is complete before it is exported. Every
+format, a check that the drawing is complete before it is exported, and a read-back
+of what it says for review. Every
 position is in sheet millimetres from the sheet's lower-left corner.
 
 > **Prerequisite:** An active SolidWorks Drawing (.slddrw) document.
 
-**Total tools in this category: 13**
+**Total tools in this category: 14**
 
 ---
 
@@ -221,6 +222,26 @@ Read-only. Errors fail the drawing: `view_off_sheet` and `dangling_annotation`. 
 **Parameters:** none.
 
 **Returns:** `passed`, `errors`, `warnings`, `findings` (each `rule`, `severity`, `message` and maybe `view`), `views` and `report` (the facts read: sheet size, view outlines and dimension counts, title block, BOM, dangling count).
+
+**Sample call:**
+
+```json
+{}
+```
+
+---
+
+### `get_drawing_contents`
+
+Read back what the active drawing sheet says: each view's dimensions with tolerances, notes and tables.
+
+Read-only. Views come in sheet order, the sheet itself first: its notes and tables (a BOM, revision or hole table) are on it. Each dimension has its model `name`, `kind` (`length` or `angle`), `value` in mm or degrees and `tolerance`: null, or its `type` (`bilateral`, `limit`, `symmetric`, `basic`, `fit` and the others) with `lower` and `upper` deviations in the same unit. Each table has its `type`, `rows`, `columns` and `cells` as displayed, cut at 100 rows by 20 columns (`truncated` then says so). Beside that come `check_drawing`'s `passed`, `errors`, `warnings` and `findings`. Other sheets: `activate_sheet` first.
+
+**Prerequisite:** An active drawing.
+
+**Parameters:** none.
+
+**Returns:** `views` (each `name`, `type`, `dimensions`, `notes`, `tables`), `passed`, `errors`, `warnings` and `findings`.
 
 **Sample call:**
 

@@ -2357,6 +2357,12 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
             "drawing_report", lambda adapter: adapter.drawing_report()
         )
 
+    async def read_drawing(self) -> AdapterResult[dict[str, Any]]:
+        """Read the active sheet's content using pool."""
+        return await self._execute_with_pool(
+            "read_drawing", lambda adapter: adapter.read_drawing()
+        )
+
     async def list_drawing_views(self) -> AdapterResult[list[str]]:
         """List drawing views using pool.
 
