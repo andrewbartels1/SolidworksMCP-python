@@ -13,6 +13,7 @@ from fastmcp import FastMCP
 from pydantic import Field
 
 from ..adapters.base import AdapterResult, SolidWorksAdapter
+from .document_target import DocumentInput
 from .input_compat import CompatInput
 from .tool_boundary import (
     normalize_input,
@@ -84,7 +85,7 @@ class GetMaterialInput(CompatInput):
     )
 
 
-class SetMaterialInput(CompatInput):
+class SetMaterialInput(CompatInput, DocumentInput):
     """Input schema for assigning a material.
 
     Attributes:
@@ -134,7 +135,7 @@ class CustomPropertiesInput(CompatInput):
     )
 
 
-class SetCustomPropertyInput(CompatInput):
+class SetCustomPropertyInput(CompatInput, DocumentInput):
     """Input schema for writing one custom property.
 
     Attributes:
@@ -153,7 +154,7 @@ class SetCustomPropertyInput(CompatInput):
     )
 
 
-class ExportFlatPatternInput(CompatInput):
+class ExportFlatPatternInput(CompatInput, DocumentInput):
     """Input schema for sheet-metal flat-pattern export.
 
     Attributes:
@@ -212,7 +213,7 @@ async def register_engineering_data_tools(
         int: Number of tools registered.
     """
 
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
 
     def _supports(method: str) -> None:
         require_capability(

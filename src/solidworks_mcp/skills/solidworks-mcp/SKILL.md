@@ -15,6 +15,10 @@ checking the result, and what doesn't work yet.
 - Call `get_model_info` first. It says which document is active (it follows
   a switch the user made in the SolidWorks window). `list_open_documents`
   lists every open document; `activate_document` switches.
+- When more than one document is open, give each change `expect_document`
+  (the saved path, or the title). If the user switches windows mid-run, the
+  call is refused with nothing changed (`unexpected_document`) instead of
+  changing the other document; `activate_document` the right one and repeat.
 - Call tools one at a time and wait for each result. The server pauses
   after every SolidWorks call on purpose: driving SolidWorks back-to-back
   crashes it.

@@ -15,6 +15,7 @@ from fastmcp import FastMCP
 from pydantic import Field
 
 from ..adapters.base import SolidWorksAdapter, ThreadParameters
+from .document_target import DocumentInput
 from .entity_picks import dump_with_pick, id_field, require_one_pick
 from .input_compat import CompatInput
 from .tool_boundary import (
@@ -37,7 +38,7 @@ class ThreadSizesInput(CompatInput):
     )
 
 
-class CreateThreadInput(CompatInput):
+class CreateThreadInput(CompatInput, DocumentInput):
     """Input schema for a modelled thread.
 
     Attributes:
@@ -132,7 +133,7 @@ async def register_thread_tools(
     Returns:
         int: How many tools were registered.
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
 
     @mcp.tool()
     async def list_thread_sizes(

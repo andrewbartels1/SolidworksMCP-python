@@ -3429,7 +3429,8 @@ class SolidWorksAdapter(ABC):
 
         Returns:
             AdapterResult[list[dict[str, Any]]]: One entry per open document
-            (``title``, ``path``, ``type``, ``is_active``), or error.
+            (``title``, ``path``, ``type``, ``is_active``, ``is_working``), or
+            error.
         """
         return AdapterResult(
             status=AdapterResultStatus.ERROR,

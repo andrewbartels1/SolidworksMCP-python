@@ -186,7 +186,7 @@ async def register_automation_tools(
     Returns:
         int: The computed numeric result.
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
     tool_count = 0
 
     @mcp.tool()

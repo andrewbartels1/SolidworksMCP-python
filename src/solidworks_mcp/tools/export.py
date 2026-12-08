@@ -10,6 +10,7 @@ from fastmcp import FastMCP
 from pydantic import BaseModel, Field
 
 from ..adapters.base import SolidWorksAdapter
+from .document_target import DocumentInput
 from .input_compat import CompatInput
 from .tool_boundary import (
     UnsupportedOperationError,
@@ -24,7 +25,7 @@ TInput = TypeVar("TInput", bound=BaseModel)
 # Input schemas using Python 3.14 built-in types
 
 
-class ExportFileInput(CompatInput):
+class ExportFileInput(CompatInput, DocumentInput):
     """Input schema for exporting files.
 
     Attributes:
@@ -42,7 +43,7 @@ class ExportFileInput(CompatInput):
     )
 
 
-class ExportImageInput(CompatInput):
+class ExportImageInput(CompatInput, DocumentInput):
     """Input schema for exporting images.
 
     Attributes:
@@ -139,7 +140,7 @@ async def register_export_tools(
                         print(f"Registered {tool_count} export tools")
                         ```
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
     tool_count = 0
 
     @mcp.tool()

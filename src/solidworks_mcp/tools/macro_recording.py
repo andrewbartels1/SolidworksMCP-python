@@ -15,6 +15,7 @@ from pydantic import Field
 
 from ..adapters.base import SolidWorksAdapter
 from .docs_discovery import _index_for_lookup
+from .document_target import DocumentInput
 from .input_compat import CompatInput
 from .tool_boundary import (
     ToolOperationError,
@@ -30,7 +31,7 @@ from .vba_check import check_vba
 _RUNNABLE_MACRO_SUFFIXES = frozenset({".swp", ".swb"})
 
 
-class MacroPlaybackInput(CompatInput):
+class MacroPlaybackInput(CompatInput, DocumentInput):
     """Input schema for macro playback.
 
     Attributes:
@@ -209,7 +210,7 @@ async def register_macro_recording_tools(
     Example:
                         >>> tool_count = await register_macro_recording_tools(mcp, adapter, config)
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
     tool_count = 0
 
     @mcp.tool()

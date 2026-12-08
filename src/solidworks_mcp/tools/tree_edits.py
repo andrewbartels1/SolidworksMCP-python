@@ -13,6 +13,7 @@ from ..adapters.base import (
     RollbackParameters,
     SolidWorksAdapter,
 )
+from .document_target import DocumentInput
 from .input_compat import CompatInput
 from .tool_boundary import (
     normalize_input,
@@ -22,7 +23,7 @@ from .tool_boundary import (
 )
 
 
-class MoveFeatureInput(CompatInput):
+class MoveFeatureInput(CompatInput, DocumentInput):
     """Input schema for moving a feature in the tree.
 
     Attributes:
@@ -36,7 +37,7 @@ class MoveFeatureInput(CompatInput):
     before: bool = Field(default=False, description="Before the target, not after it")
 
 
-class SetRollbackBarInput(CompatInput):
+class SetRollbackBarInput(CompatInput, DocumentInput):
     """Input schema for the rollback bar.
 
     Attributes:
@@ -50,7 +51,7 @@ class SetRollbackBarInput(CompatInput):
     before: bool = Field(default=False, description="Before the feature, not after it")
 
 
-class CreateFeatureFolderInput(CompatInput):
+class CreateFeatureFolderInput(CompatInput, DocumentInput):
     """Input schema for a folder in the feature tree.
 
     Attributes:
@@ -77,7 +78,7 @@ async def register_tree_edit_tools(
     Returns:
         int: How many tools were registered.
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
 
     @mcp.tool()
     async def move_feature(input_data: MoveFeatureInput) -> dict[str, Any]:

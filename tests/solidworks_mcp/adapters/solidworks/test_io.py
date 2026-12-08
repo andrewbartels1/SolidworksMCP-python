@@ -3665,6 +3665,7 @@ def test_describe_open_document_marks_active_by_title() -> None:
         "path": r"C:\p\bracket.SLDPRT",
         "type": "Part",
         "is_active": True,
+        "is_working": False,
     }
 
 
@@ -3940,6 +3941,34 @@ async def test_set_units_validates_then_applies(monkeypatch) -> None:
 
     assert "Unrecognised unit system 'furlong'" in (unknown.error or "")
     assert done.data == {"unit_system": applied[0]}
+
+
+def test_describe_open_document_marks_the_working_one() -> None:
+    """The adapter's own document is marked working, by title or else by path."""
+    doc = _FakeDoc("plate.SLDPRT", r"C:\p\plate.SLDPRT", 1)
+    by_title = _describe_open_document(
+        _FakeAdapter(), doc, "other.SLDPRT", None, "plate.SLDPRT", None
+    )
+    by_path = _describe_open_document(
+        _FakeAdapter(), doc, None, None, None, r"c:\p\PLATE.sldprt"
+    )
+    assert (by_title["is_active"], by_title["is_working"]) == (False, True)
+    assert by_path["is_working"] is True
+
+
+@pytest.mark.asyncio
+async def test_list_open_documents_marks_the_working_one() -> None:
+    """A window switched outside the server: active and working differ."""
+    bracket = _Doc("Bracket.SLDPRT", "C:/parts/bracket.sldprt")
+    other = _Doc("Other.SLDPRT", "C:/parts/other.sldprt")
+    app = SimpleNamespace(GetDocuments=lambda: [bracket, other], ActiveDoc=other)
+
+    result = await _DocsHarness(bracket, app).list_open_documents()
+
+    assert [(d["is_active"], d["is_working"]) for d in result.data] == [
+        (False, True),
+        (True, False),
+    ]
 
 
 @pytest.mark.asyncio
