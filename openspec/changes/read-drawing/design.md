@@ -31,7 +31,7 @@
    - `IDimension.SystemValue`, `GetType()`, `FullName`, and `Tolerance` → `IDimensionTolerance.Type`, `GetMinValue()` and `GetMaxValue()`. Neither of the last two takes an argument; the `...2` forms take an out argument and aren't needed.
    - `INote.GetText()`.
    - `ITableAnnotation.Type`, `RowCount` and `ColumnCount`, and each cell through `compat.invoke(table, "DisplayedText2", row, column, False, interface="ITableAnnotation")`.
-3a. **Tolerance values are deviations.** `GetMinValue` and `GetMaxValue` return the lower and upper deviation in system units (SolidWorks 2026 API help, `IDimensionTolerance`). They are converted with the dimension's own unit.
+3a. **Tolerance values.** The type library describes `GetMinValue` and `GetMaxValue` only as "the tolerance min/max value". They are taken as the lower and upper deviation in system units, converted with the dimension's own unit, and the live demo confirms it (task 2.2). If they turn out to be limits rather than deviations, the rule changes in one place.
 4. **The tool composes two reads.** `read_drawing` calls `adapter.read_drawing()` for the content and `adapter.drawing_report()` for the check, and returns both. The check logic isn't duplicated.
 5. **The mock** returns a fixed sheet: one view with a toleranced length and an angle, a note, and a two-row BOM on the sheet. Tool tests run on it.
 6. **The tool starts at beta.** It is `read_only` and idempotent in the hints, in the `drawing` toolset.
