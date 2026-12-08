@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Mapping
 from typing import Any
 from urllib.parse import quote
 
+from ..tools import live_checks
 from .results import AreaResult, Check, Outcome
 
 #: The compatibility issue form; ``summary`` is the field the link fills.
@@ -97,12 +99,31 @@ def _listed(tools: dict[str, Any]) -> str:
     )
 
 
-def summary_markdown(environment: dict[str, Any], results: list[AreaResult]) -> str:
+def _checked_row(
+    revision: str | None, calls: list[str], record: Mapping[str, list[str]]
+) -> str:
+    """The tools called that weren't checked live on this release, as a row."""
+    label = live_checks.release(revision)
+    if label is None:
+        return "| Checked live on this release | release unknown |"
+    unchecked = live_checks.missing(calls, label, record)
+    if not unchecked:
+        return f"| Checked live on {label} | every tool called |"
+    return f"| Not yet checked live on {label} | {_tools(unchecked)} |"
+
+
+def summary_markdown(
+    environment: dict[str, Any],
+    results: list[AreaResult],
+    record: Mapping[str, list[str]] | None = None,
+) -> str:
     """The summary to paste into a compatibility issue.
 
     Args:
         environment: From ``read_environment``.
         results: The areas' results.
+        record: The releases each tool was checked live on; the package's
+            ``live_checks.json`` by default.
 
     Returns:
         str: Markdown: the environment, then each area's checks and tools.
@@ -131,6 +152,14 @@ def summary_markdown(environment: dict[str, Any], results: list[AreaResult]) -> 
             + ", ".join(f"`{name}`" for name in fallbacks)
             + " |"
         )
+    # Since #312: which tools this release is new territory for.
+    lines.append(
+        _checked_row(
+            sw.get("revision"),
+            [name for result in results for name in result.calls],
+            live_checks.load() if record is None else record,
+        )
+    )
     for result in results:
         lines += ["", f"#### {result.name}: {result.outcome.value}"]
         if result.note:

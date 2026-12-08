@@ -32,6 +32,7 @@ from pydantic import BaseModel, ValidationError
 
 from ..adapters.base import AdapterResult
 from .document_target import expected_document, refusal
+from . import call_log
 from .error_classifier import (
     INTERNAL,
     INVALID_INPUT,
@@ -294,6 +295,11 @@ def tool_boundary(
 
     @functools.wraps(fn)
     async def wrapper(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        reply = await bounded(*args, **kwargs)
+        call_log.notify(tool_name, reply)
+        return reply
+
+    async def bounded(*args: Any, **kwargs: Any) -> dict[str, Any]:
         started = time.perf_counter()
 
         def elapsed() -> float:

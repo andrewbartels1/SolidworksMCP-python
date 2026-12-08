@@ -29,6 +29,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   view of the active sheet, its dimensions (value in mm or degrees, and the tolerance
   with its lower and upper deviation), its notes' text and its tables' cells (BOM,
   revision, hole and the rest) as displayed, beside `check_drawing`'s findings.
+- **The SolidWorks releases each tool was checked live on** (#312): each passing
+  live test records its release (`2026 SP4.0`) for every tool it called successfully,
+  in `src/solidworks_mcp/tools/live_checks.json`. The progress page shows them in a
+  "Checked live on" column, and the `selftest` summary names the tools it called that
+  haven't been checked on your release. The record starts with the selftest's tools
+  on 2026 SP4.0.
 - **A sketch held by a Fix relation isn't defined by design** (#305): `exit_sketch`,
   `sketch_fully_define`, `list_sketch_entities` and `check_sketch_fully_defined`
   report `fixed` (what a Fix holds) and `defined_by_design`. A sketch that only a Fix
