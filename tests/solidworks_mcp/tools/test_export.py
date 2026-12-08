@@ -1,5 +1,6 @@
 """Tests for SolidWorks export tools."""
 
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
@@ -393,6 +394,15 @@ class _ExportFallbackAdapter:
         )
 
 
+class _WritingExportAdapter(_ExportFallbackAdapter):
+    """An export that writes its file, as SolidWorks does."""
+
+    async def export_file(self, file_path: str, format_type: str):
+        """Write the file, then report as the fallback adapter does."""
+        Path(file_path).write_bytes(b"exported")
+        return await super().export_file(file_path, format_type)
+
+
 class _ExportNativeAdapter:
     """Test suite for ExportNativeAdapter."""
 
@@ -463,7 +473,8 @@ class _StlFallbackAdapter:
     """An adapter whose STL export went through the SaveAs3 fallback."""
 
     async def export_file(self, file_path: str, format_type: str):
-        """Report the fallback's note, as the real adapter does."""
+        """Write the file and report the fallback's note, as the real adapter does."""
+        Path(file_path).write_bytes(b"solid")
         return SimpleNamespace(
             is_success=True,
             error=None,
@@ -473,12 +484,14 @@ class _StlFallbackAdapter:
 
 
 @pytest.mark.asyncio
-async def test_export_stl_passes_the_fallback_warning_on(mcp_server, mock_config):
+async def test_export_stl_passes_the_fallback_warning_on(
+    mcp_server, mock_config, tmp_path
+):
     """A file written without the STL options says so in the reply."""
     await register_export_tools(mcp_server, _StlFallbackAdapter(), mock_config)
 
     reply = await (await _tool(mcp_server, "export_stl"))(
-        input_data=ExportFileInput(file_path="a.stl")
+        input_data=ExportFileInput(file_path=str(tmp_path / "a.stl"))
     )
 
     assert reply["status"] == "success"
@@ -486,12 +499,14 @@ async def test_export_stl_passes_the_fallback_warning_on(mcp_server, mock_config
 
 
 @pytest.mark.asyncio
-async def test_export_stl_without_a_fallback_has_no_warning(mcp_server, mock_config):
+async def test_export_stl_without_a_fallback_has_no_warning(
+    mcp_server, mock_config, tmp_path
+):
     """The usual export carries no warning."""
-    await register_export_tools(mcp_server, _ExportFallbackAdapter(), mock_config)
+    await register_export_tools(mcp_server, _WritingExportAdapter(), mock_config)
 
     reply = await (await _tool(mcp_server, "export_stl"))(
-        input_data=ExportFileInput(file_path="a.stl")
+        input_data=ExportFileInput(file_path=str(tmp_path / "a.stl"))
     )
 
     assert "warning" not in reply

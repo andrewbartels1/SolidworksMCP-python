@@ -2057,6 +2057,7 @@ def _save_adapter(doc_type: str | None = "Part") -> Mock:
     adapter.save_file = AsyncMock(
         return_value=Mock(is_success=True, data=None, error=None, execution_time=0.0)
     )
+    adapter.list_open_documents = AsyncMock(return_value=Mock(is_success=True, data=[]))
     return adapter
 
 

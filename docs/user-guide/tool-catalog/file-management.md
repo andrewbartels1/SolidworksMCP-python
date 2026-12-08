@@ -8,6 +8,11 @@ replacement.
 
 > **Prerequisite:** SolidWorks running. File-write operations need writable output paths.
 
+> **Was the file written?** Every `save_*` reply carries `written_this_run`, true only
+> when the file was written during this call, and `size_bytes`. A file left at the
+> path by an earlier run gives `false` and a `warning` naming it, even though
+> SolidWorks reported success.
+
 **Total tools in this category: 20**
 
 ---

@@ -67,7 +67,9 @@ A solid feature always comes from a closed sketch:
    2D profile's corners inside a sketch; a solid's edges get `add_fillet`
    and `add_chamfer`, last.
 7. Finish with `verify_model` (see "Check the result").
-8. `set_material`, then `save_file` with a `file_path`.
+8. `set_material`, then `save_file` with a `file_path`. Check its
+   `written_this_run` (an export's too): false means the file at the path
+   is from before, whatever SolidWorks said.
 
 Repeat 2-5 for each feature. For holes in a ring or a row, draw every
 circle in one sketch (`sketch_circular_pattern`, `sketch_linear_pattern`)
