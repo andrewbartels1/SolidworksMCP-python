@@ -318,6 +318,13 @@
     "checked_on": []
    },
    {
+    "name": "check_design_rules",
+    "family": "analysis",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Check the active part against design rules for making it: thin walls, holes near edges, tight inside corners and draft."
+   },
+   {
     "name": "check_drawing",
     "family": "drawing",
     "level": "stable",

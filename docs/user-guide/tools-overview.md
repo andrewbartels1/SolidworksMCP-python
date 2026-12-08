@@ -163,9 +163,9 @@ These read SolidWorks' installed files and never start it
 
     ---
 
-    Check a build against expected values, mass properties and interference.
+    Check a build against expected values, mass properties, interference and design rules.
 
-    [**4 tools available** :octicons-arrow-right-24:](tool-catalog/analysis.md)
+    [**5 tools available** :octicons-arrow-right-24:](tool-catalog/analysis.md)
 
 - :material-export:{ .lg .middle } **Export Tools**
 

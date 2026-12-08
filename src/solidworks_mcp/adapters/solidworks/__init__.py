@@ -4,6 +4,7 @@ from .appearance import SolidWorksAppearanceMixin
 from .assembly import SolidWorksAssemblyMixin
 from .bodies import SolidWorksBodiesMixin
 from .configurations import SolidWorksConfigurationsMixin
+from .design_measure import SolidWorksDesignMeasureMixin
 from .documentation import SolidWorksDocumentationMixin
 from .drawing_pack import SolidWorksDrawingPackMixin
 from .drawing_review import SolidWorksDrawingReviewMixin
@@ -33,6 +34,7 @@ __all__ = [
     "SolidWorksAppearanceMixin",
     "SolidWorksEntityIdsMixin",
     "SolidWorksTopologyMixin",
+    "SolidWorksDesignMeasureMixin",
     "SolidWorksAssemblyMixin",
     "SolidWorksBodiesMixin",
     "SolidWorksConfigurationsMixin",

@@ -1332,6 +1332,14 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
             lambda adapter: adapter.create_feature_folder(params),
         )
 
+    async def measure_design(
+        self, direction: list[float]
+    ) -> AdapterResult[dict[str, Any]]:
+        """Measure the active part for the design rules. Using the pool."""
+        return await self._execute_with_pool(
+            "measure_design", lambda adapter: adapter.measure_design(direction)
+        )
+
     async def list_ray_hits(
         self, params: RayParameters
     ) -> AdapterResult[dict[str, Any]]:

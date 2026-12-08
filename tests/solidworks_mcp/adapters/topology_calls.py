@@ -20,6 +20,7 @@ CALLS: list[tuple[str, tuple[Any, ...], dict[str, Any]]] = [
     ("list_ray_hits", (RayParameters(origin=[0, 50, 0], direction=[0, -1, 0]),), {}),
     ("set_selection", (SelectionParameters(ids=["F1"]),), {}),
     ("set_point_marks", (PointMarksParameters(ids=["F1"]),), {}),
+    ("measure_design", ([0.0, 1.0, 0.0],), {}),
 ]
 
 IDS = [call[0] for call in CALLS]

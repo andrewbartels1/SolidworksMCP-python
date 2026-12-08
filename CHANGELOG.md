@@ -40,6 +40,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   at the first tool that needs it. Lookups and code generation never start it. A failed
   connection returns `solidworks_unavailable`, and the next call tries again. `startup`
   stays the default.
+- **Check a part against design rules** (#311): `check_design_rules` measures the
+  active part and reports its thinnest wall, each hole's distance from the nearest
+  edge, its inside radii (a sharp inside corner is 0) and the draft on its side
+  walls. Three rule sets, `machined`, `sheet_metal` and `moulded`, give starting
+  limits that `limits` can replace one by one. Each finding names the faces and
+  edges by the ids `list_faces` and `list_edges` give. Read-only; starts at beta.
 - **A sketch held by a Fix relation isn't defined by design** (#305): `exit_sketch`,
   `sketch_fully_define`, `list_sketch_entities` and `check_sketch_fully_defined`
   report `fixed` (what a Fix holds) and `defined_by_design`. A sketch that only a Fix
