@@ -10,6 +10,7 @@ from fastmcp import FastMCP
 from pydantic import BaseModel, Field
 
 from ..adapters.base import SolidWorksAdapter
+from .file_writes import given_path, writes_file
 from .input_compat import CompatInput
 from .tool_boundary import (
     UnsupportedOperationError,
@@ -143,6 +144,7 @@ async def register_export_tools(
     tool_count = 0
 
     @mcp.tool()
+    @writes_file(given_path)
     async def export_step(input_data: ExportFileInput) -> dict[str, Any]:
         """Write a STEP copy of the active document; it stays open on its own file.
 
@@ -151,6 +153,8 @@ async def register_export_tools(
         `file_path` in .step or .stp. Needs: an open, active part or assembly. Changes:
         writes the file, creating its folder and replacing a file already there; the
         open document is unchanged. Returns: `export` with `file_path` and `format`.
+        Every reply also says `written_this_run` (the file was written during this
+        call, not left from before) and `size_bytes`.
 
         Args:
             input_data: The export. `file_path` (ending in .step or .stp) is required;
@@ -188,6 +192,7 @@ async def register_export_tools(
         }
 
     @mcp.tool()
+    @writes_file(given_path)
     async def export_iges(input_data: ExportFileInput) -> dict[str, Any]:
         """Write a IGES copy of the active document; it stays open on its own file.
 
@@ -196,6 +201,8 @@ async def register_export_tools(
         Needs: an open, active part or assembly. Changes: writes the file, creating its
         folder and replacing a file already there; the open document is unchanged.
         Returns: `export` with `file_path` and `format`.
+        Every reply also says `written_this_run` (the file was written during this
+        call, not left from before) and `size_bytes`.
 
         Args:
             input_data: The export. `file_path` (ending in .igs or .iges) is required;
@@ -231,6 +238,7 @@ async def register_export_tools(
         }
 
     @mcp.tool()
+    @writes_file(given_path)
     async def export_stl(input_data: ExportFileInput) -> dict[str, Any]:
         """Write a STL copy of the active document; it stays open on its own file.
 
@@ -241,6 +249,8 @@ async def register_export_tools(
         there; the open document is unchanged. Returns: `export` with `file_path` and
         `format`, plus `warning` when SolidWorks wrote the file without its STL options
         (bodies not merged into one file).
+        Every reply also says `written_this_run` (the file was written during this
+        call, not left from before) and `size_bytes`.
 
         Args:
             input_data: The export. `file_path` (ending in .stl) is required;
@@ -282,6 +292,7 @@ async def register_export_tools(
         return reply
 
     @mcp.tool()
+    @writes_file(given_path)
     async def export_pdf(input_data: ExportFileInput) -> dict[str, Any]:
         """Write a PDF copy of the active document; it stays open on its own file.
 
@@ -291,6 +302,8 @@ async def register_export_tools(
         gives a PDF of the view). Changes: writes the file, creating its folder and
         replacing a file already there; the open document is unchanged. Returns:
         `export` with `file_path` and `format`.
+        Every reply also says `written_this_run` (the file was written during this
+        call, not left from before) and `size_bytes`.
 
         Args:
             input_data: The export. `file_path` (ending in .pdf) is required;
@@ -327,6 +340,7 @@ async def register_export_tools(
         }
 
     @mcp.tool()
+    @writes_file(given_path)
     async def export_dwg(input_data: ExportFileInput) -> dict[str, Any]:
         """Write a DWG copy of the active document; it stays open on its own file.
 
@@ -335,6 +349,8 @@ async def register_export_tools(
         Changes: writes the file, creating its folder and replacing a file already
         there; the open document is unchanged. Returns: `export` with `file_path` and
         `format`.
+        Every reply also says `written_this_run` (the file was written during this
+        call, not left from before) and `size_bytes`.
 
         Args:
             input_data: The export. `file_path` (ending in .dwg) is required;
@@ -371,6 +387,7 @@ async def register_export_tools(
         }
 
     @mcp.tool()
+    @writes_file(given_path)
     async def export_image(input_data: ExportImageInput) -> dict[str, Any]:
         """Save a picture of the active model in a standard view, as PNG or JPG, at a chosen size.
 
@@ -380,6 +397,8 @@ async def register_export_tools(
         Changes: writes the image file, and turns the model to the view asked for.
         Returns: `data` with `file_path`, `format`, `dimensions` (the size written),
         `requested_dimensions` and `view`.
+        Every reply also says `written_this_run` (the file was written during this
+        call, not left from before) and `size_bytes`.
 
         Args:
             input_data: The image. `file_path` (or `output_path`) is needed; the

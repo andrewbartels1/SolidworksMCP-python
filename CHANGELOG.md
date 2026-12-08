@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Exports and saves say whether they wrote the file** (#309): every `export_*` and
+  `save_*` reply carries `written_this_run` and `size_bytes`. The file is compared
+  before and after the call (modification time, size and SHA-256), so a file left at
+  the path by an earlier run is never reported as new: the reply says `false` and
+  warns, naming the file.
 - **A sketch held by a Fix relation isn't defined by design** (#305): `exit_sketch`,
   `sketch_fully_define`, `list_sketch_entities` and `check_sketch_fully_defined`
   report `fixed` (what a Fix holds) and `defined_by_design`. A sketch that only a Fix

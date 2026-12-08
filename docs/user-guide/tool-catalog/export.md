@@ -4,6 +4,11 @@ Convert SolidWorks models to industry-standard interchange and manufacturing for
 
 > **Prerequisite:** An active document or a valid file path to an existing model.
 
+> **Was the file written?** Every reply also carries `written_this_run`, true only
+> when the file was written during this call, and `size_bytes`. A file left at the
+> path by an earlier run gives `false` and a `warning` naming it, even though
+> SolidWorks reported success.
+
 **Total tools in this category: 6**
 
 ---

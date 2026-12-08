@@ -18,6 +18,7 @@ from ..utils.feature_tree_classifier import (
     classify_feature_tree_snapshot,
 )
 from ..utils.sw_dependencies import dependency_paths
+from .file_writes import given_or_active_path, given_path, writes_file
 from .input_compat import CompatInput
 from .tool_boundary import (
     InvalidInputError,
@@ -669,6 +670,7 @@ async def register_file_management_tools(
         }
 
     @mcp.tool()
+    @writes_file(given_or_active_path(adapter))
     async def save_file(input_data: SaveFileInput) -> dict[str, Any]:
         """Save the active part, assembly or drawing, to its own path or to a new path in its own format.
 
@@ -680,6 +682,8 @@ async def register_file_management_tools(
         Needs: an open, active document, already saved once unless you give a path.
         Changes: writes the file. Returns: `file_path` (when given) and `data` from
         the save.
+        Every reply also says `written_this_run` (the file was written during this
+        call, not left from before) and `size_bytes`.
 
         Args:
             input_data: The save. Nothing is required: give `file_path` to save to a
@@ -708,6 +712,7 @@ async def register_file_management_tools(
         }
 
     @mcp.tool()
+    @writes_file(given_path)
     async def save_as(input_data: SaveAsInput) -> dict[str, Any]:
         """Save the active document under a new path, as a SolidWorks file or in an exchange format such as STEP or IGES.
 
@@ -720,6 +725,8 @@ async def register_file_management_tools(
         active document. Changes: writes the file. A file already at `file_path` is
         kept and the call refused, unless `overwrite` is on. Returns: `file_path` and
         `format`; with `as_copy`, `current_path` and `kept_original`.
+        Every reply also says `written_this_run` (the file was written during this
+        call, not left from before) and `size_bytes`.
 
         Args:
             input_data: The target. `file_path` is required; `format_type` defaults
@@ -781,6 +788,7 @@ async def register_file_management_tools(
         }
 
     @mcp.tool()
+    @writes_file(given_path)
     async def save_as_template(input_data: SaveAsTemplateInput) -> dict[str, Any]:
         """Save the active part, assembly or drawing as a template, so new documents start from it.
 
@@ -797,6 +805,8 @@ async def register_file_management_tools(
         `overwrite` is on. Needs: an open, active document. Changes: writes the
         template. Returns: `data` with `file_path`, `document_type`,
         `in_template_folder`, `template_folders` and `document_became_template`.
+        Every reply also says `written_this_run` (the file was written during this
+        call, not left from before) and `size_bytes`.
 
         Args:
             input_data: `file_path` or `name` (one is required); `overwrite` is off.
@@ -1184,6 +1194,7 @@ async def register_file_management_tools(
         }
 
     @mcp.tool()
+    @writes_file(given_or_active_path(adapter))
     async def save_part(input_data: SavePartInput | None = None) -> dict[str, Any]:
         """Save the active part in place, or as a new .sldprt with the target path checked first.
 
@@ -1191,6 +1202,8 @@ async def register_file_management_tools(
         changes the extension to .sldprt, and refuses an existing file unless
         `overwrite` is on. For other formats, use `save_as` or an `export_*` tool. Needs: an open, active part. Changes: writes
         the part file. Returns: `file_path` when saved to a new path.
+        Every reply also says `written_this_run` (the file was written during this
+        call, not left from before) and `size_bytes`.
 
         Args:
             input_data: The save. Nothing is required: give `file_path` for a new
@@ -1231,6 +1244,7 @@ async def register_file_management_tools(
             }
 
     @mcp.tool()
+    @writes_file(given_or_active_path(adapter))
     async def save_assembly(
         input_data: SaveAssemblyInput | None = None,
     ) -> dict[str, Any]:
@@ -1245,6 +1259,8 @@ async def register_file_management_tools(
         `include_references`. Changes: writes the assembly file (and copies). Returns:
         `file_path`, plus `copied_files` and `missing_source_files` when copying
         references.
+        Every reply also says `written_this_run` (the file was written during this
+        call, not left from before) and `size_bytes`.
 
         Args:
             input_data: The save. Nothing is required: give `file_path` for a new
@@ -1437,6 +1453,7 @@ async def register_file_management_tools(
         }
 
     @mcp.tool()
+    @writes_file(given_path)
     async def save_body_as_part(
         input_data: SaveBodyAsPartInput,
     ) -> dict[str, Any]:
@@ -1449,6 +1466,8 @@ async def register_file_management_tools(
         new .sldprt; closes any new, unsaved assembly SolidWorks opens alongside.
         Returns: `data` with `body`, `file_path`, `feature`, `solid_bodies` (every
         body name, to correct a wrong one) and `closed_documents`.
+        Every reply also says `written_this_run` (the file was written during this
+        call, not left from before) and `size_bytes`.
 
         Args:
             input_data: The body. `body_name` and `file_path` (a .sldprt) are

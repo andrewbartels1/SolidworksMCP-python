@@ -179,6 +179,8 @@ Create or overwrite one text custom property on the active document, e.g. PartNo
 ### `export_flat_pattern`
 
 Export the active sheet-metal part's flat pattern to DXF or DWG, for laser or waterjet cutting.
+Its reply also carries `written_this_run` and `size_bytes`, as the
+[exports](export.md) do.
 
 **Prerequisite:** SolidWorks running
 
