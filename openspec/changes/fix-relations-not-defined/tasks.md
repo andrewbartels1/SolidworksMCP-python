@@ -10,5 +10,5 @@
 ## 2. Check and document
 
 - [x] 2.1 Unit tests, 100% coverage, ruff and mypy clean
-- [ ] 2.2 Live test `test_a_fixed_circle_is_named` in `tests/live/test_live_sw_equations.py`: a circle held by a Fix closes with `defined_by_design: false`, then replaced by dimensions closes with true. Given to the user to run
+- [x] 2.2 Live test `test_a_fixed_circle_is_named` in `tests/live/test_live_sw_equations.py`: a circle held by a Fix closes with `defined_by_design: false`, then replaced by dimensions closes with true. Passed its live demo 2026-12-07
 - [x] 2.3 Skill, SERVER_INSTRUCTIONS, catalogue pages, CHANGELOG, queue row 61, progress files
