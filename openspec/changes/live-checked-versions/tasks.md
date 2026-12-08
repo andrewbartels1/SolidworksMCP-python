@@ -1,0 +1,13 @@
+## 1. Build
+
+- [ ] 1.1 `tools/call_log.py` (listeners, `notify`, `listening`), and `tool_boundary` calling `notify`, with unit tests
+- [ ] 1.2 `tools/live_checks.py` (release label, load, merge, save, missing for a release), with unit tests; the seeded `live_checks.json`, shipped in the wheel
+- [ ] 1.3 `tests/live/conftest.py` records a passing test's tools; unit tests of the recording helper
+- [ ] 1.4 The progress column and `checked_on`; progress files regenerated
+- [ ] 1.5 The selftest summary row, with tests
+
+## 2. Check and document
+
+- [ ] 2.1 Unit tests, 100% coverage, ruff and mypy clean
+- [ ] 2.2 Live check: any one live demo run afterwards adds its release to the tools it called (shown by `git diff src/solidworks_mcp/tools/live_checks.json`). Given to the user with the next demo
+- [ ] 2.3 `docs/progress.md`, `docs/compatibility.md`, CHANGELOG, queue row 66
