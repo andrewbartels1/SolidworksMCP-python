@@ -34,7 +34,7 @@
    - `document_matches(expected, title, path)` compares the expected value, case-insensitive, with the title, the full path and the file name. A path value is compared after `os.path.normpath`, so either slash direction works.
    - It's unit-tested on its own.
 5. **One mixin for the input.**
-   - `DocumentInput(BaseModel)` holds `expect_document: str | None`, with a one-line description.
+   - `DocumentInput(BaseModel)` holds `expect_document: str`, default `""` (blank means not set), with a one-line description. A plain string keeps each schema smaller than `str | None`: the full tool list grows by about 4,300 tokens (5%), and search mode not at all.
    - The input models of the changing tools add it as a base: `class X(CompatInput, DocumentInput)` or `class X(DocumentInput)`.
    - A model shared with a read-only tool gives that tool the field too, and it is checked there as well. That is harmless.
 6. **The refusal.**
@@ -50,4 +50,4 @@
 
 - **Speed:** the check adds one COM enumeration and a settle pause, about 0.25 s, to a call that uses it. It is opt-in.
 - **Untitled documents:** an unsaved document has only a title ("Part3"), which can repeat across sessions. A saved path is the reliable value, and the description says so.
-- **Schema size:** about 140 schemas gain one short optional property. The description is kept to one line.
+- **Schema size:** 125 tool inputs gain one short optional property, about 4,300 tokens on the full tool list. The catalogue describes it once, on its index page, not in each tool's table.

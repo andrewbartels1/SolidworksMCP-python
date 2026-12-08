@@ -153,6 +153,14 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
         patterns=(r"the macro waited for the user",),
     ),
     ErrorRule(
+        error_type="unexpected_document",
+        hint=(
+            "Make the expected document active with activate_document (the "
+            "server then works on it too), then repeat the call."
+        ),
+        patterns=(r"^Expected document '",),
+    ),
+    ErrorRule(
         error_type="wrong_document_type",
         hint=(
             "The active document is the wrong kind for this tool. Create or "

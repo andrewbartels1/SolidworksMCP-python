@@ -18,6 +18,7 @@ from ..utils.feature_tree_classifier import (
     classify_feature_tree_snapshot,
 )
 from ..utils.sw_dependencies import dependency_paths
+from .document_target import DocumentInput
 from .input_compat import CompatInput
 from .tool_boundary import (
     InvalidInputError,
@@ -31,7 +32,7 @@ from .tool_boundary import (
 # Input schemas using Python 3.14 built-in types
 
 
-class SaveFileInput(CompatInput):
+class SaveFileInput(CompatInput, DocumentInput):
     """Input schema for saving a file.
 
     Attributes:
@@ -60,7 +61,7 @@ _DOC_EXTENSIONS = {"Part": ".sldprt", "Assembly": ".sldasm", "Drawing": ".slddrw
 _RESERVED_NAME_CHARACTERS = frozenset('\\/:*?"<>|')
 
 
-class SaveAsTemplateInput(CompatInput):
+class SaveAsTemplateInput(CompatInput, DocumentInput):
     """Input schema for saving the active document as a template.
 
     Attributes:
@@ -124,7 +125,7 @@ def file_details(raw_path: str) -> dict[str, Any]:
     }
 
 
-class SaveAsInput(CompatInput):
+class SaveAsInput(CompatInput, DocumentInput):
     """Input schema for save as operation.
 
     Attributes:
@@ -170,7 +171,7 @@ class LoadAssemblyInput(CompatInput):
     file_path: str = Field(description="Full path to the .sldasm file")
 
 
-class SavePartInput(CompatInput):
+class SavePartInput(CompatInput, DocumentInput):
     """Input schema for saving a part file.
 
     Attributes:
@@ -185,7 +186,7 @@ class SavePartInput(CompatInput):
     overwrite: bool = Field(default=False, description="Overwrite existing file")
 
 
-class SaveAssemblyInput(CompatInput):
+class SaveAssemblyInput(CompatInput, DocumentInput):
     """Input schema for saving an assembly file.
 
     Attributes:
@@ -297,7 +298,7 @@ class ActivateDocumentInput(CompatInput):
             raise ValueError("title_or_path is required")
 
 
-class SaveBodyAsPartInput(CompatInput):
+class SaveBodyAsPartInput(CompatInput, DocumentInput):
     """Input schema for extracting a solid body to its own part file.
 
     Attributes:
@@ -319,7 +320,7 @@ class SaveBodyAsPartInput(CompatInput):
             raise ValueError("file_path is required")
 
 
-class CreateConfigurationInput(CompatInput):
+class CreateConfigurationInput(CompatInput, DocumentInput):
     """Input schema for adding a configuration.
 
     Attributes:
@@ -344,7 +345,7 @@ class CreateConfigurationInput(CompatInput):
             raise ValueError("name is required")
 
 
-class ConfigurationNameInput(CompatInput):
+class ConfigurationNameInput(CompatInput, DocumentInput):
     """Input schema naming one configuration.
 
     Attributes:
@@ -387,7 +388,7 @@ async def register_file_management_tools(
                         File management tools require an active SolidWorks document.
                         Save operations preserve the current document state and metadata.
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
     tool_count = 0
 
     def _coerce_input(model_cls: Any, payload: Any) -> Any:
@@ -1385,7 +1386,8 @@ async def register_file_management_tools(
 
         Use it before `activate_document`, or when tool calls seem to act on the wrong
         document. Needs: SolidWorks running. Read-only. Returns: `documents` (each with
-        `title`, `path`, `type` and `is_active`) and `count`.
+        `title`, `path`, `type`, `is_active` and `is_working`, the document the
+        tools act on) and `count`.
         """
         result = await adapter.list_open_documents()
         require_success(result, context="Failed to list open documents")

@@ -23,6 +23,7 @@ from ..adapters.base import (
     SolidWorksAdapter,
     SplitBodyParameters,
 )
+from .document_target import DocumentInput
 from .input_compat import CompatInput
 from .tool_boundary import (
     normalize_input,
@@ -45,7 +46,7 @@ def _vector(description: str) -> Any:
     )
 
 
-class CombineBodiesInput(CompatInput):
+class CombineBodiesInput(CompatInput, DocumentInput):
     """Input schema for combining bodies.
 
     Attributes:
@@ -67,7 +68,7 @@ class CombineBodiesInput(CompatInput):
     )
 
 
-class SplitBodyInput(CompatInput):
+class SplitBodyInput(CompatInput, DocumentInput):
     """Input schema for splitting bodies.
 
     Attributes:
@@ -81,7 +82,7 @@ class SplitBodyInput(CompatInput):
     )
 
 
-class MoveCopyBodyInput(CompatInput):
+class MoveCopyBodyInput(CompatInput, DocumentInput):
     """Input schema for moving or copying bodies.
 
     Attributes:
@@ -114,7 +115,7 @@ class MoveCopyBodyInput(CompatInput):
     )
 
 
-class DeleteBodiesInput(CompatInput):
+class DeleteBodiesInput(CompatInput, DocumentInput):
     """Input schema for deleting or keeping bodies.
 
     Attributes:
@@ -132,7 +133,7 @@ class DeleteBodiesInput(CompatInput):
     )
 
 
-class ScaleBodyInput(CompatInput):
+class ScaleBodyInput(CompatInput, DocumentInput):
     """Input schema for scaling bodies.
 
     Attributes:
@@ -186,7 +187,7 @@ async def register_body_tools(
     Returns:
         int: How many tools were registered.
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
 
     @mcp.tool()
     async def list_bodies() -> dict[str, Any]:

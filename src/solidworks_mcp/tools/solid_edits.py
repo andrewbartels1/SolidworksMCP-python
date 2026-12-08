@@ -15,6 +15,7 @@ from ..adapters.base import (
     DomeParameters,
     SolidWorksAdapter,
 )
+from .document_target import DocumentInput
 from .entity_picks import dump_with_pick, id_field, require_one_pick
 from .input_compat import CompatInput
 from .tool_boundary import (
@@ -25,7 +26,7 @@ from .tool_boundary import (
 )
 
 
-class CreateCutRevolveInput(CompatInput):
+class CreateCutRevolveInput(CompatInput, DocumentInput):
     """Input schema for a revolved cut.
 
     Attributes:
@@ -47,7 +48,7 @@ class CreateCutRevolveInput(CompatInput):
     reverse_direction: bool = Field(default=False, description="Turn the other way")
 
 
-class CreateCutLoftInput(CompatInput):
+class CreateCutLoftInput(CompatInput, DocumentInput):
     """Input schema for a lofted cut.
 
     Attributes:
@@ -63,7 +64,7 @@ class CreateCutLoftInput(CompatInput):
     )
 
 
-class AddDomeInput(CompatInput):
+class AddDomeInput(CompatInput, DocumentInput):
     """Input schema for a dome.
 
     Attributes:
@@ -92,7 +93,7 @@ class AddDomeInput(CompatInput):
         require_one_pick(self, "face")
 
 
-class DeleteFacesInput(CompatInput):
+class DeleteFacesInput(CompatInput, DocumentInput):
     """Input schema for deleting faces.
 
     Attributes:
@@ -135,7 +136,7 @@ async def register_solid_edit_tools(
     Returns:
         int: How many tools were registered.
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
 
     @mcp.tool()
     async def create_cut_revolve(

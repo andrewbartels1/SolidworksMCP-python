@@ -21,6 +21,7 @@ from ..adapters.base import (
 )
 from ..adapters.entity_ids import Pick
 from .dimension_values import DimensionValue
+from .document_target import DocumentInput
 from .entity_picks import id_field, pick, require_one_pick
 from .input_compat import CompatInput
 from .tool_boundary import (
@@ -192,7 +193,7 @@ class CreatePartInput(CompatInput):
             raise ValueError("name is required")
 
 
-class CreateExtrusionInput(CompatInput):
+class CreateExtrusionInput(CompatInput, DocumentInput):
     """Input schema for creating an extrusion feature.
 
     Attributes:
@@ -268,7 +269,7 @@ class CreateExtrusionInput(CompatInput):
             raise ValueError("thin_feature needs a positive thin_thickness (mm)")
 
 
-class CreateRevolveInput(CompatInput):
+class CreateRevolveInput(CompatInput, DocumentInput):
     """Input schema for creating a revolve feature.
 
     Attributes:
@@ -327,7 +328,7 @@ class CreateRevolveInput(CompatInput):
             raise ValueError("angle must be positive")
 
 
-class CreateSweepInput(BaseModel):
+class CreateSweepInput(DocumentInput):
     """Input schema for a sweep that adds material.
 
     Attributes:
@@ -359,7 +360,7 @@ class CreateSweepInput(BaseModel):
     merge_result: bool = Field(default=True, description="Merge with existing geometry")
 
 
-class CreateCutSweepInput(BaseModel):
+class CreateCutSweepInput(DocumentInput):
     """Input schema for a sweep that removes material.
 
     Attributes:
@@ -398,7 +399,7 @@ _HELIX_NEEDS: dict[str, tuple[str, str]] = {
 }
 
 
-class CreateHelixInput(CompatInput):
+class CreateHelixInput(CompatInput, DocumentInput):
     """Input schema for a helix or a flat spiral.
 
     Attributes:
@@ -467,7 +468,7 @@ class CreateHelixInput(CompatInput):
         return self
 
 
-class CreateLoftInput(BaseModel):
+class CreateLoftInput(DocumentInput):
     """Input schema for creating a loft feature.
 
     Attributes:
@@ -542,7 +543,7 @@ def _configurations_named(data: Any) -> list[str]:
     return []
 
 
-class SetDimensionInput(CompatInput):
+class SetDimensionInput(CompatInput, DocumentInput):
     """Input schema for setting a dimension value.
 
     Attributes:
@@ -624,7 +625,7 @@ async def _drive_dimension(
     }
 
 
-class SetUnitsInput(CompatInput):
+class SetUnitsInput(CompatInput, DocumentInput):
     """Input schema for setting the active document's unit system.
 
     Attributes:
@@ -639,7 +640,7 @@ class SetUnitsInput(CompatInput):
             raise ValueError("unit_system is required")
 
 
-class CloseModelInput(BaseModel):
+class CloseModelInput(DocumentInput):
     """Input schema for closing a model.
 
     Attributes:
@@ -649,7 +650,7 @@ class CloseModelInput(BaseModel):
     save: bool = Field(default=False, description="Save the model before closing")
 
 
-class CreateCutExtrudeInput(CompatInput):
+class CreateCutExtrudeInput(CompatInput, DocumentInput):
     """Input schema for creating a cut-extrude feature.
 
     Attributes:
@@ -705,7 +706,7 @@ class CreateCutExtrudeInput(CompatInput):
             raise ValueError("depth must be positive")
 
 
-class AddFilletInput(CompatInput):
+class AddFilletInput(CompatInput, DocumentInput):
     """Input schema for adding a fillet feature.
 
     Attributes:
@@ -740,7 +741,7 @@ class AddFilletInput(CompatInput):
             raise ValueError("radius must be positive")
 
 
-class AddChamferInput(CompatInput):
+class AddChamferInput(CompatInput, DocumentInput):
     """Input schema for adding a chamfer feature.
 
     Attributes:
@@ -818,7 +819,7 @@ class CreateAssemblyInput(CompatInput):
     )
 
 
-class InsertComponentInput(CompatInput):
+class InsertComponentInput(CompatInput, DocumentInput):
     """Input schema for inserting a component into an assembly.
 
     Attributes:
@@ -849,7 +850,7 @@ class InsertComponentInput(CompatInput):
             raise ValueError("file_path is required")
 
 
-class DeleteFeatureInput(CompatInput):
+class DeleteFeatureInput(CompatInput, DocumentInput):
     """Input schema for deleting a feature.
 
     Attributes:
@@ -861,7 +862,7 @@ class DeleteFeatureInput(CompatInput):
     )
 
 
-class SuppressFeatureInput(CompatInput):
+class SuppressFeatureInput(CompatInput, DocumentInput):
     """Input schema for suppressing or unsuppressing a feature.
 
     Attributes:
@@ -884,7 +885,7 @@ class SuppressFeatureInput(CompatInput):
         _check_configurations(self.configurations)
 
 
-class RenameFeatureInput(CompatInput):
+class RenameFeatureInput(CompatInput, DocumentInput):
     """Input schema for renaming a feature.
 
     Attributes:
@@ -902,7 +903,7 @@ class RenameFeatureInput(CompatInput):
             raise ValueError("new_name is required")
 
 
-class SelectFeatureInput(CompatInput):
+class SelectFeatureInput(CompatInput, DocumentInput):
     """Input schema for selecting a named feature.
 
     Attributes:
@@ -925,7 +926,7 @@ class SelectFeatureInput(CompatInput):
             raise ValueError("feature_name is required")
 
 
-class SelectFaceEdgesInput(CompatInput):
+class SelectFaceEdgesInput(CompatInput, DocumentInput):
     """Input schema for multi-selecting every edge of one face.
 
     Attributes:
@@ -967,7 +968,7 @@ class SelectFaceEdgesInput(CompatInput):
             raise ValueError(problem)
 
 
-class RebuildModelInput(CompatInput):
+class RebuildModelInput(CompatInput, DocumentInput):
     """Input schema for forcing a model rebuild.
 
     Attributes:
@@ -981,7 +982,7 @@ class RebuildModelInput(CompatInput):
     )
 
 
-class UndoInput(CompatInput):
+class UndoInput(CompatInput, DocumentInput):
     """Input schema for undoing model operations.
 
     Attributes:
@@ -991,7 +992,7 @@ class UndoInput(CompatInput):
     count: int = Field(default=1, ge=1, description="Number of operations to undo")
 
 
-class AddMateInput(CompatInput):
+class AddMateInput(CompatInput, DocumentInput):
     """Input schema for mating two assembly components.
 
     Attributes:
@@ -1073,7 +1074,7 @@ class AddMateInput(CompatInput):
                 raise ValueError(f"face_{side} must be [x, y, z] in millimetres")
 
 
-class SetComponentStateInput(CompatInput):
+class SetComponentStateInput(CompatInput, DocumentInput):
     """Input schema for fixing, floating and flexing a component.
 
     Attributes:
@@ -1118,7 +1119,7 @@ class SetComponentStateInput(CompatInput):
             raise ValueError("give fixed, flexible, visible or transparent")
 
 
-class CreateReferencePlaneInput(CompatInput):
+class CreateReferencePlaneInput(CompatInput, DocumentInput):
     """Input schema for creating a reference plane.
 
     Attributes:
@@ -1180,7 +1181,7 @@ class CreateReferencePlaneInput(CompatInput):
             raise ValueError("an angled plane needs axis, the axis to rotate about")
 
 
-class CreateAxisInput(CompatInput):
+class CreateAxisInput(CompatInput, DocumentInput):
     """Input schema for creating a reference axis.
 
     Attributes:
@@ -1197,7 +1198,7 @@ class CreateAxisInput(CompatInput):
             raise ValueError("reference is required")
 
 
-class CreateReferencePointInput(CompatInput):
+class CreateReferencePointInput(CompatInput, DocumentInput):
     """Input schema for creating a reference point.
 
     Attributes:
@@ -1236,7 +1237,7 @@ class CreateReferencePointInput(CompatInput):
             raise ValueError("mode must be 'along_curve' or 'face_center'")
 
 
-class MirrorFeatureInput(CompatInput):
+class MirrorFeatureInput(CompatInput, DocumentInput):
     """Input schema for mirroring solid bodies or features.
 
     Attributes:
@@ -1274,7 +1275,7 @@ class MirrorFeatureInput(CompatInput):
             raise ValueError("mirror_plane is required")
 
 
-class PatternCircularInput(CompatInput):
+class PatternCircularInput(CompatInput, DocumentInput):
     """Input schema for patterning features around an axis.
 
     Attributes:
@@ -1365,7 +1366,7 @@ def _point(value: list[float], name: str) -> list[float]:
     return value
 
 
-class PatternLinearInput(CompatInput):
+class PatternLinearInput(CompatInput, DocumentInput):
     """Input schema for repeating features along one or two directions.
 
     Attributes:
@@ -1419,7 +1420,7 @@ class PatternLinearInput(CompatInput):
                 )
 
 
-class CreateShellInput(CompatInput):
+class CreateShellInput(CompatInput, DocumentInput):
     """Input schema for hollowing a body.
 
     Attributes:
@@ -1441,7 +1442,7 @@ class CreateShellInput(CompatInput):
             _point(point, "each face point")
 
 
-class AddDraftInput(CompatInput):
+class AddDraftInput(CompatInput, DocumentInput):
     """Input schema for drafting faces.
 
     Attributes:
@@ -1469,7 +1470,7 @@ class AddDraftInput(CompatInput):
         _point(self.neutral_face, "neutral_face")
 
 
-class CreateBaseFlangeInput(CompatInput):
+class CreateBaseFlangeInput(CompatInput, DocumentInput):
     """Input schema for a sheet-metal base flange.
 
     Attributes:
@@ -1501,7 +1502,7 @@ class CreateBaseFlangeInput(CompatInput):
     )
 
 
-class AddEdgeFlangeInput(CompatInput):
+class AddEdgeFlangeInput(CompatInput, DocumentInput):
     """Input schema for an edge flange.
 
     Attributes:
@@ -1536,7 +1537,7 @@ class AddEdgeFlangeInput(CompatInput):
         require_one_pick(self, "edge")
 
 
-class CreateSketchedBendInput(CompatInput):
+class CreateSketchedBendInput(CompatInput, DocumentInput):
     """Input schema for a sketched bend.
 
     Attributes:
@@ -1561,7 +1562,7 @@ class CreateSketchedBendInput(CompatInput):
     reverse: bool = Field(default=False, description="Bend the other way")
 
 
-class SetFlatPatternInput(CompatInput):
+class SetFlatPatternInput(CompatInput, DocumentInput):
     """Input schema for flattening or folding a sheet-metal part.
 
     Attributes:
@@ -1573,7 +1574,7 @@ class SetFlatPatternInput(CompatInput):
     )
 
 
-class CreateRibInput(CompatInput):
+class CreateRibInput(CompatInput, DocumentInput):
     """Input schema for a rib.
 
     Attributes:
@@ -1629,7 +1630,7 @@ class ListHoleSizesInput(CompatInput):
     )
 
 
-class CreateHoleInput(CompatInput):
+class CreateHoleInput(CompatInput, DocumentInput):
     """Input schema for a Hole Wizard hole.
 
     Attributes:
@@ -1695,7 +1696,7 @@ class CreateHoleInput(CompatInput):
             raise ValueError("a blind hole needs depth")
 
 
-class AddCosmeticThreadInput(CompatInput):
+class AddCosmeticThreadInput(CompatInput, DocumentInput):
     """Input schema for a cosmetic thread.
 
     Attributes:
@@ -1763,7 +1764,7 @@ async def register_modeling_tools(
                         print(f"Registered {tool_count} modeling tools")
                         ```
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
     tool_count = 0
 
     @mcp.tool()

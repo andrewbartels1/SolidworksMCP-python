@@ -3150,7 +3150,7 @@ class MockSolidWorksAdapter(
         """Mock enumerating the currently open documents.
 
         Returns every model the mock has created or opened this session, with
-        ``is_active`` reflecting ``self._current_model``.
+        ``is_active`` and ``is_working`` both reflecting ``self._current_model``.
 
         Returns:
             AdapterResult[list[dict[str, Any]]]: The result produced by the
@@ -3171,6 +3171,7 @@ class MockSolidWorksAdapter(
                 "path": model.path,
                 "type": model.type,
                 "is_active": model.path == active_path,
+                "is_working": model.path == active_path,
             }
             for model in self._models.values()
         ]

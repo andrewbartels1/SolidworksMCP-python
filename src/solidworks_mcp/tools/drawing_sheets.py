@@ -13,6 +13,7 @@ from fastmcp import FastMCP
 from pydantic import Field
 
 from ..adapters.base import AddSheetParameters, SolidWorksAdapter
+from .document_target import DocumentInput
 from .input_compat import CompatInput
 from .tool_boundary import (
     normalize_input,
@@ -22,7 +23,7 @@ from .tool_boundary import (
 )
 
 
-class AddSheetInput(CompatInput):
+class AddSheetInput(CompatInput, DocumentInput):
     """Input schema for a new sheet.
 
     Attributes:
@@ -51,7 +52,7 @@ class AddSheetInput(CompatInput):
     )
 
 
-class ActivateSheetInput(CompatInput):
+class ActivateSheetInput(CompatInput, DocumentInput):
     """Input schema for choosing the active sheet.
 
     Attributes:
@@ -74,7 +75,7 @@ async def register_drawing_sheet_tools(
     Returns:
         int: How many tools were registered.
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
 
     @mcp.tool()
     async def list_sheets() -> dict[str, Any]:

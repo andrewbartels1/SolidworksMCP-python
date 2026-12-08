@@ -12,6 +12,7 @@ from ..adapters.base import (
     ModelViewParameters,
     SolidWorksAdapter,
 )
+from .document_target import DocumentInput
 from .input_compat import CompatInput
 from .tool_boundary import (
     normalize_input,
@@ -29,7 +30,7 @@ DisplayMode = Literal[
 ]
 
 
-class SetModelViewInput(CompatInput):
+class SetModelViewInput(CompatInput, DocumentInput):
     """Input schema for setting the view.
 
     Attributes:
@@ -61,7 +62,7 @@ class SetModelViewInput(CompatInput):
             raise ValueError("Give orientation, display_mode, zoom_to or save_as.")
 
 
-class SetDisplayStateInput(CompatInput):
+class SetDisplayStateInput(CompatInput, DocumentInput):
     """Input schema for switching display states.
 
     Attributes:
@@ -73,7 +74,7 @@ class SetDisplayStateInput(CompatInput):
     create: bool = Field(default=False, description="Add it if there is none")
 
 
-class SetModelSectionInput(CompatInput):
+class SetModelSectionInput(CompatInput, DocumentInput):
     """Input schema for a section view of the model.
 
     Attributes:
@@ -104,7 +105,7 @@ async def register_model_view_tools(
     Returns:
         int: How many tools were registered.
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
 
     @mcp.tool()
     async def get_model_view() -> dict[str, Any]:

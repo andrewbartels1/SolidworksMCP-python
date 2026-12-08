@@ -20,6 +20,7 @@ from ..adapters.base import (
     SelectionParameters,
     SolidWorksAdapter,
 )
+from .document_target import DocumentInput
 from .input_compat import CompatInput
 from .tool_boundary import (
     normalize_input,
@@ -99,7 +100,7 @@ class ListRayHitsInput(CompatInput):
     )
 
 
-class SetSelectionInput(CompatInput):
+class SetSelectionInput(CompatInput, DocumentInput):
     """Input schema for selecting by id.
 
     Attributes:
@@ -122,7 +123,7 @@ class SetSelectionInput(CompatInput):
             raise ValueError("give ids, or clear: true to clear the selection")
 
 
-class SetPointMarksInput(CompatInput):
+class SetPointMarksInput(CompatInput, DocumentInput):
     """Input schema for showing points on the part.
 
     Attributes:
@@ -177,7 +178,7 @@ async def register_topology_tools(
     Returns:
         int: How many tools were registered.
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
 
     @mcp.tool()
     async def list_faces(input_data: ListFacesInput | None = None) -> dict[str, Any]:

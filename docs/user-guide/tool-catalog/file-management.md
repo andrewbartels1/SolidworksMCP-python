@@ -419,7 +419,7 @@ List every document open in SolidWorks and say which one is active.
 | Field | Type | Description |
 |-------|------|-------------|
 | `status` | `str` | `"success"` or `"error"` |
-| `documents` | `list[dict]` | One `{title, path, type, is_active}` entry per open document |
+| `documents` | `list[dict]` | One `{title, path, type, is_active, is_working}` entry per open document; `is_working` marks the document the tools act on |
 | `count` | `int` | Number of open documents |
 
 ---

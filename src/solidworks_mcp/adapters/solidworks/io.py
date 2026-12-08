@@ -1104,45 +1104,83 @@ def _coerce_dispatch_sequence(raw: Any) -> list[Any]:
     return [raw]
 
 
-def _describe_open_document(
-    adapter: Any,
-    doc: Any,
-    active_title: str | None,
-    active_path: str | None,
-) -> dict[str, Any]:
-    """Summarise one open document: title, path, type and whether it is active.
+def _same_document(
+    title: Any, path: Any, other_title: str | None, other_path: str | None
+) -> bool:
+    """True when two documents are one: by title when both have one, else by path.
+
+    Args:
+        title: The first document's title.
+        path: The first document's path.
+        other_title: The second document's title, if known.
+        other_path: The second document's path, if known.
+
+    Returns:
+        bool: Whether they are the same document.
+    """
+    if title and other_title:
+        return str(title) == str(other_title)
+    if path and other_path:
+        return str(path).lower() == str(other_path).lower()
+    return False
+
+
+def _document_identity(adapter: Any, doc: Any) -> tuple[str | None, str | None]:
+    """A document's title and path, or ``(None, None)`` for no document.
 
     Args:
         adapter: A connected adapter (for ``_get_attr_or_call``).
-        doc: An ``IModelDoc2`` dispatch.
-        active_title: Title of ``ISldWorks::ActiveDoc``, if known.
-        active_path: Path of ``ISldWorks::ActiveDoc``, if known.
+        doc: An ``IModelDoc2`` dispatch, or None.
 
     Returns:
-        dict[str, Any]: ``title``, ``path``, ``type`` and ``is_active``.
+        tuple[str | None, str | None]: The title and path, each None when unread.
     """
+    if doc is None:
+        return None, None
     title = adapter._attempt(
         lambda: adapter._get_attr_or_call(doc, "GetTitle"), default=None
     )
     path = adapter._attempt(
         lambda: adapter._get_attr_or_call(doc, "GetPathName"), default=None
     )
+    return title, path
+
+
+def _describe_open_document(
+    adapter: Any,
+    doc: Any,
+    active_title: str | None,
+    active_path: str | None,
+    working_title: str | None = None,
+    working_path: str | None = None,
+) -> dict[str, Any]:
+    """Summarise one open document: title, path, type, and whether it is active or working.
+
+    Args:
+        adapter: A connected adapter (for ``_get_attr_or_call``).
+        doc: An ``IModelDoc2`` dispatch.
+        active_title: Title of ``ISldWorks::ActiveDoc``, if known.
+        active_path: Path of ``ISldWorks::ActiveDoc``, if known.
+        working_title: Title of the adapter's ``currentModel``, if known.
+        working_path: Path of the adapter's ``currentModel``, if known.
+
+    Returns:
+        dict[str, Any]: ``title``, ``path``, ``type``, ``is_active`` and
+        ``is_working`` (the document the server's tools act on).
+    """
+    title, path = _document_identity(adapter, doc)
     type_raw = adapter._attempt(
         lambda: adapter._get_attr_or_call(doc, "GetType"), default=None
     )
     type_name = _DOC_TYPE_NAMES.get(
         int(type_raw) if isinstance(type_raw, (int, float)) else -1, "Unknown"
     )
-    is_active = False
-    if title and active_title:
-        is_active = str(title) == str(active_title)
-    elif path and active_path:
-        is_active = str(path).lower() == str(active_path).lower()
     return {
         "title": str(title) if title else None,
         "path": str(path) if path else "",
         "type": type_name,
-        "is_active": is_active,
+        "is_active": _same_document(title, path, active_title, active_path),
+        "is_working": _same_document(title, path, working_title, working_path),
     }
 
 
@@ -2441,8 +2479,9 @@ class SolidWorksIOMixin:
 
         Read-only: uses ``ISldWorks::GetDocuments`` and does not touch the
         active-document selection. Each entry carries ``title``, ``path``,
-        ``type`` (``Part`` / ``Assembly`` / ``Drawing`` / ``Unknown``) and
-        ``is_active``.
+        ``type`` (``Part`` / ``Assembly`` / ``Drawing`` / ``Unknown``),
+        ``is_active`` and ``is_working`` (the adapter's ``currentModel``, the
+        document the tools act on).
 
         Returns:
             AdapterResult[list[dict[str, Any]]]: One entry per open document
@@ -2463,23 +2502,14 @@ class SolidWorksIOMixin:
             active = adapter._attempt(
                 lambda: getattr(app, "ActiveDoc", None), default=None
             )
-            active_title = (
-                adapter._attempt(
-                    lambda: adapter._get_attr_or_call(active, "GetTitle"), default=None
-                )
-                if active is not None
-                else None
-            )
-            active_path = (
-                adapter._attempt(
-                    lambda: adapter._get_attr_or_call(active, "GetPathName"),
-                    default=None,
-                )
-                if active is not None
-                else None
+            active_title, active_path = _document_identity(adapter, active)
+            working_title, working_path = _document_identity(
+                adapter, adapter.currentModel
             )
             return [
-                _describe_open_document(adapter, d, active_title, active_path)
+                _describe_open_document(
+                    adapter, d, active_title, active_path, working_title, working_path
+                )
                 for d in docs
             ]
 

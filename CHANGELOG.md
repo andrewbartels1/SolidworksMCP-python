@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Act on the document you meant** (#308): every tool that changes a document, or
+  writes a file from one, takes an optional `expect_document`, a saved path or a title.
+  If SolidWorks' active document or the server's working document is another one,
+  the call is refused with `unexpected_document` and nothing changes, so a switch
+  of windows mid-run can't redirect a change. `list_open_documents` marks the
+  server's working document with `is_working`.
 - **A sketch held by a Fix relation isn't defined by design** (#305): `exit_sketch`,
   `sketch_fully_define`, `list_sketch_entities` and `check_sketch_fully_defined`
   report `fixed` (what a Fix holds) and `defined_by_design`. A sketch that only a Fix

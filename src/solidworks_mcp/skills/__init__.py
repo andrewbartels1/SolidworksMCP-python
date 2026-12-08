@@ -19,7 +19,7 @@ SKILL_DIR = Path(__file__).parent / SKILL_NAME
 SERVER_INSTRUCTIONS = """\
 SolidWorks MCP server: drive SolidWorks parts, assemblies and drawings.
 
-- Start with `get_model_info` (or `list_open_documents`) to see what is open.
+- Start with `get_model_info` (or `list_open_documents`) to see what is open. With several open, give each change `expect_document` (path or title).
 - Build in this order: `create_part`, `create_sketch`, draw (`add_rectangle`, \
 `add_circle`, ...), `exit_sketch`, then the feature (`create_extrusion`, \
 `create_cut_extrude`, `create_revolve`). Features use the sketch `sketch_name` \

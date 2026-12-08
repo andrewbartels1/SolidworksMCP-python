@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from ..adapters.base import SolidWorksAdapter
 from .dimension_values import DimensionValue
+from .document_target import DocumentInput
 from .entity_picks import id_field, pick, require_one_pick
 from .input_compat import CompatInput
 from .sketch_sizes import (
@@ -34,7 +35,7 @@ TInput = TypeVar("TInput", bound=BaseModel)
 # Input schemas using Python 3.14 built-in types
 
 
-class CreateSketchInput(CompatInput):
+class CreateSketchInput(CompatInput, DocumentInput):
     """Input schema for creating a sketch.
 
     Attributes:
@@ -90,7 +91,7 @@ class CreateSketchInput(CompatInput):
             raise ValueError("face_point must be [x, y, z] in millimetres")
 
 
-class AddLineInput(CompatInput):
+class AddLineInput(CompatInput, DocumentInput):
     """Input schema for adding a line to sketch.
 
     Attributes:
@@ -130,7 +131,7 @@ class AddLineInput(CompatInput):
         self.y2 = self.y2 if self.y2 is not None else self.end_y
 
 
-class AddCircleInput(CompatInput):
+class AddCircleInput(CompatInput, DocumentInput):
     """Input schema for adding a circle to sketch.
 
     Attributes:
@@ -165,7 +166,7 @@ class AddCircleInput(CompatInput):
             raise ValueError("radius must be positive")
 
 
-class AddRectangleInput(CompatInput):
+class AddRectangleInput(CompatInput, DocumentInput):
     """Input schema for adding a rectangle to sketch.
 
     Attributes:
@@ -236,7 +237,7 @@ class AddRectangleInput(CompatInput):
             raise ValueError("rectangle corners must differ")
 
 
-class AddArcInput(BaseModel):
+class AddArcInput(DocumentInput):
     """Input schema for adding an arc to sketch.
 
     Attributes:
@@ -288,7 +289,7 @@ class AddArcInput(BaseModel):
         return self
 
 
-class AddSplineInput(BaseModel):
+class AddSplineInput(DocumentInput):
     """Input schema for adding a spline to sketch.
 
     Attributes:
@@ -300,7 +301,7 @@ class AddSplineInput(BaseModel):
     )
 
 
-class AddDimensionInput(BaseModel):
+class AddDimensionInput(DocumentInput):
     """Input schema for adding a dimension to sketch.
 
     Attributes:
@@ -327,7 +328,7 @@ def _sized(value: float | str) -> str:
     return value.strip() if isinstance(value, str) else f"of {value}mm"
 
 
-class AddRelationInput(BaseModel):
+class AddRelationInput(DocumentInput):
     """Input schema for adding a geometric relation.
 
     Attributes:
@@ -365,7 +366,7 @@ class AddRelationInput(BaseModel):
     )
 
 
-class AddSketchTextInput(CompatInput):
+class AddSketchTextInput(CompatInput, DocumentInput):
     """Input schema for adding text to the open sketch.
 
     Attributes:
@@ -394,7 +395,7 @@ class AddSketchTextInput(CompatInput):
     )
 
 
-class SetSketchTextInput(CompatInput):
+class SetSketchTextInput(CompatInput, DocumentInput):
     """Input schema for rewriting the text in a sketch.
 
     Attributes:
@@ -410,7 +411,7 @@ class SetSketchTextInput(CompatInput):
     )
 
 
-class ExitSketchInput(CompatInput):
+class ExitSketchInput(CompatInput, DocumentInput):
     """Input schema for closing a sketch.
 
     Attributes:
@@ -436,7 +437,7 @@ class CheckSketchDefinitionInput(CompatInput):
     )
 
 
-class SketchConvertEntitiesInput(CompatInput):
+class SketchConvertEntitiesInput(CompatInput, DocumentInput):
     """Input schema for copying model edges into the open sketch.
 
     Attributes:
@@ -479,7 +480,7 @@ class SketchConvertEntitiesInput(CompatInput):
 SketchPoint = Annotated[list[float], Field(min_length=2, max_length=2)]
 
 
-class AddSketchFilletInput(CompatInput):
+class AddSketchFilletInput(CompatInput, DocumentInput):
     """Input schema for rounding sketch corners.
 
     Attributes:
@@ -495,7 +496,7 @@ class AddSketchFilletInput(CompatInput):
     radius: float = Field(gt=0, description="Fillet radius in mm")
 
 
-class AddSketchChamferInput(CompatInput):
+class AddSketchChamferInput(CompatInput, DocumentInput):
     """Input schema for bevelling sketch corners.
 
     Attributes:
@@ -528,7 +529,7 @@ class AddSketchChamferInput(CompatInput):
         return self
 
 
-class AddSlotInput(CompatInput):
+class AddSlotInput(CompatInput, DocumentInput):
     """Input schema for drawing a slot.
 
     Attributes:
@@ -565,7 +566,7 @@ class AddSlotInput(CompatInput):
         return self
 
 
-class SketchPointInput(CompatInput):
+class SketchPointInput(CompatInput, DocumentInput):
     """Input schema for trimming or extending at a point.
 
     Attributes:
@@ -578,7 +579,7 @@ class SketchPointInput(CompatInput):
     )
 
 
-class SetConstructionGeometryInput(CompatInput):
+class SetConstructionGeometryInput(CompatInput, DocumentInput):
     """Input schema for making entities construction geometry.
 
     Attributes:
@@ -643,7 +644,7 @@ async def register_sketching_tools(
                         print(f"Registered {tool_count} sketching tools")
                         ```
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
     tool_count = 0
     # SolidWorks won't rename a sketch while it is open for editing (it
     # accepts the name, but the tree keeps the old one), so the name
