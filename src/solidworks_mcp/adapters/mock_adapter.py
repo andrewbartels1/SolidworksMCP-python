@@ -238,6 +238,8 @@ class MockSolidWorksAdapter(
         # entity1/entity2 the same way the real adapter validates against
         # its sketch-entity registry.
         self._sketch_entity_ids: set[str] = set()
+        #: The entities a Fix holds, per sketch.
+        self._sketch_fixed: dict[str, list[str]] = {}
         self._dimensions: dict[str, float] = {}
         # Assembly components inserted via insert_component, keyed by
         # insertion order. See insert_component/list_components/add_mate.
@@ -2777,6 +2779,8 @@ class MockSolidWorksAdapter(
         self._operation_count += 1
 
         constraint_id = f"Constraint_{relation_type}_{random.randint(1000, 9999)}"
+        if rt_norm == "fix":
+            self._sketch_fixed.setdefault(str(self._current_sketch), []).append(entity1)
 
         return AdapterResult(
             status=AdapterResultStatus.SUCCESS,

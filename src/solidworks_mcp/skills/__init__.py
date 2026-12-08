@@ -26,7 +26,8 @@ SolidWorks MCP server: drive SolidWorks parts, assemblies and drawings.
 names, or the one you closed last.
 - Put sizes in the sketch from the start, not afterwards: `set_equation` for each \
 variable, then dimension what you draw (`width: "=Width"` in `add_rectangle`, or \
-`add_sketch_dimension`). `exit_sketch` fully defines the rest; check its `definition`.
+`add_sketch_dimension`). `exit_sketch` fully defines the rest; check its \
+`defined_by_design`: a Fix relation pins geometry instead of sizing it.
 - Fillets and chamfers on a solid go last: `add_fillet` and `add_chamfer` after every boss and cut, at the end of the feature tree.
 - Inputs are millimetres and degrees unless a field says metres.
 - A tool's success does not prove the geometry is right: finish a build with \

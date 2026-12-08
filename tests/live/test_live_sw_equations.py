@@ -275,3 +275,32 @@ async def test_a_plate_sized_as_it_is_drawn(scratch: Any) -> None:
     volume = await _volume(tools)
     evidence("Width is 80mm: (80 x 30 - 25 pi) x 10 = 23214.6 mm³", volume)
     assert volume == pytest.approx(23214.6, rel=1e-3)
+
+
+async def test_a_fixed_circle_is_named(scratch: Any) -> None:
+    """A circle held by a Fix closes, but isn't defined by design; one sized by Bore is."""
+    tools = await _tools(scratch.adapter)
+    await _ok(await tools["create_part"]({"name": "fixed_circle"}))
+    await _ok(await tools["set_equation"]({"name": "Bore", "expression": "10mm"}))
+
+    await _ok(await tools["create_sketch"]({"plane": "Front"}))
+    loose = {"center_x": 15, "center_y": 10, "radius": 5}
+    circle = (await _ok(await tools["add_circle"](loose)))["circle"]
+    call = {"entity1": circle["id"], "relation_type": "fix"}
+    await _ok(await tools["add_sketch_constraint"](call))
+    held = await _ok(await tools["exit_sketch"]())
+    evidence(
+        "held by a Fix: black, but not defined by design", held, call="exit_sketch()"
+    )
+    assert held["definition"] == "fully_defined"
+    assert held["fixed"] == [circle["id"]]
+    assert held["defined_by_design"] is False
+    assert "Fix on" in held["definition_note"]
+
+    await _ok(await tools["create_sketch"]({"plane": "Front"}))
+    sized = {"center_x": 0, "center_y": 0, "radius": 3, "diameter": "=Bore"}
+    await _ok(await tools["add_circle"](sized))
+    defined = await _ok(await tools["exit_sketch"]())
+    evidence("sized by Bore at the origin: defined by design", defined)
+    assert defined["definition"] == "fully_defined"
+    assert defined["fixed"] == [] and defined["defined_by_design"] is True

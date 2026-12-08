@@ -333,8 +333,8 @@ class SolidWorksSketchInspectionMixin:
             dimensions: Add dimensions, measured from the origin.
 
         Returns:
-            AdapterResult[dict[str, Any]]: The state ``before`` and ``after``, and
-            the relations and dimensions ``added``.
+            AdapterResult[dict[str, Any]]: The state ``before`` and ``after``,
+            the relations and dimensions ``added``, and what a Fix holds, ``fixed``.
         """
         adapter: Any = self
         if not adapter.currentSketchManager:
@@ -350,14 +350,16 @@ class SolidWorksSketchInspectionMixin:
         def run() -> dict[str, Any]:
             before, had = look()
             if before == "fully_defined":
-                return {"before": before, "after": before, "added": []}
+                fixed = rules.fixed_entities(had)
+                return {"before": before, "after": before, "added": [], "fixed": fixed}
             status = _define(adapter, relations, dimensions)
             if status:
                 why = rules.FULLY_DEFINE_FAILURES.get(status, f"status {status}")
                 raise RuntimeError(f"SolidWorks did not define the sketch: {why}.")
             after, has = look()
             added = [row for row in has if row not in had]
-            return {"before": before, "after": after, "added": added}
+            fixed = rules.fixed_entities(has)
+            return {"before": before, "after": after, "added": added, "fixed": fixed}
 
         return cast(
             AdapterResult[dict[str, Any]],

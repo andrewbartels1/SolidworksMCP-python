@@ -43,7 +43,10 @@ A solid feature always comes from a closed sketch:
    `add_sketch_dimension` with `value: "=Width"`.
 4. `exit_sketch`. Every sketch should be fully defined: it adds the dimensions and
    relations that are missing, and `definition` in the reply says how the sketch was
-   left. `list_sketch_entities` shows what is loose.
+   left. `list_sketch_entities` shows what is loose. Don't hold anything with a
+   Fix relation: it pins the geometry where it was drawn, so the sketch stops
+   following its variables. `fixed` lists what a Fix holds, and `defined_by_design`
+   is true only when dimensions and relations define the whole sketch.
 5. The feature: `create_extrusion` (add material), `create_cut_extrude`
    (remove it), `create_revolve` or `create_cut_revolve`, `create_sweep` or `create_cut_sweep`
    (along a sketch or a `create_helix` curve), `create_loft`.

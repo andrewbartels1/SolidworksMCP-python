@@ -8,7 +8,10 @@ from solidworks_mcp.adapters.sketch_rules import (
     curve_ends,
     curve_expression,
     curve_value,
+    defined_by_design,
     ellipse_point,
+    fix_note,
+    fixed_entities,
 )
 from solidworks_mcp.exceptions import InputRefused
 
@@ -64,3 +67,31 @@ def test_points_of_an_ellipse(
     turn: float, angle: float, expected: tuple[float, float]
 ) -> None:
     assert ellipse_point((1, 0), (20, 10), turn, angle) == pytest.approx(expected)
+
+
+def test_what_a_fix_holds() -> None:
+    relations = [
+        {"type": "fix", "entities": ["Line_1"]},
+        {"type": "horizontal", "entities": ["Line_2"]},
+        {"type": "fixed slot", "entities": ["Slot_3", "Line_1"]},
+        {"type": "block fixed"},
+    ]
+    assert fixed_entities(relations) == ["Line_1", "Slot_3"]
+
+
+@pytest.mark.parametrize(
+    ("state", "fixed", "expected"),
+    [
+        ("fully_defined", [], True),
+        ("fully_defined", ["Line_1"], False),
+        ("under_defined", [], False),
+    ],
+)
+def test_defined_by_design(state: str, fixed: list[str], expected: bool) -> None:
+    assert defined_by_design(state, fixed) is expected
+
+
+def test_the_note_names_each_fixed_entity() -> None:
+    note = fix_note(["Line_1", "Circle_2"])
+    assert note.startswith("Fully defined only by a Fix on Line_1, Circle_2")
+    assert "add_sketch_dimension" in note

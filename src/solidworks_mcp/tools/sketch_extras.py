@@ -7,6 +7,7 @@ from typing import Annotated, Any
 from fastmcp import FastMCP
 from pydantic import Field
 
+from ..adapters import sketch_rules
 from ..adapters.base import (
     AdapterResult,
     EquationCurveParameters,
@@ -14,6 +15,7 @@ from ..adapters.base import (
     SolidWorksAdapter,
 )
 from .input_compat import CompatInput
+from .sketch_sizes import fix_report
 from .tool_boundary import (
     normalize_input,
     require_capability,
@@ -130,8 +132,10 @@ async def register_sketch_extras_tools(
         other sketch tools take; a closed sketch's go by `name`. Needs: an open
         part. Read-only. Returns: `sketch`, its `definition`, `entities` (each
         with `type`, its points in sketch mm, `length_mm`, `construction`,
-        `definition`, and `part_of` for a rectangle's side) and `relations` (each
-        with `type`, `entities`, and a dimension's name and value).
+        `definition`, and `part_of` for a rectangle's side), `relations` (each
+        with `type`, `entities`, and a dimension's name and value), `fixed` (what
+        a Fix relation holds) and `defined_by_design` (fully defined with nothing
+        fixed; a Fix pins geometry instead of sizing it).
 
         Args:
             input_data: Optional `sketch_name`.
@@ -145,12 +149,17 @@ async def register_sketch_extras_tools(
         )
         result = await adapter.list_sketch_entities(input_data.sketch_name)
         data = require_success(result, "Failed to read the sketch").data or {}
-        return _reply(
-            result,
-            f"{data.get('sketch')} is {data.get('definition')}: "
-            f"{len(data.get('entities', []))} entities, "
-            f"{len(data.get('relations', []))} relations",
-        )
+        state = str(data.get("definition"))
+        fixed = sketch_rules.fixed_entities(data.get("relations", []))
+        return {
+            **_reply(
+                result,
+                f"{data.get('sketch')} is {state}: "
+                f"{len(data.get('entities', []))} entities, "
+                f"{len(data.get('relations', []))} relations",
+            ),
+            **fix_report(state, fixed),
+        }
 
     @mcp.tool()
     async def sketch_fully_define(
@@ -161,7 +170,8 @@ async def register_sketch_extras_tools(
         Use it to finish a sketch after adding the dimensions you care about with
         `add_sketch_dimension`; what it adds keeps the sizes as drawn. Needs: an
         open sketch (`create_sketch`). Changes: adds relations and dimensions.
-        Returns: the state `before` and `after`, and what it `added`.
+        It never adds a Fix. Returns: the state `before` and `after`, what it
+        `added`, `fixed` (what a Fix relation holds) and `defined_by_design`.
 
         Args:
             input_data: Optional `relations` and `dimensions`, both on by default.
@@ -178,7 +188,10 @@ async def register_sketch_extras_tools(
         )
         data = require_success(result, "Failed to define the sketch").data or {}
         added = len(data.get("added", []))
-        return _reply(result, f"The sketch is {data.get('after')}; {added} added")
+        return {
+            **_reply(result, f"The sketch is {data.get('after')}; {added} added"),
+            **fix_report(str(data.get("after")), list(data.get("fixed", []))),
+        }
 
     @mcp.tool()
     async def add_parabola(input_data: AddParabolaInput) -> dict[str, Any]:
