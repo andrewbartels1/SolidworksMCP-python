@@ -31,6 +31,7 @@ from loguru import logger
 from pydantic import BaseModel, ValidationError
 
 from ..adapters.base import AdapterResult
+from . import preflight
 from .error_classifier import (
     INTERNAL,
     INVALID_INPUT,
@@ -271,6 +272,7 @@ def tool_boundary(
 
         try:
             bound = with_models(args, kwargs)
+            await preflight.run(tool_name)
             result = await fn(*bound.args, **bound.kwargs)
         except InvalidInputError as exc:
             return error_payload(
