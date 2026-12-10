@@ -955,9 +955,11 @@ def test_cli_applies_overrides_and_runs_with_loaded_config():
                 debug=True,
                 mock=True,
                 year=2025,
+                connect="On_Demand",
             )
 
     assert captured["cfg"] is cfg
+    assert cfg.connect == "on_demand"
     assert cfg.solidworks_year == 2025
     assert cfg.deployment_mode == DeploymentMode.REMOTE
     assert cfg.host == "0.0.0.0"

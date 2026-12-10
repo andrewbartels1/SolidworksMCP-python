@@ -31,8 +31,8 @@ from loguru import logger
 from pydantic import BaseModel, ValidationError
 
 from ..adapters.base import AdapterResult
+from . import call_log, preflight
 from .document_target import expected_document, refusal
-from . import call_log
 from .error_classifier import (
     INTERNAL,
     INVALID_INPUT,
@@ -307,6 +307,7 @@ def tool_boundary(
 
         try:
             bound = with_models(args, kwargs)
+            await preflight.run(tool_name)
             expected = expected_document(bound.arguments)
             if expected is not None:
                 await check_document(adapter, expected)

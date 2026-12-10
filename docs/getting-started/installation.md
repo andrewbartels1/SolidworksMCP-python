@@ -147,6 +147,21 @@ It reads the source before it runs; it is not a sandbox, and Windows can't take 
 
 Set it in the `env` of the client's `solidworks` entry, as in section 4: `"SOLIDWORKS_MCP_ALLOW_VBA_SOURCE": "restricted"`.
 
+## 6. Start SolidWorks only when a tool needs it
+
+By default the server connects to SolidWorks when it starts, and starts SolidWorks if it isn't running. A client that launches its MCP servers when it opens therefore opens SolidWorks too, even when the conversation never needs it.
+
+**`SOLIDWORKS_MCP_CONNECT`** (or `--connect`) decides when the server connects:
+
+| Value | When it connects |
+| --- | --- |
+| `startup` (the default) | When the server starts, as before. |
+| `on_demand` | When the first tool that needs a running SolidWorks is called. Tools that don't need it, such as the API help lookups, `generate_vba_*` and `list_hole_sizes`, never start it. |
+
+With `on_demand`, the first SolidWorks tool takes as long as SolidWorks takes to start. If the connection fails, that call returns `solidworks_unavailable` and the next call tries again. Any other value stops the server at start with the two listed.
+
+Set it in the `env` of the client's `solidworks` entry, as in section 4: `"SOLIDWORKS_MCP_CONNECT": "on_demand"`.
+
 ## Install from source
 
 To work on the server itself, install it from a clone. You need [Python 3.13+](https://www.python.org/downloads/windows/), installed with **Add python.exe to PATH** ticked, and Git.

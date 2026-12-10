@@ -74,6 +74,10 @@ class AdapterType(StrEnum):
 VBA_SOURCE_LEVELS = ("off", "restricted", "full")
 
 
+#: When the server connects to SolidWorks (#313).
+CONNECT_MODES = ("startup", "on_demand")
+
+
 class SolidWorksMCPConfig(BaseModel):
     """Main configuration for SolidWorks MCP Server.
 
@@ -405,6 +409,14 @@ class SolidWorksMCPConfig(BaseModel):
         "call_tool in their place) (SOLIDWORKS_MCP_TOOL_MODE).",
     )
 
+    # === When to connect to SolidWorks (#313) ===
+    connect: str = Field(
+        default="startup",
+        description="When to connect to SolidWorks: startup (when the server "
+        "starts, the default) or on_demand (at the first tool that needs "
+        "SolidWorks running, which starts it then) (SOLIDWORKS_MCP_CONNECT).",
+    )
+
     # === Running VBA source (queue item 26) ===
     allow_vba_source: str = Field(
         default="off",
@@ -476,6 +488,27 @@ class SolidWorksMCPConfig(BaseModel):
                 f"tool_mode must be one of {', '.join(TOOL_MODES)}, not {v!r}"
             )
         return mode
+
+    @field_validator("connect")
+    @classmethod
+    def validate_connect(cls, v: str) -> str:
+        """Check when to connect.
+
+        Args:
+            v: ``startup`` or ``on_demand``.
+
+        Returns:
+            str: The value, lower case.
+
+        Raises:
+            ValueError: For any other value.
+        """
+        value = v.strip().lower()
+        if value not in CONNECT_MODES:
+            raise ValueError(
+                f"connect must be one of {', '.join(CONNECT_MODES)}, not {v!r}"
+            )
+        return value
 
     @field_validator("allow_vba_source")
     @classmethod

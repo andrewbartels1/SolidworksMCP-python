@@ -35,6 +35,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "Checked live on" column, and the `selftest` summary names the tools it called that
   haven't been checked on your release. The record starts with the selftest's tools
   on 2026 SP4.0.
+- **Start SolidWorks only when a tool first needs it** (#313): `SOLIDWORKS_MCP_CONNECT=on_demand`
+  (or `--connect on_demand`) leaves SolidWorks closed when the server starts and connects
+  at the first tool that needs it. Lookups and code generation never start it. A failed
+  connection returns `solidworks_unavailable`, and the next call tries again. `startup`
+  stays the default.
 - **A sketch held by a Fix relation isn't defined by design** (#305): `exit_sketch`,
   `sketch_fully_define`, `list_sketch_entities` and `check_sketch_fully_defined`
   report `fixed` (what a Fix holds) and `defined_by_design`. A sketch that only a Fix

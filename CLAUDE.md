@@ -244,6 +244,15 @@ updated 2026-04-24.
 - **Fix:** Call `model.ForceRebuild3(True)` once before the first `SelectByID2` in a
   feature operation.
 
+### 14. SolidWorks doesn't open when the server starts — `on_demand`
+
+- **Cause:** `SOLIDWORKS_MCP_CONNECT=on_demand` (or `--connect on_demand`) defers
+  the connection to the first tool that needs a running SolidWorks
+  (`tools/requirements.py`). Lookups and `generate_vba_*` never connect.
+- **Check:** the log line `Connecting to SolidWorks for <tool>` at the first such call.
+- **Errors:** a failed connect returns `solidworks_unavailable` for that call; the
+  next call tries again. Runbook #3 still applies once connected.
+
 > **Full COM pitfall catalogue for LLM agents:** `docs/agents/com-api-pitfalls.md`
 
 ### Decision order when starting a debug session
