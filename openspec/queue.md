@@ -81,6 +81,9 @@ Last updated 2026-12-05.
 | 64 | Read a drawing back to review it: each view's dimensions with their values and tolerances, the notes' text, and the tables' cells (BOM, revision, hole), beside `check_drawing`'s completeness findings | #310, #158 (part) | `read-drawing` | Built 2026-12-07; live demo to run |
 | 65 | Design-rule checks as a read tool: thinnest wall, hole distance from an edge, smallest inside radius and draft, reported against limits by face and edge id (item 45), with rule sets for machined, sheet metal and moulded parts | none | not yet written | Planned (the user's choice 2026-12-05) |
 | 66 | Each tool records the SolidWorks versions it was checked live on (year and service pack), shown on the support-levels page and in the compatibility report, so a report from another version can be sorted quickly | #312 | `live-checked-versions` | Built 2026-12-07; live check rides on the next demo |
+| 66 | Each tool records the SolidWorks versions it was checked live on (year and service pack), shown on the support-levels page and in the compatibility report, so a report from another version can be sorted quickly | none | not yet written | Planned (the user's choice 2026-12-05) |
+| 67 | Start SolidWorks only when a tool first needs it: a `connect` setting, `startup` (the default) or `on_demand` | #313 | `connect-on-demand` | Planned 2026-12-09 |
+| 68 | Move to FastMCP 4 and the MCP Python SDK 2 (study first: what breaks, what it takes) | #314 | not yet written | Study 2026-12-09 |
 
 ## Removed tools (item 10, release 2.1.0)
 
