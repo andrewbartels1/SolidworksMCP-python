@@ -120,7 +120,6 @@ function dev-help {
     Write-Host "Available Commands:" -ForegroundColor Green
     Write-Host ""
     Write-Host "  dev-install         Install/sync dependencies via uv (creates/repairs .venv)"
-    Write-Host "  dev-install-ui      Install/repair UI extras in .venv only"
     Write-Host "  dev-test            Run test suite with coverage (excludes solidworks_only, smoke, slow)"
     Write-Host "  dev-test-full       Run full suite including real SolidWorks integration tests"
     Write-Host "  dev-test-combined   Mock (parallel) + real-SW (serial, drain+idle between each test), merged into one true coverage report"
@@ -129,7 +128,6 @@ function dev-help {
     Write-Host "  dev-format          Format code only (ruff format)"
     Write-Host "  dev-build           Build package for distribution"
     Write-Host "  dev-run             Start the MCP server"
-    Write-Host "  dev-ui              Start the FastAPI UI backend"
     Write-Host "  dev-docs-build      Build documentation once (mkdocs build --clean)"
     Write-Host "  dev-docs-strict     Build documentation in strict mode"
     Write-Host "  dev-llms            Rebuild docs/llms.txt from the docs, then check it and every project link"
@@ -155,25 +153,11 @@ function dev-install {
     if (-not $ready) { return }
 
     $venvPy = Get-VenvPython
-    & $uvCmd pip install --python $venvPy -e ".[dev,test,docs,ui,rag]"
+    & $uvCmd pip install --python $venvPy -e ".[dev,test,docs,rag]"
     if ($LASTEXITCODE -eq 0) {
         Write-Host "Installation complete!" -ForegroundColor Green
     } else {
         Write-Host "Installation failed." -ForegroundColor Red
-    }
-}
-
-function dev-install-ui {
-    Write-Host "Installing/repairing UI extras in .venv..." -ForegroundColor Cyan
-    $ready = Ensure-Venv
-    if (-not $ready) { return }
-
-    $venvPy = Get-VenvPython
-    & $venvPy -m pip install "fastapi>=0.115.0" "uvicorn>=0.24.0" -q
-    if ($LASTEXITCODE -eq 0) {
-        Write-Host "UI extras installed." -ForegroundColor Green
-    } else {
-        Write-Host "Failed to install UI extras." -ForegroundColor Red
     }
 }
 
@@ -379,16 +363,6 @@ function dev-build {
 function dev-run {
     Write-Host "Starting MCP server..." -ForegroundColor Cyan
     Invoke-Venv @("-m", "solidworks_mcp.server")
-}
-
-function dev-ui {
-    # The prefab-based frontend dashboard was removed (dead code for a UI
-    # approach superseded by SolidWorks-as-Code). This starts just the
-    # FastAPI backend (solidworks_mcp.ui.server:app) - still real,
-    # independent infrastructure other things build on.
-    Write-Host "Starting UI backend (FastAPI)..." -ForegroundColor Cyan
-    & (Join-Path $PSScriptRoot "scripts
-un-ui.ps1")
 }
 
 function dev-docs {

@@ -13,7 +13,7 @@ updates:
           - "minor"
           - "patch"
     ignore:
-      # Major bumps (e.g. pydantic-ai 1.x -> 2.x) are migrations, not upkeep.
+      # Major bumps (e.g. fastmcp 4.x -> 5.x) are migrations, not upkeep.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 

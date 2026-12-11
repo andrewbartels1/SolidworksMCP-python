@@ -21,7 +21,6 @@ from fastmcp import FastMCP
 from fastmcp.server.providers.skills import SkillProvider
 from loguru import logger
 from pydantic import BaseModel
-from pydantic_ai import Agent
 
 from . import adapters, security, tools, utils
 from .adapters.base import AdapterResult
@@ -35,20 +34,12 @@ from .skills import SKILL_DIR, server_instructions
 from .tools.toolsets import apply_tool_visibility
 from .version import __version__
 
-AGENT_SYSTEM_PROMPT = (
-    "You are a SolidWorks automation expert. You have access to comprehensive "
-    "SolidWorks tools for CAD automation, modeling, drawing creation, analysis, "
-    "and file management. Always prioritize safety, accuracy, and user intent. "
-    "For complex operations, break them down into manageable steps."
-)
-
 
 class MCPServerState(BaseModel):
     """Server state management - serializable fields only.
 
     Attributes:
         adapter (Any | None): The adapter value.
-        agent (Any | None): The agent value.
         config (SolidWorksMCPConfig): The config value.
         is_connected (bool): The is connected value.
         startup_time (str | None): The startup time value.
@@ -57,7 +48,6 @@ class MCPServerState(BaseModel):
 
     config: SolidWorksMCPConfig
     adapter: Any | None = None
-    agent: Any | None = None
     is_connected: bool = False
     startup_time: str | None = None
     tool_count: int = 0
@@ -113,7 +103,6 @@ class SolidWorksMCPServer:
 
         # Runtime objects (not serializable)
         self.adapter: Any | None = None
-        self.agent: Any | None = None
         self._router: IntelligentRouter | None = None
 
     @staticmethod
@@ -332,37 +321,8 @@ class SolidWorksMCPServer:
         )
         self.server = self.mcp
 
-        # Setup PydanticAI agent after tools are registered so the agent can bind
-        # directly to the in-process FastMCP server without a transport hop.
-        await self._setup_agent()
-        self.state.agent = self.agent
-
         self._setup_complete = True
         logger.info(f"Server setup complete with {self.state.tool_count} tools")
-
-    async def _setup_agent(self) -> None:
-        """Setup PydanticAI agent for enhanced LLM integration.
-
-        Returns:
-            None: None.
-        """
-        if self.config.testing or self.config.mock_solidworks:
-            self.agent = None
-            return
-
-        if not os.getenv("OPENAI_API_KEY"):
-            logger.warning(
-                "Skipping PydanticAI agent setup because OPENAI_API_KEY is not configured"
-            )
-            self.agent = None
-            return
-
-        self.agent = Agent(
-            model="openai:gpt-4",
-            system_prompt=AGENT_SYSTEM_PROMPT,
-        )
-
-        logger.info("PydanticAI agent configured")
 
     async def _run_local_stdio(self) -> None:
         """Start local MCP stdio transport using the available FastMCP API.

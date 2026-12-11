@@ -295,7 +295,6 @@ It is not the same thing as the MCP tool runtime itself, and teams can use the s
 See:
 
 - [Agents and Prompt Testing](../agents/agents-and-testing.md)
-- [Agent UI Workflows](../agents/agent-ui-workflows.md)
 - [Agent Memory and Recovery](../agents/agent-memory-and-recovery.md)
 
 ## Deployment Patterns

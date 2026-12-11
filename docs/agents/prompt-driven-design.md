@@ -312,31 +312,6 @@ Write the sequence — do not execute yet.
 
 ---
 
-## Using the Agent CLI for Planned Runs
-
-For repeatable, logged runs — especially when testing a new part concept before running in SolidWorks — use the smoke test CLI. Results are saved to `.solidworks_mcp/agent_memory.sqlite3`.
-
-```powershell
-# Plan a reconstruction using the reconstructor agent
-.\.venv\Scripts\python.exe -m solidworks_mcp.agents.smoke_test `
-  --agent-file solidworks-part-reconstructor.agent.md `
-  --github-models `
-  --schema reconstruction `
-  --prompt "Baseball bat: half-profile on Right plane, revolved 360 degrees. 830mm long, 17mm handle radius, 35mm barrel radius. Plan the MCP reconstruction."
-```
-
-This returns a validated `ReconstructionPlan` JSON — a structured, typed plan you can hand back to Claude Code for execution.
-
-```powershell
-# Get a manufacturability check on your design before committing
-.\.venv\Scripts\python.exe -m solidworks_mcp.agents.smoke_test `
-  --agent-file solidworks-print-architect.agent.md `
-  --github-models `
-  --schema manufacturability `
-  --prompt "ABS baseball bat handle, 17mm radius, 150mm long. Bambu X1C printer (256x256x256). Print orientation and support strategy?"
-```
-
----
 
 ## Iteration Cheat Sheet
 

@@ -587,6 +587,27 @@ def test_update_plan_checkpoint_missing_row_is_noop(tmp_path: Path) -> None:
     assert list_plan_checkpoints("sess-missing", db_path=db) == []
 
 
+def test_get_design_session_missing_is_none(tmp_path: Path) -> None:
+    assert get_design_session("no-such-session", db_path=_db(tmp_path)) is None
+
+
+def test_update_plan_checkpoint_sets_approval(tmp_path: Path) -> None:
+    db = _db(tmp_path)
+    upsert_design_session(session_id="sess-ok", user_goal="x", db_path=db)
+    checkpoint_id = insert_plan_checkpoint(
+        session_id="sess-ok",
+        checkpoint_index=1,
+        title="Sketch",
+        planned_action_json="{}",
+        approved_by_user=False,
+        db_path=db,
+    )
+
+    update_plan_checkpoint(checkpoint_id, approved_by_user=True, db_path=db)
+
+    assert list_plan_checkpoints("sess-ok", db_path=db)[0]["approved_by_user"] is True
+
+
 def test_update_plan_checkpoint_sets_rollback_snapshot_id(tmp_path: Path) -> None:
     db = _db(tmp_path)
     upsert_design_session(session_id="sess-rb", user_goal="x", db_path=db)

@@ -87,69 +87,82 @@ in the check. So it can't corrupt the stdio JSON-RPC channel.
 
 **Goals:**
 
-- Installs with pip and with uv run the same major versions, and those are the
-  ones the suite passes on.
-- A route to FastMCP 4 and MCP 2 that doesn't break the UI or reopen the advisory
-  that keeps pydantic-ai on 1.x.
+- Run on FastMCP 4 and MCP 2, the versions pip already installs, with every test
+  passing on them.
+- Remove the code that tied us to pydantic-ai, since nothing a user runs needs it.
 
 **Non-Goals:**
 
 - Adopting the new 2026-07-28 stateless protocol features. Connections keep
   working as before, and features come later.
 - Moving to the SDK's own `MCPServer` in place of FastMCP.
+- Cleaning up the other `agents/` modules. `retrieval_index`, `soc_pickup`,
+  `soc_rewind` and `design_knowledge` don't use pydantic-ai and stay, though
+  none of the server's tools call them. That is a separate decision.
 
 ## Decisions
 
-### 1. Cap first, then move
+### 1. Remove pydantic-ai rather than migrate it
 
-There were three options.
+The study weighed three options:
 
-- **(A) Cap at FastMCP <4 and MCP <2.** One line each. pip matches `uv.lock` and
-  the UI keeps its tools. MCP 1.x still gets security fixes (SDK release notes),
-  but it falls behind on new protocol features.
-- **(B) Move to FastMCP 4 + MCP 2 and stay on pydantic-ai 1.x.** That set can only
-  be resolved with pydantic-ai ≤1.107.5, because later 1.x releases cap FastMCP
-  below 4. The UI's MCP client stays broken. Rejected.
-- **(C) Move everything, including pydantic-ai 2.** This fixes the UI with
-  `MCPToolset`. It is blocked for now: pydantic-ai 2.80.0 caps
-  `fastmcp-slim<4.2.6`, so the server would have to sit on 4.2.5. The advisory
-  review for the 2.x line is also still open.
+- (A) cap at FastMCP <4 and MCP <2;
+- (B) move and keep pydantic-ai 1.x;
+- (C) move with pydantic-ai 2.
 
-The recommendation is **A now and C when unblocked.** A is the smallest change
-that makes the declared versions true. C is about a day's work once its two
-blockers clear, following the steps in `tasks.md`.
+C was blocked by pydantic-ai 2's `fastmcp-slim<4.2.6` cap and by the advisory
+review.
 
-### 2. A spec requirement, so it doesn't drift again
+The maintainer chose a fourth option, D: remove pydantic-ai. Its only users were
+the following, and none of them reaches the MCP server's path:
 
-The ranges are open today because nobody decided they should be. The added
-requirement in `release/package-publishing` makes an upper bound part of the
-release contract.
+- an agent the server built and never used;
+- the FastAPI UI backend, last changed in May and started only by `dev-ui`;
+- the developer smoke-test harness.
+
+D unblocks the move, shrinks the dependency tree (pydantic-ai, fastapi and their
+transitive packages leave the lock file), and removes about 9,000 lines.
+
+### 2. Snake_case annotations, byte-exact skill reads
+
+- MCP 2's `ToolAnnotations` fields are snake_case (`read_only_hint`). They
+  serialize to the same camelCase JSON, so clients see no change.
+- FastMCP 4's `SkillProvider` serves file bytes unchanged. The tests now compare
+  the served text with the file's bytes, so they hold on CRLF and LF checkouts
+  alike.
+
+### 3. A beta release
+
+Removing modules (`solidworks_mcp.ui`, `agents.harness`, `agents.smoke_test`) and
+the `ui` extra breaks anyone who imported them. So this ships as a pre-release
+(for example 3.0.0b1) before a final release.
+
+### 4. A spec requirement, so the ranges don't drift again
+
+The ranges were open because nobody decided they should be. The new requirement
+in `release/package-publishing` makes the upper bound part of the release
+contract: here `<5` and `<3`.
 
 ## Risks / Trade-offs
 
-- **A user already on FastMCP 4 who upgrades** gets pulled back to 3.x by the
-  cap. That is the safe direction, and pip handles it.
-- **#314 asks for MCP ≥2**, so A delays it. The reply on the issue should say why,
-  and what C waits for. It needs the maintainer's approval before posting.
-- **FastMCP 4 can't be upgraded in place with `pip -U` on some setups**, because
-  `fastmcp` was split into `fastmcp-slim`. Option C should note in the CHANGELOG
-  that a fresh environment is the safe route.
+- **A client that misbehaves on the MCP 2 server.** The SDK keeps the handshake
+  protocol versions, but only the live checks with Claude Desktop and Claude Code
+  prove our setup. They are task 3.1, before any release.
+- **`pip -U` across the `fastmcp-slim` split** can leave a broken environment on
+  some setups. The CHANGELOG recommends a fresh environment for the upgrade.
+- **Someone used the UI backend or the smoke-test CLI.** That is unlikely: the
+  README never mentioned either, and neither was a packaged command. The removal
+  is still a breaking change, hence the beta.
 - **This study ran only on Windows with Python 3.13.**
 
 ## Migration Plan
 
-Step A is a patch release: bound the ranges, re-lock, run the suite and the
-selftest, and release.
-
-Step C is its own change. Rollback for either one is reverting the
-`pyproject.toml` and `uv.lock` commit.
+Merge only on the maintainer's word, then release a beta, then a final release.
+Rollback is reverting the merge.
 
 ## Open Questions
 
-- Does the reviewed pydantic-ai 2.x version clear CVE-2026-107295, and which
-  release lifts the `fastmcp-slim<4.2.6` cap?
-- Should the web UI's MCP client move to FastMCP's own `Client`? That would let
-  it drop its dependency on pydantic-ai's MCP extra.
+- Should the unused `agents/` modules (see Non-Goals) go too?
 
 ## Sources
 

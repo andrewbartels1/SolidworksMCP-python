@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 from fastmcp import Client
@@ -14,6 +15,11 @@ from solidworks_mcp.skills import SERVER_INSTRUCTIONS, SKILL_DIR
 _SKILL = "skill://solidworks-mcp"
 
 
+def _as_served(path: Path) -> str:
+    """The file's text byte for byte: the skill serves it unchanged (CRLF too)."""
+    return path.read_bytes().decode("utf-8")
+
+
 @pytest.mark.asyncio
 async def test_a_client_gets_the_instructions_at_connection(
     mock_config: SolidWorksMCPConfig,
@@ -21,10 +27,9 @@ async def test_a_client_gets_the_instructions_at_connection(
     server = SolidWorksMCPServer(mock_config)
 
     async with Client(server.mcp) as client:
-        result = client.initialize_result
+        instructions = client.instructions
 
-    assert result is not None
-    assert result.instructions == SERVER_INSTRUCTIONS
+    assert instructions == SERVER_INSTRUCTIONS
 
 
 @pytest.mark.asyncio
@@ -39,7 +44,7 @@ async def test_the_skill_is_listed_and_reads_back_the_packaged_text(
         manifest = await client.read_resource(f"{_SKILL}/_manifest")
 
     assert {f"{_SKILL}/SKILL.md", f"{_SKILL}/_manifest"} <= uris
-    assert skill[0].text == (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    assert skill[0].text == _as_served(SKILL_DIR / "SKILL.md")
     listed = {entry["path"] for entry in json.loads(manifest[0].text)["files"]}
     assert "references/workflows.md" in listed
 
@@ -49,9 +54,7 @@ async def test_a_reference_file_is_read_through_the_skill_template(
     mock_config: SolidWorksMCPConfig,
 ) -> None:
     server = SolidWorksMCPServer(mock_config)
-    expected = (SKILL_DIR / "references" / "errors-and-limits.md").read_text(
-        encoding="utf-8"
-    )
+    expected = _as_served(SKILL_DIR / "references" / "errors-and-limits.md")
 
     async with Client(server.mcp) as client:
         content = await client.read_resource(
@@ -71,7 +74,7 @@ async def test_the_instructions_and_list_follow_the_settings(
     await server.setup()
 
     async with Client(server.mcp) as client:
-        instructions = client.initialize_result.instructions
+        instructions = client.instructions
         listed = {t.name for t in await client.list_tools()}
 
     assert "Only these toolsets are on: core." in instructions

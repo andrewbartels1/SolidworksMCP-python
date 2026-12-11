@@ -133,6 +133,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **FastMCP 4 and the MCP Python SDK 2** (#314): the server needs `fastmcp>=4.2.8,<5`
+  and `mcp>=2.3.0,<3`. Clients keep working: MCP 2.3 still speaks every earlier
+  protocol version. Both are now capped at the next major version, so pip installs
+  only versions the tests ran on. Upgrade in a fresh environment: `pip -U` across
+  FastMCP 4's package split can leave a broken install.
 - **`create_sweep`** takes `profile` (name the profile sketch instead of
   relying on the sketch closed last) and `circular_profile_diameter` (sweep
   a circle, such as a spring's wire, with no profile sketch);
@@ -142,6 +147,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `create_sweep` picks its profile as before.
 - The sweep code moved from `adapters/solidworks/features.py` into
   `adapters/solidworks/swept.py`, beside the helix.
+
+### Removed
+
+- **pydantic-ai, the FastAPI UI backend and the prompt smoke-test harness** (#314):
+  `solidworks_mcp.ui`, the `ui` extra, `dev-ui`, `agents.harness`, `agents.smoke_test`
+  and `agents.schemas`. Nothing in the MCP server used them; the server's unused
+  pydantic-ai agent is gone too.
 
 ### Fixed
 

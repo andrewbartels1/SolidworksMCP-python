@@ -955,54 +955,6 @@ def list_plan_checkpoints(
     ]
 
 
-def replace_plan_checkpoints(
-    *,
-    session_id: str,
-    checkpoints: list[dict[str, Any]],
-    db_path: Path | None = None,
-) -> None:
-    """Replace all session checkpoints with a new ordered checkpoint list.
-
-    Args:
-        session_id (str): The session id value.
-        checkpoints (list[dict[str, Any]]): Replacement checkpoint records.
-        db_path (Path | None): The db path value. Defaults to None.
-
-    Returns:
-        None: None.
-    """
-    resolved = init_db(db_path)
-    engine = _build_engine(resolved)
-    now = _utc_now_iso()
-
-    with Session(engine) as session:
-        existing_rows = session.exec(
-            select(PlanCheckpoint).where(PlanCheckpoint.session_id == session_id)
-        ).all()
-        for existing in existing_rows:
-            session.delete(existing)
-
-        for index, item in enumerate(checkpoints, start=1):
-            planned_action_json = str(item.get("planned_action_json") or "{}")
-            title = str(item.get("title") or f"Checkpoint {index}")
-            approved_by_user = bool(item.get("approved_by_user", index == 1))
-            row = PlanCheckpoint(
-                session_id=session_id,
-                checkpoint_index=int(item.get("checkpoint_index") or index),
-                title=title,
-                planned_action_json=planned_action_json,
-                approved_by_user=approved_by_user,
-                executed=False,
-                result_json=None,
-                rollback_snapshot_id=None,
-                created_at=now,
-                updated_at=now,
-            )
-            session.add(row)
-
-        session.commit()
-
-
 def insert_tool_call_record(
     *,
     session_id: str,

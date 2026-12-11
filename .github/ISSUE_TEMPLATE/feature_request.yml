@@ -14,7 +14,6 @@ body:
       description: Which part of the project does this touch?
       options:
         - MCP Server (tools / adapters)
-        - FastAPI UI Backend (service.py / server.py)
         - Agent Harness (agents/)
         - CI / Build
         - Documentation
