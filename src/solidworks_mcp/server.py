@@ -376,20 +376,7 @@ class SolidWorksMCPServer:
             None: None.
         """
         await self.setup()
-
-        if self.config.connect == "on_demand":
-            # #313: SolidWorks starts at the first tool that needs it.
-            preflight.add(self._connect_on_demand)
-            logger.info("Connecting to SolidWorks at the first tool that needs it")
-        elif self.adapter:
-            try:
-                await self.adapter.connect()
-                self.state.is_connected = True
-                logger.info("Connected to SolidWorks")
-            except Exception as e:
-                logger.warning(f"Could not connect to SolidWorks: {e}")
-                if not self.config.mock_solidworks:
-                    logger.warning("Continuing with mock adapter for testing")
+        await self.prepare_connection()
 
         # Record startup time
         from datetime import datetime
@@ -406,6 +393,29 @@ class SolidWorksMCPServer:
                 f"Starting in remote mode on {self.config.host}:{self.config.port}"
             )
             await self._start_http_server()
+
+    async def prepare_connection(self) -> None:
+        """Connect now, or at the first tool that needs SolidWorks (#313).
+
+        ``startup`` connects here; ``on_demand`` adds the check that connects
+        at the first tool needing a running SolidWorks.
+
+        Returns:
+            None: None.
+        """
+        if self.config.connect == "on_demand":
+            # #313: SolidWorks starts at the first tool that needs it.
+            preflight.add(self._connect_on_demand)
+            logger.info("Connecting to SolidWorks at the first tool that needs it")
+        elif self.adapter:
+            try:
+                await self.adapter.connect()
+                self.state.is_connected = True
+                logger.info("Connected to SolidWorks")
+            except Exception as e:
+                logger.warning(f"Could not connect to SolidWorks: {e}")
+                if not self.config.mock_solidworks:
+                    logger.warning("Continuing with mock adapter for testing")
 
     async def _connect_on_demand(self, tool_name: str) -> None:
         """Connect before the first tool that needs SolidWorks running.
