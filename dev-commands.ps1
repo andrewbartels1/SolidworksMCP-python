@@ -120,7 +120,7 @@ function dev-help {
     Write-Host "Available Commands:" -ForegroundColor Green
     Write-Host ""
     Write-Host "  dev-install         Install/sync dependencies via uv (creates/repairs .venv)"
-    Write-Host "  dev-test            Run test suite with coverage (excludes solidworks_only, smoke, slow)"
+    Write-Host "  dev-test            Run test suite with coverage (excludes solidworks_only, slow)"
     Write-Host "  dev-test-full       Run full suite including real SolidWorks integration tests"
     Write-Host "  dev-test-combined   Mock (parallel) + real-SW (serial, drain+idle between each test), merged into one true coverage report"
     Write-Host "  dev-lint            Format + lint code (ruff format + ruff check)"
@@ -175,7 +175,7 @@ function dev-test {
     # the OOM ceiling.
     Invoke-Pytest @(
         "tests/",
-        "-m", "not solidworks_only and not smoke and not slow",
+        "-m", "not solidworks_only and not slow",
         "-n", "8",
         "--cov=src/solidworks_mcp",
         "--cov-report=term-missing",
