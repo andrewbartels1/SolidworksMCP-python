@@ -164,7 +164,6 @@ Enlaces directos:
 - [Configuración de MCP para VS Code](docs/getting-started/vscode-mcp-setup.md)
 - [Arquitectura](docs/user-guide/architecture.md)
 - [Agentes y pruebas de prompts](docs/agents/agents-and-testing.md)
-- [PydanticAI y esquemas](docs/agents/pydantic-ai-and-schemas.md)
 
 ## Licencia
 

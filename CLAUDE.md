@@ -64,7 +64,7 @@ python -m venv .venv
   - `mock_adapter.py`: mock adapter for tests and CI-like runs
   - `factory.py`: adapter selection/routing logic
 - Tools: `src/solidworks_mcp/tools/` (modeling, sketching, drawing, export, analysis, automation, templates, VBA, docs discovery)
-- Agent harness: `src/solidworks_mcp/agents/` (prompt schemas, smoke test CLI, run/error persistence)
+- Agents support: `src/solidworks_mcp/agents/` (tool-call history database, docs search index)
 
 ## Key Patterns
 
@@ -119,14 +119,6 @@ python -m venv .venv
   - `.\dev-commands.ps1 dev-docs-strict`
 - For local preview:
   - `.\dev-commands.ps1 dev-docs`
-
-## Agent and Model Notes
-
-- VS Code Copilot subscription is suitable for chat-based workflows.
-- Local Python smoke tests require explicit provider credentials:
-  - GitHub Models: `GH_TOKEN` or `GITHUB_API_KEY`
-  - OpenAI: `OPENAI_API_KEY`
-  - Anthropic: `ANTHROPIC_API_KEY`
 
 ## Troubleshooting Runbook
 

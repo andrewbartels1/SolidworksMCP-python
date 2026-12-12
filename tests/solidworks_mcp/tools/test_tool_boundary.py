@@ -322,9 +322,9 @@ async def test_registrar_applies_the_title_hints_and_family_tag() -> None:
     (tool,) = await mcp.list_tools()
     assert tool.title == "Body"
     assert tool.annotations is not None
-    assert tool.annotations.readOnlyHint is True
-    assert tool.annotations.destructiveHint is False
-    assert tool.annotations.idempotentHint is True
+    assert tool.annotations.read_only_hint is True
+    assert tool.annotations.destructive_hint is False
+    assert tool.annotations.idempotent_hint is True
     assert tool.tags == {"test_tool_boundary", "level:stable", "needs:running"}
 
 

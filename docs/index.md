@@ -54,7 +54,7 @@ The project emphasizes an inspect -> classify -> delegate loop instead of blind 
 
 ### 4) Agentic Layer with Real Validation
 
-- Pydantic and PydanticAI schema validation for structured outputs
+- Pydantic schema validation for every tool's input
 - recoverable-failure handling and retry flow for prompt-driven runs
 - local SQLite logging and timeline inspection for reproducibility and debugging
 
@@ -186,12 +186,11 @@ Ready to automate your SolidWorks workflows? Check out our comprehensive guides:
 - [**Quick Start**](getting-started/quickstart.md) - Your first SolidWorks automation  
 - [**Tutorial Tracks (Work-In-Progress!)**](getting-started/tutorial-tracks.md) - Learn with prompt-only, UI-assisted, or hybrid workflows
 - [**U-Joint Assembly Tutorial (Work-In-Progress!)**](getting-started/tutorials/u-joint-assembly-build.md) - Build a complete 8-part mechanical assembly from scratch using MCP + Prefab UI
-- [**Agents and Prompt Testing**](agents/agents-and-testing.md) - Use custom agents and validate outputs with PydanticAI + SQLite memory
+- [**Agents and Prompt Testing**](agents/agents-and-testing.md) - Use the custom agents in Claude Code and Copilot Chat
 - [**VS Code MCP Setup**](getting-started/vscode-mcp-setup.md) - Connect VS Code and GitHub Copilot to this server
 - [**Claude Code MCP Setup**](getting-started/claude-code-setup.md) - Connect Claude Code to this server
 - [**Architecture Overview**](user-guide/architecture.md) - Understand the system design
 - [**Tools Overview**](user-guide/tools-overview.md) - Explore all 123 tools
-- [**Agent UI Workflows**](agents/agent-ui-workflows.md) - Plan visual decision workflows for hinges, sourcing, and printability
 - [**Agent Memory and Recovery**](agents/agent-memory-and-recovery.md) - Use local SQLite history to troubleshoot and recover from failure states
 
 ---

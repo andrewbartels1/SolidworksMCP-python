@@ -30,10 +30,9 @@ classifiers = [
 ]
 
 dependencies = [
-    "fastmcp>=3.2.2",
-    "mcp>=1.28.1",
+    "fastmcp>=4.2.8,<5",
+    "mcp>=2.3.0,<3",
     "pydantic>=2.5.0",
-    "pydantic-ai-slim[openai,anthropic,mcp]>=1.107.4,<2",
     "sqlmodel>=0.0.22",
     "chardet<6",
     "pywin32>=306; platform_system=='Windows'",
@@ -98,7 +97,6 @@ test = [
     "pytest-timeout>=2.1.0",
     "pytest-xdist>=3.3.0",
     "coverage[toml]>=7.3.0",
-    "fastapi>=0.115.0",
     "numpy>=1.26.0",
     "pypdfium2>=4.30.0",  # live demos render each exported PDF into a frame
     "pyyaml>=6.0",  # solidworks_mcp.doc_links reads mkdocs.yml
@@ -119,9 +117,6 @@ docs = [
     "mkdocs-minify-plugin>=0.7.0",
     "mike>=2.0.0",  # For versioning
     "pygments>=2.16.0",  # For syntax highlighting
-]
-ui = [
-    "fastapi>=0.115.0",
 ]
 vision = [
     "pillow>=10.0.0",
@@ -152,17 +147,13 @@ solidworks-mcp-python = "solidworks_mcp.server:cli_main"
 # - CVE-2026-84381 (httpcore2 < 2.10.0), CVE-2026-84382 (httpx2 < 2.12.0)
 # - CVE-2026-63374 (anyio < 4.14.2)
 # - CVE-2026-104851 (fsspec < 2026.6.0)
-# - CVE-2026-107295 (pydantic-ai/-slim < 1.107.4) - held on 1.x; 2.x is a
-#   separate migration
 # - CVE-2026-102266..102273 (pyjwt < 2.14.0)
 # - CVE-2026-97687, CVE-2026-97689 (urllib3 < 2.8.0)
 # - CVE-2026-102925, -102930, -102937, -113722, -113725 (virtualenv < 21.14.9).
-#   Needs packaging>=26.3, which is why the project depends on
-#   pydantic-ai-slim with only the extras it uses: full pydantic-ai pulls in
-#   xai-sdk, which pins packaging<26.
+#   Needs packaging>=26.3.
 # - CVE-2026-128089 (dnspython < 2.9.2), via email-validator
 # - opentelemetry-api <= 1.45.1: quadratic-time traceparent parsing (DoS),
-#   via fastapi and pydantic-ai-slim
+#   via fastmcp
 constraint-dependencies = [
     "httpx2>=2.12.0",
     "httpcore2>=2.12.0",
@@ -170,8 +161,6 @@ constraint-dependencies = [
     "dnspython>=2.9.2",
     "fsspec>=2026.6.0",
     "opentelemetry-api>=1.45.2",
-    "pydantic-ai>=1.107.4,<2",
-    "pydantic-ai-slim>=1.107.4,<2",
     "pyjwt>=2.14.0",
     "urllib3>=2.8.0",
     "virtualenv>=21.14.9",
@@ -252,7 +241,6 @@ markers = [
     "slow: Tests that take longer to run",
     "windows_only: Tests that require Windows OS",
     "solidworks_only: Tests that require SolidWorks installation",
-    "smoke: Tests that make live LLM API calls (require GH_TOKEN or ANTHROPIC_API_KEY — excluded from CI)",
 ]
 filterwarnings = [
     "error",
@@ -328,16 +316,6 @@ module = [
 ]
 ignore_missing_imports = true
 
-# Prefab UI files (solidworks_mcp.ui.prefab_dashboard, .prefab_trace_probe) were
-# removed - dead code for a UI approach superseded by SolidWorks-as-Code.
-[[tool.mypy.overrides]]
-module = [
-    "solidworks_mcp.ui.local_llm",
-    "solidworks_mcp.ui.service",
-    "solidworks_mcp.ui.server",
-    "solidworks_mcp.ui.services.llm_service",
-]
-ignore_errors = true
 
 
 [tool.black]

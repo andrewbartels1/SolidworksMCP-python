@@ -252,9 +252,9 @@ if (-not (Test-PythonLauncher -Launcher @($venvPython))) {
 }
 
 & $venvPython -m pip install --upgrade pip setuptools wheel
-& $venvPython -m pip install -e ".[dev,test,docs,ui,rag]"
+& $venvPython -m pip install -e ".[dev,test,docs,rag]"
 
-Write-Host "Dependencies installed (including UI extras)." -ForegroundColor Green
+Write-Host "Dependencies installed." -ForegroundColor Green
 
 Step "[5/6] Configuring VS Code MCP settings..."
 $mcpJsonPath = Join-Path $env:APPDATA "Code\\User\\mcp.json"
@@ -314,9 +314,6 @@ Write-Host "Next steps:" -ForegroundColor Cyan
 Write-Host "1. Start SolidWorks on this Windows machine."
 Write-Host "2. Restart VS Code so MCP config reloads."
 Write-Host "3. In VS Code, start server solidworks-mcp-server."
-Write-Host ""
-Write-Host "To start the SolidWorks UI backend:" -ForegroundColor Cyan
-Write-Host "  .\dev-commands.ps1 dev-ui         # or: .\scripts\run-ui.ps1"
 Write-Host ""
 Write-Host "Manual MCP start command:" -ForegroundColor Cyan
 Write-Host ".\\.venv\\Scripts\\python.exe -m solidworks_mcp.server"

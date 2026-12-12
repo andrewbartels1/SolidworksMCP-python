@@ -298,20 +298,6 @@ solidworks-part-reconstructor, reconstruction:
 Generate a ReconstructionPlan JSON.
 ```
 
-### Log runs to catch failures
-
-```powershell
-.\.venv\Scripts\python.exe -m solidworks_mcp.agents.smoke_test `
-  --agent-file solidworks-part-reconstructor.agent.md `
-  --github-models `
-  --schema reconstruction `
-  --max-retries-on-recoverable 2 `
-  --prompt "Paper Airplane: use the provided feature tree and mass properties to classify the part family, preserve parent-child dependencies, and plan a faithful reconstruction."
-```
-
-All runs are logged to `.solidworks_mcp/agent_memory.sqlite3` — check the error catalog when a step fails.
-
----
 
 ## Running the Test Suite
 
@@ -323,12 +309,6 @@ After adding a new reconstruction workflow, run the agent tests to confirm nothi
 
 # Full (with SolidWorks + live agent calls)
 .\dev-commands.ps1 dev-test-full
-```
-
-To test just the agent CLI smoke tests:
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest tests\test_agents_smoke_test_cli.py -v
 ```
 
 ---
@@ -349,5 +329,5 @@ To test just the agent CLI smoke tests:
 
 - [Sample Models Guide](sample-models-guide.md) — per-model feature sequences and reference prompts
 - [Prompting Best Practices](../user-guide/prompting-best-practices.md) — general MCP prompting principles
-- [Agents and Testing](agents-and-testing.md) — smoke test harness reference
+- [Agents and Testing](agents-and-testing.md) — the agents and how to call them
 - [Screenshot Equivalence](../user-guide/screenshot-equivalence.md) — pixel-diff comparison methodology

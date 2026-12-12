@@ -36,7 +36,6 @@ nav:
       - "Smart Dimensions, Reference Points, Save Bodies & Centre Marks": getting-started/tutorials/wave3-reference-geometry-and-drawings.md
       - VS Code MCP Setup: getting-started/vscode-mcp-setup.md
       - Claude Code MCP Setup: getting-started/claude-code-setup.md
-      - Local LLM (Ollama / Gemma): getting-started/local-llm.md
   - MCP Server Guide:
       - Architecture: user-guide/architecture.md
       - Tools Overview: user-guide/tools-overview.md
@@ -78,9 +77,7 @@ nav:
   - Agents and Skills:
       - Agents and Prompt Testing: agents/agents-and-testing.md
       - Family-Gated Tool Routing: agents/family-gated-tool-routing.md
-      - PydanticAI and Schemas: agents/pydantic-ai-and-schemas.md
       - Agent Memory and Recovery: agents/agent-memory-and-recovery.md
-      - Agent UI Workflows: agents/agent-ui-workflows.md
       - Logging and Agent Invocation: agents/logging-and-agent-invocation.md
       - Reverse-Engineering Workflow: agents/reverse-engineering-workflow.md
       - Sample Models Guide: agents/sample-models-guide.md

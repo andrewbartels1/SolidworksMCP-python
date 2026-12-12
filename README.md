@@ -427,7 +427,6 @@ Direct links:
 - [VS Code MCP Setup](docs/getting-started/vscode-mcp-setup.md)
 - [Architecture](docs/user-guide/architecture.md)
 - [Agents and Prompt Testing](docs/agents/agents-and-testing.md)
-- [PydanticAI and Schemas](docs/agents/pydantic-ai-and-schemas.md)
 
 ## License
 

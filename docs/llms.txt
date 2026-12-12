@@ -21,7 +21,6 @@
 - [Prompt-Driven Walkthrough: Smart Dimensions, Reference Points, Save Bodies & Center Marks](https://andrewbartels1.com/SolidworksMCP-python/getting-started/tutorials/wave3-reference-geometry-and-drawings/): This tutorial reproduces a live session that was run end-to-end against **SolidWorks 3DEXPERIENCE R2026x** through the MCP server. Every screenshot on this page was captured with the `export_image` tool during that run — nothing is mocked.
 - [VS Code MCP Setup](https://andrewbartels1.com/SolidworksMCP-python/getting-started/vscode-mcp-setup/): Connect VS Code's MCP client to the SolidWorks MCP server, with the setup command or by editing `mcp.json` by hand.
 - [Claude Code MCP Setup](https://andrewbartels1.com/SolidworksMCP-python/getting-started/claude-code-setup/): This guide shows complete beginners how to connect Claude Code to the SolidWorks MCP server.
-- [Local LLM with Ollama (Gemma 4)](https://andrewbartels1.com/SolidworksMCP-python/getting-started/local-llm/): The SolidWorks MCP UI can route all LLM calls to a local Ollama instance instead of GitHub Models or OpenAI. This works offline and keeps design data private.
 
 ## MCP Server Guide
 
@@ -69,9 +68,7 @@
 
 - [Agents and Prompt Testing](https://andrewbartels1.com/SolidworksMCP-python/agents/agents-and-testing/): This guide is written for people who know SolidWorks well but are new to LLM agents and AI-assisted workflows.
 - [Family-Gated Tool Routing for Interactive CAD Reconstruction](https://andrewbartels1.com/SolidworksMCP-python/agents/family-gated-tool-routing/): This page defines how the orchestration agent should shortlist tools by feature family, so the LLM does not reason over the full tool surface at every step.
-- [PydanticAI and Pydantic in This Project](https://andrewbartels1.com/SolidworksMCP-python/agents/pydantic-ai-and-schemas/): This section explains where schema-driven validation belongs and how it relates to the MCP server.
 - [Agent Memory and Recovery (SQLite MVP)](https://andrewbartels1.com/SolidworksMCP-python/agents/agent-memory-and-recovery/): This documents a simple local SQLite strategy to help agents avoid repeated failures and recover from broken design states.
-- [Agent UI Workflows (Planning)](https://andrewbartels1.com/SolidworksMCP-python/agents/agent-ui-workflows/): This page outlines practical UI options for visually guiding users through agent decisions like hinge selection, sourcing, and printability checks.
 - [Logging Configuration and Agent Invocation Guide](https://andrewbartels1.com/SolidworksMCP-python/agents/logging-and-agent-invocation/): This guide explains how to enable, configure, and use the logging infrastructure for SolidWorks MCP tool execution and multi-turn conversational design workflows.
 - [From Screenshot to SolidWorks: The Image-First Reconstruction Workflow](https://andrewbartels1.com/SolidworksMCP-python/agents/reverse-engineering-workflow/): This tutorial shows how to take a screenshot or rendered image of a part — including the sample parts that ship with SolidWorks — and use prompting to recreate it from scratch using the MCP server.
 - [Sample Models Guide](https://andrewbartels1.com/SolidworksMCP-python/agents/sample-models-guide/): This guide describes the SolidWorks 2026 learn samples shipped with SolidWorks and explains which MCP tools and prompting strategies best recreate each part from scratch.

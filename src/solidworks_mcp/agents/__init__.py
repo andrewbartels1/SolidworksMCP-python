@@ -1,6 +1,5 @@
 """Agent-testing utilities for SolidWorks MCP custom agents."""
 
-from .harness import pretty_json, run_validated_prompt
 from .history_db import (
     DEFAULT_DB_PATH,
     ErrorRecord,
@@ -27,20 +26,10 @@ from .history_db import (
     upsert_design_session,
 )
 from .retrieval_index import build_local_retrieval_index
-from .schemas import (
-    DocsPlan,
-    ManufacturabilityReview,
-    RecoverableFailure,
-    ToolRoutingDecision,
-)
 
 __all__ = [
     "DEFAULT_DB_PATH",
-    "DocsPlan",
     "ErrorRecord",
-    "ManufacturabilityReview",
-    "RecoverableFailure",
-    "ToolRoutingDecision",
     "build_local_retrieval_index",
     "create_soc_checkpoint",
     "find_conversation_events",
@@ -61,8 +50,6 @@ __all__ = [
     "list_sketch_graph_snapshots",
     "list_soc_checkpoints",
     "list_tool_call_records",
-    "pretty_json",
-    "run_validated_prompt",
     "update_plan_checkpoint",
     "upsert_design_session",
 ]

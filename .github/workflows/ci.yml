@@ -27,7 +27,7 @@ jobs:
 
       - name: Install package
         shell: bash -el {0}
-        run: conda run -n solidworks_mcp pip install -e ".[dev,docs,ui]"
+        run: conda run -n solidworks_mcp pip install -e ".[dev,docs]"
 
       - name: Type-check
         shell: bash -el {0}
