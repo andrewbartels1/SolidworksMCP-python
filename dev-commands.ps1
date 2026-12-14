@@ -236,7 +236,7 @@ function dev-test-combined {
     # lines neither suite reaches.
     #
     # The real-SolidWorks phase is ONE serial pytest session (-n 1) with a
-    # few seconds' idle between each test (SW_TEST_PACE_SECONDS, default 4).
+    # few seconds' idle between each test (SW_TEST_PACE_SECONDS, default 8).
     # It drains open documents + idles between each test - the recovery the
     # per-batch drain gave, without the per-batch subprocess churn.
     Write-Host "Running combined coverage: mock suite (parallel) + real SolidWorks suite (serial, paced), one appended report..." -ForegroundColor Cyan
@@ -270,11 +270,11 @@ function dev-test-combined {
         Write-Host "  WARNING: no .coverage.combined after Phase 1 - the mock half will be missing from the report." -ForegroundColor Yellow
     }
 
-    #   SW_TEST_PACE_SECONDS  idle seconds after each real test (default 4)
+    #   SW_TEST_PACE_SECONDS  idle seconds after each real test (default 8)
     #   SW_TEST_HEADLESS=1    hide the SW window for the real suite - ~40%
     #                        faster, but its sketch COM goes flaky hidden
     #                        (a couple of wave3 tests will flake); off by default
-    $pace = if ($env:SW_TEST_PACE_SECONDS) { $env:SW_TEST_PACE_SECONDS } else { "4" }
+    $pace = if ($env:SW_TEST_PACE_SECONDS) { $env:SW_TEST_PACE_SECONDS } else { "8" }
 
     # A SOLIDWORKS_MCP_HEADLESS left in the shell from an earlier experiment
     # would silently flake the run - decide it explicitly from SW_TEST_HEADLESS.
