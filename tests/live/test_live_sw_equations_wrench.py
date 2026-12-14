@@ -785,7 +785,12 @@ def drivers(dimensions: list[dict[str, Any]], relief: str) -> dict[str, str]:
     Picked by the value it was built with, so the test doesn't depend on
     SolidWorks' feature numbering. The jaw's ellipse (sketch ``relief``) is
     picked by its sketch: half its long axis is Size / 2, the same number as
-    HeadT. Each of its dimensions holds half an axis.
+    HeadT. Each of its dimensions holds half an axis, except any that
+    ``exit_sketch`` adds to fully define it: a length fixing the ellipse's
+    tilt (on SolidWorks 2027 the minor axis's end, 0.1 x Size x cos 15° from
+    the centre). The ellipse sits on the origin, so that length grows with
+    Size too; left fixed, an 8 mm wrench's ellipse can't hold its 15° and the
+    curved bottom splits the open end into three bodies (seen 2026-12-14).
     """
     by_value = {
         _mm("Length"): '"Length"',
@@ -804,9 +809,11 @@ def drivers(dimensions: list[dict[str, Any]], relief: str) -> dict[str, str]:
     found: dict[str, str] = {}
     for row in dimensions:
         if str(row["full_name"]).endswith(f"@{relief}"):
-            for value, expression in halves.items():
-                if abs(float(row["value"]) - value) < 1e-3:
-                    found[row["full_name"]] = expression
+            value = float(row["value"])
+            found[row["full_name"]] = next(
+                (e for half, e in halves.items() if abs(value - half) < 1e-3),
+                f'"Size" * {round(value / SIZE_MM, 6)}',
+            )
             continue
         for value, expression in by_value.items():
             if abs(float(row["value"]) - value) < 1e-3:
@@ -883,23 +890,24 @@ async def _demo(scratch: Any) -> None:
         "2 fillets, set_material",
     )
     assert built["verdict"] == "pass", built
-    assert sorted(set(found.values())) == sorted(
-        [
-            '"Length"',
-            '"OpenHead"',
-            '"BoxHead"',
-            '"HeadT"',
-            '"HandleW"',
-            '"HandleT" / 2',
-            f'"BoxHead" * {CLEARANCE}',
-            f'"Size" * {RING_RISE}',
-            '"Size"',
-            f'"Size" * {FILLET["sides"]}',
-            f'"Size" * {FILLET["faces"]}',
-            f'"Size" * {RELIEF["across"] / 2}',
-            f'"Size" * {RELIEF["along"] / 2}',
-        ]
-    ), listed
+    expected = {
+        '"Length"',
+        '"OpenHead"',
+        '"BoxHead"',
+        '"HeadT"',
+        '"HandleW"',
+        '"HandleT" / 2',
+        f'"BoxHead" * {CLEARANCE}',
+        f'"Size" * {RING_RISE}',
+        '"Size"',
+        f'"Size" * {FILLET["sides"]}',
+        f'"Size" * {FILLET["faces"]}',
+        f'"Size" * {RELIEF["across"] / 2}',
+        f'"Size" * {RELIEF["along"] / 2}',
+    }
+    tilt = {name for name, e in found.items() if e not in expected}
+    assert set(found.values()) >= expected, listed
+    assert all(name.endswith(f"@{relief}") for name in tilt), listed
 
     starting(
         "Adding Size = 13mm, six variables and an equation per dimension",
