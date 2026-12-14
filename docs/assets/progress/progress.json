@@ -1,9 +1,9 @@
 {
  "tools": {
-  "total": 197,
+  "total": 198,
   "by_level": {
    "stable": 149,
-   "beta": 40,
+   "beta": 41,
    "experimental": 0,
    "planned": 0,
    "deprecated": 8
@@ -322,7 +322,8 @@
     "family": "analysis",
     "level": "beta",
     "reason": "new: waiting for its live demo.",
-    "summary": "Check the active part against design rules for making it: thin walls, holes near edges, tight inside corners and draft."
+    "summary": "Check the active part against design rules for making it: thin walls, holes near edges, tight inside corners and draft.",
+    "checked_on": []
    },
    {
     "name": "check_drawing",
@@ -923,7 +924,8 @@
     "family": "drawing",
     "level": "beta",
     "reason": "new: waiting for its live demo.",
-    "summary": "Read back what the active drawing sheet says: each view's dimensions with tolerances, notes and tables."
+    "summary": "Read back what the active drawing sheet says: each view's dimensions with tolerances, notes and tables.",
+    "checked_on": []
    },
    {
     "name": "get_file_properties",
