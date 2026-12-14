@@ -181,7 +181,23 @@ def _part() -> Reader:
     # SolidWorks 2027 can name no face for a hit: the wall stands, unnamed.
     back = _plane("F9", [0.0, 0.0, -1.0], [0.0, 5.0, -20.0])
     back.hits = [(_hit(0.0), back), (_hit(8.0), None)]
-    faces = [top, side, floor, hole_a, hole_b, boss, rounding, blind, cone, ball, back]
+    # A face whose ray meets nothing past itself: no wall.
+    open_ = _plane("F12", [0.0, 0.0, 1.0], [0.0, 5.0, 20.0])
+    open_.hits = [(_hit(0.0), open_)]
+    faces = [
+        top,
+        side,
+        floor,
+        hole_a,
+        hole_b,
+        boss,
+        rounding,
+        blind,
+        cone,
+        ball,
+        back,
+        open_,
+    ]
     return Reader(faces, [corner, ring, outside])
 
 
@@ -189,7 +205,7 @@ def test_a_part_measured() -> None:
     measured = DesignMeasurer(_part(), [0.0, 2.0, 0.0]).measure()
 
     assert measured["direction"] == UP
-    assert measured["faces"] == 11
+    assert measured["faces"] == 12
     assert measured["truncated"] is False
     assert measured["walls"] == [
         {
@@ -246,6 +262,7 @@ def test_a_part_measured() -> None:
         "C4": 0.0,
         "C6": 0.0,
         "F9": 0.0,
+        "F12": 0.0,
     }
     assert measured["not_checked"] == {"draft": 2}
 
@@ -297,3 +314,29 @@ async def test_no_direction_means_the_top_planes_normal(
     result = await Adapter().measure_design(None)
 
     assert result.data["direction"] == [0.0, 0.0, 1.0]
+
+
+@pytest.mark.asyncio
+async def test_a_document_without_a_body_is_refused_before_the_top_plane_is_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from solidworks_mcp.adapters.topology_rules import InputRefused
+
+    class Unreadable:
+        def __init__(self, adapter: Any) -> None:
+            raise AssertionError("the Top Plane was read before the part check")
+
+    class NoBody(Reader):
+        def bodies(self) -> list[tuple[str, Any]]:
+            raise InputRefused("This operation requires a part document.")
+
+    monkeypatch.setattr(design_measure, "FaceEdgeSelector", Unreadable)
+
+    class Adapter(SolidWorksDesignMeasureMixin):
+        def _topology_call(self, operation: str, read: Any) -> AdapterResult[Any]:
+            return AdapterResult(
+                status=AdapterResultStatus.SUCCESS, data=read(NoBody([], []))
+            )
+
+    with pytest.raises(InputRefused, match="requires a part"):
+        await Adapter().measure_design(None)

@@ -284,6 +284,15 @@ class DesignMeasurer:
         return sharp
 
 
+def _measure(
+    reader: TopologyReader, direction: list[float] | None, adapter: Any
+) -> dict[str, Any]:
+    """Measure the part; the Top Plane is read only once it is a part with a body,
+    so a drawing gets the reader's refusal, not a missing plane."""
+    reader.bodies()
+    return DesignMeasurer(reader, direction or top_normal(adapter)).measure()
+
+
 class SolidWorksDesignMeasureMixin:
     """``measure_design`` on the pywin32 adapter."""
 
@@ -305,8 +314,6 @@ class SolidWorksDesignMeasureMixin:
             AdapterResult[dict[str, Any]],
             adapter._topology_call(
                 "measure_design",
-                lambda reader: DesignMeasurer(
-                    reader, direction or top_normal(adapter)
-                ).measure(),
+                lambda reader: _measure(reader, direction, adapter),
             ),
         )
