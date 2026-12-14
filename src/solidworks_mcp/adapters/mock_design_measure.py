@@ -82,7 +82,7 @@ class MockDesignMeasureMixin:
     """``measure_design`` on the mock."""
 
     async def measure_design(
-        self, direction: list[float]
+        self, direction: list[float] | None
     ) -> AdapterResult[dict[str, Any]]:
         """The plate's measurements, or an error unless a part with a body is active."""
         adapter: Any = self
@@ -94,7 +94,8 @@ class MockDesignMeasureMixin:
 
         def read() -> dict[str, Any]:
             adapter._solid_bodies()
-            return _measured(direction)
+            # The mock's template is Y up: its Top Plane faces +Y.
+            return _measured(direction or _UP)
 
         reply: AdapterResult[dict[str, Any]] = adapter._topology_reply(read)
         return reply

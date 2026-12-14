@@ -1333,7 +1333,7 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         )
 
     async def measure_design(
-        self, direction: list[float]
+        self, direction: list[float] | None
     ) -> AdapterResult[dict[str, Any]]:
         """Measure the active part for the design rules. Using the pool."""
         return await self._execute_with_pool(

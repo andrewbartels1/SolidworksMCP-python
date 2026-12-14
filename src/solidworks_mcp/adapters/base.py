@@ -1601,12 +1601,13 @@ class SolidWorksAdapter(ABC):
         )
 
     async def measure_design(
-        self, direction: list[float]
+        self, direction: list[float] | None
     ) -> AdapterResult[dict[str, Any]]:
         """Measure the active part's walls, holes, inside radii and drafts.
 
         Args:
-            direction: The pull direction or the cutter's axis.
+            direction: The pull direction or the cutter's axis; None for the
+                part's Top Plane normal.
 
         Returns:
             AdapterResult[dict[str, Any]]: Error unless the adapter implements it.

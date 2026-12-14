@@ -82,6 +82,17 @@ def axis_distance(point: Vector, axis_point: Vector, axis: Vector) -> float:
     return math.dist(rules.along(offset, way, -rules.dot(offset, way)), [0, 0, 0])
 
 
+def axis_foot(point: Vector, axis_point: Vector, axis: Vector) -> list[float]:
+    """The point of an axis line nearest a point.
+
+    Example:
+        >>> axis_foot([3, 4, 9], [0, 0, 1], [0, 0, 2])
+        [0.0, 0.0, 9.0]
+    """
+    way = rules.unit(axis)
+    return rules.along(axis_point, way, rules.dot(rules.minus(point, axis_point), way))
+
+
 def concave(normal: Vector, point: Vector, centre: Vector, axis: Vector) -> bool:
     """Whether a round face's material lies outside it (a hole's or an inside
     rounding's wall), from its outward normal at a point."""

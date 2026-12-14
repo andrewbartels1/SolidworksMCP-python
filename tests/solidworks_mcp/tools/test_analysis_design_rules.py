@@ -57,6 +57,8 @@ async def test_a_clean_part_passes(mcp_server, mock_config) -> None:
 
     reply = await tool({"rule_set": "moulded"})
 
+    # No direction given: the adapter takes the part's Top Plane normal.
+    adapter.measure_design.assert_awaited_once_with(None)
     assert reply["message"] == "Passed all 4 rule(s) checked"
     assert reply["direction"] is None
     assert reply["not_checked"] == {}
