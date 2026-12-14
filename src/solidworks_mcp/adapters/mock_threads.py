@@ -95,8 +95,7 @@ class MockThreadsMixin:
         try:
             rules.check_inputs(params)
             runout_rules.check_runout(params)
-            resolved = rules.resolve_size(MOCK_SIZES[params.standard], params.size)
-            size = resolved.size
+            size = rules.match_size(MOCK_SIZES[params.standard], params.size)
             self._picked_point(params.edge_point, "edge")
             if not self._bodies():
                 raise InputRefused(
@@ -123,7 +122,6 @@ class MockThreadsMixin:
                 "standard": params.standard,
                 "profile": rules.PROFILES[(params.standard, params.kind)],
                 "size": size.size,
-                "override": resolved.override(),
                 "pitch_mm": size.pitch_mm,
                 "basic_depth_mm": depth,
                 "runout_mm": entry["runout_mm"],

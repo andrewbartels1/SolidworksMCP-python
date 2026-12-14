@@ -173,9 +173,6 @@ async def test_an_external_thread(folder: str) -> None:
     )
     assert data.OffsetDistance == pytest.approx(0.002)
     assert data.Edge is model.edge
-    # A size the profile holds is built without overrides.
-    assert result.data["override"] is None
-    assert not hasattr(data, "DiameterOverride") and not hasattr(data, "PitchOverride")
 
 
 @pytest.mark.asyncio
@@ -195,8 +192,7 @@ async def test_an_internal_thread_uses_the_tap(folder: str) -> None:
 @pytest.mark.parametrize(
     ("model", "params", "words"),
     [
-        (_Model(), {"size": "M7"}, "No thread size"),
-        (_Model(), {"size": "M6x3"}, "too coarse"),
+        (_Model(), {"size": "M7x1.0"}, "No thread size"),
         (_Model(), {"edge_point": [9, 9, 9]}, "No edge at"),
         (_Model(radius_m=None), {}, "is not a circle"),
         (_Model(radius_m=0.005), {}, "wants a rod of about 6 mm"),
@@ -367,23 +363,3 @@ async def test_a_lead_in_alone_needs_a_main_plane(folder: str) -> None:
 
     assert "none of them holds" in str(result.error)
     assert not hasattr(model.data, "Edge")
-
-
-@pytest.mark.asyncio
-async def test_a_size_the_profile_lacks_overrides_its_nearest(folder: str) -> None:
-    model = _Model()
-
-    result = await _Harness(model, folder).create_thread(_params(size="M6x0.75"))
-
-    data = model.data
-    assert data.Size == "M6x1.0"
-    assert (data.DiameterOverride, data.PitchOverride) == (True, True)
-    assert data.Diameter == pytest.approx(0.006)
-    assert data.Pitch == pytest.approx(0.00075)
-    assert result.data["size"] == "M6x0.75"
-    assert result.data["override"] == {
-        "base_size": "M6x1.0",
-        "diameter_mm": 6.0,
-        "pitch_mm": 0.75,
-    }
-    assert result.data["turns"] == 16

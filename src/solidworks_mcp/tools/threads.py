@@ -64,8 +64,7 @@ class CreateThreadInput(CompatInput, DocumentInput):
     size: str = Field(
         min_length=1,
         description="A size as list_thread_sizes names it, e.g. 'M6x1.0'; inch "
-        "also takes '1/4-20'. Another size as diameter and pitch ('M1.4x0.3', "
-        "'0.073-64') is built on the nearest listed size, overridden",
+        "also takes '1/4-20'",
     )
     edge_point: list[float] | None = Field(
         default=None,
@@ -147,9 +146,7 @@ async def register_thread_tools(
         inch), `pitch_class` (coarse, fine, or only), `basic_depth_mm` (ISO
         68-1) and `runout_mm` (normal and short, ISO 3508; for inch the same
         rule on 1/TPI, as `runout_basis` says). M3 to M6 are the common bolt
-        sizes. A size not listed (M1x0.25, a custom pitch) can still be given
-        to `create_thread` as diameter and pitch. Needs: SolidWorks running.
-        Read-only. Returns: `sizes`,
+        sizes. Needs: SolidWorks running. Read-only. Returns: `sizes`,
         `count`, `profile` and `runout_basis`.
 
         Args:
@@ -176,23 +173,22 @@ async def register_thread_tools(
     async def create_thread(input_data: CreateThreadInput) -> dict[str, Any]:
         """Cut a modelled thread, external (a bolt) or internal (a tapped hole), at a standard size.
 
-        `edge_point` is on the circular edge where it starts: a rod's end (at
-        the nominal diameter, M6: 6 mm) or a hole's opening (about the tap
-        drill, M6: 5 mm). An unlisted diameter and pitch (`M1.4x0.3`)
-        overrides the nearest listed size (`override`). Refuses, changing
-        nothing, an unknown size, too coarse a pitch, no circular edge or
-        a diameter that doesn't suit; a thread that cuts nothing is undone.
-        `runout` ends it at the shoulder: `fade` sweeps the groove along the
-        helix's tangent out of a rod (in a hole: an arc over x1);
-        `undercut_a`/`undercut_b` cut a DIN 76-1 Form A or B groove
-        ending `length` from the start (external metric).
+        `edge_point` is on the circular edge where it starts: a rod's end (rod
+        at the nominal diameter, M6: 6 mm) or a hole's opening (about the tap
+        drill, M6: 5 mm). Fails, changing nothing, for a size not in
+        `list_thread_sizes`, no circular edge there, or a diameter that
+        doesn't suit; a thread that cuts nothing is undone. `runout` ends it at
+        the shoulder end: `fade` sweeps the groove straight along the helix's
+        tangent out of a rod (in a hole: an arc over x1);
+        `undercut_a`/`undercut_b` cut a DIN 76-1 Form A or B groove whose
+        shoulder side is `length` from the start (external metric).
         `lead_in` chamfers the start 45° to just under the minor diameter, so
-        a bolt starts in a nut (external; made last). Undercuts and lead-ins
-        need the axis on a main plane. Needs: an open part
-        with the cylinder or hole. Changes: adds a Thread feature and each
+        a bolt starts in a nut (external; made last). Undercut and lead-in
+        need the axis on the Front, Top or Right Plane. Needs: an open part
+        with the cylinder or hole. Changes: adds a Thread feature, and each
         end's sketch and cut. Returns: `thread` with `name`, `size`,
-        `override`, `pitch_mm`, `turns`, `volume_change`, `runout` and
-        `lead_in`.
+        `pitch_mm`, `runout_mm`, `turns`, `volume_change`, `runout` and
+        `lead_in` (dimensions, features, volume).
 
         Args:
             input_data: `size`, `edge_point` (or `edge_id`) and `length`; `kind`, `standard`,

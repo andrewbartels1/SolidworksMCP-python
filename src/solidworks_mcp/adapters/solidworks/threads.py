@@ -11,9 +11,7 @@ Measured on SolidWorks 2026 (design.md of the ``modelled-threads`` change):
   circular ``Edge``, the profile's name as ``Type`` (SolidWorks finds the
   file), a configuration as ``Size``, ``ThreadMethod`` 0 (cut),
   ``EndCondition`` 0 (blind) and ``BlindDepth`` in metres;
-  ``CreateFeature`` makes "Thread1". A size the profile doesn't hold is
-  built on its nearest size with ``DiameterOverride``/``Diameter`` and
-  ``PitchOverride``/``Pitch`` (metres) set (#288).
+  ``CreateFeature`` makes "Thread1".
 
 The thread is judged by the volume (``_measured``, direction -1): one that
 cuts nothing is deleted and fails.
@@ -204,10 +202,9 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
             rules.check_inputs(params)
             runout_rules.check_runout(params)
             profile = rules.PROFILES[(params.standard, params.kind)]
-            resolved = rules.resolve_size(
+            size = rules.match_size(
                 self._profile_sizes(params.standard, params.kind), params.size
             )
-            size = resolved.size
             edge, diameter = self._circular_edge_at(params.edge_point)
             rules.check_diameter(size, params.kind, diameter)
             # The edge is replaced by the thread's cut, so its axis is read now.
@@ -228,14 +225,7 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
             data.InitializeThreadData()
             data.Edge = edge
             data.Type = profile
-            data.Size = resolved.base.size
-            if resolved.overridden:
-                # A size the profile doesn't hold (#288): its nearest size,
-                # with the diameter and pitch set, in metres.
-                data.DiameterOverride = True
-                data.Diameter = size.diameter_mm / 1000.0
-                data.PitchOverride = True
-                data.Pitch = size.pitch_mm / 1000.0
+            data.Size = size.size
             data.ThreadMethod = _CUT
             data.EndCondition = _BLIND
             data.BlindDepth = params.length / 1000.0
@@ -277,7 +267,6 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
                 "standard": params.standard,
                 "profile": profile,
                 "size": size.size,
-                "override": resolved.override(),
                 "pitch_mm": size.pitch_mm,
                 "basic_depth_mm": entry["basic_depth_mm"],
                 "runout_mm": entry["runout_mm"],

@@ -60,7 +60,7 @@ async def test_cut_a_thread(rod: MockSolidWorksAdapter) -> None:
 @pytest.mark.asyncio
 async def test_an_unknown_size_is_an_error_reply(rod: MockSolidWorksAdapter) -> None:
     reply = await (await _tools(rod))["create_thread"](
-        {"size": "M7", "edge_point": [3, 25, 0], "length": 12}
+        {"size": "M7x1.0", "edge_point": [3, 25, 0], "length": 12}
     )
 
     assert reply["status"] == "error"
