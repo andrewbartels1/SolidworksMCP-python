@@ -17,6 +17,6 @@
 
 ## 4. Live
 
-- [ ] 4.1 Add M1x0.25 and cut it on a Ø1 rod, within 3% of ISO 68-1 relative to a native M2x0.4
-- [ ] 4.2 M6x1.0 refused as already held; M1x0.5 refused as too coarse
-- [ ] 4.3 Afterwards, the test deletes the `(MCP)` profiles it made
+- [x] 4.1 Add M1x0.25 and cut it on a Ø1 rod, within 3% of ISO 68-1 relative to a native M2x0.4
+- [x] 4.2 M6x1.0 refused as already held; M1x0.5 refused as too coarse
+- [x] 4.3 Afterwards, the test deletes the `(MCP)` profiles it made
