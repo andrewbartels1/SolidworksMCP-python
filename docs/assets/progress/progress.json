@@ -1269,7 +1269,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Let calls through again to operations the server paused after repeated failures.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "save_as",
