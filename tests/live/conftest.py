@@ -434,6 +434,46 @@ def _record_live_checks(request: pytest.FixtureRequest) -> Iterator[None]:
             )
 
 
+#: Set once the default part template has been checked this session.
+_TEMPLATE_CHECKED: list[bool] = []
+#: A Y-up template's Top Plane normal; the live tests' coordinates assume it.
+_Y_UP = (0.0, 1.0, 0.0)
+
+
+async def _require_y_up_template(adapter) -> None:  # noqa: ANN001
+    """Stop the whole live run once if new parts aren't Y-up.
+
+    The live tests give model coordinates for a Y-up part, where the Top Plane
+    faces +Y. On a Z-up template (offered at SolidWorks' first launch since
+    2025) the Top Plane faces +Z and every axis turns, (x, y, z) -> (z, x, y),
+    so dozens of tests fail on points that land on nothing (2026-12-13: 61
+    failures on SolidWorks 2027). One clear stop instead.
+    """
+    if _TEMPLATE_CHECKED:
+        return
+    from solidworks_mcp.adapters.solidworks.face_selection import FaceEdgeSelector
+
+    session = _ScratchSession(adapter)
+    made = await adapter.create_part()
+    assert made.is_success, f"Could not make a part to check the template: {made.error}"
+    read = adapter._handle_com_operation(
+        "check_template_up", lambda: FaceEdgeSelector(adapter).plane_geometry("Top")[1]
+    )
+    session.cleanup()
+    if not read.is_success:
+        pytest.exit(f"Could not read the Top Plane of a new part: {read.error}", 3)
+    normal = tuple(round(c, 6) + 0.0 for c in read.data)
+    if normal != _Y_UP:
+        pytest.exit(
+            f"The default part template isn't Y-up: its Top Plane faces {normal}, "
+            f"not {_Y_UP}. The live tests assume Y-up. Point Tools > Options > "
+            "System Options > Default Templates at a Y-up part template (File > "
+            "New > Y-up > Part, then Save As a .prtdot) and re-run.",
+            returncode=3,
+        )
+    _TEMPLATE_CHECKED.append(True)
+
+
 @pytest_asyncio.fixture
 async def live_adapter() -> AsyncIterator[object]:
     """A connected ``PyWin32Adapter``; disconnected on teardown."""
@@ -447,6 +487,7 @@ async def live_adapter() -> AsyncIterator[object]:
             lambda: adapter._get_attr_or_call(adapter.swApp, "RevisionNumber"),
             default=None,
         )
+    await _require_y_up_template(adapter)
     _trace_steps(adapter)
     try:
         yield adapter
