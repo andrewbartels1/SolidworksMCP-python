@@ -48,10 +48,11 @@ def _stage_tolerance(adapter: Any) -> Any:
         model = adapter.currentModel
         dimension = _sw_type_info.flagged(model.Parameter(_DEPTH), "IDimension")
         tolerance = _sw_type_info.flagged(dimension.Tolerance, "IDimensionTolerance")
-        typed = tolerance.SetType(_BILATERAL)
+        # ``Type`` is a property; IDimensionTolerance has no SetType method.
+        tolerance.Type = _BILATERAL
         valued = tolerance.SetValues(_LOWER, _UPPER)
         model.EditRebuild3()
-        return {"set_type": typed, "set_values": valued}
+        return {"type": int(tolerance.Type), "set_values": valued}
 
     staged = adapter._handle_com_operation("stage_tolerance", stage)
     assert staged.is_success, staged.error
