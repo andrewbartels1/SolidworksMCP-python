@@ -6,7 +6,8 @@ tolerance of +0.1 / -0.05 mm:
 1. the plate's three standard views on a new drawing, its model dimensions
    shown, and the note "BREAK ALL EDGES";
 2. ``get_drawing_contents``: the depth reads back as 10 mm with that
-   tolerance, the widths as 60 and 40 mm, and the note with its text;
+   tolerance, the sketch's distances from the origin (30, 30, 20 and 20 mm),
+   and the note with its text;
 3. on purpose: the same call with the part active is refused.
 
 The tolerance is staged through COM (no tool sets one yet). The demo also
@@ -124,7 +125,8 @@ async def test_a_drawing_read_back(scratch: Any, tmp_path: Any) -> None:
     assert depth["kind"] == "length" and depth["value"] == pytest.approx(10.0)
     assert depth["tolerance"] == {"type": "bilateral", "lower": -0.05, "upper": 0.1}
     values = sorted(d["value"] for d in dimensions.values() if d["kind"] == "length")
-    assert pytest.approx(60.0) in values and pytest.approx(40.0) in values
+    # The sketch is held by its sides' distances from the origin, not widths.
+    assert values == pytest.approx([10.0, 20.0, 20.0, 30.0, 30.0])
     assert any("BREAK ALL EDGES" in text for v in reply["views"] for text in v["notes"])
 
     note("Next", "on purpose: the same read with the part active.", seconds=3.0)
