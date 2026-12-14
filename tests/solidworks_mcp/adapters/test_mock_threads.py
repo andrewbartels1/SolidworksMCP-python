@@ -54,7 +54,7 @@ async def test_a_thread_removes_its_groove() -> None:
 @pytest.mark.parametrize(
     ("rod", "params", "words"),
     [
-        (True, {"size": "M7x1.0"}, "No thread size"),
+        (True, {"size": "M7"}, "No thread size"),
         (True, {"hand": "both"}, "hand must be"),
         (False, {}, "the part has no body"),
     ],
@@ -164,3 +164,18 @@ async def test_a_faded_tapped_hole_reports_the_arc() -> None:
 
     assert result.data["runout"]["method"] == "arc"
     assert result.data["runout"]["length_mm"] == 2.5
+
+
+@pytest.mark.asyncio
+async def test_a_size_the_profile_lacks_is_overridden() -> None:
+    adapter = await _part(True)
+    values = {"size": "M6x0.75", "edge_point": [3, 25, 0], "length": 12}
+
+    result = await adapter.create_thread(ThreadParameters(**values))
+
+    assert result.data["size"] == "M6x0.75" and result.data["pitch_mm"] == 0.75
+    assert result.data["override"] == {
+        "base_size": "M6x1.0",
+        "diameter_mm": 6.0,
+        "pitch_mm": 0.75,
+    }

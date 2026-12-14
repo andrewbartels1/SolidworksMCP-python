@@ -8,6 +8,8 @@ Pure functions:
   depth and the ISO 3508 runout;
 - :func:`check_diameter` refuses a cylinder whose diameter doesn't suit the
   size;
+- :func:`resolve_size` finds the size, or builds one the profile doesn't hold
+  on its nearest size with the diameter and pitch overridden (#288);
 - :func:`match_size` finds a size by name, ignoring case, or refuses with the
   nearest names.
 
@@ -247,6 +249,88 @@ def match_size(names: Sequence[str], wanted: str) -> ThreadSize:
         f"No thread size '{wanted}' in the profile; nearest: {nearest}. "
         "list_thread_sizes names them all."
     )
+
+
+#: ISO 68-1: the external minor diameter is d - 1.226869 x P.
+MINOR_DIAMETER_FACTOR = 1.226869
+#: An overridden size's minor diameter must keep at least this share of d.
+MIN_MINOR_SHARE = 0.5
+
+
+@dataclass(frozen=True)
+class ResolvedSize:
+    """The size to build and the profile configuration it is built on.
+
+    Attributes:
+        size: The size asked for, which the thread is built to.
+        base: The profile's configuration; ``size`` itself unless overridden.
+    """
+
+    size: ThreadSize
+    base: ThreadSize
+
+    @property
+    def overridden(self) -> bool:
+        """Whether the profile doesn't hold the size, so it is overridden."""
+        return self.base is not self.size
+
+    def override(self) -> dict[str, Any] | None:
+        """The reply's ``override``: the base size and the values set, or None."""
+        if not self.overridden:
+            return None
+        return {
+            "base_size": self.base.size,
+            "diameter_mm": self.size.diameter_mm,
+            "pitch_mm": self.size.pitch_mm,
+        }
+
+
+def max_pitch(diameter_mm: float) -> float:
+    """The coarsest pitch an overridden size may have at this diameter, mm."""
+    return diameter_mm * (1 - MIN_MINOR_SHARE) / MINOR_DIAMETER_FACTOR
+
+
+def resolve_size(names: Sequence[str], wanted: str) -> ResolvedSize:
+    """The profile's size, or a size it doesn't hold built on its nearest one.
+
+    A size the profile holds is used as it is. One given as diameter and
+    pitch (``M1.4x0.3``, ``0.073-64``) that it doesn't hold is built on the
+    nearest size (by diameter, then pitch) with both overridden (#288).
+
+    Args:
+        names: The profile's sizes.
+        wanted: The size asked for.
+
+    Returns:
+        ResolvedSize: The size and its base.
+
+    Raises:
+        InputRefused: Not a size and not diameter and pitch; or a pitch too
+            coarse for its diameter.
+    """
+    try:
+        found = match_size(names, wanted)
+    except InputRefused:
+        asked = parse_size(wanted)
+        sizes = [parsed for name in names if (parsed := parse_size(str(name)))]
+        if asked is None or not sizes:
+            raise
+        limit = max_pitch(asked.diameter_mm)
+        if asked.pitch_mm > limit + 1e-9:
+            raise InputRefused(
+                f"{asked.size}: a {asked.pitch_mm:g} mm pitch is too coarse for a "
+                f"{asked.diameter_mm:g} mm thread; at most {limit:.3g} mm (ISO 68-1: "
+                "the minor diameter must stay over half the major)."
+            ) from None
+        base = min(
+            sizes,
+            key=lambda s: (
+                abs(s.diameter_mm - asked.diameter_mm),
+                abs(s.pitch_mm - asked.pitch_mm),
+            ),
+        )
+        return ResolvedSize(asked, base)
+    return ResolvedSize(found, found)
 
 
 def expected_diameter(size: ThreadSize, kind: str) -> float:
