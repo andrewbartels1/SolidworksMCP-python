@@ -129,6 +129,36 @@ class TestFindSheetFormat:
         assert std.find_sheet_format(no_app) == str(tmp_path / "a3 - iso.slddrt")
         assert std.find_sheet_format(no_app, "missing.slddrt") is None
 
+    def test_a_stale_folder_falls_back_to_the_newest_year_in_its_language(
+        self, monkeypatch
+    ) -> None:
+        """SW 2027 kept the 2026 folder; reverse name order picked Turkish."""
+        root = r"C:\ProgramData\SOLIDWORKS\SOLIDWORKS {}\lang\{}\sheetformat"
+        folders = [
+            root.format(year, lang)
+            for year in (2026, 2027)
+            for lang in ("chinese", "english", "german", "turkish")
+        ] + [r"C:\elsewhere\sheetformat"]
+        monkeypatch.setattr(std.glob, "glob", lambda _pattern: folders)
+        assert std.installed_format_folders("")[:3] == [
+            root.format(2027, "english"),
+            root.format(2027, "chinese"),
+            root.format(2027, "german"),
+        ]
+        assert std.installed_format_folders("German")[:2] == [
+            root.format(2027, "german"),
+            root.format(2027, "english"),
+        ]
+        assert std.installed_format_folders("")[-1] == r"C:\elsewhere\sheetformat"
+
+        real = {rf"{root.format(2027, 'english')}\a3 - iso.slddrt"}
+        monkeypatch.setattr(std.os.path, "isfile", lambda path: path in real)
+        adapter = _Harness()
+        adapter.swApp.prefs[std._SW_PREF_SHEET_FORMAT_FOLDER] = root.format(
+            2026, "english"
+        )  # deleted by the upgrade
+        assert std.find_sheet_format(adapter) == next(iter(real))
+
 
 # ---- fake SolidWorks ------------------------------------------------------------
 

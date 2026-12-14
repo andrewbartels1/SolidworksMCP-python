@@ -825,6 +825,7 @@ async def _size(tools: dict[str, Any], size: float, ring: Ring) -> dict[str, Any
         "verdict": checked["verdict"],
         "expected_mm": want,
         "measured_mm": box.get("size") if isinstance(box, dict) else box,
+        "not_passed": [c for c in checked["checks"] if c["passed"] is not True],
     }
 
 

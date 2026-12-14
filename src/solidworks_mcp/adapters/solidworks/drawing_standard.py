@@ -336,22 +336,48 @@ def title_block_properties(
     return model_props, {k: v for k, v in drawing_props.items() if v}
 
 
+def installed_format_folders(language: str) -> list[str]:
+    r"""The ``sheetformat`` folders under ProgramData, best first.
+
+    The newest SolidWorks year comes first; within a year, the folder of
+    SolidWorks' own language, then English, then the rest in name order.
+    (Sorting the paths alone put ``turkish`` first.)
+
+    Args:
+        language: SolidWorks' interface language (``english``), or ``""``.
+
+    Returns:
+        The folders that exist, in the order to search them.
+    """
+    found = glob.glob(r"C:\ProgramData\SOLIDWORKS\SOLIDWORKS *\lang\*\sheetformat")
+    wanted = language.lower()
+
+    def rank(folder: str) -> tuple[int, int, str]:
+        year = re.search(r"SOLIDWORKS (\d{4})", folder, re.IGNORECASE)
+        lang = ntpath.basename(ntpath.dirname(folder)).lower()
+        first = 0 if wanted and lang == wanted else 1 if lang == "english" else 2
+        return (-int(year.group(1)) if year else 0, first, lang)
+
+    return sorted(found, key=rank)
+
+
 def find_sheet_format(adapter: Any, name: str = "a3 - iso.slddrt") -> str | None:
-    """Locate a sheet format file: SolidWorks' configured folder, then ProgramData."""
+    """Locate a sheet format file: SolidWorks' configured folder, then ProgramData.
+
+    The configured folder can be stale (an upgrade keeps the old year's path),
+    so ProgramData is searched too, in :func:`installed_format_folders` order.
+    """
     app = getattr(adapter, "swApp", None)
     folders: list[str] = []
+    language = ""
     if app is not None:
         raw = adapter._attempt(
             lambda: app.GetUserPreferenceStringValue(_SW_PREF_SHEET_FORMAT_FOLDER),
             default="",
         )
         folders.extend(f.strip() for f in str(raw or "").split(";") if f.strip())
-    folders.extend(
-        sorted(
-            glob.glob(r"C:\ProgramData\SOLIDWORKS\SOLIDWORKS *\lang\*\sheetformat"),
-            reverse=True,
-        )
-    )
+        language = str(adapter._attempt(lambda: app.GetCurrentLanguage(), "") or "")
+    folders.extend(installed_format_folders(language))
     for folder in folders:
         candidate = os.path.join(folder, name)
         if os.path.isfile(candidate):
