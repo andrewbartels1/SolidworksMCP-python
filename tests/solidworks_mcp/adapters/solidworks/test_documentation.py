@@ -611,11 +611,7 @@ async def test_list_available_materials_reads_configured_folders(tmp_path) -> No
 
     assert [m["name"] for m in result.data] == ["AISI 1020", "AISI 304", "6061-T6 (SS)"]
     assert result.metadata == {
-        "folders": [
-            str(tmp_path / "missing"),
-            str(folder),
-            os.path.join("", "lang", "english", "sldmaterials"),
-        ],
+        "folders": [str(folder)],  # a folder that doesn't exist is skipped
         "total": 3,
     }
 

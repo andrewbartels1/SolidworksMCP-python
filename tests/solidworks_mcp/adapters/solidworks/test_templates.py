@@ -16,7 +16,6 @@ from solidworks_mcp.adapters.solidworks import templates
 from solidworks_mcp.adapters.solidworks.templates import (
     SolidWorksTemplatesMixin,
     in_folders,
-    split_folders,
 )
 
 
@@ -81,11 +80,6 @@ def _plain_com(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(templates, "_null_callout", lambda: None)
 
 
-def test_split_folders() -> None:
-    assert split_folders("C:/a; ;C:/b;") == ["C:/a", "C:/b"]
-    assert split_folders(None) == []
-
-
 def test_in_folders_compares_windows_paths() -> None:
     assert in_folders(r"C:\Templates\Plate.prtdot", ["c:/templates/"])
     assert not in_folders(r"C:\Other\Plate.prtdot", ["C:/Templates"])
@@ -102,7 +96,7 @@ async def test_a_saved_part_saves_as_prtdot(tmp_path: Path) -> None:
     result = await harness.save_as_template(target)
 
     assert folders.data == {
-        "folders": [str(tmp_path), "C:/elsewhere"],
+        "folders": [str(tmp_path)],
         "document_type": "part",
         "extension": ".prtdot",
     }
@@ -112,7 +106,7 @@ async def test_a_saved_part_saves_as_prtdot(tmp_path: Path) -> None:
         "file_path": target,
         "document_type": "part",
         "in_template_folder": True,
-        "template_folders": [str(tmp_path), "C:/elsewhere"],
+        "template_folders": [str(tmp_path)],
         "document_path": "C:/work/plate.SLDPRT",
         "document_became_template": True,
     }
