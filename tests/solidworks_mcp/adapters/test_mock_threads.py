@@ -164,3 +164,59 @@ async def test_a_faded_tapped_hole_reports_the_arc() -> None:
 
     assert result.data["runout"]["method"] == "arc"
     assert result.data["runout"]["length_mm"] == 2.5
+
+
+# Adding a size the profiles don't hold (queue item 57, #288).
+
+
+@pytest.mark.asyncio
+async def test_an_added_size_is_listed_and_cut() -> None:
+    adapter = await _part(False)
+    await adapter.create_sketch("Top")
+    await adapter.add_circle(0, 0, 0.5)
+    await adapter.exit_sketch()
+    await adapter.create_extrusion(ExtrusionParameters(depth=5))
+
+    first = await adapter.add_thread_size("metric", "M1x0.25")
+    again = await adapter.add_thread_size("metric", "m1x0.25")
+    listed = await adapter.list_thread_sizes("metric")
+    cut = await adapter.create_thread(
+        ThreadParameters(size="M1x0.25", edge_point=[0.5, 5, 0], length=3)
+    )
+
+    assert [p["added"] for p in first.data["profiles"]] == [True, True]
+    assert first.data["profiles"][1]["dimensions_mm"]["Profile_Land"] == 0.03125
+    assert first.data["profiles"][0]["file"] == "Metric Die (MCP).SLDLFP"
+    assert [p["added"] for p in again.data["profiles"]] == [False, False]
+    assert [e["size"] for e in listed.data["sizes"] if e.get("added")] == ["M1x0.25"]
+    assert cut.data["profile"] == "Metric Die (MCP)"
+
+
+@pytest.mark.asyncio
+async def test_a_size_neither_holds_is_still_refused() -> None:
+    adapter = await _part(True)
+    await adapter.add_thread_size("metric", "M1x0.25")
+
+    result = await adapter.create_thread(
+        ThreadParameters(size="M7x1.0", edge_point=[3, 25, 0], length=12)
+    )
+
+    assert not result.is_success
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("standard", "size", "words"),
+    [
+        ("din", "M1x0.25", "standard must be"),
+        ("metric", "M1", "Give a metric size"),
+        ("metric", "M6x1", "already holds M6x1.0"),
+    ],
+)
+async def test_an_added_size_is_refused(standard: str, size: str, words: str) -> None:
+    adapter = await _part(False)
+
+    result = await adapter.add_thread_size(standard, size)
+
+    assert words in (result.error or "")
+    assert (await adapter.list_thread_sizes("metric")).data["count"] == 8

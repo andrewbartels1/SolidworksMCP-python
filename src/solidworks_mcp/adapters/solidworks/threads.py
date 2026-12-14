@@ -20,7 +20,6 @@ cuts nothing is deleted and fails.
 from __future__ import annotations
 
 from collections.abc import Callable
-from pathlib import Path
 from typing import Any, cast
 
 from ...exceptions import InputRefused
@@ -29,9 +28,9 @@ from .. import thread_rules as rules
 from ..base import AdapterResult, AdapterResultStatus, ThreadParameters
 from ..entity_ids import Pick, pick_name
 from . import hole_library
-from . import sw_folders as _sw_folders
 from .edge_circles import circle_params, rim_params
 from .features import _PICK_TOLERANCE_M, _BodyEntityPicker
+from .thread_profiles import SolidWorksThreadProfilesMixin
 from .thread_runout import SolidWorksThreadRunoutMixin, main_plane
 
 #: ``swUserPreferenceStringValue_e.swFileLocationsThreadProfiles``.
@@ -45,40 +44,39 @@ _BLIND = 0
 _PROFILE_SUFFIX = ".sldlfp"
 
 
-class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
-    """``list_thread_sizes`` and ``create_thread`` on SolidWorks."""
-
-    def _profile_path(self, profile: str) -> Path:
-        """The profile's file, in the folder SolidWorks names for them.
-
-        Raises:
-            RuntimeError: SolidWorks names no folder holding the profile.
-        """
-        adapter: Any = self
-        folders = _sw_folders.search_folders(
-            adapter,
-            _THREAD_PROFILES_FOLDER,
-            _sw_folders.data_defaults(adapter, "Thread Profiles"),
-        )
-        for folder in folders:
-            for candidate in Path(folder).glob("*"):
-                if candidate.name.lower() == profile.lower() + _PROFILE_SUFFIX:
-                    return candidate
-        setting = ";".join(_sw_folders.configured(adapter, _THREAD_PROFILES_FOLDER))
-        raise RuntimeError(
-            f"SolidWorks names no thread profile '{profile}' (Tools > Options > "
-            f"File Locations > Thread Profiles: '{setting}'; searched: "
-            f"{'; '.join(folders) or 'no folder that exists'})."
-        )
+class SolidWorksThreadsMixin(
+    SolidWorksThreadRunoutMixin, SolidWorksThreadProfilesMixin
+):
+    """``list_thread_sizes``, ``create_thread`` and ``add_thread_size`` on SolidWorks."""
 
     def _profile_sizes(self, standard: str, kind: str) -> list[str]:
         """The sizes (configurations) of a standard's die or tap profile."""
-        adapter: Any = self
-        path = self._profile_path(rules.PROFILES[(standard, kind)])
-        names = adapter._attempt(lambda: adapter.swApp.GetConfigurationNames(str(path)))
-        if not isinstance(names, (list, tuple)) or not names:
-            raise RuntimeError(f"SolidWorks read no sizes from {path}.")
-        return [str(name) for name in names]
+        return self._sizes_in(self._profile_path(rules.PROFILES[(standard, kind)]))
+
+    def _choose_size(
+        self, standard: str, kind: str, wanted: str
+    ) -> tuple[str, rules.ThreadSize]:
+        """The profile and size to build: SolidWorks's, else one added (#288).
+
+        Raises:
+            InputRefused: Neither holds it; the message names the nearest.
+        """
+        profile = rules.PROFILES[(standard, kind)]
+        try:
+            return profile, rules.match_size(
+                self._profile_sizes(standard, kind), wanted
+            )
+        except InputRefused:
+            added = self._added_sizes(profile)
+            asked = rules.parse_size(wanted)
+            for name in added:
+                size = rules.parse_size(name)
+                if size and (
+                    name.lower() == wanted.strip().lower()
+                    or (asked and rules.same_size(size, asked))
+                ):
+                    return profile + rules.ADDED_SUFFIX, size
+            raise
 
     def _coarse_pitches(self, standard: str) -> dict[float, float]:
         """Metric coarse pitches from the installed Hole Wizard library.
@@ -162,10 +160,14 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
                 raise InputRefused(
                     f"standard must be one of {', '.join(rules.STANDARDS)}."
                 )
+            added = self._added_sizes(rules.PROFILES[(standard, "external")])
             sizes = rules.size_table(
-                self._profile_sizes(standard, "external"),
+                [*self._profile_sizes(standard, "external"), *added],
                 self._coarse_pitches(standard),
             )
+            for entry in sizes:
+                if entry["size"] in added:
+                    entry["added"] = True
             return {
                 "standard": standard,
                 "profile": rules.PROFILES[(standard, "external")],
@@ -201,10 +203,7 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
         def build() -> dict[str, Any]:
             rules.check_inputs(params)
             runout_rules.check_runout(params)
-            profile = rules.PROFILES[(params.standard, params.kind)]
-            size = rules.match_size(
-                self._profile_sizes(params.standard, params.kind), params.size
-            )
+            profile, size = self._choose_size(params.standard, params.kind, params.size)
             edge, diameter = self._circular_edge_at(params.edge_point)
             rules.check_diameter(size, params.kind, diameter)
             # The edge is replaced by the thread's cut, so its axis is read now.

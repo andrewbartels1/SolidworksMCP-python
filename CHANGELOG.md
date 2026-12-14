@@ -21,6 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`add_thread_size`: thread sizes SolidWorks's profiles don't hold** (#288): M1,
+  M1.1 or a custom pitch is added to the server's own die and tap profiles,
+  `Metric Die (MCP)` and `Metric Tap (MCP)` (inch alike), beside SolidWorks's in its
+  Thread Profiles folder, sized from ISO 68-1. `list_thread_sizes` lists it as
+  `added` and `create_thread` cuts it. SolidWorks's own profiles and options are
+  never changed. A size SolidWorks already holds, or a pitch too coarse for its
+  diameter, is refused with nothing written. Beta.
 - **The selftest works on a Z-up template**: it reads which way its block was
   extruded, reports it as `block: template_up_axis`, and checks every box, edge and
   face point on the template's own axes. Before, a Z-up template failed the part and

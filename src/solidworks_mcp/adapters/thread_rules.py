@@ -9,7 +9,9 @@ Pure functions:
 - :func:`check_diameter` refuses a cylinder whose diameter doesn't suit the
   size;
 - :func:`match_size` finds a size by name, ignoring case, or refuses with the
-  nearest names.
+  nearest names;
+- :func:`added_size` and :func:`profile_dimensions` give a size the profiles
+  don't hold its name and its ``ThreadProfile`` sketch (#288).
 
 Sources (research note ``openspec/research/modelled-threads.md``):
 
@@ -27,7 +29,7 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Any
+from typing import Any, cast
 
 from ..exceptions import InputRefused
 from .base import ThreadParameters
@@ -245,7 +247,7 @@ def match_size(names: Sequence[str], wanted: str) -> ThreadSize:
     nearest = ", ".join(s.size for s in sizes[:_NEAREST]) or "none"
     raise InputRefused(
         f"No thread size '{wanted}' in the profile; nearest: {nearest}. "
-        "list_thread_sizes names them all."
+        "list_thread_sizes names them all; add_thread_size adds another."
     )
 
 
@@ -313,3 +315,99 @@ def check_inputs(params: ThreadParameters) -> None:
     check_pick(params.edge_point, "edge_point")
     if params.length <= 0:
         raise InputRefused("length must be greater than 0 mm.")
+
+
+#: The server's own profiles: SolidWorks's profile name plus this.
+ADDED_SUFFIX = " (MCP)"
+#: The ``ThreadProfile`` sketch's dimensions every profile has.
+PROFILE_DIMENSIONS = ("Pitch", "Profile_Land", "Profile_Height", "Profile_Angle")
+#: The flat at the profile's tip over the pitch: die P/4, tap P/8.
+LAND_SHARE = {"external": 0.25, "internal": 0.125}
+#: ISO 68-1: an external thread's minor diameter is d - 1.226869 x P.
+MINOR_DIAMETER_FACTOR = 1.226869
+#: An added size's minor diameter keeps at least this share of the major.
+MIN_MINOR_SHARE = 0.5
+
+
+def max_pitch(diameter_mm: float) -> float:
+    """The coarsest pitch an added size may have at this diameter, mm."""
+    return diameter_mm * (1 - MIN_MINOR_SHARE) / MINOR_DIAMETER_FACTOR
+
+
+def _pitch_text(pitch: float) -> str:
+    """A metric pitch as SolidWorks's profiles write it: ``1.0``, ``0.25``."""
+    text = f"{pitch:g}"
+    return text if "." in text else f"{pitch:.1f}"
+
+
+def added_size(standard: str, size: str) -> ThreadSize:
+    """A size to add, as diameter and pitch, named as SolidWorks's profiles do.
+
+    Metric ``M1x0.25`` stays ``M1x0.25`` (``M6x1`` becomes ``M6x1.0``); inch
+    ``0.073-64`` or ``#0-64`` becomes ``0.0730-64``, like ``0.2500-20``.
+
+    Args:
+        standard: ``metric`` or ``inch``.
+        size: The size, as diameter and pitch.
+
+    Returns:
+        ThreadSize: The size under its profile name.
+
+    Raises:
+        InputRefused: Not diameter and pitch in that standard, or a pitch too
+            coarse for its diameter.
+    """
+    text = size.strip()
+    metric = _METRIC.match(text)
+    inch = _INCH.match(text)
+    if standard == "metric" and metric:
+        diameter, pitch = float(metric.group(1)), float(metric.group(2))
+        parsed = ThreadSize(f"M{diameter:g}x{_pitch_text(pitch)}", diameter, pitch)
+    elif standard == "inch" and inch:
+        found = cast(ThreadSize, parse_size(text))
+        name = f"{found.diameter_mm / MM_PER_INCH:.4f}-{found.tpi:g}"
+        tpi = cast(float, found.tpi)
+        parsed = ThreadSize(name, found.diameter_mm, MM_PER_INCH / tpi, tpi)
+    else:
+        form = (
+            "'M1x0.25' (diameter x pitch, mm)"
+            if standard == "metric"
+            else ("'0.073-64' (diameter in inches, then threads per inch)")
+        )
+        article = "a" if standard == "metric" else "an"
+        raise InputRefused(f"Give {article} {standard} size as {form}, not '{size}'.")
+    limit = max_pitch(parsed.diameter_mm)
+    if parsed.pitch_mm > limit + 1e-9:
+        raise InputRefused(
+            f"{parsed.size}: a {parsed.pitch_mm:g} mm pitch is too coarse for a "
+            f"{parsed.diameter_mm:g} mm thread; at most {limit:.3g} mm (ISO 68-1: "
+            "the minor diameter must stay over half the major)."
+        )
+    return parsed
+
+
+def same_size(a: ThreadSize, b: ThreadSize) -> bool:
+    """Whether two sizes have the same diameter and pitch."""
+    return (
+        abs(a.diameter_mm - b.diameter_mm) < 1e-3
+        and abs(a.pitch_mm - b.pitch_mm) < 1e-3
+    )
+
+
+def profile_dimensions(pitch_mm: float, kind: str) -> dict[str, float]:
+    """The ``ThreadProfile`` sketch's lengths for a pitch, mm (ISO 68-1).
+
+    The angle, 60°, is every size's, so it is kept from the profile.
+
+    Args:
+        pitch_mm: The pitch.
+        kind: ``external`` (die) or ``internal`` (tap).
+
+    Returns:
+        dict[str, float]: ``Pitch``, ``Profile_Land`` and ``Profile_Height``.
+    """
+    return {
+        "Pitch": pitch_mm,
+        "Profile_Land": round(LAND_SHARE[kind] * pitch_mm, 7),
+        "Profile_Height": round(BASIC_DEPTH * pitch_mm, 7),
+    }

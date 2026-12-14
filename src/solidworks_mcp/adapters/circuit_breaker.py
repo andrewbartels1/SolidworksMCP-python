@@ -1400,6 +1400,16 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
             input_dict=_to_input_dict(params),
         )
 
+    async def add_thread_size(
+        self, standard: str, size: str
+    ) -> AdapterResult[dict[str, Any]]:
+        """Add a thread size. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "add_thread_size",
+            lambda: self.adapter.add_thread_size(standard, size),
+            input_dict={"standard": standard, "size": size},
+        )
+
     async def list_faces(
         self, params: ListFacesParameters
     ) -> AdapterResult[dict[str, Any]]:

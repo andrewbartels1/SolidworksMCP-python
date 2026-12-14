@@ -1333,6 +1333,23 @@ class SolidWorksAdapter(ABC):
             error="create_thread is not implemented by this adapter",
         )
 
+    async def add_thread_size(
+        self, standard: str, size: str
+    ) -> AdapterResult[dict[str, Any]]:
+        """Add a thread size SolidWorks's profiles don't hold (#288).
+
+        Args:
+            standard: ``metric`` or ``inch``.
+            size: The size as diameter and pitch, e.g. ``M1x0.25``.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="add_thread_size is not implemented by this adapter",
+        )
+
     async def list_faces(
         self, params: ListFacesParameters
     ) -> AdapterResult[dict[str, Any]]:

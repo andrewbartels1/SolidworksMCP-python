@@ -146,3 +146,65 @@ def test_good_inputs_pass() -> None:
 def test_bad_inputs_are_refused(change: dict[str, Any], words: str) -> None:
     with pytest.raises(InputRefused, match=words):
         rules.check_inputs(_params(**change))
+
+
+# Adding a size SolidWorks's profiles don't hold (queue item 57, #288).
+
+
+@pytest.mark.parametrize(
+    ("standard", "size", "name", "diameter", "pitch"),
+    [
+        ("metric", "M1x0.25", "M1x0.25", 1.0, 0.25),
+        ("metric", " m6x1 ", "M6x1.0", 6.0, 1.0),
+        ("metric", "M1.1x0.25", "M1.1x0.25", 1.1, 0.25),
+        ("inch", "0.073-64", "0.0730-64", 1.8542, 25.4 / 64),
+        ("inch", "#0-64", "0.0600-64", 1.524, 25.4 / 64),
+    ],
+)
+def test_an_added_size_is_named_as_the_profiles_name_theirs(
+    standard: str, size: str, name: str, diameter: float, pitch: float
+) -> None:
+    added = rules.added_size(standard, size)
+
+    assert added.size == name
+    assert added.diameter_mm == pytest.approx(diameter)
+    assert added.pitch_mm == pytest.approx(pitch)
+
+
+@pytest.mark.parametrize(
+    ("standard", "size", "words"),
+    [
+        ("metric", "1/4-20", "Give a metric size as 'M1x0.25'"),
+        ("metric", "M1", "Give a metric size"),
+        ("inch", "M1x0.25", "Give an inch size as '0.073-64'"),
+        ("metric", "M1x0.5", "too coarse for a 1 mm thread; at most 0.408 mm"),
+    ],
+)
+def test_an_added_size_is_refused(standard: str, size: str, words: str) -> None:
+    with pytest.raises(InputRefused, match=words.replace("(", r"\(")):
+        rules.added_size(standard, size)
+
+
+def test_the_coarsest_pitch_keeps_half_the_diameter() -> None:
+    minor = 10 - rules.MINOR_DIAMETER_FACTOR * rules.max_pitch(10)
+
+    assert minor == pytest.approx(5)
+
+
+def test_sizes_are_the_same_by_diameter_and_pitch() -> None:
+    m6 = rules.added_size("metric", "M6x1")
+
+    assert rules.same_size(m6, rules.ThreadSize("M6x1.0", 6.0, 1.0))
+    assert not rules.same_size(m6, rules.ThreadSize("M6x0.75", 6.0, 0.75))
+    assert not rules.same_size(m6, rules.ThreadSize("M5x1.0", 5.0, 1.0))
+
+
+@pytest.mark.parametrize(("kind", "land"), [("external", 0.1), ("internal", 0.05)])
+def test_profile_lengths_follow_iso_68_1(kind: str, land: float) -> None:
+    lengths = rules.profile_dimensions(0.4, kind)
+
+    assert lengths == {
+        "Pitch": 0.4,
+        "Profile_Land": pytest.approx(land),
+        "Profile_Height": pytest.approx(0.2165064),
+    }

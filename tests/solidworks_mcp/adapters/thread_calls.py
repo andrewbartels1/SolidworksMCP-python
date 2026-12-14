@@ -1,4 +1,4 @@
-"""One call of each adapter method queue item 43 adds, shared by the layer tests."""
+"""One call of each thread adapter method (queue items 43 and 57), shared by the layer tests."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ CALLS: list[tuple[str, tuple[Any, ...], dict[str, Any]]] = [
         (ThreadParameters(size="M6x1.0", edge_point=[3, 25, 0], length=12),),
         {},
     ),
+    ("add_thread_size", ("metric", "M1x0.25"), {}),
 ]
 
 IDS = [call[0] for call in CALLS]

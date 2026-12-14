@@ -1,9 +1,9 @@
 {
  "tools": {
-  "total": 198,
+  "total": 199,
   "by_level": {
    "stable": 149,
-   "beta": 41,
+   "beta": 42,
    "experimental": 0,
    "planned": 0,
    "deprecated": 8
@@ -303,6 +303,14 @@
     "level": "stable",
     "reason": "",
     "summary": "Draw a smooth spline through a list of points in the open sketch, in mm.",
+    "checked_on": []
+   },
+   {
+    "name": "add_thread_size",
+    "family": "threads",
+    "level": "beta",
+    "reason": "new: writes the server's own thread profiles; not yet in wide use.",
+    "summary": "Add a thread size SolidWorks's profiles don't hold (M1x0.25, a custom pitch), so create_thread can cut it.",
     "checked_on": []
    },
    {
