@@ -295,7 +295,7 @@ class TopologyReader:
 
         Returns:
             list[tuple[rules.RayHit, Any]]: Each hit with the face, edge or
-            vertex it meets.
+            vertex it meets, or None when SolidWorks names none.
         """
         way = rules.unit(direction)
         model = self._adapter.currentModel
@@ -317,7 +317,9 @@ class TopologyReader:
         values = as_list(model.GetRayIntersectionsPoints())
         entities = as_list(model.GetRayIntersectionsTopology())
         return [
-            (hit, entities[hit.index]) for hit in rules.ray_hits(values, origin_mm, way)
+            # A hit can come back with no entity (seen on SolidWorks 2027).
+            (hit, entities[hit.index] if hit.index < len(entities) else None)
+            for hit in rules.ray_hits(values, origin_mm, way)
         ]
 
     # ---- the selection ----------------------------------------------------
@@ -454,7 +456,7 @@ class SolidWorksTopologyMixin:
                     "enters": hit.enters,
                     "exits": hit.exits,
                 }
-                if hit.on != "vertex":
+                if hit.on != "vertex" and entity is not None:
                     entry["id"] = reader.entity_id(hit.on, entity)
                 hits.append(entry)
             return {"hits": hits, "count": len(hits)}
