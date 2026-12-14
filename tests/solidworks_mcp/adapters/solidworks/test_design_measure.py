@@ -32,6 +32,10 @@ class Entity:
         self.edges: list[Entity] = extra.get("edges", [])
         self.faces: list[Entity] = extra.get("faces", [])
         self.points: list[list[float]] = extra.get("points", [[0.0, 0.0, 0.0]])
+        #: The exact point on the face (metres); the reply's ``point_mm`` is rounded.
+        self.inner: list[float] = extra.get(
+            "inner", [c / 1000 for c in reply.get("point_mm", [0.0, 0.0, 0.0])]
+        )
 
     def GetEdges(self) -> list[Entity]:
         return self.edges
@@ -54,6 +58,7 @@ class Reader:
         self.refs = SimpleNamespace(
             flagged=lambda _kind, entity: entity,
             support=lambda _kind, face: SimpleNamespace(Identity=lambda: face.code),
+            inner_point=lambda _kind, face: face.inner,
         )
 
     def bodies(self) -> list[tuple[str, Any]]:
@@ -74,7 +79,10 @@ class Reader:
     def face_point(self, face: Entity) -> list[float]:
         return list(face.reply["point_mm"])
 
-    def sample(self, face: Entity, _point: list[float]) -> SimpleNamespace:
+    def sample(self, face: Entity, point: list[float]) -> SimpleNamespace:
+        """Like ``EvaluateAtPoint``: nothing to read for a point off the face."""
+        if point != face.inner:
+            raise IndexError("list index out of range")
         return SimpleNamespace(normal=face.normal)
 
     def cast(self, origin: list[float], _way: list[float]) -> list[Any]:
@@ -109,7 +117,10 @@ def _cylinder(
     }
     if angle is not None:
         reply["angle_deg"] = angle
-    return Entity(id_, reply, code=CYLINDER, normal=[-1.0 if inward else 1.0, 0.0, 0.0])
+    # The exact point sits a hair off the rounded one, as on a real hole.
+    inner = [point[0] / 1000 + 1e-10, point[1] / 1000, point[2] / 1000]
+    normal = [-1.0 if inward else 1.0, 0.0, 0.0]
+    return Entity(id_, reply, code=CYLINDER, normal=normal, inner=inner)
 
 
 def _part() -> Reader:

@@ -132,10 +132,20 @@ class DesignMeasurer:
         }
 
     def _concave(self, face: Any, reply: dict[str, Any]) -> bool:
-        """Whether a cylinder's material lies outside it."""
-        point = reply["point_mm"]
-        sample = self.reader.sample(face, [c / 1000 for c in point])
-        return geo.concave(sample.normal, point, reply["axis_point_mm"], reply["axis"])
+        """Whether a cylinder's material lies outside it.
+
+        Sampled at the face's own inner point, not the reply's rounded one:
+        ``ISurface.EvaluateAtPoint`` returns nothing for a point off the
+        surface, and a rounded point on a small hole is off it.
+        """
+        exact = [float(c) for c in self.reader.refs.inner_point("face", face)]
+        sample = self.reader.sample(face, exact)
+        return geo.concave(
+            sample.normal,
+            [c * 1000 for c in exact],
+            reply["axis_point_mm"],
+            reply["axis"],
+        )
 
     def _wall(
         self, face_id: str, point: list[float], normal: list[float]
