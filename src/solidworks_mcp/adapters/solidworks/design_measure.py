@@ -182,11 +182,13 @@ class DesignMeasurer:
         inward = [-c for c in normal]
         for hit, entity in self.reader.cast(point, inward):
             if hit.distance_mm > _PAST_MM and hit.on != "vertex":
-                far = self.reader.entity_id(hit.on, entity)
+                # SolidWorks 2027 can return no entity for a hit; the
+                # thickness still holds, only the far side goes unnamed.
+                far = [] if entity is None else [self.reader.entity_id(hit.on, entity)]
                 return [
                     {
-                        "faces": [face_id] + ([far] if hit.on == "face" else []),
-                        "edges": [far] if hit.on == "edge" else [],
+                        "faces": [face_id] + (far if hit.on == "face" else []),
+                        "edges": far if hit.on == "edge" else [],
                         "thickness_mm": round(hit.distance_mm, 4),
                         "point_mm": point,
                     }

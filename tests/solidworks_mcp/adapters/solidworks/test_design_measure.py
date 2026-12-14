@@ -178,7 +178,10 @@ def _part() -> Reader:
     )
     ring = Entity("E7", {"convexity": "concave"}, points=[[0, 0, 0], [0, 0, 0]])
     outside = Entity("E4", {"convexity": "convex"})
-    faces = [top, side, floor, hole_a, hole_b, boss, rounding, blind, cone, ball]
+    # SolidWorks 2027 can name no face for a hit: the wall stands, unnamed.
+    back = _plane("F9", [0.0, 0.0, -1.0], [0.0, 5.0, -20.0])
+    back.hits = [(_hit(0.0), back), (_hit(8.0), None)]
+    faces = [top, side, floor, hole_a, hole_b, boss, rounding, blind, cone, ball, back]
     return Reader(faces, [corner, ring, outside])
 
 
@@ -186,7 +189,7 @@ def test_a_part_measured() -> None:
     measured = DesignMeasurer(_part(), [0.0, 2.0, 0.0]).measure()
 
     assert measured["direction"] == UP
-    assert measured["faces"] == 10
+    assert measured["faces"] == 11
     assert measured["truncated"] is False
     assert measured["walls"] == [
         {
@@ -200,6 +203,12 @@ def test_a_part_measured() -> None:
             "edges": ["E2"],
             "thickness_mm": 5.0,
             "point_mm": [20.0, 5.0, 0.0],
+        },
+        {
+            "faces": ["F9"],
+            "edges": [],
+            "thickness_mm": 8.0,
+            "point_mm": [0.0, 5.0, -20.0],
         },
     ]
     assert measured["holes"] == [
@@ -229,7 +238,15 @@ def test_a_part_measured() -> None:
         },
     ]
     drafts = {d["faces"][0]: d["draft_deg"] for d in measured["drafts"]}
-    assert drafts == {"F2": 0.0, "C1": 0.0, "C2": 0.0, "C3": 0.0, "C4": 0.0, "C6": 0.0}
+    assert drafts == {
+        "F2": 0.0,
+        "C1": 0.0,
+        "C2": 0.0,
+        "C3": 0.0,
+        "C4": 0.0,
+        "C6": 0.0,
+        "F9": 0.0,
+    }
     assert measured["not_checked"] == {"draft": 2}
 
 
