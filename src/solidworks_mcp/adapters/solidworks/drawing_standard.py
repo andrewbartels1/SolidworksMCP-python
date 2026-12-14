@@ -34,7 +34,6 @@ crashed SolidWorks 2026 in its idle-time refresh (COM pitfall #26).
 
 from __future__ import annotations
 
-import glob
 import ntpath
 import os
 import re
@@ -45,6 +44,7 @@ from typing import TYPE_CHECKING, Any, cast
 from ..base import AdapterResult, AdapterResultStatus
 from . import default_entities as _default_entities
 from . import dimension_layout as _layout
+from . import sw_folders as _sw_folders
 from .com_utils import double_array as _double_array
 from .feature_walk import walk_feature_tree
 from .features import _null_callout
@@ -337,22 +337,18 @@ def title_block_properties(
 
 
 def find_sheet_format(adapter: Any, name: str = "a3 - iso.slddrt") -> str | None:
-    """Locate a sheet format file: SolidWorks' configured folder, then ProgramData."""
-    app = getattr(adapter, "swApp", None)
-    folders: list[str] = []
-    if app is not None:
-        raw = adapter._attempt(
-            lambda: app.GetUserPreferenceStringValue(_SW_PREF_SHEET_FORMAT_FOLDER),
-            default="",
-        )
-        folders.extend(f.strip() for f in str(raw or "").split(";") if f.strip())
-    folders.extend(
-        sorted(
-            glob.glob(r"C:\ProgramData\SOLIDWORKS\SOLIDWORKS *\lang\*\sheetformat"),
-            reverse=True,
-        )
-    )
-    for folder in folders:
+    """Locate a sheet format file in SolidWorks' sheet format folders.
+
+    The File Locations setting first, then this install's own
+    ``lang/<language>/sheetformat`` folder (see :mod:`.sw_folders`): an
+    upgrade can leave the setting naming last year's deleted folder.
+    """
+    if getattr(adapter, "swApp", None) is None:
+        return None
+    defaults = _sw_folders.data_defaults(adapter, "lang", "{lang}", "sheetformat")
+    for folder in _sw_folders.search_folders(
+        adapter, _SW_PREF_SHEET_FORMAT_FOLDER, defaults
+    ):
         candidate = os.path.join(folder, name)
         if os.path.isfile(candidate):
             return candidate
@@ -782,17 +778,13 @@ class SolidWorksDrawingStandardMixin:
             )
         template = template_path
         if not template:
-            folder = str(
-                self._attempt(
-                    lambda: self.swApp.GetUserPreferenceStringValue(
-                        _SW_PREF_BOM_TEMPLATES
-                    ),
-                    default="",
-                )
-                or ""
-            ).split(";")[0]
-            candidate = os.path.join(folder, "bom-standard.sldbomtbt")
-            template = candidate if os.path.exists(candidate) else ""
+            folders = _sw_folders.search_folders(
+                self,
+                _SW_PREF_BOM_TEMPLATES,
+                _sw_folders.install_defaults(self, "lang", "{lang}"),
+            )
+            candidates = (os.path.join(f, "bom-standard.sldbomtbt") for f in folders)
+            template = next((c for c in candidates if os.path.exists(c)), "")
         use_anchor = x_mm is None or y_mm is None
         config = str(
             self._attempt(lambda: view.ReferencedConfiguration, default="") or ""
@@ -1982,7 +1974,7 @@ class SolidWorksDrawingStandardMixin:
         if not (found.is_success and found.data):
             return failed(
                 "Sheet format 'a3 - iso.slddrt' not found in SolidWorks' sheet "
-                "format folders or under C:\\ProgramData\\SOLIDWORKS"
+                "format folders or in its own lang\\<language>\\sheetformat folder"
             )
         prompt = self._handle_com_operation(
             "standard_drawing_dialog", self._new_drawing_without_dialog

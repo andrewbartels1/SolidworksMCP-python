@@ -10,7 +10,7 @@ thread.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, cast
 
@@ -100,7 +100,7 @@ class TopologyReader:
         reference = self.refs.reference(entity)
         key = (kind, reference)
         if key not in self._ids:
-            face = entity if kind == "face" else self._faces_of(entity)[0]
+            face = entity if kind == "face" else self.faces_of(entity)[0]
             point = [c * 1000 for c in self.refs.inner_point(kind, entity)]
             self._ids[key] = self._listing.identify(
                 kind,
@@ -115,12 +115,12 @@ class TopologyReader:
         """The point (mm) a face is known by, the same while it is on the face."""
         return self.refs.point_mm(self.entity_id("face", face))
 
-    def _faces_of(self, edge: Any) -> list[Any]:
+    def faces_of(self, edge: Any) -> list[Any]:
         """The faces an edge joins, flagged."""
         faces = as_list(edge.GetTwoAdjacentFaces2())
         return [self.refs.flagged("face", f) for f in faces if f is not None]
 
-    def _sample(self, face: Any, point: list[float]) -> rules.SurfaceSample:
+    def sample(self, face: Any, point: list[float]) -> rules.SurfaceSample:
         """The face's outward normal and curvatures at a point (metres)."""
         surface = self.refs.support("face", face)
         values = as_list(surface.EvaluateAtPoint(*point))
@@ -144,7 +144,7 @@ class TopologyReader:
         if wanted and type_ not in (wanted, "freeform"):
             return None
         point = self.refs.inner_point("face", face)
-        sample = self._sample(face, point)
+        sample = self.sample(face, point)
         feature = self.refs.feature(face)
         if type_ == "plane":
             shape = {"normal": [round(c, 6) + 0.0 for c in sample.normal]}
@@ -186,7 +186,7 @@ class TopologyReader:
             edges = [self.refs.flagged("edge", e) for e in as_list(face.GetEdges())]
             smooth = sum(
                 bool(self.refs.support("edge", e).IsLine())
-                and self._convexity(e, self._faces_of(e)).get("convexity") == "smooth"
+                and self._convexity(e, self.faces_of(e)).get("convexity") == "smooth"
                 for e in edges
             )
         fillet = rules.is_fillet(str(feature.GetTypeName2()), angle, smooth)
@@ -198,7 +198,7 @@ class TopologyReader:
 
         def sampled(points: list[Any]) -> list[rules.SurfaceSample]:
             return [
-                self._sample(face, [float(c) for c in face.GetClosestPointOn(*p)[:3]])
+                self.sample(face, [float(c) for c in face.GetClosestPointOn(*p)[:3]])
                 for p in points
             ]
 
@@ -232,7 +232,7 @@ class TopologyReader:
         if not closed:
             reply["start_mm"] = [round(c * 1000, 4) + 0.0 for c in start]
             reply["end_mm"] = [round(c * 1000, 4) + 0.0 for c in end]
-        faces = self._faces_of(edge)
+        faces = self.faces_of(edge)
         circle: list[float] = []
         if curve.IsLine():
             way = rules.unit(rules.minus(end, start))
@@ -266,7 +266,7 @@ class TopologyReader:
             bool(edge.IsParamReversed()),
             bool(edge.EdgeInFaceSense(faces[0])),
         )
-        normals = [self._sample(face, middle[:3]).normal for face in faces]
+        normals = [self.sample(face, middle[:3]).normal for face in faces]
         convexity, angle = rules.edge_convexity(normals[0], normals[1], tangent)
         return {"convexity": convexity, "dihedral_deg": angle}
 
@@ -275,12 +275,52 @@ class TopologyReader:
         reply = {
             "id": self.entity_id("edge", row.entity),
             **row.reply,
-            "faces": [self.entity_id("face", f) for f in self._faces_of(row.entity)],
+            "faces": [self.entity_id("face", f) for f in self.faces_of(row.entity)],
         }
         if reply.get("convexity") == "smooth":
             chain = as_list(row.entity.GetTangentEdges())
             reply["tangent_chain"] = [self.entity_id("edge", e) for e in chain]
         return reply
+
+    # ---- rays -------------------------------------------------------------
+
+    def cast(
+        self, origin_mm: Sequence[float], direction: Sequence[float]
+    ) -> list[tuple[rules.RayHit, Any]]:
+        """Where a ray meets the part's solid bodies, nearest first.
+
+        Args:
+            origin_mm: The ray's origin.
+            direction: Its direction (any length).
+
+        Returns:
+            list[tuple[rules.RayHit, Any]]: Each hit with the face, edge or
+            vertex it meets, or None when SolidWorks names none.
+        """
+        way = rules.unit(direction)
+        model = self._adapter.currentModel
+        flag(
+            self._adapter,
+            model,
+            "GetRayIntersectionsPoints",
+            "GetRayIntersectionsTopology",
+        )
+        self.refs.extension.RayIntersections(
+            dispatch_array([body for _, body in self.bodies()]),
+            double_array([c / 1000 for c in origin_mm]),
+            double_array(way),
+            rules.RAY_OPTIONS,
+            _HIT_RADIUS,
+            _OFFSET,
+            True,
+        )
+        values = as_list(model.GetRayIntersectionsPoints())
+        entities = as_list(model.GetRayIntersectionsTopology())
+        return [
+            # A hit can come back with no entity (seen on SolidWorks 2027).
+            (hit, entities[hit.index] if hit.index < len(entities) else None)
+            for hit in rules.ray_hits(values, origin_mm, way)
+        ]
 
     # ---- the selection ----------------------------------------------------
 
@@ -407,27 +447,8 @@ class SolidWorksTopologyMixin:
         """
 
         def read(reader: TopologyReader) -> dict[str, Any]:
-            direction = rules.unit(params.direction)
-            model = cast(Any, self).currentModel
-            flag(
-                self,
-                model,
-                "GetRayIntersectionsPoints",
-                "GetRayIntersectionsTopology",
-            )
-            reader.refs.extension.RayIntersections(
-                dispatch_array([body for _, body in reader.bodies()]),
-                double_array([c / 1000 for c in params.origin]),
-                double_array(direction),
-                rules.RAY_OPTIONS,
-                _HIT_RADIUS,
-                _OFFSET,
-                True,
-            )
-            values = as_list(model.GetRayIntersectionsPoints())
-            entities = as_list(model.GetRayIntersectionsTopology())
             hits = []
-            for hit in rules.ray_hits(values, params.origin, direction):
+            for hit, entity in reader.cast(params.origin, params.direction):
                 entry: dict[str, Any] = {
                     "on": hit.on,
                     "point_mm": hit.point_mm,
@@ -435,8 +456,8 @@ class SolidWorksTopologyMixin:
                     "enters": hit.enters,
                     "exits": hit.exits,
                 }
-                if hit.on != "vertex":
-                    entry["id"] = reader.entity_id(hit.on, entities[hit.index])
+                if hit.on != "vertex" and entity is not None:
+                    entry["id"] = reader.entity_id(hit.on, entity)
                 hits.append(entry)
             return {"hits": hits, "count": len(hits)}
 

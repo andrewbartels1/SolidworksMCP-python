@@ -6,13 +6,14 @@ call, use `verify_model`. For individual readings, use `get_mass_properties` and
 
 > **Prerequisite:** An active model or assembly with solid geometry.
 
-**Total tools in this category: 4**
+**Total tools in this category: 5**
 
 ## Recommended order
 
 1. `verify_model`: one call that checks the model against what you expected
 2. `get_mass_properties`
 3. `check_interference`
+4. `check_design_rules`: whether a part can be machined, bent or moulded
 
 ## Known limits
 
@@ -157,5 +158,64 @@ features.
   right size but was built along different axes. Check which plane each sketch is on.
 - With the mock adapter there is no geometry, so volume, size and body checks report
   `null` and the verdict is `inconclusive`.
+
+---
+
+### `check_design_rules`
+
+> **Beta:** new, waiting for its live demo.
+
+Check the active part against design rules for making it: thin walls, holes near
+edges, tight inside corners and draft. Read-only: it selects and changes nothing.
+
+**Prerequisite:** Active part with a solid body
+
+**Rules:**
+
+- `min_wall`: wall thickness, measured inward from one point of each flat face. A
+  wall that thins between those points can be missed; probe it with `list_ray_hits`.
+- `hole_edge`: the material from each hole to the nearest edge of the face it goes
+  through, another hole's edge included.
+- `inside_radius`: each inside rounding's radius; a sharp inside edge counts as 0.
+  For `machined`, only corners along `direction` (the cutter's axis) are judged,
+  since a flat end mill leaves a floor's edges sharp.
+- `draft`: each side wall's angle to `direction` (the pull): flat faces, and
+  cylinders and cones on the pull axis. Faces square to the pull are not walls.
+
+**Starting limits** (D is a hole's diameter, T the thinnest wall measured):
+
+| Rule | `machined` | `sheet_metal` | `moulded` |
+|------|------------|---------------|-----------|
+| `min_wall` | 1.0 mm | skipped | 0.8 mm |
+| `hole_edge` | 0.5 x D | 2 x T | 1 x D |
+| `inside_radius` | 0.5 mm | 1 x T | 0.5 x T |
+| `draft` | skipped | skipped | 1.0 degree |
+
+A value in `limits` replaces the set's limit with an absolute one, which also turns a
+skipped rule on.
+
+**Parameters:**
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `rule_set` | `str` | — | `"machined"` | `machined`, `sheet_metal` or `moulded` |
+| `direction` | `list[float]` | — | `[0, 1, 0]` | [x, y, z]: the mould's pull direction or the cutter's axis |
+| `limits` | `object` | — | `{}` | Absolute limits replacing the set's: `min_wall_mm`, `hole_edge_mm`, `inside_radius_mm`, `draft_deg` |
+
+**Sample call:**
+
+```json
+{
+  "rule_set": "moulded",
+  "direction": [0, 1, 0],
+  "limits": {"draft_deg": 2}
+}
+```
+
+**Result:** `passed`; `rules`, one per rule with its `limit`, the worst `measured`
+value, `checked` and `passed`, or `skipped` with the reason; and `findings`, worst
+first (by value over limit, at most 50, with `findings_total`). Each finding has
+`rule`, `value`, `limit`, `faces` and `edges` (ids for `set_selection`), `point_mm`
+and `message`. A part that fails still returns `status: "success"`.
 
 ---

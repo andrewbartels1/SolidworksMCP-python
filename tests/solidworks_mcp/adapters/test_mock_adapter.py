@@ -1741,6 +1741,7 @@ async def test_mock_list_open_documents_reports_active() -> None:
     by_title = {d["title"]: d for d in listed.data}
     assert by_title[first.data.name]["is_active"] is False
     assert by_title[second.data.name]["is_active"] is True
+    assert by_title[second.data.name]["is_working"] is True
 
 
 @pytest.mark.asyncio

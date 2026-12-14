@@ -1,9 +1,9 @@
 {
  "tools": {
-  "total": 196,
+  "total": 198,
   "by_level": {
    "stable": 149,
-   "beta": 39,
+   "beta": 41,
    "experimental": 0,
    "planned": 0,
    "deprecated": 8
@@ -14,1372 +14,1707 @@
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "Make a configuration of the active model the active one, and rebuild."
+    "summary": "Make a configuration of the active model the active one, and rebuild.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "activate_document",
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "Make an already-open document the active one, so the next tools act on it."
+    "summary": "Make an already-open document the active one, so the next tools act on it.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "activate_sheet",
     "family": "drawing_sheets",
     "level": "beta",
     "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    "summary": "Make a sheet of the active drawing the active one, so new views and notes go on it."
+    "summary": "Make a sheet of the active drawing the active one, so new views and notes go on it.",
+    "checked_on": []
    },
    {
     "name": "add_arc",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Draw a circular arc in the open sketch: from its centre, through three points, or tangent."
+    "summary": "Draw a circular arc in the open sketch: from its centre, through three points, or tangent.",
+    "checked_on": []
    },
    {
     "name": "add_balloons",
     "family": "drawing",
     "level": "stable",
     "reason": "",
-    "summary": "Number the parts in a drawing view with balloons, one per part."
+    "summary": "Number the parts in a drawing view with balloons, one per part.",
+    "checked_on": []
    },
    {
     "name": "add_centerline",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Draw a centreline (construction line) in the open sketch, in mm."
+    "summary": "Draw a centreline (construction line) in the open sketch, in mm.",
+    "checked_on": []
    },
    {
     "name": "add_chamfer",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Bevel edges of the active part with a chamfer: `distance` along one face at `angle` (45 by default)."
+    "summary": "Bevel edges of the active part with a chamfer: `distance` along one face at `angle` (45 by default).",
+    "checked_on": []
    },
    {
     "name": "add_circle",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Draw a circle in the open sketch from its centre and radius, in mm."
+    "summary": "Draw a circle in the open sketch from its centre and radius, in mm.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "add_cosmetic_thread",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Add a cosmetic thread to a hole or shaft, so drawings show the thread callout."
+    "summary": "Add a cosmetic thread to a hole or shaft, so drawings show the thread callout.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_datum_tag",
     "family": "drawing_automation",
     "level": "stable",
     "reason": "",
-    "summary": "Add a datum feature symbol (A, B, C, ...) on an edge of the active drawing."
+    "summary": "Add a datum feature symbol (A, B, C, ...) on an edge of the active drawing.",
+    "checked_on": []
    },
    {
     "name": "add_dimension",
     "family": "drawing",
     "level": "stable",
     "reason": "",
-    "summary": "Add one dimension to a drawing view, between edges picked by points on the sheet."
+    "summary": "Add one dimension to a drawing view, between edges picked by points on the sheet.",
+    "checked_on": []
    },
    {
     "name": "add_dome",
     "family": "solid_edits",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Dome a face of the active part: raise it into a smooth cap, or sink it with `concave`."
+    "summary": "Dome a face of the active part: raise it into a smooth cap, or sink it with `concave`.",
+    "checked_on": []
    },
    {
     "name": "add_draft",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Draft faces of the active part by an angle, e.g. for a moulded part."
+    "summary": "Draft faces of the active part by an angle, e.g. for a moulded part.",
+    "checked_on": []
    },
    {
     "name": "add_drawing_view",
     "family": "drawing",
     "level": "deprecated",
     "reason": "use `create_drawing_view`.",
-    "summary": "Place one named view of a part or assembly on the active drawing sheet; the same as `create_drawing_view`."
+    "summary": "Place one named view of a part or assembly on the active drawing sheet; the same as `create_drawing_view`.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "add_edge_flange",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Add a flange to one edge of a sheet-metal part, at a length and angle."
+    "summary": "Add a flange to one edge of a sheet-metal part, at a length and angle.",
+    "checked_on": []
    },
    {
     "name": "add_ellipse",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Draw an ellipse in the open sketch from its centre and axis lengths, in mm."
+    "summary": "Draw an ellipse in the open sketch from its centre and axis lengths, in mm.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_equation_curve",
     "family": "sketch_extras",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Draw a curve in the open sketch from an equation: x and y in mm as t runs over a range."
+    "summary": "Draw a curve in the open sketch from an equation: x and y in mm as t runs over a range.",
+    "checked_on": []
    },
    {
     "name": "add_fillet",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Round edges of the active part with a constant-radius fillet."
+    "summary": "Round edges of the active part with a constant-radius fillet.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "add_gtol",
     "family": "drawing_automation",
     "level": "stable",
     "reason": "",
-    "summary": "Add a GD&T feature control frame to the active drawing, e.g. position Ø0.2 (M) to A|B|C."
+    "summary": "Add a GD&T feature control frame to the active drawing, e.g. position Ø0.2 (M) to A|B|C.",
+    "checked_on": []
    },
    {
     "name": "add_line",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Draw a straight line between two points in the open sketch, in mm."
+    "summary": "Draw a straight line between two points in the open sketch, in mm.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_mate",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Mate two components of the active assembly: coincident, concentric, parallel, perpendicular, tangent, distance or angle."
+    "summary": "Mate two components of the active assembly: coincident, concentric, parallel, perpendicular, tangent, distance or angle.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "add_note",
     "family": "drawing",
     "level": "stable",
     "reason": "",
-    "summary": "Place a text note on the active drawing sheet at a position in millimetres."
+    "summary": "Place a text note on the active drawing sheet at a position in millimetres.",
+    "checked_on": []
    },
    {
     "name": "add_parabola",
     "family": "sketch_extras",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Draw a parabola in the open sketch from its focus, vertex and two ends, in mm."
+    "summary": "Draw a parabola in the open sketch from its focus, vertex and two ends, in mm.",
+    "checked_on": []
    },
    {
     "name": "add_polygon",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Draw a regular polygon (e.g. a hexagon) in the open sketch from its centre, radius and number of sides."
+    "summary": "Draw a regular polygon (e.g. a hexagon) in the open sketch from its centre, radius and number of sides.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_rectangle",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Draw a closed, axis-aligned rectangle in the open sketch from two opposite corners, in mm."
+    "summary": "Draw a closed, axis-aligned rectangle in the open sketch from two opposite corners, in mm.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "add_sheet",
     "family": "drawing_sheets",
     "level": "beta",
     "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    "summary": "Add a sheet to the active drawing, with a format, paper size and scale, and make it the active sheet."
+    "summary": "Add a sheet to the active drawing, with a format, paper size and scale, and make it the active sheet.",
+    "checked_on": []
    },
    {
     "name": "add_sketch_chamfer",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Bevel corners of the open sketch, picking each corner by its point."
+    "summary": "Bevel corners of the open sketch, picking each corner by its point.",
+    "checked_on": []
    },
    {
     "name": "add_sketch_constraint",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Add a geometric relation between sketch entities: horizontal, vertical, parallel, perpendicular, tangent, coincident, concentric, equal, symmetric, collinear or fix."
+    "summary": "Add a geometric relation between sketch entities: horizontal, vertical, parallel, perpendicular, tangent, coincident, concentric, equal, symmetric, collinear or fix.",
+    "checked_on": []
    },
    {
     "name": "add_sketch_dimension",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Add a driving dimension to sketch entities: linear, angular, radial, diameter or an ellipse axis."
+    "summary": "Add a driving dimension to sketch entities: linear, angular, radial, diameter or an ellipse axis.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_sketch_fillet",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Round corners of the open sketch to a radius, picking each corner by its point."
+    "summary": "Round corners of the open sketch to a radius, picking each corner by its point.",
+    "checked_on": []
    },
    {
     "name": "add_sketch_text",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Write text in the open sketch, at a point or centred on one, to deboss or emboss it."
+    "summary": "Write text in the open sketch, at a point or centred on one, to deboss or emboss it.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_slot",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Draw a slot in the open sketch: straight between two centres, or along an arc."
+    "summary": "Draw a slot in the open sketch: straight between two centres, or along an arc.",
+    "checked_on": []
    },
    {
     "name": "add_spline",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Draw a smooth spline through a list of points in the open sketch, in mm."
+    "summary": "Draw a smooth spline through a list of points in the open sketch, in mm.",
+    "checked_on": []
    },
    {
     "name": "arrange_dimensions",
     "family": "drawing_automation",
     "level": "stable",
     "reason": "",
-    "summary": "Move drawing dimensions out of their views into tidy rows so nothing overlaps, then check the sheet."
+    "summary": "Move drawing dimensions out of their views into tidy rows so nothing overlaps, then check the sheet.",
+    "checked_on": []
    },
    {
     "name": "auto_center_marks",
     "family": "drawing",
     "level": "stable",
     "reason": "",
-    "summary": "Insert centre marks on the holes, slots and (optionally) fillets of one drawing view."
+    "summary": "Insert centre marks on the holes, slots and (optionally) fillets of one drawing view.",
+    "checked_on": []
    },
    {
     "name": "auto_dimension_view",
     "family": "drawing",
     "level": "stable",
     "reason": "",
-    "summary": "Dimension one drawing view with SolidWorks' auto-dimension (baseline or chain)."
+    "summary": "Dimension one drawing view with SolidWorks' auto-dimension (baseline or chain).",
+    "checked_on": []
    },
    {
     "name": "calculate_mass_properties",
     "family": "analysis",
     "level": "deprecated",
     "reason": "use `get_mass_properties`.",
-    "summary": "Measure the active part or assembly's mass properties (the old name of `get_mass_properties`)."
+    "summary": "Measure the active part or assembly's mass properties (the old name of `get_mass_properties`).",
+    "checked_on": []
+   },
+   {
+    "name": "check_design_rules",
+    "family": "analysis",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Check the active part against design rules for making it: thin walls, holes near edges, tight inside corners and draft.",
+    "checked_on": []
    },
    {
     "name": "check_drawing",
     "family": "drawing",
     "level": "stable",
     "reason": "",
-    "summary": "Check the active drawing is complete before exporting it: views, dimensions, title block, BOM."
+    "summary": "Check the active drawing is complete before exporting it: views, dimensions, title block, BOM.",
+    "checked_on": []
    },
    {
     "name": "check_interference",
     "family": "analysis",
     "level": "stable",
     "reason": "",
-    "summary": "Find where the components of the active assembly overlap (Tools > Interference Detection)."
+    "summary": "Find where the components of the active assembly overlap (Tools > Interference Detection).",
+    "checked_on": []
    },
    {
     "name": "check_sketch_fully_defined",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Check whether a sketch is fully defined, under-defined or over-defined."
+    "summary": "Check whether a sketch is fully defined, under-defined or over-defined.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "classify_feature_tree",
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "Classify the active model's kind (part, sheet metal, assembly, drawing and so on) from its feature tree, and suggest how to work on it."
+    "summary": "Classify the active model's kind (part, sheet metal, assembly, drawing and so on) from its feature tree, and suggest how to work on it.",
+    "checked_on": []
    },
    {
     "name": "close_model",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Close the active document, saving it first only if asked."
+    "summary": "Close the active document, saving it first only if asked.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "combine_bodies",
     "family": "bodies",
     "level": "beta",
     "reason": "new: passed its live demo (boolean logic on a cube and a sphere), not yet in wide use.",
-    "summary": "Combine bodies of the active part: add them, subtract tool bodies from a main body, or keep their common volume."
+    "summary": "Combine bodies of the active part: add them, subtract tool bodies from a main body, or keep their common volume.",
+    "checked_on": []
    },
    {
     "name": "compare_drawing_versions",
     "family": "drawing_analysis",
     "level": "stable",
     "reason": "",
-    "summary": "Compare two drawing files on disk: whether they are byte-identical, and how their sizes differ."
+    "summary": "Compare two drawing files on disk: whether they are byte-identical, and how their sizes differ.",
+    "checked_on": []
    },
    {
     "name": "compare_templates",
     "family": "template_management",
     "level": "stable",
     "reason": "",
-    "summary": "Compare two template files on disk: whether they are byte-identical, and how their sizes differ."
+    "summary": "Compare two template files on disk: whether they are byte-identical, and how their sizes differ.",
+    "checked_on": []
    },
    {
     "name": "create_assembly",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Create a new, empty assembly document and make it active, ready for `insert_component`."
+    "summary": "Create a new, empty assembly document and make it active, ready for `insert_component`.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "create_axis",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Add a reference axis along the model's x, y or z direction, through the origin."
+    "summary": "Add a reference axis along the model's x, y or z direction, through the origin.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_base_flange",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Start a sheet-metal part: a base flange from a sketch, with its thickness, bend radius and K-factor."
+    "summary": "Start a sheet-metal part: a base flange from a sketch, with its thickness, bend radius and K-factor.",
+    "checked_on": []
    },
    {
     "name": "create_bounding_box",
     "family": "reference_extras",
     "level": "beta",
     "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    "summary": "Add SolidWorks's Bounding Box feature around the active part's bodies and give the stock size."
+    "summary": "Add SolidWorks's Bounding Box feature around the active part's bodies and give the stock size.",
+    "checked_on": []
    },
    {
     "name": "create_center_of_mass_point",
     "family": "reference_extras",
     "level": "beta",
     "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    "summary": "Add SolidWorks's Center of Mass point to the active part, at its centre of mass."
+    "summary": "Add SolidWorks's Center of Mass point to the active part, at its centre of mass.",
+    "checked_on": []
    },
    {
     "name": "create_configuration",
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "Add a configuration to the active part or assembly, e.g. a long and a short version of one part."
+    "summary": "Add a configuration to the active part or assembly, e.g. a long and a short version of one part.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_coordinate_system",
     "family": "reference_extras",
     "level": "beta",
     "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    "summary": "Add a coordinate system with its origin at a point, axes along the model's."
+    "summary": "Add a coordinate system with its origin at a point, axes along the model's.",
+    "checked_on": []
    },
    {
     "name": "create_cut_extrude",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Cut material from the active part with a closed sketch profile: holes, slots, windows."
+    "summary": "Cut material from the active part with a closed sketch profile: holes, slots, windows.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "create_cut_loft",
     "family": "solid_edits",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Loft through two or more closed sketches to remove material (Insert > Cut > Loft)."
+    "summary": "Loft through two or more closed sketches to remove material (Insert > Cut > Loft).",
+    "checked_on": []
    },
    {
     "name": "create_cut_revolve",
     "family": "solid_edits",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Turn a closed sketch about an axis to remove material (Insert > Cut > Revolve)."
+    "summary": "Turn a closed sketch about an axis to remove material (Insert > Cut > Revolve).",
+    "checked_on": []
    },
    {
     "name": "create_cut_sweep",
     "family": "modeling",
     "level": "beta",
     "reason": "new: checked live once (a thread cut on a rod), not yet in wide use.",
-    "summary": "Sweep a closed profile along a path to remove material (Insert > Cut > Sweep)."
+    "summary": "Sweep a closed profile along a path to remove material (Insert > Cut > Sweep).",
+    "checked_on": []
    },
    {
     "name": "create_detail_view",
     "family": "drawing",
     "level": "stable",
     "reason": "",
-    "summary": "Magnify a circular area of a drawing view as a detail view, at a scale."
+    "summary": "Magnify a circular area of a drawing view as a detail view, at a scale.",
+    "checked_on": []
    },
    {
     "name": "create_drawing",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Create a new, empty drawing document and make it active."
+    "summary": "Create a new, empty drawing document and make it active.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "create_drawing_view",
     "family": "drawing",
     "level": "stable",
     "reason": "",
-    "summary": "Place one named view of a part or assembly on the active drawing sheet."
+    "summary": "Place one named view of a part or assembly on the active drawing sheet.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_exploded_view",
     "family": "assembly",
     "level": "stable",
     "reason": "",
-    "summary": "Explode the active assembly, automatically or step by step, and show it."
+    "summary": "Explode the active assembly, automatically or step by step, and show it.",
+    "checked_on": []
    },
    {
     "name": "create_extrusion",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Extrude the sketch you just closed into a solid boss, added to the active part."
+    "summary": "Extrude the sketch you just closed into a solid boss, added to the active part.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "create_feature_folder",
     "family": "tree_edits",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Group features into a named folder in the feature tree, to keep a long tree readable."
+    "summary": "Group features into a named folder in the feature tree, to keep a long tree readable.",
+    "checked_on": []
    },
    {
     "name": "create_helix",
     "family": "modeling",
     "level": "beta",
     "reason": "new: checked live once (a spring and a threaded rod), not yet in wide use.",
-    "summary": "Make a helix or a flat spiral from a sketch holding one circle (Insert > Curve > Helix/Spiral)."
+    "summary": "Make a helix or a flat spiral from a sketch holding one circle (Insert > Curve > Helix/Spiral).",
+    "checked_on": []
    },
    {
     "name": "create_hole",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Add a standard Hole Wizard hole (simple, counterbored, countersunk or tapped) at a point on a flat face."
+    "summary": "Add a standard Hole Wizard hole (simple, counterbored, countersunk or tapped) at a point on a flat face.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_loft",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Loft a solid through two or more closed profile sketches, in order (Insert > Boss/Base > Loft)."
+    "summary": "Loft a solid through two or more closed profile sketches, in order (Insert > Boss/Base > Loft).",
+    "checked_on": []
    },
    {
     "name": "create_part",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Create a new, empty part document and make it active, ready for `create_sketch`."
+    "summary": "Create a new, empty part document and make it active, ready for `create_sketch`.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "create_reference_plane",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Add a reference plane offset from, at an angle to, or on a plane or flat face."
+    "summary": "Add a reference plane offset from, at an angle to, or on a plane or flat face.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_reference_point",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Add a reference point on an edge (at a distance or percentage along it) or at the centre of a face."
+    "summary": "Add a reference point on an edge (at a distance or percentage along it) or at the centre of a face.",
+    "checked_on": []
    },
    {
     "name": "create_revolve",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Revolve a closed sketch around an axis, adding a solid to the active part."
+    "summary": "Revolve a closed sketch around an axis, adding a solid to the active part.",
+    "checked_on": []
    },
    {
     "name": "create_rib",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Add a rib from a sketched line, stiffening a wall or the inside of a shell."
+    "summary": "Add a rib from a sketched line, stiffening a wall or the inside of a shell.",
+    "checked_on": []
    },
    {
     "name": "create_section_view",
     "family": "drawing",
     "level": "stable",
     "reason": "",
-    "summary": "Cut a section view along a line across a drawing view, and place it on the sheet."
+    "summary": "Cut a section view along a line across a drawing view, and place it on the sheet.",
+    "checked_on": []
    },
    {
     "name": "create_shell",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Hollow the active part to a wall thickness, opening the faces picked."
+    "summary": "Hollow the active part to a wall thickness, opening the faces picked.",
+    "checked_on": []
    },
    {
     "name": "create_sketch",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Open a new sketch on a plane or a flat face of the active part, ready for lines, circles and other sketch entities."
+    "summary": "Open a new sketch on a plane or a flat face of the active part, ready for lines, circles and other sketch entities.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "create_sketched_bend",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Bend a sheet-metal part along a line sketched on one of its faces."
+    "summary": "Bend a sheet-metal part along a line sketched on one of its faces.",
+    "checked_on": []
    },
    {
     "name": "create_sweep",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Sweep a closed profile along a path to add material (Insert > Boss/Base > Sweep)."
+    "summary": "Sweep a closed profile along a path to add material (Insert > Boss/Base > Sweep).",
+    "checked_on": []
    },
    {
     "name": "create_technical_drawing",
     "family": "drawing",
     "level": "stable",
     "reason": "",
-    "summary": "Place a model's three standard views (front, top and side) on the active drawing sheet in one call."
+    "summary": "Place a model's three standard views (front, top and side) on the active drawing sheet in one call.",
+    "checked_on": []
    },
    {
     "name": "create_thread",
     "family": "threads",
     "level": "beta",
     "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    "summary": "Cut a modelled thread, external (a bolt) or internal (a tapped hole), at a standard size."
+    "summary": "Cut a modelled thread, external (a bolt) or internal (a tapped hole), at a standard size.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "delete_bodies",
     "family": "bodies",
     "level": "beta",
     "reason": "new: passed its live demo (boolean logic on a cube and a sphere), not yet in wide use.",
-    "summary": "Delete bodies from the active part, or with keep=true keep only the named ones."
+    "summary": "Delete bodies from the active part, or with keep=true keep only the named ones.",
+    "checked_on": []
    },
    {
     "name": "delete_configuration",
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "Delete a configuration of the active model; not the active one or the only one."
+    "summary": "Delete a configuration of the active model; not the active one or the only one.",
+    "checked_on": []
    },
    {
     "name": "delete_equation",
     "family": "equations",
     "level": "stable",
     "reason": "",
-    "summary": "Delete an equation or global variable of the active part or assembly, by name."
+    "summary": "Delete an equation or global variable of the active part or assembly, by name.",
+    "checked_on": []
    },
    {
     "name": "delete_faces",
     "family": "solid_edits",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Delete faces of the active part and close the gap, such as to remove a hole or a fillet."
+    "summary": "Delete faces of the active part and close the gap, such as to remove a hole or a fillet.",
+    "checked_on": []
    },
    {
     "name": "delete_feature",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Delete a feature or sketch from the active model, along with the features that depend on it."
+    "summary": "Delete a feature or sketch from the active model, along with the features that depend on it.",
+    "checked_on": []
    },
    {
     "name": "discover_solidworks_docs",
     "family": "docs_discovery",
     "level": "stable",
     "reason": "",
-    "summary": "Rebuild the SolidWorks API index on purpose. The lookups don't need it."
+    "summary": "Rebuild the SolidWorks API index on purpose. The lookups don't need it.",
+    "checked_on": []
    },
    {
     "name": "execute_macro",
     "family": "macro_recording",
     "level": "stable",
     "reason": "",
-    "summary": "Run a SolidWorks macro (.swp, or legacy .swb), or VBA source text, in the running SolidWorks, calling its `main` procedure."
+    "summary": "Run a SolidWorks macro (.swp, or legacy .swb), or VBA source text, in the running SolidWorks, calling its `main` procedure.",
+    "checked_on": []
    },
    {
     "name": "exit_sketch",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Fully define the open sketch and close it, so a feature can use it."
+    "summary": "Fully define the open sketch and close it, so a feature can use it.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "export_dwg",
     "family": "export",
     "level": "stable",
     "reason": "",
-    "summary": "Write a DWG copy of the active document; it stays open on its own file."
+    "summary": "Write a DWG copy of the active document; it stays open on its own file.",
+    "checked_on": []
    },
    {
     "name": "export_flat_pattern",
     "family": "engineering_data",
     "level": "stable",
     "reason": "",
-    "summary": "Export the active sheet-metal part's flat pattern to DXF or DWG, for laser or waterjet cutting."
+    "summary": "Export the active sheet-metal part's flat pattern to DXF or DWG, for laser or waterjet cutting.",
+    "checked_on": []
    },
    {
     "name": "export_iges",
     "family": "export",
     "level": "stable",
     "reason": "",
-    "summary": "Write a IGES copy of the active document; it stays open on its own file."
+    "summary": "Write a IGES copy of the active document; it stays open on its own file.",
+    "checked_on": []
    },
    {
     "name": "export_image",
     "family": "export",
     "level": "stable",
     "reason": "",
-    "summary": "Save a picture of the active model in a standard view, as PNG or JPG, at a chosen size."
+    "summary": "Save a picture of the active model in a standard view, as PNG or JPG, at a chosen size.",
+    "checked_on": []
    },
    {
     "name": "export_pdf",
     "family": "export",
     "level": "stable",
     "reason": "",
-    "summary": "Write a PDF copy of the active document; it stays open on its own file."
+    "summary": "Write a PDF copy of the active document; it stays open on its own file.",
+    "checked_on": []
    },
    {
     "name": "export_step",
     "family": "export",
     "level": "stable",
     "reason": "",
-    "summary": "Write a STEP copy of the active document; it stays open on its own file."
+    "summary": "Write a STEP copy of the active document; it stays open on its own file.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "export_stl",
     "family": "export",
     "level": "stable",
     "reason": "",
-    "summary": "Write a STL copy of the active document; it stays open on its own file."
+    "summary": "Write a STL copy of the active document; it stays open on its own file.",
+    "checked_on": []
    },
    {
     "name": "find_related_api_members",
     "family": "docs_discovery",
     "level": "stable",
     "reason": "",
-    "summary": "Find SolidWorks API members related to an interface or member name."
+    "summary": "Find SolidWorks API members related to an interface or member name.",
+    "checked_on": []
    },
    {
     "name": "generate_drawing_package",
     "family": "drawing_automation",
     "level": "stable",
     "reason": "",
-    "summary": "Create a complete A3 drawing of a part or assembly in one call, and save it with a PDF."
+    "summary": "Create a complete A3 drawing of a part or assembly in one call, and save it with a PDF.",
+    "checked_on": []
    },
    {
     "name": "generate_vba_assembly_insert",
     "family": "vba_generation",
     "level": "stable",
     "reason": "",
-    "summary": "Write a VBA macro that inserts a component into the active assembly at a point."
+    "summary": "Write a VBA macro that inserts a component into the active assembly at a point.",
+    "checked_on": []
    },
    {
     "name": "generate_vba_assembly_mates",
     "family": "vba_generation",
     "level": "stable",
     "reason": "",
-    "summary": "Write a VBA macro that adds a concentric, distance, parallel, perpendicular or coincident mate between two selected faces or edges."
+    "summary": "Write a VBA macro that adds a concentric, distance, parallel, perpendicular or coincident mate between two selected faces or edges.",
+    "checked_on": []
    },
    {
     "name": "generate_vba_batch_export",
     "family": "vba_generation",
     "level": "stable",
     "reason": "",
-    "summary": "Write a VBA macro that opens every matching file in a folder and saves a STEP copy of each to another folder."
+    "summary": "Write a VBA macro that opens every matching file in a folder and saves a STEP copy of each to another folder.",
+    "checked_on": []
    },
    {
     "name": "generate_vba_code",
     "family": "automation",
     "level": "stable",
     "reason": "",
-    "summary": "Write a VBA macro skeleton for an operation you describe: the SolidWorks connection, a check of the active document's type and optional error handling, with the operation itself left as a TODO."
+    "summary": "Write a VBA macro skeleton for an operation you describe: the SolidWorks connection, a check of the active document's type and optional error handling, with the operation itself left as a TODO.",
+    "checked_on": []
    },
    {
     "name": "generate_vba_drawing_dimensions",
     "family": "vba_generation",
     "level": "stable",
     "reason": "",
-    "summary": "Write a VBA macro that adds a dimension to the selected drawing entities and sets its precision."
+    "summary": "Write a VBA macro that adds a dimension to the selected drawing entities and sets its precision.",
+    "checked_on": []
    },
    {
     "name": "generate_vba_drawing_views",
     "family": "vba_generation",
     "level": "stable",
     "reason": "",
-    "summary": "Write a VBA macro that places a model's standard views (front, top, right) on the active drawing."
+    "summary": "Write a VBA macro that places a model's standard views (front, top, right) on the active drawing.",
+    "checked_on": []
    },
    {
     "name": "generate_vba_extrusion",
     "family": "vba_generation",
     "level": "stable",
     "reason": "",
-    "summary": "Write a VBA macro that makes an extrusion with the full FeatureExtrusion options: both directions, draft, thin wall, end conditions."
+    "summary": "Write a VBA macro that makes an extrusion with the full FeatureExtrusion options: both directions, draft, thin wall, end conditions.",
+    "checked_on": []
    },
    {
     "name": "generate_vba_file_operations",
     "family": "vba_generation",
     "level": "stable",
     "reason": "",
-    "summary": "Write a VBA macro that sets a custom property in every configuration, or runs Pack and Go on the active document."
+    "summary": "Write a VBA macro that sets a custom property in every configuration, or runs Pack and Go on the active document.",
+    "checked_on": []
    },
    {
     "name": "generate_vba_macro_recorder",
     "family": "vba_generation",
     "level": "stable",
     "reason": "",
-    "summary": "Write a VBA starting point: a macro skeleton to fill in, or a note on starting and stopping SolidWorks' macro recorder."
+    "summary": "Write a VBA starting point: a macro skeleton to fill in, or a note on starting and stopping SolidWorks' macro recorder.",
+    "checked_on": []
    },
    {
     "name": "generate_vba_part_modeling",
     "family": "vba_generation",
     "level": "stable",
     "reason": "",
-    "summary": "Write a VBA macro for a shell or a fillet on the active part."
+    "summary": "Write a VBA macro for a shell or a fillet on the active part.",
+    "checked_on": []
    },
    {
     "name": "generate_vba_revolve",
     "family": "vba_generation",
     "level": "stable",
     "reason": "",
-    "summary": "Write a VBA macro that revolves the selected sketch, with both-direction and thin-wall options."
+    "summary": "Write a VBA macro that revolves the selected sketch, with both-direction and thin-wall options.",
+    "checked_on": []
    },
    {
     "name": "get_api_enum",
     "family": "docs_discovery",
     "level": "stable",
     "reason": "",
-    "summary": "Look up a SolidWorks API enum's members and their integer values."
+    "summary": "Look up a SolidWorks API enum's members and their integer values.",
+    "checked_on": []
    },
    {
     "name": "get_appearance",
     "family": "appearance",
     "level": "beta",
     "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    "summary": "Read the colour the active part, a feature, a body or the face at a point shows, and where it comes from."
+    "summary": "Read the colour the active part, a feature, a body or the face at a point shows, and where it comes from.",
+    "checked_on": []
    },
    {
     "name": "get_custom_properties",
     "family": "engineering_data",
     "level": "stable",
     "reason": "",
-    "summary": "Read the active document's custom properties, such as PartNo, Description or Revision."
+    "summary": "Read the active document's custom properties, such as PartNo, Description or Revision.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "get_dimension",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Read one dimension of the active model by its full name, e.g. \"D1@Sketch1\"."
+    "summary": "Read one dimension of the active model by its full name, e.g. \"D1@Sketch1\".",
+    "checked_on": []
+   },
+   {
+    "name": "get_drawing_contents",
+    "family": "drawing",
+    "level": "beta",
+    "reason": "new: waiting for its live demo.",
+    "summary": "Read back what the active drawing sheet says: each view's dimensions with tolerances, notes and tables.",
+    "checked_on": []
    },
    {
     "name": "get_file_properties",
     "family": "file_management",
     "level": "deprecated",
     "reason": "use `get_model_info`.",
-    "summary": "Report the active document's file details: name, path, size, dates, type, configuration and unsaved changes."
+    "summary": "Report the active document's file details: name, path, size, dates, type, configuration and unsaved changes.",
+    "checked_on": []
    },
    {
     "name": "get_mass_properties",
     "family": "analysis",
     "level": "stable",
     "reason": "",
-    "summary": "Measure the active part or assembly's mass properties: volume, surface area, mass, centre of mass and moments of inertia."
+    "summary": "Measure the active part or assembly's mass properties: volume, surface area, mass, centre of mass and moments of inertia.",
+    "checked_on": []
    },
    {
     "name": "get_material",
     "family": "engineering_data",
     "level": "stable",
     "reason": "",
-    "summary": "Report the active part's material with its strength and stiffness, or any library material's."
+    "summary": "Report the active part's material with its strength and stiffness, or any library material's.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "get_model_info",
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "Report the active document's title, path, type, configuration, unsaved changes, feature count, rebuild status and file details."
+    "summary": "Report the active document's title, path, type, configuration, unsaved changes, feature count, rebuild status and file details.",
+    "checked_on": []
    },
    {
     "name": "get_model_view",
     "family": "model_views",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Read how the active part or assembly is shown."
+    "summary": "Read how the active part or assembly is shown.",
+    "checked_on": []
    },
    {
     "name": "get_section_properties",
     "family": "reference_extras",
     "level": "beta",
     "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    "summary": "Read the area, centroid and second moments of area of a planar face, picked by a point on it or its id."
+    "summary": "Read the area, centroid and second moments of area of a planar face, picked by a point on it or its id.",
+    "checked_on": []
    },
    {
     "name": "get_selected_entities",
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "Describe the faces, edges and vertices selected in the SolidWorks window right now."
+    "summary": "Describe the faces, edges and vertices selected in the SolidWorks window right now.",
+    "checked_on": []
    },
    {
     "name": "insert_bom_table",
     "family": "drawing_automation",
     "level": "stable",
     "reason": "",
-    "summary": "Insert a bill-of-materials table for an assembly view on the active drawing."
+    "summary": "Insert a bill-of-materials table for an assembly view on the active drawing.",
+    "checked_on": []
    },
    {
     "name": "insert_component",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Insert a part or sub-assembly file into the active assembly at a position in mm."
+    "summary": "Insert a part or sub-assembly file into the active assembly at a position in mm.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "insert_model_dimensions",
     "family": "drawing_automation",
     "level": "stable",
     "reason": "",
-    "summary": "Bring the model's dimensions into the active drawing's views, each dimension shown once."
+    "summary": "Bring the model's dimensions into the active drawing's views, each dimension shown once.",
+    "checked_on": []
    },
    {
     "name": "list_available_materials",
     "family": "engineering_data",
     "level": "stable",
     "reason": "",
-    "summary": "List the materials in the installed SolidWorks material libraries."
+    "summary": "List the materials in the installed SolidWorks material libraries.",
+    "checked_on": []
    },
    {
     "name": "list_bodies",
     "family": "bodies",
     "level": "beta",
     "reason": "new: passed its live demo (boolean logic on a cube and a sphere), not yet in wide use.",
-    "summary": "List the active part's solid bodies by name, with each one's volume and bounding box."
+    "summary": "List the active part's solid bodies by name, with each one's volume and bounding box.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "list_components",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "List the top-level components of the active assembly by instance name, e.g. \"bracket-1\"."
+    "summary": "List the top-level components of the active assembly by instance name, e.g. \"bracket-1\".",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "list_configurations",
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "List the names of the active model's configurations, and which one is active."
+    "summary": "List the names of the active model's configurations, and which one is active.",
+    "checked_on": []
    },
    {
     "name": "list_drawing_views",
     "family": "drawing",
     "level": "stable",
     "reason": "",
-    "summary": "List the views on the active drawing, by name."
+    "summary": "List the views on the active drawing, by name.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "list_edges",
     "family": "topology",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "List the active part's edges, or one face's, each with an id for `add_fillet`, `add_chamfer` and other tools."
+    "summary": "List the active part's edges, or one face's, each with an id for `add_fillet`, `add_chamfer` and other tools.",
+    "checked_on": []
    },
    {
     "name": "list_equations",
     "family": "equations",
     "level": "stable",
     "reason": "",
-    "summary": "List the active part's or assembly's equations and global variables, with their values."
+    "summary": "List the active part's or assembly's equations and global variables, with their values.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "list_faces",
     "family": "topology",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "List the active part's faces, each with an id that other tools take instead of a point."
+    "summary": "List the active part's faces, each with an id that other tools take instead of a point.",
+    "checked_on": []
    },
    {
     "name": "list_features",
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "List the feature tree of the active part or assembly, in order."
+    "summary": "List the feature tree of the active part or assembly, in order.",
+    "checked_on": []
    },
    {
     "name": "list_hole_sizes",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "List the Hole Wizard's hole types and sizes for a standard, or one size's dimensions."
+    "summary": "List the Hole Wizard's hole types and sizes for a standard, or one size's dimensions.",
+    "checked_on": []
    },
    {
     "name": "list_model_dimensions",
     "family": "engineering_data",
     "level": "stable",
     "reason": "",
-    "summary": "List every dimension in the active part or assembly with its full name and value."
+    "summary": "List every dimension in the active part or assembly with its full name and value.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "list_open_documents",
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "List every document open in SolidWorks and say which one is active."
+    "summary": "List every document open in SolidWorks and say which one is active.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "list_ray_hits",
     "family": "topology",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "List where a straight line through the active part goes in and out, nearest first."
+    "summary": "List where a straight line through the active part goes in and out, nearest first.",
+    "checked_on": []
    },
    {
     "name": "list_sheets",
     "family": "drawing_sheets",
     "level": "beta",
     "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    "summary": "List the active drawing's sheets with each one's paper size, scale and projection, and which is active."
+    "summary": "List the active drawing's sheets with each one's paper size, scale and projection, and which is active.",
+    "checked_on": []
    },
    {
     "name": "list_sketch_entities",
     "family": "sketch_extras",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "List a sketch's lines, curves and points, and the relations and dimensions between them."
+    "summary": "List a sketch's lines, curves and points, and the relations and dimensions between them.",
+    "checked_on": []
    },
    {
     "name": "list_thread_sizes",
     "family": "threads",
     "level": "beta",
     "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    "summary": "List the standard thread sizes SolidWorks holds, metric or inch, with coarse or fine pitch, depth and runout."
+    "summary": "List the standard thread sizes SolidWorks holds, metric or inch, with coarse or fine pitch, depth and runout.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "load_assembly",
     "family": "file_management",
     "level": "deprecated",
     "reason": "use `open_model`.",
-    "summary": "Open an assembly (.sldasm) from disk and make it the active document."
+    "summary": "Open an assembly (.sldasm) from disk and make it the active document.",
+    "checked_on": []
    },
    {
     "name": "load_part",
     "family": "file_management",
     "level": "deprecated",
     "reason": "use `open_model`.",
-    "summary": "Open a part (.sldprt) from disk and make it the active document."
+    "summary": "Open a part (.sldprt) from disk and make it the active document.",
+    "checked_on": []
    },
    {
     "name": "lookup_api_interface",
     "family": "docs_discovery",
     "level": "stable",
     "reason": "",
-    "summary": "List every method and property of a SolidWorks COM interface."
+    "summary": "List every method and property of a SolidWorks COM interface.",
+    "checked_on": []
    },
    {
     "name": "lookup_api_method",
     "family": "docs_discovery",
     "level": "stable",
     "reason": "",
-    "summary": "Look up one SolidWorks API method or property: parameters, return type, description."
+    "summary": "Look up one SolidWorks API method or property: parameters, return type, description.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "measure_entities",
     "family": "engineering_data",
     "level": "stable",
     "reason": "",
-    "summary": "Measure faces, edges or vertices of the active model with SolidWorks' Measure tool."
+    "summary": "Measure faces, edges or vertices of the active model with SolidWorks' Measure tool.",
+    "checked_on": []
    },
    {
     "name": "mirror_components",
     "family": "assembly",
     "level": "stable",
     "reason": "",
-    "summary": "Mirror assembly components about a plane, as instances of the same parts."
+    "summary": "Mirror assembly components about a plane, as instances of the same parts.",
+    "checked_on": []
    },
    {
     "name": "mirror_feature",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Mirror solid bodies or features of the active part about a plane."
+    "summary": "Mirror solid bodies or features of the active part about a plane.",
+    "checked_on": []
    },
    {
     "name": "move_copy_body",
     "family": "bodies",
     "level": "beta",
     "reason": "new: passed its live demo (boolean logic on a cube and a sphere), not yet in wide use.",
-    "summary": "Move bodies of the active part by a translation and a rotation, or copy them up to 50 times."
+    "summary": "Move bodies of the active part by a translation and a rotation, or copy them up to 50 times.",
+    "checked_on": []
    },
    {
     "name": "move_feature",
     "family": "tree_edits",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Move a feature earlier or later in the feature tree, as by dragging it."
+    "summary": "Move a feature earlier or later in the feature tree, as by dragging it.",
+    "checked_on": []
    },
    {
     "name": "open_model",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Open a part, assembly or drawing from disk and make it the active document."
+    "summary": "Open a part, assembly or drawing from disk and make it the active document.",
+    "checked_on": []
    },
    {
     "name": "pack_and_go_assembly",
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "Copy an assembly and every file it uses into one folder that opens on its own."
+    "summary": "Copy an assembly and every file it uses into one folder that opens on its own.",
+    "checked_on": []
    },
    {
     "name": "pattern_circular",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Repeat features of the active part around an axis, e.g. a ring of bosses or ribs."
+    "summary": "Repeat features of the active part around an axis, e.g. a ring of bosses or ribs.",
+    "checked_on": []
    },
    {
     "name": "pattern_components",
     "family": "assembly",
     "level": "stable",
     "reason": "",
-    "summary": "Repeat assembly components in a row along an axis, or around one."
+    "summary": "Repeat assembly components in a row along an axis, or around one.",
+    "checked_on": []
    },
    {
     "name": "pattern_linear",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Repeat features of the active part in a row or a grid, e.g. a row of holes."
+    "summary": "Repeat features of the active part in a row or a grid, e.g. a row of holes.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "rebuild_model",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Rebuild the active model and report each feature that fails, with the reason and a fix."
+    "summary": "Rebuild the active model and report each feature that fails, with the reason and a fix.",
+    "checked_on": []
    },
    {
     "name": "rename_feature",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Rename a feature in the active model's feature tree."
+    "summary": "Rename a feature in the active model's feature tree.",
+    "checked_on": []
    },
    {
     "name": "replace_component",
     "family": "assembly",
     "level": "stable",
     "reason": "",
-    "summary": "Swap an assembly component for another part or assembly file."
+    "summary": "Swap an assembly component for another part or assembly file.",
+    "checked_on": []
    },
    {
     "name": "reset_circuit_breaker",
     "family": "server_admin",
     "level": "stable",
     "reason": "",
-    "summary": "Let calls through again to operations the server paused after repeated failures."
+    "summary": "Let calls through again to operations the server paused after repeated failures.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "save_as",
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "Save the active document under a new path, as a SolidWorks file or in an exchange format such as STEP or IGES."
+    "summary": "Save the active document under a new path, as a SolidWorks file or in an exchange format such as STEP or IGES.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    },
    {
     "name": "save_as_template",
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "Save the active part, assembly or drawing as a template, so new documents start from it."
+    "summary": "Save the active part, assembly or drawing as a template, so new documents start from it.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "save_assembly",
     "family": "file_management",
     "level": "deprecated",
     "reason": "use `save_file`.",
-    "summary": "Save the active assembly in place, or as a new .sldasm, optionally copying the parts it uses alongside."
+    "summary": "Save the active assembly in place, or as a new .sldasm, optionally copying the parts it uses alongside.",
+    "checked_on": []
    },
    {
     "name": "save_body_as_part",
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "Save one solid body of the active multibody part as a new part file (Insert > Features > Save Bodies)."
+    "summary": "Save one solid body of the active multibody part as a new part file (Insert > Features > Save Bodies).",
+    "checked_on": []
    },
    {
     "name": "save_file",
     "family": "file_management",
     "level": "stable",
     "reason": "",
-    "summary": "Save the active part, assembly or drawing, to its own path or to a new path in its own format."
+    "summary": "Save the active part, assembly or drawing, to its own path or to a new path in its own format.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "save_part",
     "family": "file_management",
     "level": "deprecated",
     "reason": "use `save_file`.",
-    "summary": "Save the active part in place, or as a new .sldprt with the target path checked first."
+    "summary": "Save the active part in place, or as a new .sldprt with the target path checked first.",
+    "checked_on": []
    },
    {
     "name": "scale_body",
     "family": "bodies",
     "level": "beta",
     "reason": "new: passed its live demo (boolean logic on a cube and a sphere), not yet in wide use.",
-    "summary": "Scale bodies of the active part, uniformly or per axis, about their centroid or the origin."
+    "summary": "Scale bodies of the active part, uniformly or per axis, about their centroid or the origin.",
+    "checked_on": []
    },
    {
     "name": "search_solidworks_api_help",
     "family": "docs_discovery",
     "level": "stable",
     "reason": "",
-    "summary": "Search SolidWorks API interface and member names by keyword."
+    "summary": "Search SolidWorks API interface and member names by keyword.",
+    "checked_on": []
    },
    {
     "name": "select_face_edges",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Select every edge of one face of the active part, ready for `add_fillet` or `add_chamfer` with no edge names."
+    "summary": "Select every edge of one face of the active part, ready for `add_fillet` or `add_chamfer` with no edge names.",
+    "checked_on": []
    },
    {
     "name": "select_feature",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Select a feature, sketch, plane or component by name in the active document."
+    "summary": "Select a feature, sketch, plane or component by name in the active document.",
+    "checked_on": []
    },
    {
     "name": "set_appearance",
     "family": "appearance",
     "level": "beta",
     "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    "summary": "Colour the active part, one feature, one body or the face at a point, or remove a colour."
+    "summary": "Colour the active part, one feature, one body or the face at a point, or remove a colour.",
+    "checked_on": []
    },
    {
     "name": "set_component_state",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Fix or float an assembly component, make a sub-assembly flexible, or hide it or make it transparent."
+    "summary": "Fix or float an assembly component, make a sub-assembly flexible, or hide it or make it transparent.",
+    "checked_on": []
    },
    {
     "name": "set_construction_geometry",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Make sketch entities construction geometry, or normal again, by id."
+    "summary": "Make sketch entities construction geometry, or normal again, by id.",
+    "checked_on": []
    },
    {
     "name": "set_custom_property",
     "family": "engineering_data",
     "level": "stable",
     "reason": "",
-    "summary": "Create or overwrite one text custom property on the active document, e.g. PartNo or DrawnBy."
+    "summary": "Create or overwrite one text custom property on the active document, e.g. PartNo or DrawnBy.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "set_dimension",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Change one length dimension of the active model, in mm, and rebuild."
+    "summary": "Change one length dimension of the active model, in mm, and rebuild.",
+    "checked_on": []
    },
    {
     "name": "set_display_state",
     "family": "model_views",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Switch the model to a display state, which holds what is hidden; a part colour shows in every state."
+    "summary": "Switch the model to a display state, which holds what is hidden; a part colour shows in every state.",
+    "checked_on": []
    },
    {
     "name": "set_equation",
     "family": "equations",
     "level": "stable",
     "reason": "",
-    "summary": "Add or change an equation or global variable, so one value drives others (a parametric part)."
+    "summary": "Add or change an equation or global variable, so one value drives others (a parametric part).",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "set_exploded_view",
     "family": "assembly",
     "level": "stable",
     "reason": "",
-    "summary": "Show the active assembly exploded, or collapse it."
+    "summary": "Show the active assembly exploded, or collapse it.",
+    "checked_on": []
    },
    {
     "name": "set_flat_pattern",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Flatten a sheet-metal part to its blank, or fold it back, and measure it."
+    "summary": "Flatten a sheet-metal part to its blank, or fold it back, and measure it.",
+    "checked_on": []
    },
    {
     "name": "set_material",
     "family": "engineering_data",
     "level": "stable",
     "reason": "",
-    "summary": "Assign a library material to the active part, e.g. \"AISI 1020\" or \"6061-T6 (SS)\"."
+    "summary": "Assign a library material to the active part, e.g. \"AISI 1020\" or \"6061-T6 (SS)\".",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "set_model_section",
     "family": "model_views",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Show the model cut open at a plane, to see inside it, or whole again with `remove`."
+    "summary": "Show the model cut open at a plane, to see inside it, or whole again with `remove`.",
+    "checked_on": []
    },
    {
     "name": "set_model_view",
     "family": "model_views",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Turn the model to a view, choose how it is drawn, zoom to faces, or save the view."
+    "summary": "Turn the model to a view, choose how it is drawn, zoom to faces, or save the view.",
+    "checked_on": []
    },
    {
     "name": "set_point_marks",
     "family": "topology",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Show coloured marks on the active part, so the user can confirm which face, edge or point you mean."
+    "summary": "Show coloured marks on the active part, so the user can confirm which face, edge or point you mean.",
+    "checked_on": []
    },
    {
     "name": "set_rollback_bar",
     "family": "tree_edits",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Roll the part back to an earlier feature, or forward to the end with no input."
+    "summary": "Roll the part back to an earlier feature, or forward to the end with no input.",
+    "checked_on": []
    },
    {
     "name": "set_selection",
     "family": "topology",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Select faces and edges of the active part by id, or clear the selection."
+    "summary": "Select faces and edges of the active part by id, or clear the selection.",
+    "checked_on": []
    },
    {
     "name": "set_sheet_scale",
     "family": "drawing_automation",
     "level": "stable",
     "reason": "",
-    "summary": "Set the active drawing sheet's scale, e.g. 1:2; views that use the sheet scale follow it."
+    "summary": "Set the active drawing sheet's scale, e.g. 1:2; views that use the sheet scale follow it.",
+    "checked_on": []
    },
    {
     "name": "set_sketch_text",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Rewrite the text in a sketch and rebuild, so debossed lettering shows it."
+    "summary": "Rewrite the text in a sketch and rebuild, so debossed lettering shows it.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "set_units",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Set the active document's length units: mm, cm, m, in or ft."
+    "summary": "Set the active document's length units: mm, cm, m, in or ft.",
+    "checked_on": []
    },
    {
     "name": "sketch_circular_pattern",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Repeat sketch entities around the sketch origin, e.g. a bolt circle."
+    "summary": "Repeat sketch entities around the sketch origin, e.g. a bolt circle.",
+    "checked_on": []
    },
    {
     "name": "sketch_convert_entities",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Copy model edges, or a face's whole outline, into the open sketch (Convert Entities)."
+    "summary": "Copy model edges, or a face's whole outline, into the open sketch (Convert Entities).",
+    "checked_on": []
    },
    {
     "name": "sketch_extend",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Lengthen a sketch entity from its end nearest a point until it meets the next entity."
+    "summary": "Lengthen a sketch entity from its end nearest a point until it meets the next entity.",
+    "checked_on": []
    },
    {
     "name": "sketch_fully_define",
     "family": "sketch_extras",
     "level": "beta",
     "reason": "new: passed its live demo, not yet in wide use.",
-    "summary": "Add the relations and dimensions the open sketch lacks, so nothing in it can move."
+    "summary": "Add the relations and dimensions the open sketch lacks, so nothing in it can move.",
+    "checked_on": []
    },
    {
     "name": "sketch_linear_pattern",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Repeat sketch entities in a straight line at a fixed spacing."
+    "summary": "Repeat sketch entities in a straight line at a fixed spacing.",
+    "checked_on": []
    },
    {
     "name": "sketch_mirror",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Mirror sketch entities about a centreline in the open sketch."
+    "summary": "Mirror sketch entities about a centreline in the open sketch.",
+    "checked_on": []
    },
    {
     "name": "sketch_offset",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Offset sketch entities by a distance in mm, outward or inward, e.g. for a wall or a clearance."
+    "summary": "Offset sketch entities by a distance in mm, outward or inward, e.g. for a wall or a clearance.",
+    "checked_on": []
    },
    {
     "name": "sketch_trim",
     "family": "sketching",
     "level": "stable",
     "reason": "",
-    "summary": "Trim away the piece of a sketch entity at a point, back to where it meets others."
+    "summary": "Trim away the piece of a sketch entity at a point, back to where it meets others.",
+    "checked_on": []
    },
    {
     "name": "sketch_tutorial_simple_hole",
     "family": "sketching",
     "level": "deprecated",
     "reason": "no replacement.",
-    "summary": "Demonstrate the sketch steps: draw a 5 mm circle at the origin on the Top plane and close the sketch."
+    "summary": "Demonstrate the sketch steps: draw a 5 mm circle at the origin on the Top plane and close the sketch.",
+    "checked_on": []
    },
    {
     "name": "split_body",
     "family": "bodies",
     "level": "beta",
     "reason": "new: passed its live demo (boolean logic on a cube and a sphere), not yet in wide use.",
-    "summary": "Split the active part's bodies with a plane or a sketch, keeping every piece in the part."
+    "summary": "Split the active part's bodies with a plane or a sketch, keeping every piece in the part.",
+    "checked_on": []
    },
    {
     "name": "suppress_feature",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Suppress or unsuppress a feature of the active model; suppressed features stay in the tree but are not built."
+    "summary": "Suppress or unsuppress a feature of the active model; suppressed features stay in the tree but are not built.",
+    "checked_on": []
    },
    {
     "name": "undo",
     "family": "modeling",
     "level": "stable",
     "reason": "",
-    "summary": "Undo the last operations in the active model (Edit > Undo)."
+    "summary": "Undo the last operations in the active model (Edit > Undo).",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "update_sheet_format",
     "family": "drawing",
     "level": "stable",
     "reason": "",
-    "summary": "Change the active drawing sheet's format and paper size, keeping every view."
+    "summary": "Change the active drawing sheet's format and paper size, keeping every view.",
+    "checked_on": []
    },
    {
     "name": "update_title_block",
     "family": "drawing",
     "level": "stable",
     "reason": "",
-    "summary": "Change the active drawing's title-block fields: title, drawing number, drawn by, date, revision, company."
+    "summary": "Change the active drawing's title-block fields: title, drawing number, drawn by, date, revision, company.",
+    "checked_on": []
    },
    {
     "name": "verify_model",
     "family": "analysis",
     "level": "stable",
     "reason": "",
-    "summary": "Check the active part or assembly against what you meant to build, one pass/fail check per expected value."
+    "summary": "Check the active part or assembly against what you meant to build, one pass/fail check per expected value.",
+    "checked_on": [
+     "2027 SP0.0",
+     "2026 SP4.0"
+    ]
    }
   ]
  },
@@ -1390,7 +1725,7 @@
    "total": 2838
   },
   "api": {
-   "covered": 409,
+   "covered": 412,
    "total": 5985
   },
   "interfaces": [

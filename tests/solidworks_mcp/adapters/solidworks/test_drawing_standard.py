@@ -115,19 +115,32 @@ class TestSheetMaths:
 
 
 class TestFindSheetFormat:
-    def test_configured_folder_first(self, tmp_path, monkeypatch) -> None:
-        (tmp_path / "a3 - iso.slddrt").write_bytes(b"")
-        monkeypatch.setattr(std.glob, "glob", lambda _pattern: [])
+    def test_the_setting_first_then_the_installs_own_folder(
+        self, tmp_path, monkeypatch
+    ) -> None:
+        """SW 2027 kept the deleted 2026 folder; the 2027 English one is found."""
+        monkeypatch.setenv("PROGRAMDATA", str(tmp_path))
+        own = tmp_path / "SOLIDWORKS" / "SOLIDWORKS 2027" / "lang" / "english"
+        (own / "sheetformat").mkdir(parents=True)
+        (own / "sheetformat" / "a3 - iso.slddrt").write_bytes(b"")
         adapter = _Harness()
-        adapter.swApp.prefs[std._SW_PREF_SHEET_FORMAT_FOLDER] = f" ; {tmp_path}"
-        assert std.find_sheet_format(adapter) == str(tmp_path / "a3 - iso.slddrt")
+        adapter.swApp.revision = "35.0.0"
+        adapter.swApp.prefs[std._SW_PREF_SHEET_FORMAT_FOLDER] = str(
+            tmp_path / "SOLIDWORKS 2026" / "lang" / "english" / "sheetformat"
+        )
+        assert std.find_sheet_format(adapter) == str(
+            own / "sheetformat" / "a3 - iso.slddrt"
+        )
 
-    def test_programdata_fallback_and_missing(self, tmp_path, monkeypatch) -> None:
-        (tmp_path / "a3 - iso.slddrt").write_bytes(b"")
-        monkeypatch.setattr(std.glob, "glob", lambda _pattern: [str(tmp_path)])
-        no_app = SimpleNamespace(swApp=None)
-        assert std.find_sheet_format(no_app) == str(tmp_path / "a3 - iso.slddrt")
-        assert std.find_sheet_format(no_app, "missing.slddrt") is None
+        configured = tmp_path / "mine"
+        configured.mkdir()
+        (configured / "a3 - iso.slddrt").write_bytes(b"")
+        adapter.swApp.prefs[std._SW_PREF_SHEET_FORMAT_FOLDER] = f" ; {configured}"
+        assert std.find_sheet_format(adapter) == str(configured / "a3 - iso.slddrt")
+        assert std.find_sheet_format(adapter, "missing.slddrt") is None
+
+    def test_no_solidworks_finds_nothing(self) -> None:
+        assert std.find_sheet_format(SimpleNamespace(swApp=None)) is None
 
 
 # ---- fake SolidWorks ------------------------------------------------------------
@@ -327,12 +340,19 @@ class _Drawing:
 class _App:
     def __init__(self) -> None:
         self.prefs: dict[int, Any] = {}
+        self.revision = ""
         self.toggles: dict[int, Any] = {std._SW_SHOW_SHEET_FORMAT_DIALOG: True}
         self.open_docs: dict[str, Any] = {}
         self.activated: list[str] = []
 
     def GetUserPreferenceStringValue(self, key):  # noqa: N802
         return self.prefs.get(key, "")
+
+    def GetCurrentLanguage(self):  # noqa: N802
+        return "english"
+
+    def RevisionNumber(self):  # noqa: N802
+        return self.revision
 
     def GetUserPreferenceToggle(self, key):  # noqa: N802
         return self.toggles.get(key)

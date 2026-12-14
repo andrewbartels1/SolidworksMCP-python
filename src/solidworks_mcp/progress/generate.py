@@ -33,7 +33,7 @@ from fastmcp.tools.function_tool import FunctionTool
 from fastmcp.utilities.docstring_parsing import parse_docstring
 
 from ..adapters.mock_adapter import MockSolidWorksAdapter
-from ..tools import register_tools
+from ..tools import live_checks, register_tools
 from ..tools.support_levels import SUPPORT_LEVELS, SupportLevel
 from ..tools.tool_boundary import tool_family
 from .com_coverage import ComCoverage, Snapshot, adapter_sources, called_names, measure
@@ -61,6 +61,7 @@ class ToolRow:
         level: Its support level.
         reason: Why it isn't stable (empty when it is).
         summary: The first paragraph of its docstring.
+        checked_on: The SolidWorks releases a live test checked it on.
     """
 
     name: str
@@ -68,6 +69,7 @@ class ToolRow:
     level: SupportLevel
     reason: str
     summary: str
+    checked_on: tuple[str, ...] = ()
 
 
 async def tool_rows() -> list[ToolRow]:
@@ -78,6 +80,7 @@ async def tool_rows() -> list[ToolRow]:
     """
     mcp = FastMCP("progress")
     await register_tools(mcp, MockSolidWorksAdapter({}), {})
+    record = live_checks.load()
     rows = []
     for listed in await mcp.list_tools():
         tool = cast(FunctionTool, listed)  # every tool is a decorated function
@@ -90,6 +93,7 @@ async def tool_rows() -> list[ToolRow]:
                 support.level,
                 support.reason,
                 " ".join(text.split("\n\n", 1)[0].split()),
+                tuple(record.get(tool.name, ())),
             )
         )
     return sorted(rows, key=lambda r: r.name)
@@ -117,6 +121,7 @@ def progress_json(rows: list[ToolRow], coverage: ComCoverage) -> str:
                     "level": r.level.value,
                     "reason": r.reason,
                     "summary": r.summary,
+                    "checked_on": list(r.checked_on),
                 }
                 for r in rows
             ],
@@ -151,7 +156,7 @@ def tables_html(rows: list[ToolRow], coverage: ComCoverage) -> str:
         _WRAP_OPEN,
         '<table data-progress="tools">',
         "<thead><tr><th>Tool</th><th>Family</th><th>Level</th>"
-        "<th>What it does</th></tr></thead>",
+        "<th>What it does</th><th>Checked live on</th></tr></thead>",
         "<tbody>",
     ]
     for r in rows:
@@ -161,7 +166,8 @@ def tables_html(rows: list[ToolRow], coverage: ComCoverage) -> str:
             f'<td title="{escape(r.summary)}"><code>{r.name}</code></td>'
             f"<td>{r.family}</td>"
             f'<td><span class="level level-{r.level.value}">{r.level.value}</span>'
-            f"{note}</td><td>{escape(r.summary)}</td></tr>"
+            f"{note}</td><td>{escape(r.summary)}</td>"
+            f"<td>{escape(', '.join(r.checked_on)) or '&mdash;'}</td></tr>"
         )
     out += ["</tbody>", "</table>", _WRAP_CLOSE, ""]
     out += [

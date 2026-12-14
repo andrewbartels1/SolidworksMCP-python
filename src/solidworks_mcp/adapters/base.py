@@ -1600,6 +1600,23 @@ class SolidWorksAdapter(ABC):
             error="create_feature_folder is not implemented by this adapter",
         )
 
+    async def measure_design(
+        self, direction: list[float] | None
+    ) -> AdapterResult[dict[str, Any]]:
+        """Measure the active part's walls, holes, inside radii and drafts.
+
+        Args:
+            direction: The pull direction or the cutter's axis; None for the
+                part's Top Plane normal.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="measure_design is not implemented by this adapter",
+        )
+
     async def list_ray_hits(
         self, params: RayParameters
     ) -> AdapterResult[dict[str, Any]]:
@@ -3277,6 +3294,17 @@ class SolidWorksAdapter(ABC):
             error="drawing_report is not implemented by this adapter",
         )
 
+    async def read_drawing(self) -> AdapterResult[dict[str, Any]]:
+        """Read the active sheet's dimensions, notes and tables, view by view.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Not implemented by this adapter.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="read_drawing is not implemented by this adapter",
+        )
+
     async def list_drawing_views(self) -> AdapterResult[list[str]]:
         """List the views on the active drawing.
 
@@ -3429,7 +3457,8 @@ class SolidWorksAdapter(ABC):
 
         Returns:
             AdapterResult[list[dict[str, Any]]]: One entry per open document
-            (``title``, ``path``, ``type``, ``is_active``), or error.
+            (``title``, ``path``, ``type``, ``is_active``, ``is_working``), or
+            error.
         """
         return AdapterResult(
             status=AdapterResultStatus.ERROR,

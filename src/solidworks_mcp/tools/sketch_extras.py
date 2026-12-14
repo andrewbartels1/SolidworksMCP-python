@@ -14,6 +14,7 @@ from ..adapters.base import (
     ParabolaParameters,
     SolidWorksAdapter,
 )
+from .document_target import DocumentInput
 from .input_compat import CompatInput
 from .sketch_sizes import fix_report
 from .tool_boundary import (
@@ -40,7 +41,7 @@ class ListSketchEntitiesInput(CompatInput):
     )
 
 
-class FullyDefineSketchInput(CompatInput):
+class FullyDefineSketchInput(CompatInput, DocumentInput):
     """Input schema for fully defining the open sketch.
 
     Attributes:
@@ -59,7 +60,7 @@ class FullyDefineSketchInput(CompatInput):
             raise ValueError("turn on relations, dimensions or both")
 
 
-class AddParabolaInput(CompatInput):
+class AddParabolaInput(CompatInput, DocumentInput):
     """Input schema for a parabola, each point in sketch mm.
 
     Attributes:
@@ -80,7 +81,7 @@ class AddParabolaInput(CompatInput):
             raise ValueError("focus and vertex are the same point")
 
 
-class AddEquationCurveInput(CompatInput):
+class AddEquationCurveInput(CompatInput, DocumentInput):
     """Input schema for a curve given by its equation.
 
     Attributes:
@@ -119,7 +120,7 @@ async def register_sketch_extras_tools(
     Returns:
         int: How many tools were registered.
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
 
     @mcp.tool()
     async def list_sketch_entities(

@@ -65,11 +65,12 @@ def _state(adapter: Any, doc: Any) -> dict[str, Any]:
 async def test_selftest_passes_and_leaves_the_users_part_alone(
     scratch, tmp_path: Path, capsys
 ) -> None:
-    """Run the selftest's whole flow on SolidWorks 2026 with a user part open."""
+    """Run the selftest's whole flow on real SolidWorks with a user part open."""
     from fastmcp import FastMCP
 
     from solidworks_mcp.config import SolidWorksMCPConfig
     from solidworks_mcp.selftest.cli import EXIT_PASS, run_selftest
+    from solidworks_mcp.setup.solidworks import installed_versions
     from solidworks_mcp.tools import register_tools
 
     adapter = scratch.adapter
@@ -78,7 +79,8 @@ async def test_selftest_passes_and_leaves_the_users_part_alone(
     evidence("the user's part, open and unsaved, before the selftest", before)
 
     config = SolidWorksMCPConfig()
-    config.solidworks_year = 2026
+    # As the selftest CLI does: the newest installed release, not a fixed year.
+    config.solidworks_year = installed_versions()[0]
 
     async def _server(cfg: SolidWorksMCPConfig) -> SimpleNamespace:
         mcp = FastMCP("selftest-live")

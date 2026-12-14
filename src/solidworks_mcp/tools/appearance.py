@@ -15,6 +15,7 @@ from fastmcp import FastMCP
 from pydantic import Field
 
 from ..adapters.base import AppearanceParameters, AppearanceTarget, SolidWorksAdapter
+from .document_target import DocumentInput
 from .entity_picks import dump_with_pick, id_field, require_one_pick
 from .input_compat import CompatInput
 from .tool_boundary import (
@@ -57,7 +58,7 @@ class AppearanceTargetInput(CompatInput):
         require_one_pick(self, "face", optional=True)
 
 
-class SetAppearanceInput(AppearanceTargetInput):
+class SetAppearanceInput(AppearanceTargetInput, DocumentInput):
     """Input schema for setting or removing a colour.
 
     Attributes:
@@ -104,7 +105,7 @@ async def register_appearance_tools(
     Returns:
         int: How many tools were registered.
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
 
     @mcp.tool()
     async def set_appearance(input_data: SetAppearanceInput) -> dict[str, Any]:

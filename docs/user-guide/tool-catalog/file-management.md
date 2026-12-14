@@ -8,6 +8,11 @@ replacement.
 
 > **Prerequisite:** SolidWorks running. File-write operations need writable output paths.
 
+> **Was the file written?** Every `save_*` reply carries `written_this_run`, true only
+> when the file was written during this call, and `size_bytes`. A file left at the
+> path by an earlier run gives `false` and a `warning` naming it, even though
+> SolidWorks reported success.
+
 **Total tools in this category: 20**
 
 ---
@@ -419,7 +424,7 @@ List every document open in SolidWorks and say which one is active.
 | Field | Type | Description |
 |-------|------|-------------|
 | `status` | `str` | `"success"` or `"error"` |
-| `documents` | `list[dict]` | One `{title, path, type, is_active}` entry per open document |
+| `documents` | `list[dict]` | One `{title, path, type, is_active, is_working}` entry per open document; `is_working` marks the document the tools act on |
 | `count` | `int` | Number of open documents |
 
 ---

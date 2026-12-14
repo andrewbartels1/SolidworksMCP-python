@@ -29,6 +29,7 @@ from .. import thread_rules as rules
 from ..base import AdapterResult, AdapterResultStatus, ThreadParameters
 from ..entity_ids import Pick, pick_name
 from . import hole_library
+from . import sw_folders as _sw_folders
 from .edge_circles import circle_params, rim_params
 from .features import _PICK_TOLERANCE_M, _BodyEntityPicker
 from .thread_runout import SolidWorksThreadRunoutMixin, main_plane
@@ -54,19 +55,20 @@ class SolidWorksThreadsMixin(SolidWorksThreadRunoutMixin):
             RuntimeError: SolidWorks names no folder holding the profile.
         """
         adapter: Any = self
-        setting = adapter._attempt(
-            lambda: adapter.swApp.GetUserPreferenceStringValue(_THREAD_PROFILES_FOLDER),
-            default="",
+        folders = _sw_folders.search_folders(
+            adapter,
+            _THREAD_PROFILES_FOLDER,
+            _sw_folders.data_defaults(adapter, "Thread Profiles"),
         )
-        for folder in str(setting or "").split(";"):
-            if not folder.strip():
-                continue
-            for candidate in Path(folder.strip()).glob("*"):
+        for folder in folders:
+            for candidate in Path(folder).glob("*"):
                 if candidate.name.lower() == profile.lower() + _PROFILE_SUFFIX:
                     return candidate
+        setting = ";".join(_sw_folders.configured(adapter, _THREAD_PROFILES_FOLDER))
         raise RuntimeError(
             f"SolidWorks names no thread profile '{profile}' (Tools > Options > "
-            f"File Locations > Thread Profiles: '{setting}')."
+            f"File Locations > Thread Profiles: '{setting}'; searched: "
+            f"{'; '.join(folders) or 'no folder that exists'})."
         )
 
     def _profile_sizes(self, standard: str, kind: str) -> list[str]:

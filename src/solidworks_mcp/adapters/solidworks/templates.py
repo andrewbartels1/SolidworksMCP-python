@@ -17,6 +17,7 @@ from typing import Any, cast
 
 from .. import sw_type_info as _sw_type_info
 from ..base import AdapterResult, AdapterResultStatus
+from . import sw_folders as _sw_folders
 from .features import _null_callout
 from .io import _byref_int, _doc_type
 
@@ -31,20 +32,6 @@ _SW_PREF_TEMPLATE_FOLDERS = 6
 _SAVE_AS_SILENT = 1
 #: ``swSaveAsCurrentVersion``.
 _SAVE_AS_CURRENT_VERSION = 0
-
-
-def split_folders(text: Any) -> list[str]:
-    """The folders in a ``;``-separated SolidWorks location preference.
-
-    Args:
-        text: The preference's value; anything not a string means none.
-
-    Returns:
-        list[str]: The folders, in order, blanks dropped.
-    """
-    if not isinstance(text, str):
-        return []
-    return [folder.strip() for folder in text.split(";") if folder.strip()]
 
 
 def in_folders(path: str, folders: list[str]) -> bool:
@@ -81,11 +68,10 @@ class SolidWorksTemplatesMixin:
         app = getattr(adapter, "swApp", None)
         if app is None:
             return []
-        return split_folders(
-            adapter._attempt(
-                lambda: app.GetUserPreferenceStringValue(_SW_PREF_TEMPLATE_FOLDERS),
-                default="",
-            )
+        return _sw_folders.search_folders(
+            adapter,
+            _SW_PREF_TEMPLATE_FOLDERS,
+            _sw_folders.data_defaults(adapter, "templates"),
         )
 
     async def get_template_folders(self) -> AdapterResult[dict[str, Any]]:

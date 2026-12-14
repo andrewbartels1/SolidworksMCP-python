@@ -665,7 +665,7 @@ class SolidWorksDrawingPackMixin:
         if not found:
             raise LookupError(
                 f"No sheet format '{name}' in SolidWorks' sheet format folders "
-                r"or under C:\ProgramData\SOLIDWORKS; give a .slddrt path."
+                "or in its own sheetformat folder; give a .slddrt path."
             )
         return found
 

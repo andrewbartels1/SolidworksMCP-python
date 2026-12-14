@@ -188,6 +188,7 @@ SUPPORT_LEVELS: dict[str, Support] = {
     "check_interference": _STABLE,
     "get_mass_properties": _STABLE,
     "verify_model": _STABLE,
+    "check_design_rules": Support(SupportLevel.BETA, "new: waiting for its live demo."),
     # automation
     "generate_vba_code": _STABLE,
     # docs_discovery
@@ -382,6 +383,10 @@ SUPPORT_LEVELS: dict[str, Support] = {
     ),
     "move_feature": Support(
         SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
+    ),
+    # Queue item 64: beta until the live demo.
+    "get_drawing_contents": Support(
+        SupportLevel.BETA, "new: waiting for its live demo."
     ),
     "set_display_state": Support(
         SupportLevel.BETA, "new: passed its live demo, not yet in wide use."

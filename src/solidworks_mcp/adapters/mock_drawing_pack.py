@@ -262,7 +262,7 @@ class MockDrawingPackMixin:
         if not re.fullmatch(r"a[0-4] - (iso|ansi)\.slddrt", name.lower()):
             return _error(
                 f"No sheet format '{name}' in SolidWorks' sheet format folders "
-                r"or under C:\ProgramData\SOLIDWORKS; give a .slddrt path."
+                "or in its own sheetformat folder; give a .slddrt path."
             )
         state = self._pack_state()
         state.update(paper=size, format=name)

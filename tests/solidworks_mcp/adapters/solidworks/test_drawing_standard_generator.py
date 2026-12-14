@@ -790,7 +790,6 @@ async def test_the_model_and_drawing_must_open(files, setup, message) -> None:
 
 @pytest.mark.asyncio
 async def test_a_missing_sheet_format_is_named(files, monkeypatch) -> None:
-    monkeypatch.setattr(std.glob, "glob", lambda _pattern: [])
     adapter = _Harness(_App("C:/none"), _Drawing())
 
     result = await adapter.create_standard_drawing(files.part)

@@ -15,6 +15,7 @@ from fastmcp import FastMCP
 from pydantic import Field
 
 from ..adapters.base import SolidWorksAdapter
+from .document_target import DocumentInput
 from .input_compat import CompatInput
 from .modeling import _check_configurations
 from .tool_boundary import (
@@ -28,7 +29,7 @@ from .tool_boundary import (
 _NAME_FORBIDDEN = ('"', "=", "\n", "\r")
 
 
-class SetEquationInput(CompatInput):
+class SetEquationInput(CompatInput, DocumentInput):
     """Input schema for adding or changing an equation.
 
     Attributes:
@@ -83,7 +84,7 @@ class SetEquationInput(CompatInput):
         _check_configurations(self.configurations)
 
 
-class EquationNameInput(CompatInput):
+class EquationNameInput(CompatInput, DocumentInput):
     """Input schema naming one equation.
 
     Attributes:
@@ -121,7 +122,7 @@ async def register_equation_tools(
     Returns:
         int: How many tools were registered.
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
 
     @mcp.tool()
     async def list_equations() -> dict[str, Any]:

@@ -15,6 +15,10 @@ checking the result, and what doesn't work yet.
 - Call `get_model_info` first. It says which document is active (it follows
   a switch the user made in the SolidWorks window). `list_open_documents`
   lists every open document; `activate_document` switches.
+- When more than one document is open, give each change `expect_document`
+  (the saved path, or the title). If the user switches windows mid-run, the
+  call is refused with nothing changed (`unexpected_document`) instead of
+  changing the other document; `activate_document` the right one and repeat.
 - Call tools one at a time and wait for each result. The server pauses
   after every SolidWorks call on purpose: driving SolidWorks back-to-back
   crashes it.
@@ -63,7 +67,9 @@ A solid feature always comes from a closed sketch:
    2D profile's corners inside a sketch; a solid's edges get `add_fillet`
    and `add_chamfer`, last.
 7. Finish with `verify_model` (see "Check the result").
-8. `set_material`, then `save_file` with a `file_path`.
+8. `set_material`, then `save_file` with a `file_path`. Check its
+   `written_this_run` (an export's too): false means the file at the path
+   is from before, whatever SolidWorks said.
 
 Repeat 2-5 for each feature. For holes in a ring or a row, draw every
 circle in one sketch (`sketch_circular_pattern`, `sketch_linear_pattern`)
@@ -109,6 +115,9 @@ that the geometry is what you meant. After a feature:
   assembly `component_count`, `mate_count`, `no_interference`. Work out the
   expected values before building. A `fail` verdict still has
   `status: success`; read `verdict`.
+- For a part that will be made, `check_design_rules` with its `rule_set`: machined,
+  sheet metal or moulded. It finds thin walls, holes near edges, sharp
+  inside corners and missing draft, each finding with face and edge ids.
 - For one size, `measure_entities` or `get_dimension`.
 - To look at one place, `set_model_view` with `zoom_to`, or `set_model_section` to
   see inside, then `export_image` with `current` and `keep_zoom`.

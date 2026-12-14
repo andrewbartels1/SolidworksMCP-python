@@ -141,7 +141,8 @@ async def test_an_under_defined_sketch_reads_under_defined(scratch: Any) -> None
         )
         lines.append(made.get("entity_id") or made.get("line", {}).get("id"))
     open_state = await _ok(await tools["check_sketch_fully_defined"]({}))
-    await _ok(await tools["exit_sketch"]())
+    # exit_sketch fully defines by default; #268 is about reading a loose one.
+    await _ok(await tools["exit_sketch"]({"fully_define": False}))
     closed_state = await _ok(
         await tools["check_sketch_fully_defined"]({"sketch_name": "SK_Def"})
     )

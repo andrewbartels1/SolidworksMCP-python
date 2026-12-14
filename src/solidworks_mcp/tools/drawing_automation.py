@@ -13,6 +13,7 @@ from fastmcp import FastMCP
 from pydantic import Field, field_validator
 
 from ..adapters.base import SolidWorksAdapter
+from .document_target import DocumentInput
 from .input_compat import CompatInput
 from .tool_boundary import (
     normalize_input,
@@ -22,7 +23,7 @@ from .tool_boundary import (
 )
 
 
-class InsertModelDimensionsInput(CompatInput):
+class InsertModelDimensionsInput(CompatInput, DocumentInput):
     """Input schema for importing model dimensions into drawing views.
 
     Attributes:
@@ -40,7 +41,7 @@ class InsertModelDimensionsInput(CompatInput):
     )
 
 
-class ArrangeDimensionsInput(CompatInput):
+class ArrangeDimensionsInput(CompatInput, DocumentInput):
     """Input schema for arranging drawing dimensions.
 
     Attributes:
@@ -54,7 +55,7 @@ class ArrangeDimensionsInput(CompatInput):
     )
 
 
-class InsertBomTableInput(CompatInput):
+class InsertBomTableInput(CompatInput, DocumentInput):
     """Input schema for inserting a BOM table.
 
     Attributes:
@@ -79,7 +80,7 @@ class InsertBomTableInput(CompatInput):
     y_mm: float | None = Field(default=None, description="Table Y on the sheet (mm)")
 
 
-class AddGtolInput(CompatInput):
+class AddGtolInput(CompatInput, DocumentInput):
     """Input schema for a GD&T feature control frame.
 
     Attributes:
@@ -150,7 +151,7 @@ class AddGtolInput(CompatInput):
         return (self.dimension_view, self.dimension_name)
 
 
-class AddDatumTagInput(CompatInput):
+class AddDatumTagInput(CompatInput, DocumentInput):
     """Input schema for a datum feature symbol.
 
     Attributes:
@@ -168,7 +169,7 @@ class AddDatumTagInput(CompatInput):
     y_mm: float = Field(description="Tag Y on the sheet (mm)")
 
 
-class SetSheetScaleInput(CompatInput):
+class SetSheetScaleInput(CompatInput, DocumentInput):
     """Input schema for the sheet scale.
 
     Attributes:
@@ -268,7 +269,7 @@ async def register_drawing_automation_tools(
         int: Number of tools registered.
     """
 
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
 
     def _supports(method: str) -> None:
         require_capability(

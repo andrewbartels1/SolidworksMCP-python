@@ -6,12 +6,13 @@ inspection, not for creating geometry. verify_model checks the finished model
 against expected values in one call.
 """
 
-from typing import Any
+from typing import Any, Literal
 
 from fastmcp import FastMCP
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ..adapters.base import SolidWorksAdapter
+from . import design_rules
 from .input_compat import CompatInput
 from .tool_boundary import (
     InvalidInputError,
@@ -31,6 +32,60 @@ _KG_M2_TO_KG_MM2 = 1_000_000.0
 def _kg_mm2(value: float | None) -> float | None:
     """A moment or product of inertia from kg·m² to kg·mm²."""
     return None if value is None else value * _KG_M2_TO_KG_MM2
+
+
+class DesignLimits(BaseModel):
+    """Absolute limits replacing a rule set's own; each is optional.
+
+    Attributes:
+        min_wall_mm (float | None): The thinnest wall allowed.
+        hole_edge_mm (float | None): The least material from a hole to an edge.
+        inside_radius_mm (float | None): The smallest inside radius allowed.
+        draft_deg (float | None): The least draft on a side wall.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    min_wall_mm: float | None = Field(default=None, gt=0, description="mm")
+    hole_edge_mm: float | None = Field(default=None, gt=0, description="mm")
+    inside_radius_mm: float | None = Field(default=None, gt=0, description="mm")
+    draft_deg: float | None = Field(default=None, gt=0, lt=90, description="degrees")
+
+
+class DesignRulesInput(CompatInput):
+    """Input schema for checking a part against design rules.
+
+    Attributes:
+        rule_set (str): ``machined``, ``sheet_metal`` or ``moulded``.
+        direction (list[float] | None): The pull direction or the cutter's axis;
+            None for the part's Top Plane normal.
+        limits (DesignLimits): Limits replacing the set's.
+    """
+
+    rule_set: Literal["machined", "sheet_metal", "moulded"] = Field(
+        default="machined", description="Which starting limits to apply"
+    )
+    direction: list[float] | None = Field(
+        default=None,
+        min_length=3,
+        max_length=3,
+        description="[x, y, z]: the mould's pull direction or the cutter's axis; "
+        "by default the part's Top Plane normal (+Y on a Y-up template, +Z on a "
+        "Z-up one)",
+    )
+    limits: DesignLimits = Field(
+        default_factory=DesignLimits,
+        description="Absolute limits replacing the set's: min_wall_mm, "
+        "hole_edge_mm, inside_radius_mm, draft_deg",
+    )
+
+    @field_validator("direction")
+    @classmethod
+    def _not_zero(cls, direction: list[float] | None) -> list[float] | None:
+        """A direction needs a length."""
+        if direction is not None and not any(direction):
+            raise ValueError("direction can't be [0, 0, 0]")
+        return direction
 
 
 class MassPropertiesInput(CompatInput):
@@ -297,7 +352,7 @@ async def register_analysis_tools(
                         Analysis tools require an active SolidWorks document with geometry.
                         Some analyses may require specific material assignments for accurate results.
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
     tool_count = 0
 
     async def _measure_mass() -> dict[str, Any]:
@@ -571,6 +626,73 @@ async def register_analysis_tools(
             "execution_time": summary_result.execution_time,
         }
 
+    @mcp.tool()
+    async def check_design_rules(
+        input_data: DesignRulesInput | dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Check the active part against design rules for making it: thin walls, holes near edges, tight inside corners and draft.
+
+        Use it after building a part meant to be machined, bent from sheet or
+        moulded. Rules: `min_wall` (measured inward from one point of each flat
+        face, so a wall thinning between points can be missed), `hole_edge`
+        (material from a hole to the nearest edge of the face it goes through),
+        `inside_radius` (a sharp inside edge is 0; for `machined`, only corners
+        along `direction`, the cutter's axis) and `draft` (side walls to
+        `direction`, the pull). Starting limits, D a hole's diameter and T the
+        thinnest wall: `machined` wall 1 mm, hole 0.5 x D, radius 0.5 mm, no
+        draft; `sheet_metal` hole 2 x T, radius 1 x T; `moulded` wall 0.8 mm, hole
+        1 x D, radius 0.5 x T, draft 1 degree. `limits` replaces any of them with
+        an absolute value. Read-only. Needs: an open part with a solid body.
+        Returns: `passed`, `rules` (each `limit`, worst `measured`, `checked`,
+        `passed`, or `skipped` with why) and `findings` worst first (`rule`,
+        `value`, `limit`, `faces` and `edges` ids for `set_selection`,
+        `point_mm`, `message`).
+
+        Args:
+            input_data: All optional: `rule_set` (`machined`, the default,
+                `sheet_metal` or `moulded`), `direction` (by default the
+                part's Top Plane normal, so up on a Y-up or a Z-up template)
+                and `limits` (`min_wall_mm`, `hole_edge_mm`,
+                `inside_radius_mm`, `draft_deg`).
+
+        Returns:
+            dict[str, Any]: The verdict, each rule's summary and the findings.
+        """
+        params = normalize_input(input_data, DesignRulesInput)
+        require_capability(
+            adapter,
+            "measure_design",
+            "Active adapter can't measure a part for design rules; nothing was checked.",
+        )
+        result = require_success(
+            await adapter.measure_design(params.direction),
+            context="Failed to measure the part",
+        )
+        measured = dict(result.data or {})
+        report = design_rules.check(
+            measured, params.rule_set, params.limits.model_dump()
+        )
+        failed = [r["rule"] for r in report["rules"] if r.get("passed") is False]
+        checked = [r for r in report["rules"] if "skipped" not in r]
+        message = (
+            f"Passed all {len(checked)} rule(s) checked"
+            if report["passed"]
+            else f"{len(failed)} of {len(checked)} rule(s) failed: "
+            + ", ".join(failed)
+            + f"; {report['findings_total']} finding(s)"
+        )
+        return {
+            "status": "success",
+            "message": message,
+            "rule_set": params.rule_set,
+            "direction": measured.get("direction"),
+            **report,
+            "faces": measured.get("faces"),
+            "truncated": measured.get("truncated", False),
+            "not_checked": measured.get("not_checked", {}),
+            "execution_time": result.execution_time,
+        }
+
     # Future analysis tools:
     # - perform_fea_analysis (if FEA capabilities are available)
     # - analyze_flow (computational fluid dynamics)
@@ -578,5 +700,5 @@ async def register_analysis_tools(
     # - vibration_analysis
     # - stress_concentration_analysis
 
-    tool_count = 4
+    tool_count = 5
     return tool_count

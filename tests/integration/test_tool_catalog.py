@@ -24,6 +24,7 @@ from pydantic import BaseModel, ValidationError
 
 from solidworks_mcp.adapters.mock_adapter import MockSolidWorksAdapter
 from solidworks_mcp.tools import register_tools
+from solidworks_mcp.tools.document_target import FIELD, DocumentInput
 
 CATALOG = Path(__file__).resolve().parents[2] / "docs" / "user-guide" / "tool-catalog"
 
@@ -121,6 +122,8 @@ def catalog_faults(
             continue
         (entry,) = found
         fields = set(model.model_fields) if model and model is not dict else set()
+        # The shared `expect_document` is described once, on the index page.
+        fields -= set(DocumentInput.model_fields)
         listed = set(entry.parameters or ())
         if model is dict:
             pass  # free-form input: no fields to compare
@@ -172,6 +175,13 @@ def test_the_catalog_matches_the_registered_tools(registered) -> None:
     }
 
     assert catalog_faults(registered, pages) == []
+
+
+def test_the_index_describes_the_shared_document_input() -> None:
+    index = (CATALOG / "index.md").read_text(encoding="utf-8")
+
+    assert f"| `{FIELD}` |" in index
+    assert "`unexpected_document`" in index
 
 
 class _Box(BaseModel):

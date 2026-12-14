@@ -4,8 +4,10 @@ from .appearance import SolidWorksAppearanceMixin
 from .assembly import SolidWorksAssemblyMixin
 from .bodies import SolidWorksBodiesMixin
 from .configurations import SolidWorksConfigurationsMixin
+from .design_measure import SolidWorksDesignMeasureMixin
 from .documentation import SolidWorksDocumentationMixin
 from .drawing_pack import SolidWorksDrawingPackMixin
+from .drawing_review import SolidWorksDrawingReviewMixin
 from .drawing_sheets import SolidWorksDrawingSheetsMixin
 from .drawing_standard import SolidWorksDrawingStandardMixin
 from .entity_refs import SolidWorksEntityIdsMixin
@@ -32,6 +34,7 @@ __all__ = [
     "SolidWorksAppearanceMixin",
     "SolidWorksEntityIdsMixin",
     "SolidWorksTopologyMixin",
+    "SolidWorksDesignMeasureMixin",
     "SolidWorksAssemblyMixin",
     "SolidWorksBodiesMixin",
     "SolidWorksConfigurationsMixin",
@@ -52,6 +55,7 @@ __all__ = [
     "SolidWorksSketchMixin",
     "SolidWorksSolidEditsMixin",
     "SolidWorksTreeEditsMixin",
+    "SolidWorksDrawingReviewMixin",
     "SolidWorksModelViewsMixin",
     "SolidWorksSweptMixin",
     "SolidWorksTemplatesMixin",

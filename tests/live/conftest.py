@@ -59,6 +59,7 @@ _REAL_ENABLED = os.getenv(_REAL_FLAG, "").strip().lower() in {"1", "true", "yes"
 
 
 _TRUTHY = {"1", "true", "yes", "on"}
+_FALSY = {"0", "false", "no", "off"}
 
 # Live-run pacing defaults (each overridable from the environment). On
 # SolidWorks 2026 SP04 / 3DEXPERIENCE, back-to-back API calls on a freshly
@@ -392,6 +393,87 @@ def _trace_steps(adapter) -> None:  # noqa: ANN001
     adapter._handle_com_operation = traced
 
 
+#: SolidWorks' ``RevisionNumber``, read when a live adapter first connects.
+_REVISION: dict[str, str | None] = {}
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo) -> Iterator:  # type: ignore[type-arg]
+    """Keep each phase's report on the test, for ``_record_live_checks``."""
+    outcome = yield
+    report = outcome.get_result()
+    setattr(item, f"_live_report_{report.when}", report)
+
+
+@pytest.fixture(autouse=True)
+def _record_live_checks(request: pytest.FixtureRequest) -> Iterator[None]:
+    """Record the release each tool a passing test called was checked on.
+
+    The tools that answered ``status: success`` go into
+    ``src/solidworks_mcp/tools/live_checks.json``, under the SolidWorks
+    release the test ran on. Only tests that use ``live_adapter`` record;
+    ``SOLIDWORKS_MCP_RECORD_LIVE_CHECKS=0`` turns it off. Spec:
+    tools/live-checked-versions.
+    """
+    from solidworks_mcp.tools import call_log, live_checks
+
+    wanted = os.getenv("SOLIDWORKS_MCP_RECORD_LIVE_CHECKS", "1").strip().lower()
+    if wanted in _FALSY or "live_adapter" not in request.fixturenames:
+        yield
+        return
+    with call_log.listening() as calls:
+        yield
+    report = getattr(request.node, "_live_report_call", None)
+    if report is not None and report.passed:
+        recorded = live_checks.record_calls(calls, _REVISION.get("revision"))
+        if recorded:
+            print(
+                f"[live] checked on {live_checks.release(_REVISION['revision'])}: "
+                + ", ".join(recorded),
+                flush=True,
+            )
+
+
+#: Set once the default part template has been checked this session.
+_TEMPLATE_CHECKED: list[bool] = []
+#: A Y-up template's Top Plane normal; the live tests' coordinates assume it.
+_Y_UP = (0.0, 1.0, 0.0)
+
+
+async def _require_y_up_template(adapter) -> None:  # noqa: ANN001
+    """Stop the whole live run once if new parts aren't Y-up.
+
+    The live tests give model coordinates for a Y-up part, where the Top Plane
+    faces +Y. On a Z-up template (offered at SolidWorks' first launch since
+    2025) the Top Plane faces +Z and every axis turns, (x, y, z) -> (z, x, y),
+    so dozens of tests fail on points that land on nothing (2026-12-13: 61
+    failures on SolidWorks 2027). One clear stop instead.
+    """
+    if _TEMPLATE_CHECKED:
+        return
+    from solidworks_mcp.adapters.solidworks.face_selection import FaceEdgeSelector
+
+    session = _ScratchSession(adapter)
+    made = await adapter.create_part()
+    assert made.is_success, f"Could not make a part to check the template: {made.error}"
+    read = adapter._handle_com_operation(
+        "check_template_up", lambda: FaceEdgeSelector(adapter).plane_geometry("Top")[1]
+    )
+    session.cleanup()
+    if not read.is_success:
+        pytest.exit(f"Could not read the Top Plane of a new part: {read.error}", 3)
+    normal = tuple(round(c, 6) + 0.0 for c in read.data)
+    if normal != _Y_UP:
+        pytest.exit(
+            f"The default part template isn't Y-up: its Top Plane faces {normal}, "
+            f"not {_Y_UP}. The live tests assume Y-up. Point Tools > Options > "
+            "System Options > Default Templates at a Y-up part template (File > "
+            "New > Y-up > Part, then Save As a .prtdot) and re-run.",
+            returncode=3,
+        )
+    _TEMPLATE_CHECKED.append(True)
+
+
 @pytest_asyncio.fixture
 async def live_adapter() -> AsyncIterator[object]:
     """A connected ``PyWin32Adapter``; disconnected on teardown."""
@@ -400,6 +482,12 @@ async def live_adapter() -> AsyncIterator[object]:
     _require_running_solidworks()
     adapter = PyWin32Adapter({})
     await adapter.connect()
+    if "revision" not in _REVISION:
+        _REVISION["revision"] = adapter._attempt(
+            lambda: adapter._get_attr_or_call(adapter.swApp, "RevisionNumber"),
+            default=None,
+        )
+    await _require_y_up_template(adapter)
     _trace_steps(adapter)
     try:
         yield adapter

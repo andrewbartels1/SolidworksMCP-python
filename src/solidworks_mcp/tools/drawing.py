@@ -7,10 +7,11 @@ technical drawings in SolidWorks.
 from typing import Any, Literal
 
 from fastmcp import FastMCP
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 from ..adapters.base import SolidWorksAdapter
 from ..adapters.solidworks.drawing_pack import TITLE_BLOCK_FIELDS, parse_scale
+from .document_target import DocumentInput
 from .drawing_check import check
 from .input_compat import CompatInput
 from .tool_boundary import (
@@ -24,7 +25,7 @@ from .tool_boundary import (
 # Input schemas using Python 3.14 built-in types
 
 
-class CreateDrawingViewInput(BaseModel):
+class CreateDrawingViewInput(DocumentInput):
     """Input schema for creating drawing views.
 
     Attributes:
@@ -91,7 +92,7 @@ def _view_message(input_data: CreateDrawingViewInput, data: dict[str, Any]) -> s
     return message
 
 
-class AddDimensionInput(CompatInput):
+class AddDimensionInput(CompatInput, DocumentInput):
     """Input schema for one drawing dimension.
 
     Attributes:
@@ -135,7 +136,7 @@ class AddDimensionInput(CompatInput):
             )
 
 
-class AddNoteInput(BaseModel):
+class AddNoteInput(DocumentInput):
     """Input schema for adding notes/annotations.
 
     Attributes:
@@ -160,7 +161,7 @@ class AddNoteInput(BaseModel):
     )
 
 
-class CreateSectionViewInput(CompatInput):
+class CreateSectionViewInput(CompatInput, DocumentInput):
     """Input schema for a section view.
 
     Attributes:
@@ -196,7 +197,7 @@ class CreateSectionViewInput(CompatInput):
     )
 
 
-class CreateDetailViewInput(CompatInput):
+class CreateDetailViewInput(CompatInput, DocumentInput):
     """Input schema for a detail view.
 
     Attributes:
@@ -232,7 +233,7 @@ class CreateDetailViewInput(CompatInput):
         parse_scale(self.scale)
 
 
-class UpdateSheetFormatInput(CompatInput):
+class UpdateSheetFormatInput(CompatInput, DocumentInput):
     """Input schema for a new sheet format.
 
     Attributes:
@@ -248,7 +249,7 @@ class UpdateSheetFormatInput(CompatInput):
     )
 
 
-class UpdateTitleBlockInput(CompatInput):
+class UpdateTitleBlockInput(CompatInput, DocumentInput):
     """Input schema for title-block fields; give at least one.
 
     Attributes:
@@ -287,7 +288,7 @@ class UpdateTitleBlockInput(CompatInput):
         }
 
 
-class AutoDimensionViewInput(CompatInput):
+class AutoDimensionViewInput(CompatInput, DocumentInput):
     """Input schema for auto-dimensioning one view.
 
     Attributes:
@@ -301,7 +302,7 @@ class AutoDimensionViewInput(CompatInput):
     )
 
 
-class AutoCenterMarksInput(CompatInput):
+class AutoCenterMarksInput(CompatInput, DocumentInput):
     """Input schema for auto-inserting drawing centre marks.
 
     Attributes:
@@ -340,7 +341,7 @@ class DrawingCreationInput(CompatInput):
     )
 
 
-class DrawingViewInput(CompatInput):
+class DrawingViewInput(CompatInput, DocumentInput):
     """Input schema for drawing view operations.
 
     Attributes:
@@ -429,7 +430,7 @@ class DimensionInput(CompatInput):
                 self.position_y = float(self.position[1])
 
 
-class AddBalloonsInput(CompatInput):
+class AddBalloonsInput(CompatInput, DocumentInput):
     """Input schema for balloons on a drawing view.
 
     Attributes:
@@ -470,7 +471,7 @@ async def register_drawing_tools(
                         print(f"Registered {tool_count} drawing tools")
                         ```
     """
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
     tool_count = 0
 
     @mcp.tool()
@@ -766,6 +767,48 @@ async def register_drawing_tools(
         }
 
     @mcp.tool()
+    async def get_drawing_contents() -> dict[str, Any]:
+        """Read back what the active drawing sheet says: each view's dimensions with tolerances, notes and tables.
+
+        Use it to review a drawing: the values and tolerances shown, the notes'
+        text and the BOM, revision or hole table cells as displayed, beside
+        `check_drawing`'s completeness findings. Views come in sheet order, the
+        sheet itself first (its notes and tables). Read-only. Needs: an open,
+        active drawing; other sheets need `activate_sheet` first. Returns: `views`
+        (each `name`, `type`, `dimensions` with `name`, `kind` (length or angle),
+        `value` in mm or degrees and `tolerance` (null, or `type` with `lower` and
+        `upper`), `notes`, and `tables` with `type`, `rows`, `columns`, `cells` and
+        `truncated` past 100 rows or 20 columns), then `passed`, `errors`,
+        `warnings` and `findings` as `check_drawing` gives them.
+        """
+        require_capability(
+            adapter,
+            "read_drawing",
+            "Active adapter can't read a drawing back; nothing was read.",
+        )
+        content = require_success(
+            await adapter.read_drawing(), context="Failed to read the drawing"
+        )
+        report = require_success(
+            await adapter.drawing_report(), context="Failed to check the drawing"
+        )
+        views = (content.data or {}).get("views", [])
+        verdict = check(report.data or {})
+        dimensions = sum(len(view["dimensions"]) for view in views)
+        return {
+            "status": "success",
+            "message": (
+                f"{len(views)} view(s), {dimensions} dimension(s); "
+                + ("passed" if verdict["passed"] else f"{verdict['errors']} error(s)")
+                + f", {verdict['warnings']} warning(s)"
+            ),
+            # The verdict's own `views` (names only) would hide the content.
+            **{key: value for key, value in verdict.items() if key != "views"},
+            "views": views,
+            "execution_time": content.execution_time,
+        }
+
+    @mcp.tool()
     async def create_technical_drawing(
         input_data: DrawingCreationInput,
     ) -> dict[str, Any]:
@@ -969,5 +1012,5 @@ async def register_drawing_tools(
             "execution_time": result.execution_time,
         }
 
-    tool_count = 14  # Number of tools registered
+    tool_count = 15  # Number of tools registered
     return tool_count

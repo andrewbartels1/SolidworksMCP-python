@@ -14,6 +14,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The selftest works on a Z-up template**: it reads which way its block was
+  extruded, reports it as `block: template_up_axis`, and checks every box, edge and
+  face point on the template's own axes. Before, a Z-up template failed the part and
+  assembly areas on a working setup.
+- **SolidWorks' own files are found when File Locations are stale**: sheet formats,
+  the BOM template, thread profiles, material libraries and document templates are
+  looked for in the configured folders that exist, then in the running release's own
+  folders (its version, install folder and language). An upgrade that left the
+  settings pointing at the old release's deleted folders no longer breaks drawings
+  or threads.
+
+- **Act on the document you meant** (#308): every tool that changes a document, or
+  writes a file from one, takes an optional `expect_document`, a saved path or a title.
+  If SolidWorks' active document or the server's working document is another one,
+  the call is refused with `unexpected_document` and nothing changes, so a switch
+  of windows mid-run can't redirect a change. `list_open_documents` marks the
+  server's working document with `is_working`.
+- **Exports and saves say whether they wrote the file** (#309): every `export_*` and
+  `save_*` reply carries `written_this_run` and `size_bytes`. The file is compared
+  before and after the call (modification time, size and SHA-256), so a file left at
+  the path by an earlier run is never reported as new: the reply says `false` and
+  warns, naming the file.
+- **Read a drawing back for review** (#310): `get_drawing_contents` returns, for each
+  view of the active sheet, its dimensions (value in mm or degrees, and the tolerance
+  with its lower and upper deviation), its notes' text and its tables' cells (BOM,
+  revision, hole and the rest) as displayed, beside `check_drawing`'s findings.
+- **The SolidWorks releases each tool was checked live on** (#312): each passing
+  live test records its release (`2026 SP4.0`) for every tool it called successfully,
+  in `src/solidworks_mcp/tools/live_checks.json`. The progress page shows them in a
+  "Checked live on" column, and the `selftest` summary names the tools it called that
+  haven't been checked on your release. The record starts with the selftest's tools
+  on 2026 SP4.0.
+- **Start SolidWorks only when a tool first needs it** (#313): `SOLIDWORKS_MCP_CONNECT=on_demand`
+  (or `--connect on_demand`) leaves SolidWorks closed when the server starts and connects
+  at the first tool that needs it. Lookups and code generation never start it. A failed
+  connection returns `solidworks_unavailable`, and the next call tries again. `startup`
+  stays the default.
+- **Check a part against design rules** (#311): `check_design_rules` measures the
+  active part and reports its thinnest wall, each hole's distance from the nearest
+  edge, its inside radii (a sharp inside corner is 0) and the draft on its side
+  walls. Three rule sets, `machined`, `sheet_metal` and `moulded`, give starting
+  limits that `limits` can replace one by one. Each finding names the faces and
+  edges by the ids `list_faces` and `list_edges` give. Read-only; starts at beta.
 - **A sketch held by a Fix relation isn't defined by design** (#305): `exit_sketch`,
   `sketch_fully_define`, `list_sketch_entities` and `check_sketch_fully_defined`
   report `fixed` (what a Fix holds) and `defined_by_design`. A sketch that only a Fix

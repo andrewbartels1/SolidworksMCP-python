@@ -317,6 +317,26 @@ async def test_a_ray_down_through_the_block() -> None:
 
 
 @pytest.mark.asyncio
+async def test_a_hit_without_its_entity_has_no_id() -> None:
+    """SolidWorks 2027 can name no entity for a hit, or return fewer than hits."""
+    part = Part(block(BOSS))
+    part.ray = (
+        [0, 0, 17, 0.005, 0.01, 0.005, 0, 1, 0] + [0, 0, 33, 0.005, 0, 0.005, 0, -1, 0],
+        [None],
+    )
+    adapter = TopologyHarness(part)
+
+    result = await adapter.list_ray_hits(
+        RayParameters(origin=[5, 50, 5], direction=[0, -1, 0])
+    )
+
+    first, second = result.data["hits"]
+    assert first["on"] == second["on"] == "face"
+    assert "id" not in first and "id" not in second
+    assert second["distance_mm"] == 50
+
+
+@pytest.mark.asyncio
 async def test_selecting_by_id() -> None:
     part = Part(block(BOSS))
     adapter = TopologyHarness(part)

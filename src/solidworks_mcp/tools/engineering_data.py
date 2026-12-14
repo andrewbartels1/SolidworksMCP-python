@@ -13,6 +13,8 @@ from fastmcp import FastMCP
 from pydantic import Field
 
 from ..adapters.base import AdapterResult, SolidWorksAdapter
+from .document_target import DocumentInput
+from .file_writes import given_path, writes_file
 from .input_compat import CompatInput
 from .tool_boundary import (
     normalize_input,
@@ -84,7 +86,7 @@ class GetMaterialInput(CompatInput):
     )
 
 
-class SetMaterialInput(CompatInput):
+class SetMaterialInput(CompatInput, DocumentInput):
     """Input schema for assigning a material.
 
     Attributes:
@@ -134,7 +136,7 @@ class CustomPropertiesInput(CompatInput):
     )
 
 
-class SetCustomPropertyInput(CompatInput):
+class SetCustomPropertyInput(CompatInput, DocumentInput):
     """Input schema for writing one custom property.
 
     Attributes:
@@ -153,7 +155,7 @@ class SetCustomPropertyInput(CompatInput):
     )
 
 
-class ExportFlatPatternInput(CompatInput):
+class ExportFlatPatternInput(CompatInput, DocumentInput):
     """Input schema for sheet-metal flat-pattern export.
 
     Attributes:
@@ -212,7 +214,7 @@ async def register_engineering_data_tools(
         int: Number of tools registered.
     """
 
-    mcp = with_tool_boundary(mcp)
+    mcp = with_tool_boundary(mcp, adapter)
 
     def _supports(method: str) -> None:
         require_capability(
@@ -421,6 +423,7 @@ async def register_engineering_data_tools(
         return _success(result, f"Set custom property {input_data.name}")
 
     @mcp.tool()
+    @writes_file(given_path)
     async def export_flat_pattern(input_data: ExportFlatPatternInput) -> dict[str, Any]:
         """Export the active sheet-metal part's flat pattern to DXF or DWG, for laser or waterjet cutting.
 
@@ -428,6 +431,8 @@ async def register_engineering_data_tools(
         sheet-metal body is `not_found` and nothing is written. Needs: an open, active
         sheet-metal part. Changes: writes the file, replacing one already there.
         Returns: `data` with `file_path` and `size_bytes`.
+        Every reply also says `written_this_run` (the file was written during this
+        call, not left from before) and `size_bytes`.
 
         Args:
             input_data: The export. `file_path` (ending in .dxf or .dwg) is
