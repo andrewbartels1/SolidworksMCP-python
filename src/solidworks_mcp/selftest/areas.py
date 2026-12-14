@@ -18,11 +18,18 @@ from .results import Check, ToolCaller, ToolFailed
 
 @dataclass
 class Context:
-    """What the areas share: the tool caller, the folder, and saved files."""
+    """What the areas share: the tool caller, the folder, saved files, and
+    the up axis of the part template in use (Y-up until the block shows it).
+    """
 
     call: ToolCaller
     folder: Path
     files: dict[str, str] = field(default_factory=dict)
+    up: tuple[int, int] = ex.Y_UP
+
+    def axes(self, values: list[float], size: bool = False) -> list[float]:
+        """A Y-up point or size on the template's axes (``expected.in_template``)."""
+        return ex.in_template(values, self.up, size)
 
 
 async def verify(
@@ -86,12 +93,15 @@ class PartArea:
         await ctx.call("create_part", {"name": "selftest_block"})
         rectangle = {"x1": -20.0, "y1": -10.0, "x2": 20.0, "y2": 10.0}
         await _sketch_and_extrude(ctx, ("add_rectangle", rectangle), ex.BLOCK_HEIGHT_MM)
+        if not await _read_up_axis(ctx, checks):
+            return
+        block_box = ctx.axes(ex.BLOCK_BOX_MM, size=True)
         await verify(
             ctx,
             "block",
             checks,
             volume_mm3=ex.BLOCK_VOLUME_MM3,
-            bounding_box_mm=ex.BLOCK_BOX_MM,
+            bounding_box_mm=block_box,
         )
 
         hole = await ctx.call("create_sketch", {"plane": "Top"})
@@ -113,19 +123,22 @@ class PartArea:
             "after the hole",
             checks,
             volume_mm3=ex.HOLE_VOLUME_MM3,
-            bounding_box_mm=ex.BLOCK_BOX_MM,
+            bounding_box_mm=block_box,
         )
 
         await ctx.call(
             "add_fillet",
-            {"radius": ex.FILLET_RADIUS_MM, "edge_names": [ex.FILLET_EDGE]},
+            {
+                "radius": ex.FILLET_RADIUS_MM,
+                "edge_names": [ex.edge_name(ctx.axes(ex.FILLET_EDGE_M))],
+            },
         )
         await verify(
             ctx,
             "after the fillet",
             checks,
             volume_mm3=ex.FILLET_VOLUME_MM3,
-            bounding_box_mm=ex.BLOCK_BOX_MM,
+            bounding_box_mm=block_box,
         )
         ctx.files["block"] = await _save(ctx, "selftest_block.SLDPRT")
 
@@ -137,9 +150,34 @@ class PartArea:
             "pin",
             checks,
             volume_mm3=ex.PIN_VOLUME_MM3,
-            bounding_box_mm=ex.PIN_BOX_MM,
+            bounding_box_mm=ctx.axes(ex.PIN_BOX_MM, size=True),
         )
         ctx.files["pin"] = await _save(ctx, "selftest_pin.SLDPRT")
+
+
+async def _read_up_axis(ctx: Context, checks: list[Check]) -> bool:
+    """Find the template's up axis from the block's box; False if none fits.
+
+    The Top Plane faces +Y on a Y-up template and +Z on a Z-up one (offered
+    at SolidWorks' first launch since 2025), so the block's extrude shows
+    which. The check names the axis found, or fails with the box read.
+    """
+    bodies = (await ctx.call("list_bodies")).get("bodies") or [{}]
+    box = bodies[0].get("bounding_box_mm") or {}
+    low, high = box.get("min") or [], box.get("max") or []
+    up = ex.up_axis(low, high) if len(low) == len(high) == 3 else None
+    checks.append(
+        Check(
+            name="block: template_up_axis",
+            expected=f"an axis from 0 to {ex.BLOCK_HEIGHT_MM:g} mm",
+            measured=ex.axis_name(up) if up else f"box {low} to {high}",
+            unit="",
+            passed=up is not None,
+        )
+    )
+    if up is not None:
+        ctx.up = up
+    return up is not None
 
 
 async def _save(ctx: Context, file_name: str) -> str:
@@ -174,7 +212,8 @@ class AssemblyArea:
         # and the pin's axis directions, which come from how each feature was
         # built; on SolidWorks 2024 it flipped the pin so the flush bottoms
         # were over-defined (#264, fixed in 2.2.0). Flat faces' normals are fixed, so the
-        # bottoms stay 'aligned'.
+        # bottoms stay 'aligned'. Both parts come from the same template, so
+        # their face points turn onto the same axes.
         for face_a, face_b, mate_type, alignment in (
             (ex.HOLE_WALL_POINT, ex.PIN_SIDE_POINT, "concentric", "closest"),
             (ex.BLOCK_BOTTOM_POINT, ex.PIN_BOTTOM_POINT, "coincident", "aligned"),
@@ -184,8 +223,8 @@ class AssemblyArea:
                 {
                     "component_a": block,
                     "component_b": pin,
-                    "face_a": face_a,
-                    "face_b": face_b,
+                    "face_a": ctx.axes(face_a),
+                    "face_b": ctx.axes(face_b),
                     "mate_type": mate_type,
                     "alignment": alignment,
                 },

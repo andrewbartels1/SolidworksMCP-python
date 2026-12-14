@@ -22,6 +22,10 @@ client calls, each against a hand calculation:
 | Drawing | A new drawing with one isometric view of the block | Exactly one view |
 | Export | The block as STEP | The file exists and isn't empty |
 
+It works whether your part template is Y-up or Z-up (SolidWorks asks at first
+launch since 2025): it reads which way the block was extruded, reports it as
+`block: template_up_axis`, and checks every size and point on those axes.
+
 It saves only into a temporary folder it deletes afterwards. It closes only
 the documents it opened, without saving them, and never touches one that
 was open before it started.

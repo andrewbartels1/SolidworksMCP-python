@@ -14,6 +14,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The selftest works on a Z-up template**: it reads which way its block was
+  extruded, reports it as `block: template_up_axis`, and checks every box, edge and
+  face point on the template's own axes. Before, a Z-up template failed the part and
+  assembly areas on a working setup.
+- **SolidWorks' own files are found when File Locations are stale**: sheet formats,
+  the BOM template, thread profiles, material libraries and document templates are
+  looked for in the configured folders that exist, then in the running release's own
+  folders (its version, install folder and language). An upgrade that left the
+  settings pointing at the old release's deleted folders no longer breaks drawings
+  or threads.
+
 - **Act on the document you meant** (#308): every tool that changes a document, or
   writes a file from one, takes an optional `expect_document`, a saved path or a title.
   If SolidWorks' active document or the server's working document is another one,
