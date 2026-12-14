@@ -1,6 +1,10 @@
 {
  "tools": {
+  "activate_configuration": [
+   "2027 SP0.0"
+  ],
   "activate_document": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
   "add_circle": [
@@ -11,35 +15,63 @@
    "2027 SP0.0"
   ],
   "add_drawing_view": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "add_ellipse": [
+   "2027 SP0.0"
+  ],
   "add_fillet": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
   "add_line": [
    "2027 SP0.0"
   ],
   "add_mate": [
+   "2027 SP0.0",
    "2026 SP4.0"
+  ],
+  "add_polygon": [
+   "2027 SP0.0"
   ],
   "add_rectangle": [
    "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "add_sketch_dimension": [
+   "2027 SP0.0"
+  ],
+  "add_sketch_text": [
+   "2027 SP0.0"
+  ],
   "check_sketch_fully_defined": [
    "2027 SP0.0"
   ],
   "close_model": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
   "create_assembly": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "create_axis": [
+   "2027 SP0.0"
+  ],
+  "create_configuration": [
+   "2027 SP0.0"
+  ],
   "create_cut_extrude": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
   "create_drawing": [
+   "2027 SP0.0",
    "2026 SP4.0"
+  ],
+  "create_drawing_view": [
+   "2027 SP0.0"
   ],
   "create_extrusion": [
    "2027 SP0.0",
@@ -51,6 +83,9 @@
   "create_part": [
    "2027 SP0.0",
    "2026 SP4.0"
+  ],
+  "create_reference_plane": [
+   "2027 SP0.0"
   ],
   "create_sketch": [
    "2027 SP0.0",
@@ -64,30 +99,79 @@
    "2026 SP4.0"
   ],
   "export_step": [
+   "2027 SP0.0",
    "2026 SP4.0"
+  ],
+  "get_custom_properties": [
+   "2027 SP0.0"
+  ],
+  "get_material": [
+   "2027 SP0.0"
   ],
   "insert_component": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "list_bodies": [
+   "2027 SP0.0"
+  ],
   "list_components": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
   "list_drawing_views": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "list_equations": [
+   "2027 SP0.0"
+  ],
+  "list_model_dimensions": [
+   "2027 SP0.0"
+  ],
   "list_open_documents": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
   "list_thread_sizes": [
+   "2027 SP0.0"
+  ],
+  "lookup_api_method": [
+   "2027 SP0.0"
+  ],
+  "pattern_linear": [
    "2027 SP0.0"
   ],
   "reset_circuit_breaker": [
    "2027 SP0.0"
   ],
   "save_as": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "save_as_template": [
+   "2027 SP0.0"
+  ],
+  "save_file": [
+   "2027 SP0.0"
+  ],
+  "set_custom_property": [
+   "2027 SP0.0"
+  ],
+  "set_equation": [
+   "2027 SP0.0"
+  ],
+  "set_material": [
+   "2027 SP0.0"
+  ],
+  "set_sketch_text": [
+   "2027 SP0.0"
+  ],
+  "undo": [
+   "2027 SP0.0"
+  ],
   "verify_model": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ]
  }

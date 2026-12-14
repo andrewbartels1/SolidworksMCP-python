@@ -75,7 +75,8 @@ def test_missing_names_each_unchecked_tool_once() -> None:
 def test_the_committed_record_is_sorted_and_parses() -> None:
     record = lc.load()
 
-    assert record["create_part"] == ["2026 SP4.0"]
+    # Live runs add releases; the selftest's first record stays.
+    assert "2026 SP4.0" in record["create_part"]
     assert list(record) == sorted(record)
     text = lc.RECORD_PATH.read_text(encoding="utf-8")
     copy = Path(__file__).parent / "_unused.json"

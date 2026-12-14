@@ -8,4 +8,4 @@
 ## 2. Docs and check
 
 - [x] 2.1 `docs/compatibility.md` and the CHANGELOG say the selftest works on either template
-- [ ] 2.2 Live: the selftest live test passes on this machine's Y-up template
+- [x] 2.2 Live: the selftest live test passes on this machine's Y-up template
