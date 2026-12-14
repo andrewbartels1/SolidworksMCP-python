@@ -392,10 +392,8 @@ async def test_a_cosmetic_thread_keeps_its_pitch(scratch: Any) -> None:
     assert thread["status"] == "success", thread
     # ISO names the coarse M8 (pitch 1.25) "M8"; "M8x1.0" is the fine pitch.
     assert stored.get("Size") == "M8", stored
-    # SW 2026 stored the callout "M8"; SW 2027 SP0 leaves it blank (measured
-    # 2026-12-13). Either way it never names the fine pitch.
-    assert stored.get("ThreadCallout") in ("M8", ""), stored
-    assert thread["thread"]["callout"] in ("M8", None), thread
+    assert stored.get("ThreadCallout") == "M8", stored
+    assert thread["thread"]["callout"] == "M8", thread
 
 
 def _sub_features(adapter: Any, feature: Any) -> list[Any]:

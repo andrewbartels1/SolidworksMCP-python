@@ -4,7 +4,11 @@
    "2026 SP4.0"
   ],
   "add_circle": [
+   "2027 SP0.0",
    "2026 SP4.0"
+  ],
+  "add_cosmetic_thread": [
+   "2027 SP0.0"
   ],
   "add_drawing_view": [
    "2026 SP4.0"
@@ -12,11 +16,18 @@
   "add_fillet": [
    "2026 SP4.0"
   ],
+  "add_line": [
+   "2027 SP0.0"
+  ],
   "add_mate": [
    "2026 SP4.0"
   ],
   "add_rectangle": [
+   "2027 SP0.0",
    "2026 SP4.0"
+  ],
+  "check_sketch_fully_defined": [
+   "2027 SP0.0"
   ],
   "close_model": [
    "2026 SP4.0"
@@ -31,15 +42,25 @@
    "2026 SP4.0"
   ],
   "create_extrusion": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "create_hole": [
+   "2027 SP0.0"
+  ],
   "create_part": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
   "create_sketch": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "create_thread": [
+   "2027 SP0.0"
+  ],
   "exit_sketch": [
+   "2027 SP0.0",
    "2026 SP4.0"
   ],
   "export_step": [
@@ -56,6 +77,9 @@
   ],
   "list_open_documents": [
    "2026 SP4.0"
+  ],
+  "list_thread_sizes": [
+   "2027 SP0.0"
   ],
   "reset_circuit_breaker": [
    "2027 SP0.0"
