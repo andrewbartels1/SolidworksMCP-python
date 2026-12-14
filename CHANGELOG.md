@@ -12,6 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Compatibility reports are filed only on purpose** (#326): the selftest says a
+  report is optional and public, and prints the report form's link only after you
+  type `I'm submitting an issue with my setup`. Run without a terminal, it never
+  prints the link. The form itself asks for the same sentence.
+
 ### Added
 
 - **The selftest works on a Z-up template**: it reads which way its block was
