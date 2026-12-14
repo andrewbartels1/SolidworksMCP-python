@@ -82,8 +82,8 @@ Last updated 2026-12-05.
 | 65 | Design-rule checks as a read tool: thinnest wall, hole distance from an edge, smallest inside radius and draft, reported against limits by face and edge id (item 45), with rule sets for machined, sheet metal and moulded parts | none | not yet written | Planned (the user's choice 2026-12-05) |
 | 66 | Each tool records the SolidWorks versions it was checked live on (year and service pack), shown on the support-levels page and in the compatibility report, so a report from another version can be sorted quickly | #312 | `live-checked-versions` | Built 2026-12-07; live check rides on the next demo |
 | 66 | Each tool records the SolidWorks versions it was checked live on (year and service pack), shown on the support-levels page and in the compatibility report, so a report from another version can be sorted quickly | none | not yet written | Planned (the user's choice 2026-12-05) |
-| 67 | Start SolidWorks only when a tool first needs it: a `connect` setting, `startup` (the default) or `on_demand` | #313 | `connect-on-demand` | Approved 2026-12-10; live check to run |
-| 68 | Move to FastMCP 4 and the MCP Python SDK 2 (study first: what breaks, what it takes) | #314 | `mcp-sdk-2` | Draft PR #315 2026-12-10 (removes pydantic-ai and the UI backend); live check to run |
+| 67 | Start SolidWorks only when a tool first needs it: a `connect` setting, `startup` (the default) or `on_demand` | #313 | `connect-on-demand` | Approved 2026-12-10; checked live 2026-12-13 (SolidWorks 2027) |
+| 68 | Move to FastMCP 4 and the MCP Python SDK 2 (study first: what breaks, what it takes) | #314 | `mcp-sdk-2` | Merged in #315 2026-12-12 (FastMCP 4, MCP 2.3; pydantic-ai and the UI backend removed); live client check to run |
 
 ## Removed tools (item 10, release 2.1.0)
 
