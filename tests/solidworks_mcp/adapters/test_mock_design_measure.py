@@ -22,6 +22,15 @@ async def test_a_block_is_measured() -> None:
 
 
 @pytest.mark.asyncio
+async def test_no_direction_is_the_mocks_top_plane_normal() -> None:
+    adapter = await new_block()
+
+    measured = (await adapter.measure_design(None)).data
+
+    assert measured["direction"] == [0.0, 1.0, 0.0]
+
+
+@pytest.mark.asyncio
 async def test_a_part_without_a_body_is_refused() -> None:
     adapter = MockSolidWorksAdapter({})
     await adapter.connect()

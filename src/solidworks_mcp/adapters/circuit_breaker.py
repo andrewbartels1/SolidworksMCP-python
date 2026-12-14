@@ -1565,7 +1565,7 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
         )
 
     async def measure_design(
-        self, direction: list[float]
+        self, direction: list[float] | None
     ) -> AdapterResult[dict[str, Any]]:
         """Measure the active part for the design rules. Through the circuit breaker."""
         return await self._execute_with_circuit_breaker(

@@ -26,6 +26,14 @@ A document that isn't a part SHALL be refused, and so SHALL a part without a sol
 - **WHEN** a pocket's corner edges, which run along `direction`, are sharp, and the rule set is `machined`
 - **THEN** `inside_radius` fails for each with value 0. The pocket floor's edges, which run across `direction`, are not findings
 
+#### Scenario: The default direction on a Z-up part
+- **WHEN** no `direction` is given and the part's template is Z-up, so its Top Plane faces +Z
+- **THEN** `direction` is `[0, 0, 1]`, and a pocket's corner edges running along Z are judged by `inside_radius`
+
+#### Scenario: A wall found from both sides
+- **WHEN** the rays from both faces of a thin wall find each other
+- **THEN** the wall is one finding, not two
+
 #### Scenario: A side wall without draft
 - **WHEN** the rule set is `moulded` (1 degree) and a flat side wall is parallel to `direction`
 - **THEN** `draft` fails for that face with value 0. The faces square to `direction` are not checked

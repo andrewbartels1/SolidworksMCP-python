@@ -48,7 +48,7 @@
 
    - `limits` takes `min_wall_mm`, `hole_edge_mm`, `inside_radius_mm` and `draft_deg`. Each is absolute and replaces the set's rule, which is how a skipped rule is turned on.
    - The reply's `rules[].limit` is the number used, and, for a relative rule, the formula (`"0.5 x D"`).
-7. **`direction`** defaults to `[0, 1, 0]`, the Top Plane's normal and SolidWorks' usual "up". It is the pull direction for a moulding and the cutter's axis for machining.
+7. **`direction`** defaults to the part's own Top Plane normal, read from the tree by the plane's place (as `default_entities` does). That is `[0, 1, 0]` on a Y-up template and `[0, 0, 1]` on a Z-up one, such as the template SolidWorks 2027 created on first launch. It is the pull direction for a moulding and the cutter's axis for machining. (Changed 2026-12-13: a fixed `[0, 1, 0]` missed every inside corner on a Z-up part.)
 8. **Caps.** At most 500 faces are measured, with `truncated: true` past that. `findings` shows the worst 50 and reports `findings_total`.
 9. **The tool is `check_design_rules`** in `tools/analysis.py` (the verb `check` is on the naming list), beside `verify_model`.
 

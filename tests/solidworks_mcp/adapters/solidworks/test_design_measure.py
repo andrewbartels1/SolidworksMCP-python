@@ -45,6 +45,16 @@ class Entity:
         start, end = self.points[0], self.points[-1]
         return [(a + (b - a) * share) / 1000 for a, b in zip(start, end, strict=True)]
 
+    def GetClosestPointOn(self, x: float, y: float, z: float) -> list[float]:
+        """Like ``IEdge.GetClosestPointOn``: the nearest point of the straight
+        run, metres, then its parameter."""
+        start, end = self.at(0.0), self.at(1.0)
+        run = [b - a for a, b in zip(start, end, strict=True)]
+        span = sum(c * c for c in run)
+        share = sum((p - a) * r for p, a, r in zip((x, y, z), start, run, strict=True))
+        share = min(1.0, max(0.0, share / span))
+        return [*self.at(share), share]
+
 
 def _hit(distance: float, on: str = "face") -> SimpleNamespace:
     return SimpleNamespace(distance_mm=distance, on=on)
@@ -129,14 +139,17 @@ def _part() -> Reader:
     side = _plane("F2", [1.0, 0.0, 0.0], [20.0, 5.0, 0.0])
     floor = _plane("F3", [0.0, -1.0, 0.0], [0.0, 0.0, 0.0])
     top.hits = [(_hit(0.0), top), (_hit(0.6), floor)]
-    floor.hits = [(_hit(0.0), floor)]
+    # The floor's ray finds the same thin wall from its side: reported once.
+    floor.hits = [(_hit(0.0), floor), (_hit(0.6), top)]
     hole_a = _cylinder("C1", [10.0, 0.0, 0.0], 3.0, 180.0, inward=True)
     hole_b = _cylinder("C2", [10.0, 0.0, 0.0], 3.0, 180.0, inward=True)
     rim = Entity("E1", {}, faces=[hole_a, top], points=[[13, 10, 0], [7, 10, 0]])
     rim_b = Entity("E5", {}, faces=[hole_b, hole_a], points=[[7, 10, 0], [13, 10, 0]])
-    near = Entity("E2", {}, points=[[14.5, 10, -5], [14.5, 10, 5]])
+    # No sample lands at z = 0, the point nearest the hole (samples alone: 1.5212).
+    near = Entity("E2", {}, points=[[14.5, 10, -5.3], [14.5, 10, 10]])
+    far = Entity("E8", {}, points=[[20, 10, -5], [20, 10, 5]])
     hole_a.edges, hole_b.edges = [rim], [rim_b]
-    top.edges = [rim, near]
+    top.edges = [rim, near, far]
     boss = _cylinder("C3", [40.0, 0.0, 0.0], 4.0, None, inward=False)
     rounding = _cylinder("C4", [0.0, 0.0, 30.0], 0.4, 90.0, inward=True)
     blind = _cylinder("C6", [60.0, 0.0, 0.0], 2.0, None, inward=True)
@@ -242,3 +255,28 @@ async def test_the_mixin_reads_inside_the_topology_call() -> None:
     operation, measured = result.data
     assert operation == "measure_design"
     assert measured["holes"][0]["edge_distance_mm"] == 1.5
+
+
+@pytest.mark.asyncio
+async def test_no_direction_means_the_top_planes_normal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A Z-up template's Top Plane faces +Z, so that is the default pull."""
+
+    class Selector:
+        def __init__(self, adapter: Any) -> None:
+            self.adapter = adapter
+
+        def plane_geometry(self, plane: str) -> tuple[Any, Any]:
+            assert plane == "Top"
+            return (0.0, 0.0, 0.0), (0.0, 0.0, 1.0)
+
+    monkeypatch.setattr(design_measure, "FaceEdgeSelector", Selector)
+
+    class Adapter(SolidWorksDesignMeasureMixin):
+        def _topology_call(self, operation: str, read: Any) -> AdapterResult[Any]:
+            return AdapterResult(status=AdapterResultStatus.SUCCESS, data=read(_part()))
+
+    result = await Adapter().measure_design(None)
+
+    assert result.data["direction"] == [0.0, 0.0, 1.0]

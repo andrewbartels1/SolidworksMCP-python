@@ -3,7 +3,8 @@
 One demo, on a 60 x 40 x 10 mm block built up from the Top Plane:
 
 - a 19.4 x 20 mm window cut through it, 0.6 mm from the block's left side: a
-  wall too thin, and four sharp inside corners running along Y;
+  wall too thin, and four sharp inside corners running along the Top Plane's normal (Y or Z,
+  whichever way the template puts it);
 - a 6 mm hole through it, 1.5 mm from the back edge.
 
 1. ``check_design_rules`` as ``machined``: ``min_wall``, ``hole_edge`` and

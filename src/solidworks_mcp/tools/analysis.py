@@ -57,18 +57,21 @@ class DesignRulesInput(CompatInput):
 
     Attributes:
         rule_set (str): ``machined``, ``sheet_metal`` or ``moulded``.
-        direction (list[float]): The pull direction or the cutter's axis.
+        direction (list[float] | None): The pull direction or the cutter's axis;
+            None for the part's Top Plane normal.
         limits (DesignLimits): Limits replacing the set's.
     """
 
     rule_set: Literal["machined", "sheet_metal", "moulded"] = Field(
         default="machined", description="Which starting limits to apply"
     )
-    direction: list[float] = Field(
-        default_factory=lambda: [0.0, 1.0, 0.0],
+    direction: list[float] | None = Field(
+        default=None,
         min_length=3,
         max_length=3,
-        description="[x, y, z]: the mould's pull direction or the cutter's axis",
+        description="[x, y, z]: the mould's pull direction or the cutter's axis; "
+        "by default the part's Top Plane normal (+Y on a Y-up template, +Z on a "
+        "Z-up one)",
     )
     limits: DesignLimits = Field(
         default_factory=DesignLimits,
@@ -78,9 +81,9 @@ class DesignRulesInput(CompatInput):
 
     @field_validator("direction")
     @classmethod
-    def _not_zero(cls, direction: list[float]) -> list[float]:
+    def _not_zero(cls, direction: list[float] | None) -> list[float] | None:
         """A direction needs a length."""
-        if not any(direction):
+        if direction is not None and not any(direction):
             raise ValueError("direction can't be [0, 0, 0]")
         return direction
 
@@ -647,8 +650,9 @@ async def register_analysis_tools(
 
         Args:
             input_data: All optional: `rule_set` (`machined`, the default,
-                `sheet_metal` or `moulded`), `direction` ([0, 1, 0], up from the
-                Top Plane) and `limits` (`min_wall_mm`, `hole_edge_mm`,
+                `sheet_metal` or `moulded`), `direction` (by default the
+                part's Top Plane normal, so up on a Y-up or a Z-up template)
+                and `limits` (`min_wall_mm`, `hole_edge_mm`,
                 `inside_radius_mm`, `draft_deg`).
 
         Returns:

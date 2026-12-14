@@ -17,6 +17,7 @@ from .. import topology_rules as rules
 from ..base import AdapterResult
 from .com_utils import as_list
 from .edge_circles import edge_at
+from .face_selection import FaceEdgeSelector
 from .topology import TopologyReader
 
 #: At most this many faces, and edges, are measured.
@@ -27,9 +28,35 @@ _PAST_MM = 1e-3
 _EDGE_SAMPLES = 17
 
 
+#: Steps between a hole's axis and an edge when finding their nearest points.
+_REFINE_STEPS = 8
+
+
 def _mm(point: list[float]) -> list[float]:
     """Metres to millimetres, rounded."""
     return [round(c * 1000, 4) + 0.0 for c in point]
+
+
+def _new_walls(
+    walls: list[dict[str, Any]], seen: set[frozenset[str]]
+) -> list[dict[str, Any]]:
+    """The walls not found before: a wall's far face finds it again."""
+    fresh = []
+    for wall in walls:
+        key = frozenset(wall["faces"] + wall["edges"])
+        if key not in seen:
+            seen.add(key)
+            fresh.append(wall)
+    return fresh
+
+
+def top_normal(adapter: Any) -> list[float]:
+    """The part's Top Plane normal: +Y on a Y-up template, +Z on a Z-up one.
+
+    Found by its place in the tree, so in any language (see
+    :mod:`.default_entities`).
+    """
+    return list(FaceEdgeSelector(adapter).plane_geometry("Top")[1])
 
 
 class DesignMeasurer:
@@ -61,6 +88,7 @@ class DesignMeasurer:
         drafts: list[dict[str, Any]] = []
         round_faces: list[geo.RoundFace] = []
         entities: dict[str, Any] = {}
+        seen: set[frozenset[str]] = set()
         not_checked = 0
         faces = self._capped("face")
         for name, face in faces:
@@ -69,7 +97,7 @@ class DesignMeasurer:
             face_id = self.reader.entity_id("face", face)
             point = reply["point_mm"]
             if reply["type"] == "plane":
-                walls += self._wall(face_id, point, reply["normal"])
+                walls += _new_walls(self._wall(face_id, point, reply["normal"]), seen)
                 draft = geo.draft_deg(reply["normal"], self.direction)
             elif reply["type"] in ("cylinder", "cone"):
                 draft = geo.round_draft(
@@ -183,7 +211,7 @@ class DesignMeasurer:
             if (face_id := self.reader.entity_id("face", face)) not in own
             and self._flat(face)
         }
-        nearest: tuple[float, str, list[float]] | None = None
+        sampled: dict[str, tuple[float, Any, list[float]]] = {}
         for face in through.values():
             for edge in self._edges_of(face):
                 edge_id = self.reader.entity_id("edge", edge)
@@ -192,11 +220,14 @@ class DesignMeasurer:
                 for step in range(_EDGE_SAMPLES):
                     point = _mm(edge_at(edge, step / (_EDGE_SAMPLES - 1))[:3])
                     gap = geo.axis_distance(point, first.axis_point, first.axis)
-                    if nearest is None or gap < nearest[0]:
-                        nearest = (gap, edge_id, point)
-        if nearest is None:
+                    if edge_id not in sampled or gap < sampled[edge_id][0]:
+                        sampled[edge_id] = (gap, edge, point)
+        if not sampled:
             return None
-        gap, edge_id, point = nearest
+        (gap, point), edge_id = min(
+            (self._nearest(edge, gap, point, first), edge_id)
+            for edge_id, (gap, edge, point) in sampled.items()
+        )
         return {
             "faces": [face.id for face in group.faces],
             "edges": [edge_id],
@@ -204,6 +235,24 @@ class DesignMeasurer:
             "edge_distance_mm": round(gap - first.radius, 4),
             "point_mm": point,
         }
+
+    def _nearest(
+        self, edge: Any, gap: float, point: list[float], hole: geo.RoundFace
+    ) -> tuple[float, list[float]]:
+        """An edge's point nearest a hole's axis, and its distance from it.
+
+        From the best sample, steps between the axis and the edge
+        (``IEdge.GetClosestPointOn``): samples alone sit up to half their
+        spacing off on a long edge. Keeps the sample if a step does no better.
+        """
+        best = (gap, point)
+        for _ in range(_REFINE_STEPS):
+            foot = geo.axis_foot(point, hole.axis_point, hole.axis)
+            point = _mm(list(edge.GetClosestPointOn(*[c / 1000 for c in foot]))[:3])
+            best = min(
+                best, (geo.axis_distance(point, hole.axis_point, hole.axis), point)
+            )
+        return best
 
     def _edges_of(self, face: Any) -> list[Any]:
         """A face's edges, flagged."""
@@ -237,12 +286,13 @@ class SolidWorksDesignMeasureMixin:
     """``measure_design`` on the pywin32 adapter."""
 
     async def measure_design(
-        self, direction: list[float]
+        self, direction: list[float] | None
     ) -> AdapterResult[dict[str, Any]]:
         """Measure the active part for the design rules.
 
         Args:
-            direction: The pull direction or the cutter's axis.
+            direction: The pull direction or the cutter's axis; None for the
+                part's Top Plane normal.
 
         Returns:
             AdapterResult[dict[str, Any]]: ``walls``, ``holes``,
@@ -253,6 +303,8 @@ class SolidWorksDesignMeasureMixin:
             AdapterResult[dict[str, Any]],
             adapter._topology_call(
                 "measure_design",
-                lambda reader: DesignMeasurer(reader, direction).measure(),
+                lambda reader: DesignMeasurer(
+                    reader, direction or top_normal(adapter)
+                ).measure(),
             ),
         )
