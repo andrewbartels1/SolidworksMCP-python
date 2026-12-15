@@ -301,3 +301,66 @@ async def test_generate_drawing_package_on_a_block(scratch, tmp_path, monkeypatc
     not_a_model = await tools["generate_drawing_package"]({"model_path": str(drawing)})
     evidence("a drawing as the model is invalid_input", not_a_model)
     assert not_a_model["error_type"] == "invalid_input"
+
+
+@pytest.mark.asyncio
+async def test_a_bom_on_the_a3_iso_format(scratch, tmp_path):
+    """With no position, on SolidWorks's A3 ISO format: inside the border and
+    clear of the title block (#158)."""
+    from solidworks_mcp.adapters.solidworks import dimension_layout as layout
+    from solidworks_mcp.adapters.solidworks import drawing_standard as standard
+    from solidworks_mcp.adapters.solidworks.io import (
+        _resolve_drawing_view,
+        _sw_type_info,
+        _view_names,
+    )
+
+    adapter = scratch.adapter
+    plate = await _saved_block(scratch, tmp_path / "a3_plate.SLDPRT", 5.0)
+    block = await _saved_block(scratch, tmp_path / "a3_block.SLDPRT", 20.0)
+    assert (await adapter.create_assembly()).is_success
+    assert (await adapter.insert_component(plate, 0.0, 0.0, 0.0)).is_success
+    assert (await adapter.insert_component(block, 0.0, 0.0, 0.05)).is_success
+    assembly = str(tmp_path / "a3_assembly.SLDASM")
+    assert (await adapter.save_file(assembly)).is_success
+    scratch.written_files.append(assembly)
+    assert (await adapter.create_drawing()).is_success
+    sheet = await adapter.update_sheet_format("a3 - iso")
+    assert sheet.is_success, sheet.error
+    evidence("the sheet carries SolidWorks's A3 ISO format", sheet.data)
+    assert sheet.data["sheet_mm"] == pytest.approx([0, 0, 420, 297], abs=0.5)
+    views = await adapter.create_technical_drawing({"model_path": assembly})
+    assert views.is_success, views.error
+    tools = await _drawing_tools(adapter)
+    drawing = _sw_type_info.flagged(adapter.currentModel, "IDrawingDoc")
+    outlines = {
+        name: _resolve_drawing_view(adapter, drawing, name).GetOutline()
+        for name in _view_names(adapter, drawing)
+    }
+    view = next(iter(outlines))
+
+    result = await tools["insert_bom_table"]({"view_name": view})
+    data = result.get("data") or {}
+    box = [v / 1000 for v in data.get("table_box_mm") or []]
+    cells = _bom_cells(adapter)
+    evidence(
+        "the BOM on the A3 ISO format's anchor",
+        {
+            "result": data or result,
+            "cells": cells,
+            "title_block_mm": [round(v * 1000, 1) for v in standard.TITLE_BLOCK],
+            # Where the views go is the caller's choice; said, not asserted.
+            "views_under_the_table": [
+                name
+                for name, o in outlines.items()
+                if box and layout.box_overlap(box, o)
+            ],
+        },
+        call=f'insert_bom_table({{"view_name": "{view}"}})',
+    )
+    assert result["status"] == "success", result
+    text = " ".join(cell for row in cells for cell in row)
+    assert "a3_plate" in text and "a3_block" in text
+    inset = standard.BORDER_INSET - 1e-4
+    assert layout.inside(box, (inset, inset, 0.420 - inset, 0.297 - inset)), box
+    assert not layout.box_overlap(box, standard.TITLE_BLOCK), box

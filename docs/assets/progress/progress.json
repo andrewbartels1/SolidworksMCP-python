@@ -311,7 +311,9 @@
     "level": "beta",
     "reason": "new: writes the server's own thread profiles; not yet in wide use.",
     "summary": "Add a thread size SolidWorks's profiles don't hold (M1x0.25, a custom pitch), so create_thread can cut it.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "arrange_dimensions",
