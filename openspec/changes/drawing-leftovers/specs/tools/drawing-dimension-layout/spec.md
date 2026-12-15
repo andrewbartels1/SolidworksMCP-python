@@ -11,3 +11,9 @@ geometry read back afterwards has none.
 - **WHEN** the rail's dimensions are imported, collide with each other, and
   `arrange_dimensions` runs
 - **THEN** it moves dimensions and `overlaps_after` is 0
+
+#### Scenario: Not enough room beside the view
+
+- **WHEN** the columns a view needs don't fit between it and the sheet's edge
+- **THEN** the tool returns an error naming the overlaps left and advising a
+  smaller scale or a larger sheet

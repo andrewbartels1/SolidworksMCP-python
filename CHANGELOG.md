@@ -12,6 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`arrange_dimensions` clears chains of short dimensions** (#158): on a part
+  with 6 mm steps it could leave more overlaps than it found. It now counts the
+  arrows SolidWorks draws outside a short dimension, keeps text out of the way of
+  longer dimensions' extension lines, and moves a short dimension's text to its
+  other side when that clears it.
+
 ### Changed
 
 - **Compatibility reports are filed only on purpose** (#326): the selftest says a

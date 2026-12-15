@@ -321,7 +321,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Move drawing dimensions out of their views into tidy rows so nothing overlaps, then check the sheet.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "auto_center_marks",
@@ -1046,7 +1048,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Insert a bill-of-materials table for an assembly view on the active drawing.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "insert_component",
@@ -1065,7 +1069,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Bring the model's dimensions into the active drawing's views, each dimension shown once.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "list_available_materials",

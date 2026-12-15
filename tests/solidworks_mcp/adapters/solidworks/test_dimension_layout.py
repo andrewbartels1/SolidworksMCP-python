@@ -676,3 +676,179 @@ class TestExtensionLinesOnBothHalves:
             "right",
         ]
         assert not lay.crosses_own_view(dim, (0.10, 0.04, 0.17, 0.11))
+
+
+def _mm(*values: float) -> tuple[float, ...]:
+    return tuple(v / 1000.0 for v in values)
+
+
+class TestTheSteppedRail:
+    """A rail with three 6 mm steps, as SW 2027 imported its dimensions (#158).
+
+    Read live: text too wide for a 6 mm step sits beside it, and its arrows
+    reach 6.4 mm past the extension lines. Before, the planner left seven
+    overlaps where there had been six: it stacked two steps in one column,
+    one's arrow through the other's text, and put a step's text where the
+    overall length's extension line had to pass.
+    """
+
+    VIEW = (0.0285, 0.0700, 0.0972, 0.1027)
+    #: orientation-free: text box, then the lines, in sheet millimetres.
+    READ = {
+        "length": (
+            (56.4, 111.8, 69.3, 115.0),
+            (32.9, 75.6, 32.9, 117.5),
+            (92.9, 75.6, 92.9, 117.5),
+            (32.9, 114.4, 56.4, 114.4),
+            (92.9, 114.4, 69.3, 114.4),
+        ),
+        "riser 1": (
+            (11.6, 80.8, 22.1, 84.0),
+            (49.6, 80.4, 13.7, 80.4),
+            (49.6, 86.4, 13.7, 86.4),
+            (16.9, 80.4, 16.9, 74.0),
+            (16.9, 86.4, 16.9, 92.7),
+        ),
+        "tread 1": (
+            (29.5, 61.8, 40.1, 65.0),
+            (50.9, 85.1, 50.9, 61.2),
+            (44.9, 85.1, 44.9, 61.2),
+            (50.9, 64.4, 57.2, 64.4),
+            (44.9, 64.4, 40.1, 64.4),
+        ),
+        "riser 2": (
+            (17.6, 86.8, 28.1, 90.0),
+            (43.6, 86.4, 19.7, 86.4),
+            (43.6, 92.4, 19.7, 92.4),
+            (22.9, 86.4, 22.9, 80.0),
+            (22.9, 92.4, 22.9, 98.7),
+        ),
+        "tread 2": (
+            (23.5, 55.8, 34.1, 59.0),
+            (44.9, 91.1, 44.9, 55.2),
+            (38.9, 91.1, 38.9, 55.2),
+            (44.9, 58.4, 51.2, 58.4),
+            (38.9, 58.4, 34.1, 58.4),
+        ),
+        "top": (
+            (17.5, 105.8, 28.1, 109.0),
+            (38.9, 99.6, 38.9, 111.5),
+            (32.9, 99.6, 32.9, 111.5),
+            (38.9, 108.4, 45.2, 108.4),
+            (32.9, 108.4, 28.1, 108.4),
+        ),
+        "height": (
+            (4.4, 87.1, 17.3, 90.3),
+            (31.6, 98.4, 7.7, 98.4),
+            (31.6, 74.4, 7.7, 74.4),
+            (10.9, 98.4, 10.9, 92.2),
+            (10.9, 74.4, 10.9, 87.1),
+        ),
+    }
+
+    def _dims(self) -> list[lay.DimensionGeometry]:
+        return [
+            lay.DimensionGeometry(
+                key, "Front", _mm(*text), _mm(*text[:2]), [_mm(*s) for s in lines]
+            )
+            for key, (text, *lines) in self.READ.items()
+        ]
+
+    def _arranged(
+        self, sheet: lay.Box
+    ) -> tuple[list[lay.DimensionGeometry], list[str]]:
+        """The rail planned on ``sheet``, every line SolidWorks draws moved."""
+        dims = self._dims()
+        moves, unplaced = lay.plan_layout(dims, {"Front": self.VIEW}, sheet)
+        for dim in dims:
+            if dim.key in moves:
+                segments = lay._projected_segments(dim, *moves[dim.key], self.VIEW)
+                dim.text_box = lay.shift_box(dim.text_box, *moves[dim.key])
+                dim.lines = segments[1:]  # extension lines first, as read
+        return dims, unplaced
+
+    def test_as_imported_the_dimensions_run_into_each_other(self) -> None:
+        kinds = _kinds(lay.find_overlaps(self._dims(), {"Front": self.VIEW}))
+        assert {"text_on_text", "line_through_text"} <= kinds
+
+    def test_with_room_every_overlap_is_cleared(self) -> None:
+        sheet = (-0.05, 0.0, 0.2159, 0.2794)  # 78.5 mm left of the view
+        dims, unplaced = self._arranged(sheet)
+        assert unplaced == []
+        assert lay.find_overlaps(dims, {"Front": self.VIEW}, sheet) == []
+
+    def test_without_room_only_the_outermost_column_is_left(self) -> None:
+        # Three columns need about 47 mm; the portrait sheet has 28.5.
+        _dims, unplaced = self._arranged((0.0, 0.0, 0.2159, 0.2794))
+        assert unplaced == ["height"]
+
+
+class TestShortDimensions:
+    """Text beside the extension lines can change sides, its arrows with it."""
+
+    def test_text_between_the_extension_lines_does_not_change_sides(self) -> None:
+        assert lay._flip(_hdim("w", "View1", 0.05, 0.17, 0.12, 0.10)) is None
+        assert lay._flip(_radial("d", "View1", 0.1, 0.1)) is None
+
+    def test_a_horizontal_one_swaps_left_for_right(self) -> None:
+        dim = lay.DimensionGeometry(
+            "s",
+            "View1",
+            (0.080, 0.088, 0.090, 0.092),
+            (0.085, 0.090),
+            [
+                (0.100, 0.10, 0.100, 0.087),
+                (0.106, 0.10, 0.106, 0.087),
+                (0.100, 0.09, 0.090, 0.090),
+            ],
+        )
+        flip = lay._flip(dim)
+        assert flip == pytest.approx(0.036)
+        assert lay.shift_box(dim.text_box, flip, 0.0)[0] == pytest.approx(0.116)
+        assert lay._moved_arrows(dim, flip, -0.007) == [
+            pytest.approx((0.106, 0.083, 0.116, 0.083))
+        ]
+
+    def test_a_vertical_one_swaps_below_for_above(self) -> None:
+        dim = lay.DimensionGeometry(
+            "s",
+            "View1",
+            (0.035, 0.120, 0.045, 0.124),
+            (0.040, 0.122),
+            [
+                (0.05, 0.130, 0.037, 0.130),
+                (0.05, 0.136, 0.037, 0.136),
+                (0.04, 0.130, 0.040, 0.124),
+            ],
+        )
+        flip = lay._flip(dim)
+        assert flip == pytest.approx(0.022)
+        assert lay._moved_arrows(dim, -0.009, flip) == [
+            pytest.approx((0.031, 0.136, 0.031, 0.142))
+        ]
+
+
+class TestReservedLines:
+    """Where a dimension still to be placed will need its extension lines."""
+
+    def test_they_run_from_the_view_to_the_edge_of_the_sheet(self) -> None:
+        below = _hdim("w", "View1", 0.05, 0.17, 0.12, 0.10)
+        sheet = (0.015, 0.015, 0.405, 0.282)
+        assert lay._reserved_lines(below, {"View1": OUTLINE}, sheet) == [
+            (0.05, OUTLINE[1], 0.05, 0.015),
+            (0.17, OUTLINE[1], 0.17, 0.015),
+        ]
+
+    def test_with_no_sheet_they_reach_the_farthest_row(self) -> None:
+        right = _vdim("h", "View1", 0.10, 0.17, 0.11, 0.17)
+        reach = OUTLINE[2] + lay.FIRST_OFFSET + lay.MAX_STEPS * lay.COLUMN_PITCH
+        assert lay._reserved_lines(right, {"View1": OUTLINE}, None) == [
+            (OUTLINE[2], 0.10, reach, 0.10),
+            (OUTLINE[2], 0.17, reach, 0.17),
+        ]
+
+    def test_a_leader_or_an_unknown_view_reserves_nothing(self) -> None:
+        leader = _radial("d", "View1", 0.1, 0.1)
+        ghost = _hdim("g", "Ghost", 0.05, 0.17, 0.12, 0.10)
+        assert lay._reserved_lines(leader, {"View1": OUTLINE}, None) == []
+        assert lay._reserved_lines(ghost, {"View1": OUTLINE}, None) == []

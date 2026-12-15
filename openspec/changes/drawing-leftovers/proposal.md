@@ -17,7 +17,10 @@ Two checks from the drawing tools' sign-off were never done (#158):
 - A live test of `insert_bom_table` with no position on a sheet given the
   `a3 - iso` format: inside the border, clear of the title block, both parts
   listed.
-- No tool changes unless a live run shows a fault.
+- `arrange_dimensions` handles short dimensions. The first live run left seven
+  overlaps where there had been six: the planner ignored the arrows SolidWorks
+  draws outside a 6 mm dimension, and put a step's text where the overall
+  length's extension line had to pass.
 
 ## Capabilities
 
@@ -33,6 +36,7 @@ Two checks from the drawing tools' sign-off were never done (#158):
 
 ## Impact
 
+`adapters/solidworks/dimension_layout.py` and its unit tests;
 `tests/live/drawing_parts.py`, `test_live_sw_documentation_tools.py` and
 `test_live_sw_drawing_package_tools.py`. The staged demo stays: it is the
 worst case.
