@@ -58,6 +58,7 @@ class TestAnalysisTools:
                         "Iyz": -3.0e-7,
                     },
                     principal_axes=None,
+                    principal_moments=None,
                 ),
                 execution_time=0.3,
             )
@@ -223,6 +224,7 @@ class TestAnalysisTools:
                         "Iyz": 0.3,
                     },
                     principal_axes=["X", "Y", "Z"],
+                    principal_moments=[1e-6, 2e-6, 3e-6],
                 ),
                 execution_time=0.2,
             )
@@ -242,6 +244,10 @@ class TestAnalysisTools:
         fallback = await calculate_tool(input_data=MassPropertiesInput())
         assert fallback["status"] == "success"
         assert fallback["mass_properties"]["volume"]["value"] == 42.0
+        assert fallback["mass_properties"]["principal_moments_of_inertia"] == {
+            "values": pytest.approx([1.0, 2.0, 3.0]),
+            "units": "kg·mm²",
+        }
 
         alias_none = await alias_tool()
         assert alias_none["status"] == "success"

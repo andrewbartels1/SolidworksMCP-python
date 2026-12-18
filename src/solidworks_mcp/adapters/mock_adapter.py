@@ -2883,6 +2883,7 @@ class MockSolidWorksAdapter(
                 "Ixz": random.uniform(-1e8, 1e8),
                 "Iyz": random.uniform(-1e8, 1e8),
             },
+            principal_moments=sorted(random.uniform(1e-6, 1e-3) for _ in range(3)),
         )
 
         return AdapterResult(

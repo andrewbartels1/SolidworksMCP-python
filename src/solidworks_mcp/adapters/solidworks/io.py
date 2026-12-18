@@ -1379,8 +1379,12 @@ def _model_volume_mm3(adapter: Any, model: Any) -> float | None:
     Returns:
         float | None: Volume in mm³, or ``None`` when it cannot be read.
     """
+    # Flagged: unflagged, late binding answers "Member not found" (SW 2027).
     mass_props = adapter._attempt(
-        lambda: model.Extension.CreateMassProperty(), default=None
+        lambda: _sw_type_info.flagged(
+            model.Extension, "IModelDocExtension"
+        ).CreateMassProperty(),
+        default=None,
     )
     if mass_props is None:
         return None
@@ -2704,15 +2708,21 @@ class SolidWorksIOMixin:
                 lambda: adapter.currentModel.ForceRebuild3(False), default=None
             )
 
-            # Primary: Extension.CreateMassProperty() object API (most detailed)
+            # Primary: Extension.CreateMassProperty() object API (most detailed).
+            # Unflagged, late binding answers "Member not found" and every
+            # call fell back to GetMassProperties (seen live on SW 2027).
             mass_props = adapter._attempt(
-                lambda: adapter.currentModel.Extension.CreateMassProperty(),
+                lambda: _sw_type_info.flagged(
+                    adapter.currentModel.Extension, "IModelDocExtension"
+                ).CreateMassProperty(),
                 default=None,
             )
 
             if mass_props:
-                volume = mass_props.Volume * 1e9
-                surface_area = mass_props.SurfaceArea * 1e6
+                # Mass, centre, moments and principal moments before Volume
+                # and SurfaceArea: read after either of them, IMassProperty
+                # gives the mass at a density of 1 and principal moments of
+                # zero (measured live on SW 2027, 2026-12-18).
                 mass = mass_props.Mass
 
                 center_of_mass = [0.0, 0.0, 0.0]
@@ -2725,6 +2735,19 @@ class SolidWorksIOMixin:
                 )
                 if not isinstance(moi, (list, tuple)) or len(moi) < 9:
                     moi = [0.0] * 9
+                # The products' sign convention doesn't matter here:
+                # SolidWorks gives the principal moments itself (its
+                # spelling, "Principle"; 2027 type library).
+                principal = adapter._attempt(
+                    lambda: mass_props.PrincipleMomentsOfInertia, default=None
+                )
+                principal_moments = (
+                    [float(p) for p in principal[:3]]
+                    if isinstance(principal, (list, tuple)) and len(principal) >= 3
+                    else None
+                )
+                volume = mass_props.Volume * 1e9
+                surface_area = mass_props.SurfaceArea * 1e6
             else:
                 # Fallback: GetMassProperties as attribute (tuple) or callable (SW 2022)
                 gmp = getattr(adapter.currentModel, "GetMassProperties", None)
@@ -2746,6 +2769,7 @@ class SolidWorksIOMixin:
                 volume = raw[3] * 1e9
                 surface_area = raw[4] * 1e6
                 mass = raw[5]
+                principal_moments = None
 
                 # GetMassProperties gives Lxx, Lyy, Lzz, Lxy, Lzx, Lyz at
                 # 6-11 (API docs); moi is the row-major 3 x 3 tensor that
@@ -2772,6 +2796,7 @@ class SolidWorksIOMixin:
                     "Ixz": moi[2],
                     "Iyz": moi[5],
                 },
+                principal_moments=principal_moments,
             )
 
         return cast(

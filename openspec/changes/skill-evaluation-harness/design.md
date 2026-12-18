@@ -53,7 +53,7 @@ uncertainty.
 
 1. **Grade shape with invariants, not alignment.** Volume, surface area and
    the principal radii of gyration (√(principal moment / mass), from the
-   inertia tensor about the centre of mass) don't change with orientation
+   principal moments SolidWorks reports about the centre of mass) don't change with orientation
    or material, need no mesh export and no alignment search, and come from
    one `get_mass_properties` call. Two different shapes sharing all five
    numbers to 1 % is unlikely for these parts. IoU or Chamfer distance
@@ -77,14 +77,16 @@ uncertainty.
    `.solidworks_mcp/evals/<run>/<task>/<arm>/<n>/`, every document is closed
    before the next, and `--max-budget-usd` caps its spending.
 6. **Pure core, thin COM edge.** Transcript parsing, metrics, the shape
-   comparison, pass^k and the bootstrap are pure Python (no numpy; the
-   3 × 3 eigenvalues are closed-form) and unit-tested to 100 %. Measuring
+   comparison, pass^k and the bootstrap are pure Python (no numpy;
+   SolidWorks reports the principal moments itself) and unit-tested to 100 %. Measuring
    files goes through the registered tools on the connect thread, as the
    selftest does.
-7. **Statistics as SkillsBench does.** Paired by task, the difference of
-   per-task means, a 95 % percentile bootstrap over tasks with 1,000
+7. **Statistics as SkillsBench does, plus the trials.** Paired by task, the
+   difference of per-task means, a 95 % percentile bootstrap with 1,000
    resamples and a fixed seed, so the same results always give the same
-   interval.
+   interval. Each resample draws the tasks and then each arm's trials within
+   a task: resampling tasks alone gives a one-task comparison a zero-width
+   interval, which would call 4 of 5 against 3 of 5 a difference.
 
 ## Risks / Trade-offs
 

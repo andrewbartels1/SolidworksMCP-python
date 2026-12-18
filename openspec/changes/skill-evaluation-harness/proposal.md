@@ -6,7 +6,8 @@ hand count of tool calls and part volumes read by hand. A skill can't be
 judged better or worse without repeated, graded runs, so the research in
 `openspec/research/agent-skill-evaluation.md` asked for a definition of
 "better" and a harness before any new skill is written. This change answers
-both. It doesn't touch the adapter or COM code.
+both. Measuring the sample found two faults in `get_mass_properties`, fixed
+here (see below).
 
 ## What Changes
 
@@ -33,6 +34,12 @@ both. It doesn't touch the adapter or COM code.
   arm and task, the pass rate, pass^k, the part score and the process
   figures, and, per pair of arms, the paired difference with a bootstrap
   confidence interval.
+- **`get_mass_properties` reads the right mass and gives the principal
+  moments.** Measuring the sample found that the call failed outright
+  unless SolidWorks' `CreateMassProperty` was resolved as a method, and that
+  reading the volume before the mass made SolidWorks report the mass at
+  density 1 with zero principal moments. The adapter now reads in the safe
+  order, and the tool adds `principal_moments_of_inertia` (kg·mm²).
 - **Runs stay local.** Transcripts and results go under `.solidworks_mcp/evals/`,
   which git ignores; they hold the prompts, the session and local paths.
 
@@ -45,7 +52,8 @@ both. It doesn't touch the adapter or COM code.
 
 ### Modified Capabilities
 
-None.
+- `tools/mass-properties`: `get_mass_properties` also reports the principal
+  moments of inertia, and its mass is the part's own.
 
 ## Impact
 
@@ -55,6 +63,8 @@ None.
 - Grading and the answer key drive SolidWorks through the registered tools,
   as the selftest does, on the connect thread.
 - New data: `tests/live/data/ujoint/answer_key.json`.
+- Adapter: `MassProperties.principal_moments`, and the read order and method
+  flagging in `adapters/solidworks/io.py`.
 - Running trials costs model tokens and SolidWorks time; nothing runs one
   unless asked. Each trial has a spending cap.
 - No skill is written or changed here (#207 tables that until the harness has
