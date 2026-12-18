@@ -81,7 +81,7 @@ Last updated 2026-12-05.
 | 68 | Move to FastMCP 4 and the MCP Python SDK 2 (study first: what breaks, what it takes) | #314 | `mcp-sdk-2` | Merged in #315 2026-12-12 (FastMCP 4, MCP 2.3; pydantic-ai and the UI backend removed); live client check to run |
 | 69 | Compatibility reports filed only on purpose: the selftest prints the form's link only after the user types "I'm submitting an issue with my setup", the form requires it too, and the reports so far are on the compatibility page | #326 | `deliberate-compatibility-reports` | Built 2026-12-14 |
 | 70 | #158's leftovers: an `arrange_dimensions` demo on a part whose imported dimensions really overlap, and `insert_bom_table` checked live on the A3 ISO format's BOM anchor | #158 | `drawing-leftovers` | Done 2026-12-15: both live tests passed on SolidWorks 2027 SP0; the first exposed a fault in `arrange_dimensions`, now fixed |
-| 71 | Research and a harness spec for measuring skills: define "better", score sessions against the U-joint answer key, short prompts and mock replay first; no skills written yet | #207 | `skill-evaluation-harness` | Harness built 2026-12-18; first paid run awaits the go-ahead |
+| 71 | Research and a harness spec for measuring skills: define "better", score sessions against the U-joint answer key, short prompts and mock replay first; no skills written yet | #207 | `skill-evaluation-harness` | Harness built 2026-12-18; a one-trial smoke run of the pin passed on the user's Claude Code sign-in |
 | 72 | A GD&T and drawing best-practice skill, guidance only, ISO 1101 by default with ASME Y14.5 differences noted, checked with `get_drawing_contents` | #182 | not yet written | Planned (the user's choice 2026-12-14) |
 
 ## Removed tools (item 10, release 2.1.0)

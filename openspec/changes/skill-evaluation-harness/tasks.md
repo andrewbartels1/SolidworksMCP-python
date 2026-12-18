@@ -34,6 +34,6 @@
 
 ## 4. First run (with the user's go-ahead: it uses their Claude Code usage)
 
-- [ ] 4.1 A one-trial smoke run of one part task per arm
+- [x] 4.1 A one-trial smoke run of one part task per arm (the pin, baseline: passed, 7 calls, 0 errors, 39 s)
 - [ ] 4.2 The baseline: eight part tasks, five trials, no skill
 - [ ] 4.3 Record what it shows in `openspec/research/agent-skill-evaluation.md`
