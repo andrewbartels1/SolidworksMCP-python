@@ -63,12 +63,13 @@ def _state(adapter: Any, doc: Any) -> dict[str, Any]:
 @pytest.mark.asyncio
 @pytest.mark.timeout(900)
 async def test_selftest_passes_and_leaves_the_users_part_alone(
-    scratch, tmp_path: Path, capsys
+    scratch, tmp_path: Path, capsys, monkeypatch
 ) -> None:
     """Run the selftest's whole flow on real SolidWorks with a user part open."""
     from fastmcp import FastMCP
 
     from solidworks_mcp.config import SolidWorksMCPConfig
+    from solidworks_mcp.selftest import cli
     from solidworks_mcp.selftest.cli import EXIT_PASS, run_selftest
     from solidworks_mcp.setup.solidworks import installed_versions
     from solidworks_mcp.tools import register_tools
@@ -87,6 +88,9 @@ async def test_selftest_passes_and_leaves_the_users_part_alone(
         await register_tools(mcp, adapter, cfg)
         return SimpleNamespace(mcp=mcp, adapter=_KeepConnected(adapter))
 
+    # As from a script: no one types the sentence that files a report (#326),
+    # though pytest's -s leaves the terminal attached.
+    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: False, raising=False)
     report = tmp_path / "selftest.md"
     code = await run_selftest(config, report, _server)
     printed = capsys.readouterr().out
