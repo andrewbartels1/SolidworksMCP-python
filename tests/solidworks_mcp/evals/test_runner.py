@@ -41,16 +41,19 @@ def test_a_folder_without_skill_md_is_refused(tmp_path: Path) -> None:
 
 
 def test_the_command_isolates_the_session(tmp_path: Path) -> None:
-    arm = runner.Arm("baseline", "opus", "medium", budget_usd=2.5)
+    arm = runner.Arm("baseline", "opus", "medium", max_turns=40)
 
     args = runner.command("claude", arm, TASK, tmp_path / "mcp.json", None)
 
     assert args[:3] == ["claude", "-p", "Build it."]
-    for flag in ("--bare", "--strict-mcp-config", "--verbose"):
+    for flag in ("--strict-mcp-config", "--verbose"):
         assert flag in args
+    assert "--bare" not in args  # it would refuse a subscription sign-in
+    assert args[args.index("--setting-sources") + 1] == "project,local"
     assert args[args.index("--allowedTools") + 1] == "mcp__solidworks"
     assert args[args.index("--permission-mode") + 1] == "dontAsk"
-    assert args[args.index("--max-budget-usd") + 1] == "2.5"
+    assert args[args.index("--max-turns") + 1] == "40"
+    assert "--max-budget-usd" not in args
     assert "--add-dir" not in args
 
 
@@ -82,7 +85,7 @@ def test_a_trial_runs_in_its_own_folder_and_is_recorded(tmp_path: Path) -> None:
     seen = {}
 
     def launch(args, **options):
-        seen["args"], seen["cwd"] = args, options["cwd"]
+        seen["args"], seen["cwd"], seen["env"] = args, options["cwd"], options["env"]
         options["stdout"].write('{"type": "result"}\n')
         return SimpleNamespace(returncode=0)
 
@@ -94,6 +97,7 @@ def test_a_trial_runs_in_its_own_folder_and_is_recorded(tmp_path: Path) -> None:
     )
 
     assert seen["cwd"] == folder / runner.WORK
+    assert seen["env"]["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] == "1"
     assert (folder / runner.WORK / "a.sldprt").read_bytes() == b"part"
     assert (folder / "skill" / ".claude" / "skills" / "usage" / "SKILL.md").exists()
     assert (folder / runner.TRANSCRIPT).read_text(encoding="utf-8").startswith("{")
@@ -124,3 +128,31 @@ def test_a_folder_that_holds_a_trial_is_not_reused(tmp_path: Path) -> None:
 
     with pytest.raises(FileExistsError):
         runner.run_trial("claude", arm, TASK, tmp_path, tmp_path, {}, 1)
+
+
+def test_claude_on_path_is_used_first(tmp_path: Path) -> None:
+    assert (
+        runner.find_claude(tmp_path, lambda name: "C:/bin/claude.exe")
+        == "C:/bin/claude.exe"
+    )
+
+
+def test_otherwise_the_newest_vs_code_extension_is_used(tmp_path: Path) -> None:
+    import os
+
+    for n, version in enumerate(("2.1.1", "2.1.352")):
+        binary = (
+            tmp_path / ".vscode" / "extensions" / f"anthropic.claude-code-{version}-win32-x64"
+            / "resources" / "native-binary" / "claude.exe"
+        )  # fmt: skip
+        binary.parent.mkdir(parents=True)
+        binary.write_bytes(b"")
+        os.utime(binary, (n, n))
+
+    found = runner.find_claude(tmp_path, lambda name: None)
+
+    assert "2.1.352" in found
+
+
+def test_with_no_claude_the_bare_name_is_given(tmp_path: Path) -> None:
+    assert runner.find_claude(tmp_path, lambda name: None) == "claude"

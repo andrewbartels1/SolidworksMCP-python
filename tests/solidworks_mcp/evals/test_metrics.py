@@ -19,7 +19,6 @@ def test_a_session_is_counted() -> None:
         "duration_s": 12.5,
         "input_tokens": 60,
         "output_tokens": 40,
-        "cost_usd": 0.42,
     }
 
 

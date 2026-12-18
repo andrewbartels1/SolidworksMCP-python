@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -123,15 +122,15 @@ def test_the_answer_key_without_a_revision(ready, monkeypatch, tmp_path: Path) -
 
 
 def test_an_arm_is_parsed() -> None:
-    assert cli.parse_arm("skill:opus:high:skills/usage", 2.0, 50) == cli.Arm(
-        "skill", "opus", "high", Path("skills/usage"), 2.0, 50
+    assert cli.parse_arm("skill:opus:high:skills/usage", 50) == cli.Arm(
+        "skill", "opus", "high", Path("skills/usage"), 50
     )
-    assert cli.parse_arm("base:opus:high", 5.0, 150).skill is None
+    assert cli.parse_arm("base:opus:high", 150).skill is None
 
 
 def test_an_incomplete_arm_is_refused() -> None:
     with pytest.raises(typer.BadParameter, match="NAME:MODEL:EFFORT"):
-        cli.parse_arm("base:opus", 5.0, 150)
+        cli.parse_arm("base:opus", 150)
 
 
 TASKS = [Task("part-a", "", {}), Task("assembly-b", "", {}), Task("full", "", {})]
@@ -242,7 +241,13 @@ def test_the_run_command_runs_then_reports(ready, monkeypatch, tmp_path: Path) -
     seen = {}
 
     async def run_all(call, server, claude, arms, tasks, trials, run, timeout_s):
-        seen.update(arms=arms, tasks=[t.id for t in tasks], trials=trials, run=run)
+        seen.update(
+            arms=arms,
+            tasks=[t.id for t in tasks],
+            trials=trials,
+            run=run,
+            claude=claude,
+        )
         trial = run / "part-pin" / "base" / "1"
         trial.mkdir(parents=True)
         grade = {
@@ -256,6 +261,7 @@ def test_the_run_command_runs_then_reports(ready, monkeypatch, tmp_path: Path) -
         return [grade]
 
     monkeypatch.setattr(cli, "run_all", run_all)
+    monkeypatch.setattr(cli, "find_claude", lambda: "found/claude.exe")
     monkeypatch.setattr(cli, "DATA", DATA)
     monkeypatch.setattr(cli, "RUNS", tmp_path)
     args = [
@@ -276,6 +282,7 @@ def test_the_run_command_runs_then_reports(ready, monkeypatch, tmp_path: Path) -
 
     assert result.exit_code == 0, result.output
     assert [a.name for a in seen["arms"]] == ["base", "skill"]
+    assert seen["claude"] == "found/claude.exe"
     assert (seen["tasks"], seen["trials"], seen["run"]) == (
         ["part-pin"],
         2,
@@ -331,13 +338,9 @@ def test_the_report_command_writes_report_md(tmp_path: Path) -> None:
     assert (tmp_path / "report.md").read_text(encoding="utf-8").startswith("| arm |")
 
 
-def test_runs_are_written_where_git_ignores_them() -> None:
-    import subprocess
+def test_runs_are_written_outside_the_repository() -> None:
+    """A trial inside the repository would read its CLAUDE.md."""
+    repo = Path(__file__).resolve().parents[3]
 
-    git = shutil.which("git")
-    if git is None:
-        pytest.skip("git is not installed")
-    probe = cli.RUNS / "x" / "transcript.jsonl"
-    done = subprocess.run([git, "check-ignore", "-q", str(probe)], check=False)
-
-    assert done.returncode == 0
+    assert not cli.RUNS.resolve().is_relative_to(repo)
+    assert cli.RUNS.parts[-2:] == ("solidworks_mcp", "evals")

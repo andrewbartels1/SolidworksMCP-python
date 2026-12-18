@@ -1,14 +1,16 @@
 """``python -m solidworks_mcp.evals``: answer-key, run, grade and report.
 
 Run from the repository: the U-joint prompt and answer key live in
-``tests/live/data/ujoint`` and runs are written under the git-ignored
-``.solidworks_mcp/evals``.
+``tests/live/data/ujoint``. Runs are written outside it, under
+``%LOCALAPPDATA%\\solidworks_mcp\\evals``, so no trial reads the repository's
+instructions.
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
+import os
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from importlib.metadata import version as package_version
@@ -25,13 +27,13 @@ from .answer_key import build_key, load_key, sample_folder
 from .grade import grade_trial
 from .measure import close_all, open_documents
 from .report import compare, load_grades, markdown, summarise
-from .runner import RECORD, Arm, run_trial, trial_folder
+from .runner import RECORD, Arm, find_claude, run_trial, trial_folder
 from .tasks import Task, build_tasks
 
 #: The U-joint prompt and answer key, relative to the repository.
 DATA = Path("tests/live/data/ujoint")
-#: Where runs are written; git ignores ``.solidworks_mcp/``.
-RUNS = Path(".solidworks_mcp/evals")
+#: Where runs are written: outside the repository, beside the server's logs.
+RUNS = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "solidworks_mcp" / "evals"
 
 app = typer.Typer(add_completion=False, no_args_is_help=True)
 
@@ -109,12 +111,11 @@ def answer_key(
     typer.echo(f"Measured {len(key['entries'])} sample files into {out}")
 
 
-def parse_arm(spec: str, budget_usd: float, max_turns: int) -> Arm:
+def parse_arm(spec: str, max_turns: int) -> Arm:
     """An arm from ``NAME:MODEL:EFFORT[:SKILL_FOLDER]``.
 
     Args:
         spec: The arm, e.g. ``baseline:opus:medium``.
-        budget_usd: Each trial's spending cap.
         max_turns: Each trial's turn cap.
 
     Returns:
@@ -130,9 +131,7 @@ def parse_arm(spec: str, budget_usd: float, max_turns: int) -> Arm:
         raise typer.BadParameter(
             f"{spec!r}: give NAME:MODEL:EFFORT, and :SKILL_FOLDER for a skill arm"
         )
-    return Arm(
-        name, model, effort, Path(skill) if skill else None, budget_usd, max_turns
-    )
+    return Arm(name, model, effort, Path(skill) if skill else None, max_turns)
 
 
 def pick_tasks(tasks: list[Task], ids: list[str]) -> list[Task]:
@@ -230,10 +229,9 @@ def run(
     ),
     trials: int = typer.Option(5, "--trials", min=1, help="Trials per arm and task."),
     claude: str = typer.Option(
-        "claude", "--claude", help="The Claude Code executable."
-    ),
-    budget: float = typer.Option(
-        5.0, "--budget-usd", help="Each trial's spending cap."
+        "",
+        "--claude",
+        help="The Claude Code executable; default the one on PATH or VS Code's.",
     ),
     max_turns: int = typer.Option(150, "--max-turns", help="Each trial's turn cap."),
     timeout: float = typer.Option(3600.0, "--timeout-s", help="Each trial's time cap."),
@@ -241,7 +239,7 @@ def run(
         "", "--run", help="The run's folder name; default the start time."
     ),
 ) -> None:
-    """Run trials (this spends model tokens), grade each, and print the report.
+    """Run trials on your Claude Code sign-in, grade each, and print the report.
 
     \f
     Args:
@@ -249,13 +247,13 @@ def run(
         task: The task ids.
         trials: Trials per arm and task.
         claude: The Claude Code executable.
-        budget: Each trial's spending cap in US dollars.
         max_turns: Each trial's turn cap.
         timeout: Each trial's time cap in seconds.
         name: The run's folder name.
     """
     _require_solidworks()
-    arms = [parse_arm(a, budget, max_turns) for a in arm]
+    arms = [parse_arm(a, max_turns) for a in arm]
+    claude = claude or find_claude()
     tasks = pick_tasks(
         build_tasks((DATA / "prompt.md").read_text(encoding="utf-8")), task
     )

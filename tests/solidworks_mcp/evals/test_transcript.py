@@ -51,11 +51,7 @@ def test_each_call_carries_its_outcome() -> None:
 def test_the_totals_come_from_the_result_event() -> None:
     transcript = read_transcript(session())
 
-    assert (transcript.turns, transcript.duration_ms, transcript.cost_usd) == (
-        7,
-        12500,
-        0.42,
-    )
+    assert (transcript.turns, transcript.duration_ms) == (7, 12500)
     assert (transcript.input_tokens, transcript.output_tokens) == (60, 40)
     assert (transcript.is_error, transcript.final_text) == (False, "Done.")
 

@@ -52,9 +52,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   non-interactive Claude Code sessions per arm (a model, an effort, a skill or
   none), grades the parts and assemblies each one saved by volume, surface area
   and radii of gyration, and reports pass rate, pass^k and the process (calls,
-  errors, repeated errors, checks, cost) with a bootstrap interval between two
-  arms. Runs stay under the git-ignored `.solidworks_mcp/evals/`. Running trials
-  spends model tokens; nothing runs one unless asked.
+  errors, repeated errors, checks, tokens) with a bootstrap interval between two
+  arms. Trials run on your own Claude Code sign-in, a subscription included, with
+  your settings, plugins, skills and memory kept out. Runs are written to
+  `%LOCALAPPDATA%\solidworks_mcp\evals`, outside the repository.
 - **`get_mass_properties` gives the principal moments of inertia** (kg·mm²), which
   don't depend on how the part is oriented.
 - **The selftest works on a Z-up template**: it reads which way its block was

@@ -4,7 +4,7 @@
       moments SolidWorks reports, and the comparison of a
       measured part or assembly with the key, with reasons
 - [x] 1.2 Transcript: read a Claude Code `stream-json` file into tool calls,
-      results, turns, time, tokens and cost
+      results, turns, time and tokens
 - [x] 1.3 Process figures: SolidWorks calls, errors, repeated errors,
       `verify_model` calls, calls to unknown tools
 - [x] 1.4 Statistics: pass^k (unbiased), per-task means, paired bootstrap
@@ -28,9 +28,11 @@
       the MCP config, the skill folder, the run record
 - [x] 3.2 `grade`: measure each trial's files and read its transcript
 - [x] 3.3 `report`: per arm and task, and the paired comparison, as Markdown
-- [x] 3.4 `.solidworks_mcp/evals/` stays ignored; a test checks it
+- [x] 3.4 Runs go outside the repository; a test checks it
+- [x] 3.5 Trials sign in through the user's Claude Code (no `--bare`, which
+      needs an API key); settings, plugins, skills and memory kept out
 
-## 4. First run (with the user's go-ahead: it costs tokens)
+## 4. First run (with the user's go-ahead: it uses their Claude Code usage)
 
 - [ ] 4.1 A one-trial smoke run of one part task per arm
 - [ ] 4.2 The baseline: eight part tasks, five trials, no skill

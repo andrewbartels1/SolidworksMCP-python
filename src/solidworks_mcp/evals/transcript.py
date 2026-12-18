@@ -4,7 +4,7 @@
 per line: a ``system``/``init`` event (model, tools, MCP servers),
 ``assistant`` messages holding ``tool_use`` blocks, ``user`` messages
 holding the matching ``tool_result`` blocks, and a final ``result`` event
-with the turns, time, cost and token usage.
+with the turns, time and token usage.
 """
 
 from __future__ import annotations
@@ -45,7 +45,6 @@ class Transcript:
     calls: list[ToolCall] = field(default_factory=list)
     turns: int | None = None
     duration_ms: int | None = None
-    cost_usd: float | None = None
     input_tokens: int = 0
     output_tokens: int = 0
     is_error: bool | None = None
@@ -147,7 +146,6 @@ def read_transcript(lines: Iterable[str]) -> Transcript:
             usage = event.get("usage") or {}
             out.turns = event.get("num_turns")
             out.duration_ms = event.get("duration_ms")
-            out.cost_usd = event.get("total_cost_usd")
             out.input_tokens = (
                 int(usage.get("input_tokens") or 0)
                 + int(usage.get("cache_creation_input_tokens") or 0)

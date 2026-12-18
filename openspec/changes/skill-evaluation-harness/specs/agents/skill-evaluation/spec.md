@@ -59,8 +59,9 @@ session given only this server and, in a skill arm, only the skill under
 test; no project instructions or user settings SHALL reach it. Trials SHALL
 run one at a time. Each trial SHALL record the task, the arm, the trial
 number, the model, the effort level, the server and SolidWorks versions, the
-full transcript, the time, the tokens and the cost. Each trial SHALL stop at
-its spending cap.
+full transcript, the time and the tokens. Each trial SHALL stop at its turn
+cap or its timeout. A trial SHALL run on the user's own Claude Code sign-in,
+so a subscription needs no API key.
 
 #### Scenario: Two arms differ only in the skill
 
@@ -72,7 +73,7 @@ its spending cap.
 For each trial the grade SHALL give, from the transcript: SolidWorks tool
 calls, calls that errored, errors repeated (the same tool failing the same
 way again), `verify_model` calls, calls to tools that don't exist, turns,
-time, tokens and cost. These SHALL be reported, never folded into the pass
+time and tokens. These SHALL be reported, never folded into the pass
 or fail.
 
 #### Scenario: A repeated error is counted
@@ -96,8 +97,9 @@ an arm has fewer trials than k.
 
 ### Requirement: Runs stay on the machine
 
-Transcripts, saved parts and grades SHALL be written under a folder git
-ignores, and nothing SHALL be sent anywhere by the harness itself.
+Transcripts, saved parts and grades SHALL be written outside the repository,
+under the user's local app data, and nothing SHALL be sent anywhere by the
+harness itself.
 
 #### Scenario: A finished run leaves nothing to commit
 

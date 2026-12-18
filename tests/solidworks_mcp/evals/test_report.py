@@ -14,7 +14,7 @@ def _grade(arm: str, task: str, passed: bool, score: float, calls=10) -> dict:
         "task": task,
         "passed": passed,
         "part_score": score,
-        "process": {"solidworks_calls": calls, "cost_usd": None},
+        "process": {"solidworks_calls": calls, "errors": None},
     }
 
 
@@ -48,7 +48,7 @@ def test_each_arm_and_task_is_one_row() -> None:
     ]
     pin = rows[1]
     assert round(pin["pass_hat_k"], 4) == round(1 / 3, 4)
-    assert (pin["solidworks_calls"], pin["cost_usd"]) == (10, None)
+    assert (pin["solidworks_calls"], pin["errors"]) == (10, None)
     assert rows[2]["pass_hat_k"] is None
     assert (pin["outcomes"], pin["scores"]) == ([1.0, 1.0, 0.0], [1.0, 1.0, 0.0])
 

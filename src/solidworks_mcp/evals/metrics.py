@@ -28,8 +28,7 @@ def process_figures(transcript: Transcript, server: str = SERVER) -> dict[str, A
     Returns:
         dict[str, Any]: ``solidworks_calls``, ``errors``, ``repeated_errors``,
         ``verify_model_calls``, ``unknown_tool_calls``, ``other_calls``,
-        ``turns``, ``duration_s``, ``input_tokens``, ``output_tokens`` and
-        ``cost_usd``.
+        ``turns``, ``duration_s``, ``input_tokens`` and ``output_tokens``.
     """
     ours = [c for c in transcript.calls if c.server == server]
     known = {
@@ -61,5 +60,4 @@ def process_figures(transcript: Transcript, server: str = SERVER) -> dict[str, A
         ),
         "input_tokens": transcript.input_tokens,
         "output_tokens": transcript.output_tokens,
-        "cost_usd": transcript.cost_usd,
     }

@@ -30,9 +30,10 @@
     argues for executable checks instead.
   - Claude Code runs non-interactively with `claude -p`, `--output-format
     stream-json --verbose` (every tool call and result), `--mcp-config` with
-    `--strict-mcp-config`, `--model`, `--effort`, `--max-budget-usd`, and
-    `--bare`, which skips project instructions, settings, hooks, skills and
-    memory. Skills in an `--add-dir` folder still load.
+    `--strict-mcp-config`, `--model`, `--effort` and `--setting-sources`.
+    `--bare` would skip everything of the user's, but it signs in only with
+    an API key, never a subscription, so it isn't used (checked on Claude
+    Code 2.1.352). Skills in an `--add-dir` folder load.
 
 ## Goals / Non-Goals
 
@@ -66,16 +67,23 @@ uncertainty.
    is the long task's. Assembly tasks copy the sample's parts into the trial
    folder first. Whether the short tasks rank arms as the full build does is
    checked by running both, not assumed.
-4. **Claude Code as the agent.** `claude -p --bare` with only this server
-   (`--strict-mcp-config`) and, for a skill arm, one `--add-dir` folder
-   holding only the skill. The executable is configurable, since the
-   editor's bundled `claude` may not be on PATH. Other agents can be added
+4. **Claude Code as the agent, on the user's own sign-in.** `claude -p`
+   with only this server (`--strict-mcp-config`), the user's settings,
+   plugins and skills left out (`--setting-sources project,local`, run
+   outside the repository), auto-memory off
+   (`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`) and, for a skill arm, one
+   `--add-dir` folder holding only the skill. Claude Code's built-in skills
+   stay, the same in every arm. A probe session confirmed it sees no user
+   skill, plugin, MCP server, CLAUDE.md or memory. The executable is the one
+   on PATH, else the VS Code extension's, else `--claude`. Other agents can be added
    by writing a runner for them; the grader reads only files and a
    transcript.
-5. **Sequential trials, fresh folders, a cap.** SolidWorks is one STA
+5. **Sequential trials, fresh folders, a turn cap.** SolidWorks is one STA
    process, so trials never overlap. Each trial gets its own folder under
-   `.solidworks_mcp/evals/<run>/<task>/<arm>/<n>/`, every document is closed
-   before the next, and `--max-budget-usd` caps its spending.
+   `%LOCALAPPDATA%\solidworks_mcp\evals\<run>\<task>\<arm>\<n>\`, outside the
+   repository so its CLAUDE.md can't reach the agent; every document is
+   closed before the next, and `--max-turns` and a timeout stop a trial
+   that runs away.
 6. **Pure core, thin COM edge.** Transcript parsing, metrics, the shape
    comparison, pass^k and the bootstrap are pure Python (no numpy;
    SolidWorks reports the principal moments itself) and unit-tested to 100 %. Measuring
@@ -97,10 +105,11 @@ uncertainty.
   works in the assembly anyway.
 - [Material-free grading] → mass is not graded; radii of gyration divide it
   out.
-- [Cost] → nothing runs without the `run` command; each trial has a cap;
-  the default run is the eight part tasks.
+- [Subscription usage] → trials count against the user's Claude Code usage
+  limits, not a bill; nothing runs without the `run` command, each trial
+  has a turn cap and a timeout, and the default run is the eight part tasks.
 - [Transcripts hold local paths and the prompt] → written only under the
-  git-ignored `.solidworks_mcp/`.
+  user's local app data, outside the repository.
 
 ## Open Questions
 

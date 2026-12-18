@@ -14,7 +14,7 @@ here (see below).
 - **"Better" is defined.** The result comes first: the parts and assemblies an
   agent saves are graded against SolidWorks' own U-Joint sample, the answer
   key. How the agent got there (tool calls, errors, repeated errors, checks,
-  time, tokens, cost) is reported beside it, never instead of it.
+  time, tokens) is reported beside it, never instead of it.
 - **An answer key measured, not typed.** A command opens each sample file
   read-only through the server's tools and records what can be compared
   whatever way the agent oriented its part: volume, surface area and the
@@ -40,8 +40,9 @@ here (see below).
   reading the volume before the mass made SolidWorks report the mass at
   density 1 with zero principal moments. The adapter now reads in the safe
   order, and the tool adds `principal_moments_of_inertia` (kg·mm²).
-- **Runs stay local.** Transcripts and results go under `.solidworks_mcp/evals/`,
-  which git ignores; they hold the prompts, the session and local paths.
+- **Runs stay local.** Transcripts and results go under
+  `%LOCALAPPDATA%\solidworks_mcp\evals\`, outside the repository; they hold the
+  prompts, the session and local paths.
 
 ## Capabilities
 
@@ -65,7 +66,8 @@ here (see below).
 - New data: `tests/live/data/ujoint/answer_key.json`.
 - Adapter: `MassProperties.principal_moments`, and the read order and method
   flagging in `adapters/solidworks/io.py`.
-- Running trials costs model tokens and SolidWorks time; nothing runs one
-  unless asked. Each trial has a spending cap.
+- Trials run on the user's Claude Code sign-in (a subscription; no API key)
+  and use its usage limits and SolidWorks time; nothing runs one unless
+  asked. Each trial has a turn cap and a timeout.
 - No skill is written or changed here (#207 tables that until the harness has
   a baseline).

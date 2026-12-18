@@ -25,7 +25,6 @@ FIGURES = (
     "verify_model_calls",
     "duration_s",
     "output_tokens",
-    "cost_usd",
 )
 
 

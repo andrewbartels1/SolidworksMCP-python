@@ -91,7 +91,6 @@ def session() -> list[str]:
             is_error=False,
             num_turns=7,
             duration_ms=12500,
-            total_cost_usd=0.42,
             result="Done.",
             usage={
                 "input_tokens": 10,
