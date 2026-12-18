@@ -1073,7 +1073,7 @@ async def register_file_management_tools(
             features = feature_result.data or []
             execution_time = max(execution_time, feature_result.execution_time or 0.0)
 
-        classification = classify_feature_tree_snapshot(model_info, features or [])  # type: ignore[arg-type]
+        classification = classify_feature_tree_snapshot(model_info, features or [])
         return {
             "status": "success",
             "classification": classification,

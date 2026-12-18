@@ -150,7 +150,7 @@ def _match_examples(
 
 def classify_feature_tree_snapshot(
     model_info: Mapping[str, Any] | None,
-    features: list[Mapping[str, Any]] | None,
+    features: Sequence[Mapping[str, Any]] | None,
 ) -> dict[str, Any]:
     """Classify a model family from model-info and feature-tree snapshots.
 
@@ -159,7 +159,7 @@ def classify_feature_tree_snapshot(
 
     Args:
         model_info (Mapping[str, Any] | None): The model info value.
-        features (list[Mapping[str, Any]] | None): The features value.
+        features (Sequence[Mapping[str, Any]] | None): The features value.
 
     Returns:
         dict[str, Any]: A dictionary containing the resulting values.
