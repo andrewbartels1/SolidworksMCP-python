@@ -1,4 +1,5 @@
-"""The selftest's report: a line per area, a Markdown summary, and an issue link."""
+"""The selftest's report: a line per area, a Markdown summary, and the issue link
+printed only after the user confirms they mean to file a public issue."""
 
 from __future__ import annotations
 
@@ -205,18 +206,55 @@ def render(
         problems: Cleanup problems, printed but kept out of the summary.
 
     Returns:
-        str: The area lines, any cleanup problems, the summary and the link.
+        str: The area lines, any cleanup problems and the summary. The report
+        form's link is not here: :func:`form_link_text` gives it, and the
+        command prints it only after the user confirms (``cli.offer_issue``).
     """
     summary = summary_markdown(environment, results)
     parts = ["\n".join(area_line(r) for r in results)]
     if problems:
         parts.append("Cleanup:\n" + "\n".join(f"  {p}" for p in problems))
-    parts.append("Summary to paste into a compatibility report:\n\n" + summary)
+    parts.append("Summary:\n\n" + summary)
+    return "\n\n".join(parts) + "\n"
+
+
+#: What a user types to get the report form's link: filing is deliberate.
+CONFIRM_PHRASE = "I'm submitting an issue with my setup"
+
+#: Said before asking: filing is optional, public, and not needed to use the server.
+FILING_NOTICE = (
+    "You don't need to file anything: the server works without a report. "
+    "A compatibility report is a PUBLIC GitHub issue that anyone can read. "
+    "Send one only if you want to share this result with the project."
+)
+
+
+def confirmed(answer: str) -> bool:
+    """Whether ``answer`` is :data:`CONFIRM_PHRASE`.
+
+    Case, surrounding space, a closing full stop and a curly apostrophe are
+    forgiven; any other wording is not.
+
+    Args:
+        answer: What the user typed.
+
+    Returns:
+        bool: True only for the confirmation sentence.
+    """
+    typed = answer.strip().rstrip(".").replace("\u2019", "'").casefold()
+    return typed == CONFIRM_PHRASE.casefold()
+
+
+def form_link_text(summary: str) -> str:
+    """The report form's link, with the summary filled in when it fits.
+
+    Args:
+        summary: The Markdown summary.
+
+    Returns:
+        str: A line saying what to do, then the link.
+    """
     link = issue_link(summary)
     if link:
-        parts.append(f"Open the report form with this summary filled in:\n{link}")
-    else:
-        parts.append(
-            "Open the report form and paste the summary above:\n" + ISSUE_FORM_URL
-        )
-    return "\n\n".join(parts) + "\n"
+        return f"Open the report form with this summary filled in:\n{link}"
+    return "Open the report form and paste the summary above:\n" + ISSUE_FORM_URL

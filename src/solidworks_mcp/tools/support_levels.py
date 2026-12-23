@@ -428,6 +428,11 @@ SUPPORT_LEVELS: dict[str, Support] = {
         SupportLevel.BETA,
         "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
     ),
+    # Queue item 57 (#288): beta until its live demo.
+    "add_thread_size": Support(
+        SupportLevel.BETA,
+        "new: writes the server's own thread profiles; not yet in wide use.",
+    ),
     # Queue item 37: beta until the drawing-sheets live demo.
     "activate_sheet": Support(
         SupportLevel.BETA,

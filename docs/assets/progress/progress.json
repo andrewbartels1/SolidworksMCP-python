@@ -1,9 +1,9 @@
 {
  "tools": {
-  "total": 198,
+  "total": 199,
   "by_level": {
    "stable": 149,
-   "beta": 41,
+   "beta": 42,
    "experimental": 0,
    "planned": 0,
    "deprecated": 8
@@ -306,12 +306,24 @@
     "checked_on": []
    },
    {
+    "name": "add_thread_size",
+    "family": "threads",
+    "level": "beta",
+    "reason": "new: writes the server's own thread profiles; not yet in wide use.",
+    "summary": "Add a thread size SolidWorks's profiles don't hold (M1x0.25, a custom pitch), so create_thread can cut it.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
+   },
+   {
     "name": "arrange_dimensions",
     "family": "drawing_automation",
     "level": "stable",
     "reason": "",
     "summary": "Move drawing dimensions out of their views into tidy rows so nothing overlaps, then check the sheet.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "auto_center_marks",
@@ -1036,7 +1048,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Insert a bill-of-materials table for an assembly view on the active drawing.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "insert_component",
@@ -1055,7 +1069,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Bring the model's dimensions into the active drawing's views, each dimension shown once.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "list_available_materials",

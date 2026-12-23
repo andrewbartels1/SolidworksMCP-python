@@ -357,3 +357,67 @@ async def test_arrange_dimensions_clears_every_overlap(scratch, tmp_path):
     assert result["status"] == "success", result
     assert data["overlaps_after"] == 0
     assert data["moved"] > 0
+
+
+#: The overlaps between two dimensions, as against one lying on a view.
+_BETWEEN_DIMENSIONS = {"text_on_text", "line_through_text"}
+
+
+@pytest.mark.asyncio
+async def test_arrange_dimensions_on_a_real_overlap(scratch, tmp_path):
+    """Dimensions SolidWorks itself imported on top of each other; none staged (#158)."""
+    from fastmcp import FastMCP
+
+    from solidworks_mcp.tools import register_tools
+    from tests.live.drawing_parts import saved_stepped_rail
+
+    adapter = scratch.adapter
+    mcp = FastMCP("real-overlap-live")
+    await register_tools(mcp, adapter, {})
+    tools = {t.name: t.fn for t in await mcp.list_tools()}
+    part = await saved_stepped_rail(scratch, tools, tmp_path / "stepped_rail.SLDPRT")
+    assert (await adapter.create_drawing()).is_success
+    # At 1:1 a 6 mm step is narrower than its text, so the steps collide. The
+    # rail's three columns of heights need 47 mm beside the view; the template's
+    # portrait sheet leaves 28, and the three standard views on A3 come out 2:1.
+    sheet = await adapter.update_sheet_format("a3 - iso")
+    assert sheet.is_success, sheet.error
+    for orientation, y in (("front", 130.0), ("top", 220.0)):
+        view = await tools["create_drawing_view"](
+            {
+                "model_path": part,
+                "view_type": "orthographic",
+                "orientation": orientation,
+                "position_x": 170.0,
+                "position_y": y,
+                "scale": 1.0,
+            }
+        )
+        assert view["status"] == "success", view
+    inserted = await tools["insert_model_dimensions"]({})
+    assert inserted["status"] == "success", inserted
+
+    before = _layout_snapshot(adapter)
+    evidence("BEFORE: as SolidWorks imported them, nothing dragged", before)
+    real = [o for o in before["overlaps"] if _BETWEEN_DIMENSIONS & set(o.split())]
+    assert real, "the rail's dimensions imported without running into each other"
+
+    result = await tools["arrange_dimensions"]({})
+    data = result.get("data") or {}
+    evidence(
+        "spaced out",
+        {
+            "message": result.get("message"),
+            "collisions_between_dimensions_before": len(real),
+            "overlaps_before": data.get("overlaps_before"),
+            "overlaps_after": data.get("overlaps_after"),
+            "moved": data.get("moved"),
+            "unplaced": data.get("unplaced"),
+            "remaining_overlaps": data.get("remaining_overlaps"),
+        },
+        call="arrange_dimensions({})",
+    )
+    evidence("AFTER arranging", _layout_snapshot(adapter))
+    assert result["status"] == "success", result
+    assert data["overlaps_after"] == 0
+    assert data["moved"] > 0

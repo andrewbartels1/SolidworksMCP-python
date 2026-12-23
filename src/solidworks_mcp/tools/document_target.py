@@ -18,8 +18,9 @@ from pydantic import BaseModel, Field
 #: The input field's name, in a model or a free-dictionary input.
 FIELD = "expect_document"
 
-#: Tools that open, create or switch documents, work from a path, or take no
-#: input: they don't take ``expect_document``.
+#: Tools that open, create or switch documents, work from a path, take no
+#: input or change no document (``add_thread_size`` writes a thread profile
+#: file): they don't take ``expect_document``.
 NOT_CHECKED: frozenset[str] = frozenset(
     {
         "create_part",
@@ -34,6 +35,7 @@ NOT_CHECKED: frozenset[str] = frozenset(
         "pack_and_go_assembly",
         "create_center_of_mass_point",
         "sketch_tutorial_simple_hole",
+        "add_thread_size",
     }
 )
 

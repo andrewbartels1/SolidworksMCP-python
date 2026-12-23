@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from urllib.parse import unquote
 
+import pytest
+
 from solidworks_mcp.selftest import report
 from solidworks_mcp.selftest.results import AreaResult, Check, Outcome
 
@@ -87,22 +89,39 @@ def test_the_com_calls_that_differ_are_named_only_when_some_did() -> None:
     assert "answers another way" not in report.summary_markdown(_ENV, [_PART])
 
 
-def test_render_prints_lines_problems_summary_and_link() -> None:
+def test_render_prints_lines_problems_and_summary_but_no_link() -> None:
     text = report.render(_ENV, [_PART], ["could not close Part2: busy"])
 
     assert text.startswith("PASS  part")
     assert "Cleanup:\n  could not close Part2: busy" in text
-    link = text.strip().splitlines()[-1]
-    assert unquote(link.split("&summary=")[1]) == report.summary_markdown(_ENV, [_PART])
+    assert text.rstrip().endswith(report.summary_markdown(_ENV, [_PART]).rstrip())
+    assert "issues/new" not in text
 
 
-def test_render_falls_back_to_the_plain_form(monkeypatch) -> None:
+def test_the_form_link_fills_the_summary_until_it_is_too_long(monkeypatch) -> None:
+    summary = report.summary_markdown(_ENV, [_PART])
+    link = report.form_link_text(summary).splitlines()[-1]
+    assert unquote(link.split("&summary=")[1]) == summary
+
     monkeypatch.setattr(report, "MAX_LINK_LENGTH", 10)
+    assert report.form_link_text(summary).endswith(
+        "paste the summary above:\n" + report.ISSUE_FORM_URL
+    )
 
-    text = report.render(_ENV, [_SKIPPED], [])
 
-    assert "Cleanup" not in text
-    assert text.rstrip().endswith("paste the summary above:\n" + report.ISSUE_FORM_URL)
+@pytest.mark.parametrize(
+    ("answer", "ok"),
+    [
+        ("I'm submitting an issue with my setup", True),
+        ("  i'm SUBMITTING an issue with my setup.  ", True),
+        ("I\u2019m submitting an issue with my setup", True),
+        ("", False),
+        ("y", False),
+        ("I'm submitting an issue", False),
+    ],
+)
+def test_only_the_confirmation_sentence_counts(answer, ok) -> None:
+    assert report.confirmed(answer) is ok
 
 
 def _with_revision(revision: str | None) -> dict:

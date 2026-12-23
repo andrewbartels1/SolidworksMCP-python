@@ -19,7 +19,9 @@ apart; vertical dimensions in columns left/right, 9 mm apart; the first row
 (diameters, radii, angles) keep their leader on the feature and step their
 text outward from it. Rows are filled shortest span first, so the extension lines of longer
 outer dimensions clear the inner text. Every candidate position is checked
-against everything already placed; the first free one wins.
+against everything already placed; the first free one wins, and one that leaves
+the longer dimensions' extension lines a way out is preferred. A short
+dimension's text that sits beside its extension lines may change sides.
 
 All coordinates are sheet metres; boxes and segments are ``(x0, y0, x1, y1)``.
 """
@@ -550,13 +552,98 @@ def _leader_to(anchor: tuple[float, float], box: Box) -> Segment:
     return (anchor[0], anchor[1], x, y)
 
 
+def _flip(dim: DimensionGeometry) -> float | None:
+    """The move taking a short dimension's text to its other side.
+
+    When the text doesn't fit between the extension lines SolidWorks puts it
+    beside them; it can sit beside either one.
+
+    Args:
+        dim: The dimension.
+
+    Returns:
+        float | None: The move along the dimension, or ``None`` when the text
+        sits between the extension lines or the dimension is a leader.
+    """
+    orient, _span, ends = classify(dim.lines)
+    if orient is None:
+        return None
+    axis = 0 if orient == "h" else 1
+    low, high = dim.text_box[axis], dim.text_box[axis + 2]
+    if high > ends[0] and low < ends[1]:
+        return None
+    return ends[0] + ends[1] - low - high
+
+
+def _moved_arrows(dim: DimensionGeometry, dx: float, dy: float) -> list[Segment]:
+    """The dimension line and arrows as they are drawn, after a move.
+
+    A dimension too short for its arrows has them outside, reaching past the
+    extension lines, so they can run through a neighbour's text (measured
+    live on SW 2027: 6.4 mm past on a 6 mm dimension). They move with the
+    text away from the view, and swap sides when the text does.
+
+    Args:
+        dim: A linear dimension.
+        dx: The text's move in x.
+        dy: The text's move in y.
+
+    Returns:
+        list[Segment]: Every line after the two extension lines, moved.
+    """
+    orient, _span, ends = classify(dim.lines)
+    drawn = dim.lines[2:]
+    total = sum(ends)
+    if orient == "h":
+        if dx:
+            drawn = [(total - a, b, total - c, d) for a, b, c, d in drawn]
+        return [(a, b + dy, c, d + dy) for a, b, c, d in drawn]
+    if dy:
+        drawn = [(a, total - b, c, total - d) for a, b, c, d in drawn]
+    return [(a + dx, b, c + dx, d) for a, b, c, d in drawn]
+
+
+def _reserved_lines(
+    dim: DimensionGeometry, outlines: dict[str, Box], sheet: Box | None
+) -> list[Segment]:
+    """Where a linear dimension's extension lines will run, wherever it lands.
+
+    Text placed here blocks the dimension from every row on its side.
+
+    Args:
+        dim: A dimension still to be placed.
+        outlines: View name -> view outline.
+        sheet: Working area of the frame, when known.
+
+    Returns:
+        list[Segment]: Its extension lines carried out from the view to the
+        edge of the sheet (or the farthest row); empty for a leader.
+    """
+    outline = outlines.get(dim.view)
+    orient, _span, ends = classify(dim.lines)
+    if outline is None or orient is None:
+        return []
+    axis = 1 if orient == "h" else 0
+    low, high = outline[axis], outline[axis + 2]
+    side = _side_order(extension_origins(dim), low, high, "high", "low")[0]
+    reach = FIRST_OFFSET + MAX_STEPS * COLUMN_PITCH
+    if side == "high":
+        start, stop = high, sheet[axis + 2] if sheet else high + reach
+    else:
+        start, stop = low, sheet[axis] if sheet else low - reach
+    if orient == "h":
+        return [(e, start, e, stop) for e in ends]
+    return [(start, e, stop, e) for e in ends]
+
+
 def _projected_segments(
     dim: DimensionGeometry, dx: float, dy: float, outline: Box
 ) -> list[Segment]:
     """Approximate a moved dimension's new dimension and extension lines.
 
     The extension lines still start where they did on the part and now reach
-    the moved dimension line. A leader stays fixed to the feature it points
+    the moved dimension line; arrows outside them are kept
+    (:func:`_moved_arrows`). A leader stays fixed to the feature it points
     at and runs from there to the moved text; moving it with the text, as
     before, hid a diameter leader drawn across the part and two neighbouring
     dimensions (measured live on SW 2026).
@@ -566,13 +653,17 @@ def _projected_segments(
     origins = extension_origins(dim)
     if orient == "h":
         y = (box[1] + box[3]) / 2.0
-        return [(ends[0], y, ends[1], y)] + [
-            (s[0], o, s[0], y) for s, o in zip(dim.lines, origins, strict=False)
+        return [
+            (ends[0], y, ends[1], y),
+            *((s[0], o, s[0], y) for s, o in zip(dim.lines, origins, strict=False)),
+            *_moved_arrows(dim, dx, dy),
         ]
     if orient == "v":
         x = (box[0] + box[2]) / 2.0
-        return [(x, ends[0], x, ends[1])] + [
-            (o, s[1], x, s[1]) for s, o in zip(dim.lines, origins, strict=False)
+        return [
+            (x, ends[0], x, ends[1]),
+            *((o, s[1], x, s[1]) for s, o in zip(dim.lines, origins, strict=False)),
+            *_moved_arrows(dim, dx, dy),
         ]
     anchor = leader_anchor(dim)
     return [] if anchor is None else [_leader_to(anchor, box)]
@@ -674,6 +765,7 @@ def _candidates(dim: DimensionGeometry, outline: Box) -> list[tuple[str, float, 
     on the far side they would cross its own view. Rows and columns are tried
     from the innermost out, so dimensions that do not touch share a row; the
     caller's checks push one outward when its text or lines would collide.
+    Text beside a short dimension is tried on both sides of it in each row.
     """
     tb = dim.text_box
     w, h = tb[2] - tb[0], tb[3] - tb[1]
@@ -681,6 +773,8 @@ def _candidates(dim: DimensionGeometry, outline: Box) -> list[tuple[str, float, 
     ox, oy = (outline[0] + outline[2]) / 2.0, (outline[1] + outline[3]) / 2.0
     origins = extension_origins(dim)
     out: list[tuple[str, float, float]] = []
+    flip = _flip(dim)
+    along = [0.0] if flip is None else [0.0, flip]
     if dim.orientation == "h":
         sides = _side_order(origins, outline[1], outline[3], "above", "below")
         pitch = max(ROW_PITCH, h + STACK_GAP)
@@ -688,7 +782,7 @@ def _candidates(dim: DimensionGeometry, outline: Box) -> list[tuple[str, float, 
             for step in range(MAX_STEPS):
                 off = FIRST_OFFSET + step * pitch
                 target = outline[3] + off if side == "above" else outline[1] - off
-                out.append((side, 0.0, target - cy))
+                out.extend((side, slide, target - cy) for slide in along)
     elif dim.orientation == "v":
         sides = _side_order(origins, outline[0], outline[2], "right", "left")
         pitch = max(COLUMN_PITCH, w + STACK_GAP)
@@ -696,7 +790,7 @@ def _candidates(dim: DimensionGeometry, outline: Box) -> list[tuple[str, float, 
             for step in range(MAX_STEPS):
                 off = FIRST_OFFSET + step * pitch
                 target = outline[2] + off if side == "right" else outline[0] - off
-                out.append((side, target - cx, 0.0))
+                out.extend((side, target - cx, slide) for slide in along)
     else:
         # A leader: step the text outward from the feature it points at,
         # along each of eight directions, away from the view's centre first.
@@ -758,7 +852,7 @@ def plan_layout(
     )
     moves: dict[str, tuple[float, float]] = {}
     unplaced: list[str] = []
-    for dim in order:
+    for index, dim in enumerate(order):
         outline = outlines.get(dim.view)
         if outline is None:
             unplaced.append(dim.key)
@@ -773,6 +867,20 @@ def plan_layout(
                 *feature_points(dims, dim.view, outline, skip=dim.key),
                 anchor,
             ]
+        # A spot across the way out of a dimension still to come is a last
+        # resort (a stable sort: otherwise the order stays as it was).
+        reserved = [
+            s
+            for later in order[index + 1 :]
+            if later.view == dim.view
+            for s in _reserved_lines(later, outlines, sheet)
+        ]
+        candidates.sort(
+            key=lambda c: any(
+                segment_hits_box(s, shift_box(dim.text_box, c[1], c[2]))
+                for s in reserved
+            )
+        )
         for side, dx, dy in candidates:
             box = shift_box(dim.text_box, dx, dy)
             others = [

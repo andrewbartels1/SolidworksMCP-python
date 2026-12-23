@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import platform
 import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
@@ -21,7 +22,14 @@ from ..setup.solidworks import installed_versions
 from .areas import AREAS, Context
 from .documents import DocumentGuard
 from .environment import read_environment
-from .report import render, summary_markdown
+from .report import (
+    CONFIRM_PHRASE,
+    FILING_NOTICE,
+    confirmed,
+    form_link_text,
+    render,
+    summary_markdown,
+)
 from .results import Outcome, ToolCaller
 from .runner import run_areas
 
@@ -138,11 +146,55 @@ async def run_selftest(
     finally:
         await server.adapter.disconnect()
     typer.echo(render(environment, results, guard.problems))
+    offer_issue(summary_markdown(environment, results))
     if report_path is not None:
         report_path.write_text(summary_markdown(environment, results), encoding="utf-8")
         typer.echo(f"Summary written to {report_path}")
     passed = all(r.outcome is Outcome.PASS for r in results)
     return EXIT_PASS if passed else EXIT_FAIL
+
+
+def _ask(prompt: str) -> str:
+    """Read one line from the user; an empty line skips."""
+    return str(typer.prompt(prompt, default="", show_default=False))
+
+
+def offer_issue(
+    summary: str,
+    ask: Callable[[str], str] = _ask,
+    interactive: bool | None = None,
+) -> bool:
+    """Give the report form's link only to a user who types the confirmation.
+
+    Two passing reports came in that looked accidental (#326), so filing
+    takes a deliberate step: the notice says it is optional and public, and
+    the link is printed only after :data:`~.report.CONFIRM_PHRASE` is typed.
+    Without a terminal to type in (an MCP client or a script), no link is
+    printed at all.
+
+    Args:
+        summary: The Markdown summary the link fills in.
+        ask: Reads the user's answer (tests pass a stub).
+        interactive: Whether a person can answer; default: stdin is a terminal.
+
+    Returns:
+        bool: True when the link was printed.
+    """
+    if interactive is None:
+        interactive = sys.stdin.isatty()
+    typer.echo(FILING_NOTICE)
+    if not interactive:
+        typer.echo(
+            "To file one, run the selftest again in a terminal and type the "
+            "sentence it asks for."
+        )
+        return False
+    answer = ask(f'To file one, type "{CONFIRM_PHRASE}" (or press Enter to skip)')
+    if not confirmed(answer):
+        typer.echo("Not filing a report. The summary is above if you change your mind.")
+        return False
+    typer.echo(form_link_text(summary))
+    return True
 
 
 @app.command()

@@ -1,8 +1,11 @@
-"""A part worth drawing, for the live drawing demos.
+"""Parts worth drawing, for the live drawing demos.
 
 A plain block's front view is one rectangle, which shows nothing on a sheet.
 The angle bracket here has an outline that changes from view to view and
 holes that show as circles in one view and hidden lines in the others.
+
+The stepped rail has steps so small that the dimensions SolidWorks imports
+run into each other (#158).
 """
 
 from __future__ import annotations
@@ -75,6 +78,68 @@ async def saved_bracket(scratch: Any, tools: dict[str, Any], path: Path) -> str:
     await _ok(await tools["add_circle"](_UPRIGHT_CIRCLE))
     await _ok(await tools["exit_sketch"]())
     await _ok(await tools["create_cut_extrude"](_THROUGH))
+    saved = await scratch.adapter.save_file(str(path))
+    assert saved.is_success, saved.error
+    scratch.written_files.append(str(path))
+    return str(path)
+
+
+#: The rail's profile on the Front Plane, anticlockwise from the origin: 60 mm
+#: long and 24 mm tall, with three 6 mm steps at its left end.
+_RAIL = [
+    (0, 0),
+    (60, 0),
+    (60, 6),
+    (18, 6),
+    (18, 12),
+    (12, 12),
+    (12, 18),
+    (6, 18),
+    (6, 24),
+    (0, 24),
+]
+#: The profile's dimensioned sides, by index: the length, three risers,
+#: two treads, the top, the height. The rest follow from these.
+_RAIL_SIZED = {0: 60, 1: 6, 3: 6, 4: 6, 5: 6, 6: 6, 8: 6, 9: 24}
+#: Two M5 holes through the rail's low part.
+_RAIL_HOLES = {
+    "face_point": [30, 6, 0],
+    "positions": [[42, 6, 0]],
+    "hole_type": "simple",
+    "size": "M5",
+}
+
+
+async def saved_stepped_rail(scratch: Any, tools: dict[str, Any], path: Path) -> str:
+    """Build the stepped rail, its sketch fully defined, and save it.
+
+    Args:
+        scratch: The live scratch fixture, as for :func:`saved_bracket`.
+        tools: Registered tools, name -> fn; needs the modelling tools.
+        path: Where to save the part.
+
+    Returns:
+        str: The saved part's path.
+    """
+    await _ok(await tools["create_part"]({"name": path.stem}))
+    await _ok(await tools["create_sketch"]({"plane": "Front"}))
+    sides = []
+    for (x1, y1), (x2, y2) in zip(_RAIL, [*_RAIL[1:], _RAIL[0]], strict=True):
+        line = await _ok(
+            await tools["add_line"]({"x1": x1, "y1": y1, "x2": x2, "y2": y2})
+        )
+        sides.append(line["line"]["id"])
+    for side, size in _RAIL_SIZED.items():
+        await _ok(
+            await tools["add_sketch_dimension"](
+                {"entity1": sides[side], "dimension_type": "linear", "value": size}
+            )
+        )
+    closed = await _ok(await tools["exit_sketch"]())
+    assert closed["definition"] == "fully_defined", closed
+    await _ok(await tools["create_extrusion"]({"depth": 30, "both_directions": True}))
+    _face_on(scratch.adapter, _TOP_VIEW)
+    await _ok(await tools["create_hole"](_RAIL_HOLES))
     saved = await scratch.adapter.save_file(str(path))
     assert saved.is_success, saved.error
     scratch.written_files.append(str(path))

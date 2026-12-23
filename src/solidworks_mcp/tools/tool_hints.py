@@ -226,6 +226,7 @@ TOOL_HINTS: dict[str, ToolHints] = {
     "activate_sheet": _sets("Activate Sheet"),
     "list_thread_sizes": _reads("List Thread Sizes"),
     "create_thread": _adds("Create Thread"),
+    "add_thread_size": _sets("Add Thread Size"),
     "list_faces": _reads("List Faces"),
     "list_edges": _reads("List Edges"),
     "list_ray_hits": _reads("List Ray Hits"),

@@ -45,6 +45,12 @@
   "add_sketch_text": [
    "2027 SP0.0"
   ],
+  "add_thread_size": [
+   "2027 SP0.0"
+  ],
+  "arrange_dimensions": [
+   "2027 SP0.0"
+  ],
   "check_sketch_fully_defined": [
    "2027 SP0.0"
   ],
@@ -108,9 +114,15 @@
   "get_material": [
    "2027 SP0.0"
   ],
+  "insert_bom_table": [
+   "2027 SP0.0"
+  ],
   "insert_component": [
    "2027 SP0.0",
    "2026 SP4.0"
+  ],
+  "insert_model_dimensions": [
+   "2027 SP0.0"
   ],
   "list_bodies": [
    "2027 SP0.0"

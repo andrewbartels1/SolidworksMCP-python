@@ -3,7 +3,8 @@
 ``list_thread_sizes`` reads the sizes SolidWorks's own thread profiles hold,
 with coarse or fine, the ISO 68-1 basic depth and the ISO 3508 runout;
 ``create_thread`` cuts a thread with SolidWorks's Thread feature, checked
-before and measured after. ``add_cosmetic_thread`` remains for a thread
+before and measured after; ``add_thread_size`` adds a size the profiles don't
+hold to the server's own copy of them (#288). ``add_cosmetic_thread`` remains for a thread
 shown only in drawings.
 """
 
@@ -35,6 +36,24 @@ class ThreadSizesInput(CompatInput):
 
     standard: Literal["metric", "inch"] = Field(
         default="metric", description="'metric' (ISO, e.g. M6x1.0) or 'inch' (UTS)"
+    )
+
+
+class AddThreadSizeInput(CompatInput):
+    """Input schema for adding a thread size.
+
+    Attributes:
+        standard (str): ``metric`` or ``inch``.
+        size (str): Diameter and pitch, e.g. ``M1x0.25``.
+    """
+
+    standard: Literal["metric", "inch"] = Field(
+        default="metric", description="'metric' (ISO) or 'inch' (UTS)"
+    )
+    size: str = Field(
+        min_length=1,
+        description="Diameter and pitch: metric 'M1x0.25' (mm); inch '0.073-64' "
+        "(inches, then threads per inch)",
     )
 
 
@@ -218,4 +237,44 @@ async def register_thread_tools(
             "execution_time": result.execution_time,
         }
 
-    return 2
+    @mcp.tool()
+    async def add_thread_size(input_data: AddThreadSizeInput) -> dict[str, Any]:
+        """Add a thread size SolidWorks's profiles don't hold (M1x0.25, a custom pitch), so create_thread can cut it.
+
+        The size goes into the server's own die and tap profiles,
+        `Metric Die (MCP)` and `Metric Tap (MCP)` (inch alike), beside
+        SolidWorks's in its Thread Profiles folder, sized from ISO 68-1: pitch
+        P, depth 0.541266 x P, 60°. SolidWorks's own profiles and options are
+        never changed. Fails, writing nothing, for a size SolidWorks already
+        holds (`list_thread_sizes`), a pitch too coarse for its diameter, or a
+        folder it can't write. Adding a size twice changes nothing. Needs:
+        SolidWorks running; no document. Changes: writes the two profile
+        files. Returns: `size`, `diameter_mm`, `pitch_mm` and `profiles` (per
+        kind: `file`, `added`, `dimensions_mm`).
+
+        Args:
+            input_data: `size` as diameter and pitch; `standard` optional.
+
+        Returns:
+            dict[str, Any]: The size and the profiles it went into.
+        """
+        input_data = normalize_input(input_data, AddThreadSizeInput)
+        require_capability(
+            adapter, "add_thread_size", "Active adapter can't add thread sizes"
+        )
+        result = await adapter.add_thread_size(input_data.standard, input_data.size)
+        require_success(result, "Failed to add the thread size")
+        data = result.data or {}
+        added = any(p.get("added") for p in data.get("profiles", []))
+        return {
+            "status": "success",
+            "message": (
+                f"Added {data.get('size')} to the server's own thread profiles"
+                if added
+                else f"{data.get('size')} was already in the server's own thread profiles"
+            ),
+            "thread_size": data,
+            "execution_time": result.execution_time,
+        }
+
+    return 3

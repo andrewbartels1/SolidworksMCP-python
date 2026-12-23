@@ -46,8 +46,15 @@ def _error(message: str) -> AdapterResult[Any]:
     return AdapterResult(status=AdapterResultStatus.ERROR, error=message)
 
 
+def _refused(refusal: InputRefused) -> AdapterResult[Any]:
+    """A refused input, flagged as the real adapter flags it."""
+    return AdapterResult(
+        status=AdapterResultStatus.ERROR, error=str(refusal), refused=True
+    )
+
+
 class MockThreadsMixin:
-    """``list_thread_sizes`` and ``create_thread``, in memory."""
+    """``list_thread_sizes``, ``create_thread`` and ``add_thread_size``, in memory."""
 
     _current_model: Any
     #: From :class:`MockBodiesMixin`: the active part's box bodies.
@@ -67,7 +74,11 @@ class MockThreadsMixin:
         if standard not in rules.STANDARDS:
             return _error(f"standard must be one of {', '.join(rules.STANDARDS)}.")
         coarse = MOCK_COARSE if standard == "metric" else {}
-        sizes = rules.size_table(MOCK_SIZES[standard], coarse)
+        added = self._added_thread_sizes(standard)
+        sizes = rules.size_table([*MOCK_SIZES[standard], *added], coarse)
+        for entry in sizes:
+            if entry["size"] in added:
+                entry["added"] = True
         return AdapterResult(
             status=AdapterResultStatus.SUCCESS,
             data={
@@ -76,6 +87,85 @@ class MockThreadsMixin:
                 "sizes": sizes,
                 "count": len(sizes),
                 "runout_basis": rules.RUNOUT_BASIS[standard],
+            },
+        )
+
+    def _added_thread_sizes(self, standard: str) -> list[str]:
+        """The sizes ``add_thread_size`` added to this mock, for a standard."""
+        added: dict[str, list[str]] = self.__dict__.setdefault(
+            "_mock_added_sizes", {name: [] for name in rules.STANDARDS}
+        )
+        return added[standard]
+
+    def _mock_choose(
+        self, standard: str, kind: str, wanted: str
+    ) -> tuple[str, rules.ThreadSize]:
+        """The profile and size: the mock's own, else one added (#288)."""
+        profile = rules.PROFILES[(standard, kind)]
+        try:
+            return profile, rules.match_size(MOCK_SIZES[standard], wanted)
+        except InputRefused:
+            asked = rules.parse_size(wanted)
+            for name in self._added_thread_sizes(standard):
+                size = rules.parse_size(name)
+                if size and asked and rules.same_size(size, asked):
+                    return profile + rules.ADDED_SUFFIX, size
+            raise
+
+    async def add_thread_size(
+        self, standard: str, size: str
+    ) -> AdapterResult[dict[str, Any]]:
+        """Mock: add a size to the mock's own die and tap profiles.
+
+        Args:
+            standard: ``metric`` or ``inch``.
+            size: The size as diameter and pitch.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: As the real adapter's.
+        """
+        if standard not in rules.STANDARDS:
+            return _error(f"standard must be one of {', '.join(rules.STANDARDS)}.")
+        try:
+            wanted = rules.added_size(standard, size)
+        except InputRefused as refused:
+            return _refused(refused)
+        held = [s for n in MOCK_SIZES[standard] if (s := rules.parse_size(n))]
+        if any(rules.same_size(s, wanted) for s in held):
+            profile = rules.PROFILES[(standard, "external")]
+            return _refused(
+                InputRefused(
+                    f"SolidWorks's {profile} profile already holds {wanted.size}; "
+                    "create_thread takes it as it is."
+                )
+            )
+        added = self._added_thread_sizes(standard)
+        new = wanted.size not in added
+        if new:
+            added.append(wanted.size)
+        profiles = [
+            {
+                "kind": kind,
+                "file": rules.PROFILES[(standard, kind)]
+                + rules.ADDED_SUFFIX
+                + ".SLDLFP",
+                "added": new,
+                **(
+                    {"dimensions_mm": rules.profile_dimensions(wanted.pitch_mm, kind)}
+                    if new
+                    else {}
+                ),
+            }
+            for kind in ("external", "internal")
+        ]
+        return AdapterResult(
+            status=AdapterResultStatus.SUCCESS,
+            data={
+                "standard": standard,
+                "size": wanted.size,
+                "diameter_mm": wanted.diameter_mm,
+                "pitch_mm": wanted.pitch_mm,
+                "profiles": profiles,
             },
         )
 
@@ -95,7 +185,7 @@ class MockThreadsMixin:
         try:
             rules.check_inputs(params)
             runout_rules.check_runout(params)
-            size = rules.match_size(MOCK_SIZES[params.standard], params.size)
+            profile, size = self._mock_choose(params.standard, params.kind, params.size)
             self._picked_point(params.edge_point, "edge")
             if not self._bodies():
                 raise InputRefused(
@@ -104,7 +194,7 @@ class MockThreadsMixin:
             runout = _mock_runout(params, size)
             lead = _mock_lead_in(params, size)
         except InputRefused as refused:
-            return _error(str(refused))
+            return _refused(refused)
         diameter = rules.expected_diameter(size, params.kind)
         entry = rules.size_entry(size, "")
         depth = entry["basic_depth_mm"]
@@ -120,7 +210,7 @@ class MockThreadsMixin:
                 "name": "Thread1",
                 "kind": params.kind,
                 "standard": params.standard,
-                "profile": rules.PROFILES[(params.standard, params.kind)],
+                "profile": profile,
                 "size": size.size,
                 "pitch_mm": size.pitch_mm,
                 "basic_depth_mm": depth,

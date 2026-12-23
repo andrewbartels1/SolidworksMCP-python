@@ -172,3 +172,40 @@ def test_command_runs_with_the_newest_year_by_default(monkeypatch) -> None:
     assert result.exit_code == cli.EXIT_PASS, result.output
     assert seen == {"year": 2026, "report": Path("out.md")}
     assert "Testing SolidWorks 2026" in result.output
+
+
+def test_the_link_needs_the_typed_sentence(capsys) -> None:
+    asked: list[str] = []
+
+    def ask(prompt: str) -> str:
+        asked.append(prompt)
+        return "I'm submitting an issue with my setup"
+
+    assert cli.offer_issue("### Selftest", ask, interactive=True)
+
+    out = capsys.readouterr().out
+    assert "PUBLIC GitHub issue" in out and "issues/new" in out
+    assert "I'm submitting an issue with my setup" in asked[0]
+
+
+@pytest.mark.parametrize("answer", ["", "yes"])
+def test_any_other_answer_files_nothing(capsys, answer) -> None:
+    assert not cli.offer_issue("### Selftest", lambda _p: answer, interactive=True)
+
+    out = capsys.readouterr().out
+    assert "Not filing a report" in out and "issues/new" not in out
+
+
+def test_without_a_terminal_no_link_is_printed(capsys, monkeypatch) -> None:
+    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: False, raising=False)
+
+    assert not cli.offer_issue("### Selftest", lambda _p: pytest.fail("asked"))
+
+    out = capsys.readouterr().out
+    assert "run the selftest again in a terminal" in out and "issues/new" not in out
+
+
+def test_ask_reads_one_line(monkeypatch) -> None:
+    monkeypatch.setattr(cli.typer, "prompt", lambda *_a, **_k: "typed")
+
+    assert cli._ask("Type it") == "typed"

@@ -12,8 +12,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **docutils 0.23 and transformers 5.25 or later** (CVE-2026-144963,
+  CVE-2026-145808): pinned past both in the lock's constraints. The unused
+  `doc8` docs linter is dropped from the dev extra, since it held docutils at
+  0.21.2. wcmatch moves to 13.0.
+
+### Fixed
+
+- **`arrange_dimensions` clears chains of short dimensions** (#158): on a part
+  with 6 mm steps it could leave more overlaps than it found. It now counts the
+  arrows SolidWorks draws outside a short dimension, keeps text out of the way of
+  longer dimensions' extension lines, and moves a short dimension's text to its
+  other side when that clears it.
+
+### Changed
+
+- **Compatibility reports are filed only on purpose** (#326): the selftest says a
+  report is optional and public, and prints the report form's link only after you
+  type `I'm submitting an issue with my setup`. Run without a terminal, it never
+  prints the link. The form itself asks for the same sentence.
+
 ### Added
 
+- **`add_thread_size`: thread sizes SolidWorks's profiles don't hold** (#288): M1,
+  M1.1 or a custom pitch is added to the server's own die and tap profiles,
+  `Metric Die (MCP)` and `Metric Tap (MCP)` (inch alike), beside SolidWorks's in its
+  Thread Profiles folder, sized from ISO 68-1. `list_thread_sizes` lists it as
+  `added` and `create_thread` cuts it. SolidWorks's own profiles and options are
+  never changed. A size SolidWorks already holds, or a pitch too coarse for its
+  diameter, is refused with nothing written. Beta.
 - **The selftest works on a Z-up template**: it reads which way its block was
   extruded, reports it as `block: template_up_axis`, and checks every box, edge and
   face point on the template's own axes. Before, a Z-up template failed the part and

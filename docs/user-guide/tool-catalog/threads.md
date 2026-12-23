@@ -4,9 +4,9 @@ Modelled threads at standard sizes: external (a bolt or rod) and internal (a tap
 
 > **Prerequisite:** SolidWorks running (the sizes are read from its thread profiles); for `create_thread`, an open part with the rod or hole.
 
-**Total tools in this category: 2**
+**Total tools in this category: 3**
 
-The sizes are the ones SolidWorks's own thread profiles hold (Tools > Options > File Locations > Thread Profiles): Metric Die and Metric Tap, Inch Die and Inch Tap. Every size `list_thread_sizes` gives works in `create_thread`.
+The sizes are the ones SolidWorks's own thread profiles hold (Tools > Options > File Locations > Thread Profiles): Metric Die and Metric Tap, Inch Die and Inch Tap. Every size `list_thread_sizes` gives works in `create_thread`. A size they don't hold (M1, a custom pitch) can be added with `add_thread_size`.
 
 For each size the tools give:
 
@@ -54,7 +54,7 @@ Pick the circular edge where the thread starts with `edge_point`: a rod's end, o
 |-----------|------|----------|---------|-------------|
 | `kind` | `str` | — | `"external"` | 'external' (a bolt or rod, male) or 'internal' (a tapped hole, female) |
 | `standard` | `str` | — | `"metric"` | 'metric' or 'inch' |
-| `size` | `str` | ✅ |  | A size as list_thread_sizes names it, e.g. 'M6x1.0'; inch also takes '1/4-20' |
+| `size` | `str` | ✅ |  | A size as list_thread_sizes names it, e.g. 'M6x1.0'; inch also takes '1/4-20'. A size added with add_thread_size works too |
 | `edge_point` | `list[float]` | one of |  | [x, y, z] in mm on the circular edge where the thread starts: a rod's end edge, or a hole's edge at its opening |
 | `edge_id` | `str` | one of |  | The edge's id from list_edges, e.g. 'E7', instead of edge_point |
 | `length` | `float` | ✅ |  | Length of full thread in mm |
@@ -103,3 +103,29 @@ removed too.
 ```json
 {"size": "M6x1.0", "edge_point": [3, 25, 0], "length": 25, "runout": "undercut_a", "lead_in": true}
 ```
+
+---
+
+### `add_thread_size`
+
+Add a thread size SolidWorks's profiles don't hold, so `create_thread` can cut it: M1 and M1.1 (ISO 261, below SolidWorks's M1.2), or a custom pitch.
+
+The size goes into the server's own die and tap profiles, `Metric Die (MCP)` and `Metric Tap (MCP)` (or `Inch Die (MCP)` and `Inch Tap (MCP)`), beside SolidWorks's in its Thread Profiles folder, where SolidWorks finds them by name. Each size is a configuration of the profile sketch sized from ISO 68-1: pitch P, depth 0.541266 × P, a flat of P/4 (die) or P/8 (tap), and 60°. SolidWorks's own profiles are only ever read, and no SolidWorks option is changed. `list_thread_sizes` then lists the size with `added: true`.
+
+It refuses, writing nothing, a size SolidWorks already holds, a pitch too coarse for its diameter (ISO 68-1: the minor diameter, d − 1.226869 × P, must stay over half the major) and a folder it can't write. Adding a size twice changes nothing.
+
+**Prerequisite:** SolidWorks running; no document needed.
+
+**Parameters:**
+
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `standard` | `str` | — | `"metric"` | 'metric' (ISO) or 'inch' (UTS) |
+| `size` | `str` | ✅ |  | Diameter and pitch: metric 'M1x0.25' (mm); inch '0.073-64' (inches, then threads per inch) |
+
+**Sample call:**
+
+```json
+{"size": "M1x0.25"}
+```
+

@@ -11,6 +11,7 @@ from pydantic import ValidationError
 from solidworks_mcp.adapters.base import ExtrusionParameters
 from solidworks_mcp.adapters.mock_adapter import MockSolidWorksAdapter
 from solidworks_mcp.tools.threads import (
+    AddThreadSizeInput,
     CreateThreadInput,
     ThreadSizesInput,
     register_thread_tools,
@@ -19,7 +20,7 @@ from solidworks_mcp.tools.threads import (
 
 async def _tools(adapter: Any) -> dict[str, Any]:
     mcp = FastMCP("threads")
-    assert await register_thread_tools(mcp, adapter, {}) == 2
+    assert await register_thread_tools(mcp, adapter, {}) == 3
     return {t.name: t.fn for t in await mcp.list_tools()}
 
 
@@ -106,3 +107,17 @@ async def test_a_lead_in_is_named_in_the_message(rod: MockSolidWorksAdapter) -> 
     )
 
     assert "its start chamfered 45° to 4.7 mm" in reply["message"]
+
+
+@pytest.mark.asyncio
+async def test_add_a_size(rod: MockSolidWorksAdapter) -> None:
+    tools = await _tools(rod)
+
+    first = await tools["add_thread_size"](AddThreadSizeInput(size="M1x0.25"))
+    again = await tools["add_thread_size"]({"size": "M1x0.25"})
+    held = await tools["add_thread_size"]({"size": "M6x1.0"})
+
+    assert first["message"] == "Added M1x0.25 to the server's own thread profiles"
+    assert first["thread_size"]["pitch_mm"] == 0.25
+    assert again["message"] == "M1x0.25 was already in the server's own thread profiles"
+    assert held["error_type"] == "invalid_input"

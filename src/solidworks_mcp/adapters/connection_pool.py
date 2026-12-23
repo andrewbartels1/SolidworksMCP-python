@@ -1427,6 +1427,14 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
             "create_thread", lambda adapter: adapter.create_thread(params)
         )
 
+    async def add_thread_size(
+        self, standard: str, size: str
+    ) -> AdapterResult[dict[str, Any]]:
+        """Add a thread size. Using the pool."""
+        return await self._execute_with_pool(
+            "add_thread_size", lambda adapter: adapter.add_thread_size(standard, size)
+        )
+
     async def list_sheets(self) -> AdapterResult[dict[str, Any]]:
         """The drawing's sheets. Using the pool."""
         return await self._execute_with_pool(
