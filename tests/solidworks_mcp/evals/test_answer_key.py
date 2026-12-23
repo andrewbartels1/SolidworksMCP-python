@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import pytest
 
@@ -19,7 +19,8 @@ def _verify(args):
 
 
 def test_the_sample_folder_follows_the_year() -> None:
-    assert answer_key.sample_folder(2027).parts[-4:] == (
+    folder = PureWindowsPath(answer_key.sample_folder(2027))
+    assert folder.parts[-4:] == (
         "SOLIDWORKS 2027",
         "samples",
         "learn",
