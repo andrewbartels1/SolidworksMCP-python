@@ -77,7 +77,6 @@ dev = [
     
     # Documentation validation
     "pydocstyle>=6.3.0",  # Google style docstring validation
-    "doc8>=1.1.0",  # Documentation linting
     "sphinx>=7.0.0",  # API documentation generation
     "sphinx-autodoc-typehints>=1.24.0",
     
@@ -154,14 +153,19 @@ solidworks-mcp-python = "solidworks_mcp.server:cli_main"
 # - CVE-2026-128089 (dnspython < 2.9.2), via email-validator
 # - opentelemetry-api <= 1.45.1: quadratic-time traceparent parsing (DoS),
 #   via fastmcp
+# - CVE-2026-144963 (docutils < 0.23.1): TeX macro injection in the LaTeX writer
+# - CVE-2026-145808 (transformers < 5.25.0): serve model-pin bypass, via
+#   sentence-transformers (rag extra)
 constraint-dependencies = [
     "httpx2>=2.12.0",
     "httpcore2>=2.12.0",
     "anyio>=4.14.2",
     "dnspython>=2.9.2",
+    "docutils>=0.23.1",
     "fsspec>=2026.6.0",
     "opentelemetry-api>=1.45.2",
     "pyjwt>=2.14.0",
+    "transformers>=5.25.0",
     "urllib3>=2.8.0",
     "virtualenv>=21.14.9",
 ]

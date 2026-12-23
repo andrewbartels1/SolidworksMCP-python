@@ -12,6 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **docutils 0.23 and transformers 5.25 or later** (CVE-2026-144963,
+  CVE-2026-145808): pinned past both in the lock's constraints. The unused
+  `doc8` docs linter is dropped from the dev extra, since it held docutils at
+  0.21.2. wcmatch moves to 13.0.
+
 ### Fixed
 
 - **`arrange_dimensions` clears chains of short dimensions** (#158): on a part
