@@ -9,5 +9,5 @@
 ## 2. Check and document
 
 - [x] 2.1 Unit tests, 100% coverage, ruff and mypy clean
-- [ ] 2.2 Live check: any one live demo run afterwards adds its release to the tools it called (shown by `git diff src/solidworks_mcp/tools/live_checks.json`). Given to the user with the next demo
+- [x] 2.2 Live check: any one live demo run afterwards adds its release to the tools it called (shown by `git diff src/solidworks_mcp/tools/live_checks.json`). Given to the user with the next demo (checked live 2026-12-13 (SolidWorks 2027))
 - [x] 2.3 `docs/progress.md`, `docs/compatibility.md`, CHANGELOG, queue row 66

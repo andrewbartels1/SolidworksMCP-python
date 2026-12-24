@@ -17,5 +17,5 @@
 ## 3. Check and release
 
 - [ ] 3.1 Live check, given to the maintainer: from this branch's environment, Claude Desktop and Claude Code each list the tools, `get_model_info` runs, and `selftest` passes
-- [ ] 3.2 Reply on #314, drafted for the maintainer to approve
-- [ ] 3.3 Merge only on the maintainer's word, then a beta release
+- [x] 3.2 Reply on #314, drafted for the maintainer to approve (posted by the maintainer)
+- [x] 3.3 Merge only on the maintainer's word, then a beta release (merged in #315 on 2026-12-12; released in 2.3.0)
