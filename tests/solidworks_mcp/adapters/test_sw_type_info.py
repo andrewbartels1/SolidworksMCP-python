@@ -206,6 +206,39 @@ def test_load_wrapper_warns_when_genpy_missing(monkeypatch) -> None:
     assert any("gen_py wrapper not available" in msg for msg in warnings)
 
 
+def test_load_wrapper_treats_a_failed_lookup_as_not_cached(monkeypatch) -> None:
+    """A typelib lookup that raises counts as no cached wrapper, not a failure."""
+    from solidworks_mcp.adapters import sw_type_info
+
+    generated = SimpleNamespace(__name__="fake_sw_wrapper")
+    state = {"ensured": False}
+
+    def _get_module(_iid, _lcid, major, _minor):
+        if not state["ensured"]:
+            raise OSError("type library not registered")
+        return generated if major == 35 else None
+
+    def _ensure_module(_iid, _lcid, major, _minor):
+        state["ensured"] = True
+
+    monkeypatch.setattr(
+        sw_type_info,
+        "gencache",
+        SimpleNamespace(GetModuleForTypelib=_get_module, EnsureModule=_ensure_module),
+        raising=False,
+    )
+    monkeypatch.setattr(
+        sw_type_info, "DispatchBaseClass", type("Dispatch", (), {}), raising=False
+    )
+    monkeypatch.setattr(sw_type_info, "PYWIN32_AVAILABLE", True)
+    monkeypatch.setattr(sw_type_info, "_wrapper_module", None)
+    monkeypatch.setattr(sw_type_info, "_interface_methods", {})
+
+    sw_type_info._load_wrapper()
+
+    assert sw_type_info._wrapper_module is generated
+
+
 def test_flag_methods_ignores_none() -> None:
     """SolidWorks returned Nothing: nothing to flag."""
     from solidworks_mcp.adapters import sw_type_info

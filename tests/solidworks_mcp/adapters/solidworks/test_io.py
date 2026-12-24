@@ -99,6 +99,88 @@ async def test_get_mass_properties_reads_products_in_the_documented_order() -> N
     }
 
 
+def _mass_property(principal: object) -> SimpleNamespace:
+    """An ``IMassProperty`` with a 2 x 3 x 4 mm block's values."""
+    return SimpleNamespace(
+        Volume=24e-9,
+        SurfaceArea=52e-6,
+        Mass=1e-4,
+        CenterOfMass=[0.001, 0.0015, 0.002],
+        GetMomentOfInertia=lambda _where: [1.0, 0, 0, 0, 2.0, 0, 0, 0, 3.0],
+        PrincipleMomentsOfInertia=principal,
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("principal", "expected"),
+    [((1e-6, 2e-6, 3e-6), [1e-6, 2e-6, 3e-6]), (None, None)],
+    ids=["read", "unreadable"],
+)
+async def test_get_mass_properties_reads_the_principal_moments(
+    principal: object, expected: list[float] | None
+) -> None:
+    """SolidWorks' own principal moments, spelled "Principle", are passed on."""
+    props = _mass_property(principal)
+    current_model = SimpleNamespace(
+        ForceRebuild3=lambda _flag: None,
+        Extension=SimpleNamespace(CreateMassProperty=lambda: props),
+    )
+
+    result = await _IOHarness(current_model).get_mass_properties()
+
+    assert result.data.principal_moments == expected
+    assert result.data.volume == pytest.approx(24.0)
+
+
+class _OrderSensitiveMassProperty:
+    """``IMassProperty`` as SW 2027 behaves: once Volume or SurfaceArea is
+    read, Mass comes back at a density of 1 and the principal moments as 0."""
+
+    def __init__(self) -> None:
+        self._sized = False
+        self.CenterOfMass = [0.0, 0.0, 0.0]
+
+    @property
+    def Volume(self) -> float:
+        self._sized = True
+        return 24e-9
+
+    @property
+    def SurfaceArea(self) -> float:
+        self._sized = True
+        return 52e-6
+
+    @property
+    def Mass(self) -> float:
+        return 24e-9 if self._sized else 24e-6
+
+    @property
+    def PrincipleMomentsOfInertia(self) -> tuple[float, float, float]:
+        return (0.0, 0.0, 0.0) if self._sized else (1e-9, 2e-9, 3e-9)
+
+    def GetMomentOfInertia(self, _where: int) -> list[float]:
+        scale = 1e-3 if self._sized else 1.0
+        return [v * scale for v in (1e-9, 0, 0, 0, 2e-9, 0, 0, 0, 3e-9)]
+
+
+@pytest.mark.asyncio
+async def test_get_mass_properties_reads_the_mass_before_the_size() -> None:
+    """Mass and moments are read first, so SolidWorks' order quirk can't scale them."""
+    props = _OrderSensitiveMassProperty()
+    current_model = SimpleNamespace(
+        ForceRebuild3=lambda _flag: None,
+        Extension=SimpleNamespace(CreateMassProperty=lambda: props),
+    )
+
+    result = await _IOHarness(current_model).get_mass_properties()
+
+    assert result.data.mass == pytest.approx(24e-6)
+    assert result.data.principal_moments == [1e-9, 2e-9, 3e-9]
+    assert result.data.moments_of_inertia["Ixx"] == pytest.approx(1e-9)
+    assert result.data.volume == pytest.approx(24.0)
+
+
 @pytest.mark.asyncio
 async def test_get_mass_properties_missing_gmp_fails() -> None:
     """Missing GetMassProperties should surface a failure."""

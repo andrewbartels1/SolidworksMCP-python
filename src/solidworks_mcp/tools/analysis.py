@@ -390,6 +390,14 @@ async def register_analysis_tools(
                     "units": "kg·mm²",
                 },
                 "principal_axes": props.principal_axes,
+                "principal_moments_of_inertia": (
+                    None
+                    if props.principal_moments is None
+                    else {
+                        "values": [_kg_mm2(p) for p in props.principal_moments],
+                        "units": "kg·mm²",
+                    }
+                ),
             },
             "execution_time": result.execution_time,
         }
@@ -405,7 +413,8 @@ async def register_analysis_tools(
         (`set_material`). Needs: an open part or assembly. Read-only. It rebuilds first.
         Returns: `mass_properties` with `volume` (mm³), `surface_area` (mm²), `mass`
         (kg), `center_of_mass` (mm), `moments_of_inertia` (kg·mm², about the centre
-        of mass) and `principal_axes`.
+        of mass), `principal_axes` and `principal_moments_of_inertia` (kg·mm², the
+        same whichever way the model is oriented).
 
         Args:
             input_data: Optional, and empty: it always measures the active model.

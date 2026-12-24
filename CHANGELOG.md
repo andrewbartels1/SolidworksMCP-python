@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   arrows SolidWorks draws outside a short dimension, keeps text out of the way of
   longer dimensions' extension lines, and moves a short dimension's text to its
   other side when that clears it.
+- **`get_mass_properties` reports the part's own mass** (#207): on SolidWorks 2027
+  the real-SolidWorks path failed with "Member not found", and once past that,
+  asking for the volume first made SolidWorks report the mass at density 1. The
+  adapter now reads the mass before the size.
 
 ### Changed
 
@@ -43,6 +47,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `added` and `create_thread` cuts it. SolidWorks's own profiles and options are
   never changed. A size SolidWorks already holds, or a pitch too coarse for its
   diameter, is refused with nothing written. Beta.
+- **A harness that grades agent runs against SolidWorks' U-Joint sample** (#207):
+  `python -m solidworks_mcp.evals` measures the sample into an answer key, runs
+  non-interactive Claude Code sessions per arm (a model, an effort, a skill or
+  none), grades the parts and assemblies each one saved by volume, surface area
+  and radii of gyration, and reports pass rate, pass^k and the process (calls,
+  errors, repeated errors, checks, tokens) with a bootstrap interval between two
+  arms. Trials run on your own Claude Code sign-in, a subscription included, with
+  your settings, plugins, skills and memory kept out. Runs are written to
+  `%LOCALAPPDATA%\solidworks_mcp\evals`, outside the repository.
+- **`get_mass_properties` gives the principal moments of inertia** (kg·mm²), which
+  don't depend on how the part is oriented.
 - **The selftest works on a Z-up template**: it reads which way its block was
   extruded, reports it as `block: template_up_axis`, and checks every box, edge and
   face point on the template's own axes. Before, a Z-up template failed the part and
@@ -53,7 +68,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   folders (its version, install folder and language). An upgrade that left the
   settings pointing at the old release's deleted folders no longer breaks drawings
   or threads.
-
 - **Act on the document you meant** (#308): every tool that changes a document, or
   writes a file from one, takes an optional `expect_document`, a saved path or a title.
   If SolidWorks' active document or the server's working document is another one,

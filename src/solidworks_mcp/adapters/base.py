@@ -759,6 +759,9 @@ class MassProperties(BaseModel):
         mass (float): The mass value.
         moments_of_inertia (dict[str, float]): The moments of inertia value.
         principal_axes (dict[str, list[float]] | None): The principal axes value.
+        principal_moments (list[float] | None): The principal moments of
+            inertia about the centre of mass, kg·m², as SolidWorks gives them;
+            ``None`` when not read.
         surface_area (float): The surface area value.
         volume (float): The volume value.
     """
@@ -769,6 +772,7 @@ class MassProperties(BaseModel):
     center_of_mass: list[float]  # [x, y, z]
     moments_of_inertia: dict[str, float]
     principal_axes: dict[str, list[float]] | None = None
+    principal_moments: list[float] | None = None
 
 
 class SolidWorksAdapter(ABC):
