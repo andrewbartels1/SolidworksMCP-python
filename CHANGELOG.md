@@ -12,31 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Security
-
-- **docutils 0.23 and transformers 5.25 or later** (CVE-2026-144963,
-  CVE-2026-145808): pinned past both in the lock's constraints. The unused
-  `doc8` docs linter is dropped from the dev extra, since it held docutils at
-  0.21.2. wcmatch moves to 13.0.
-
-### Fixed
-
-- **`arrange_dimensions` clears chains of short dimensions** (#158): on a part
-  with 6 mm steps it could leave more overlaps than it found. It now counts the
-  arrows SolidWorks draws outside a short dimension, keeps text out of the way of
-  longer dimensions' extension lines, and moves a short dimension's text to its
-  other side when that clears it.
-- **`get_mass_properties` reports the part's own mass** (#207): on SolidWorks 2027
-  the real-SolidWorks path failed with "Member not found", and once past that,
-  asking for the volume first made SolidWorks report the mass at density 1. The
-  adapter now reads the mass before the size.
-
-### Changed
-
-- **Compatibility reports are filed only on purpose** (#326): the selftest says a
-  report is optional and public, and prints the report form's link only after you
-  type `I'm submitting an issue with my setup`. Run without a terminal, it never
-  prints the link. The form itself asks for the same sentence.
+## [2.3.0] - 2026-12-23
 
 ### Added
 
@@ -219,6 +195,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Compatibility reports are filed only on purpose** (#326): the selftest says a
+  report is optional and public, and prints the report form's link only after you
+  type `I'm submitting an issue with my setup`. Run without a terminal, it never
+  prints the link. The form itself asks for the same sentence.
 - **FastMCP 4 and the MCP Python SDK 2** (#314): the server needs `fastmcp>=4.2.8,<5`
   and `mcp>=2.3.0,<3`. Clients keep working: MCP 2.3 still speaks every earlier
   protocol version. Both are now capped at the next major version, so pip installs
@@ -243,6 +223,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`arrange_dimensions` clears chains of short dimensions** (#158): on a part
+  with 6 mm steps it could leave more overlaps than it found. It now counts the
+  arrows SolidWorks draws outside a short dimension, keeps text out of the way of
+  longer dimensions' extension lines, and moves a short dimension's text to its
+  other side when that clears it.
+- **`get_mass_properties` reports the part's own mass** (#207): on SolidWorks 2027
+  the real-SolidWorks path failed with "Member not found", and once past that,
+  asking for the volume first made SolidWorks report the mass at density 1. The
+  adapter now reads the mass before the size.
 - **A feature-tree edit naming a feature that isn't there** listed SolidWorks'
   own folders and default planes (Comments, Favorites, Lights and Cameras ...)
   and pointed at the saved views. It now lists only the part's own features,
@@ -258,6 +247,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `get_section_properties`** picked their face along the view direction too
   (#290). They now take the face the point is on. `create_hole` also takes a
   `face_id`, for a point on an edge, and its reply gives `face_normal`.
+
+### Security
+
+- **docutils 0.23 and transformers 5.25 or later** (CVE-2026-144963,
+  CVE-2026-145808): pinned past both in the lock's constraints. The unused
+  `doc8` docs linter is dropped from the dev extra, since it held docutils at
+  0.21.2. wcmatch moves to 13.0.
 
 ## [2.2.0] - 2026-11-24
 
