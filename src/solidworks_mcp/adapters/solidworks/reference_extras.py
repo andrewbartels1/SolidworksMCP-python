@@ -197,9 +197,15 @@ class SolidWorksReferenceExtrasMixin:
         adapter: Any = self
 
         def build() -> dict[str, Any]:
-            measured = adapter._measure_bodies()
+            # The size is measured from the same bodies SolidWorks boxes.
+            measured = adapter._measure_bodies(visible_only=not params.include_hidden)
             if not measured:
-                raise InputRefused("The part has no solid body to box.")
+                hidden = not params.include_hidden and adapter._measure_bodies()
+                raise InputRefused(
+                    "Every body is hidden; pass include_hidden to box them."
+                    if hidden
+                    else "The part has no solid body to box."
+                )
             existing = self._features_of_type(_BOUNDING_BOX_TYPE)
             if existing:
                 raise InputRefused(

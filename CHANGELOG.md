@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as failed, and most of them deleted the feature. All of them now share one rule: any
   change beyond rounding (one part in ten million) counts, and a feature that built
   nothing still fails.
+- **A body turned in its own box counts as moved** (#337): `move_copy_body` compared
+  bounding boxes only, so turning a square plate by 90° about its middle was undone as
+  "no change". It now compares the centre of mass too.
+- **`create_bounding_box` gives the size of the box it makes**: with a hidden body in
+  the part, SolidWorks left it out of the box but the reply's size counted it. The size
+  now follows `include_hidden`, and a part whose bodies are all hidden says so.
 - **README demos that stayed blank**: GitHub's raw file server drops requests when a page
   asks for many files at once. The README's pictures now come from the docs site, and
   the large GIFs were re-encoded, from 51 MB on the page to under 20 MB.

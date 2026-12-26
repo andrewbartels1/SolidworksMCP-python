@@ -17,6 +17,7 @@ smaller than the body still counts.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -34,6 +35,8 @@ from .volume_rules import volume_changed
 SAME = 1e-3
 #: Relative tolerance for a scaled volume (SolidWorks's tessellation).
 SCALED = 5e-3
+#: How far a box corner or the centre of mass shifts before it counts as moved, mm.
+MOVED_MM = 1e-6
 #: The most copies one move/copy makes.
 MAX_COPIES = 50
 #: ``combine_bodies`` operations.
@@ -51,12 +54,14 @@ class BodyState:
         volume: mm³.
         box_min: The box's lowest corner ``(x, y, z)``, mm.
         box_max: The box's highest corner ``(x, y, z)``, mm.
+        centre: The centre of mass ``(x, y, z)``, mm.
     """
 
     name: str
     volume: float
     box_min: tuple[float, float, float]
     box_max: tuple[float, float, float]
+    centre: tuple[float, float, float] = (0.0, 0.0, 0.0)
 
     def entry(self) -> dict[str, Any]:
         """The body as ``list_bodies`` lists it.
@@ -348,13 +353,21 @@ def split_ok(
     )
 
 
+def _place(body: BodyState) -> tuple[float, ...]:
+    """Where a body is: its box's corners and its centre of mass, mm."""
+    return (*body.box_min, *body.box_max, *body.centre)
+
+
 def move_ok(
     params: MoveCopyBodyParameters,
     moved: Sequence[str],
     before: Sequence[BodyState],
     after: Sequence[BodyState],
 ) -> tuple[str, bool]:
-    """A move changes boxes and nothing else; a copy adds bodies and volume.
+    """A move shifts a box or a centre of mass and nothing else; a copy adds bodies.
+
+    The centre shows a turn that leaves the box alone: a square plate with an
+    off-centre hole, turned 90 degrees about its middle.
 
     Args:
         params: The move or copy.
@@ -372,8 +385,10 @@ def move_ok(
             f"add {params.copies * len(moved)} bodies and their volume",
             len(after) == count and _same(_total(after), volume),
         )
-    boxes = {(b.box_min, b.box_max) for b in before}
-    shifted = any((b.box_min, b.box_max) not in boxes for b in after)
+    places = [_place(b) for b in before]
+    shifted = any(
+        all(math.dist(_place(b), place) > MOVED_MM for place in places) for b in after
+    )
     return "move the bodies and keep the volume", (
         len(after) == len(before) and _same(_total(after), _total(before)) and shifted
     )

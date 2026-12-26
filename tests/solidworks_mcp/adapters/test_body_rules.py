@@ -5,6 +5,7 @@ Spec: tools/body-listing and tools/body-operations.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -252,6 +253,16 @@ def test_move_and_copy_rules() -> None:
         True,
     )
     assert rules.move_ok(copy, ["Block"], PART, PART)[1] is False
+
+
+def test_a_turn_that_keeps_the_box_is_a_move() -> None:
+    """A square plate with an off-centre hole, turned 90 degrees about its middle."""
+    turn = MoveCopyBodyParameters(bodies=["Plate"], rotate=[0, 90, 0])
+    plate = replace(BLOCK, name="Plate", centre=(-0.4, 5.0, 0.0))
+    turned = replace(plate, centre=(0.0, 5.0, -0.4))
+
+    assert rules.move_ok(turn, ["Plate"], [plate], [turned])[1] is True
+    assert rules.move_ok(turn, ["Plate"], [plate], [plate])[1] is False
 
 
 def test_delete_and_scale_rules() -> None:

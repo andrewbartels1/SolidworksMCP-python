@@ -75,6 +75,8 @@ class Body(Coloured):
     def __init__(self, name: str = "Boss-Extrude1") -> None:
         super().__init__(name)
         self.faces: list[Any] = []
+        self.hidden = False
+        self.high = (0.02, 0.01, 0.02)
 
     def GetFaces(self) -> tuple[Any, ...]:
         return tuple(self.faces)
@@ -83,7 +85,7 @@ class Body(Coloured):
         return (0.0, 0.0, 0.0, 16000 / 1e9, 0.0, 0.0)
 
     def GetBodyBox(self) -> tuple[float, ...]:
-        return (-0.02, 0.0, -0.02, 0.02, 0.01, 0.02)
+        return (-0.02, 0.0, -0.02, *self.high)
 
 
 class Face(Coloured):
@@ -183,7 +185,8 @@ class Model(Coloured):
         return 1
 
     def GetBodies2(self, kind: int, visible_only: bool) -> Any:
-        return tuple(self.bodies) or None
+        shown = [b for b in self.bodies if not (visible_only and b.hidden)]
+        return tuple(shown) or None
 
     def FeatureByName(self, name: str) -> Any:
         return self.feature if name == "Boss-Extrude1" else None

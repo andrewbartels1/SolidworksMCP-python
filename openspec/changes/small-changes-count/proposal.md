@@ -22,6 +22,8 @@ in a 1 m plate was cut and then removed again.
   This is the limit `add_fillet` has used on real parts since 2.0.0.
 - `combine_bodies` (subtract and common), `mirror_feature`, `pattern_circular`,
   `add_fillet` and every must-change feature in `part_features.py` use it.
+- `move_copy_body` counts a body as moved when its box or its centre of mass shifts. It
+  looked at the box alone, so a square plate turned 90 degrees in place was undone.
 - "The volume was kept" checks (split, move, copy, delete, scale, a cosmetic thread)
   keep their own, looser tolerance: there a small drift is expected and harmless.
 
