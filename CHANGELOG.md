@@ -12,6 +12,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Small cuts are no longer refused as "no change"** (#337): `combine_bodies` and
+  `mirror_feature` needed the volume to move by 0.1% of the part, and
+  `pattern_circular`, `pattern_linear`, `create_hole`, `create_shell`, `create_rib`,
+  the swept, lofted and revolved cuts and the other measured features by 0.01%, so a
+  ring of shallow teeth, a mirrored slot or a small hole in a large plate was reported
+  as failed, and most of them deleted the feature. All of them now share one rule: any
+  change beyond rounding (one part in ten million) counts, and a feature that built
+  nothing still fails.
+- **README demos that stayed blank**: GitHub's raw file server drops requests when a page
+  asks for many files at once. The README's pictures now come from the docs site, and
+  the large GIFs were re-encoded, from 51 MB on the page to under 20 MB.
+
 ## [2.3.0] - 2026-12-23
 
 ### Added

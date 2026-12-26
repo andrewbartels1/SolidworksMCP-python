@@ -194,17 +194,9 @@ content-type = "text/markdown"
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
 path = "README.md"
 
-# Images: <img src="docs/..."> and ![alt](docs/...) load the raw file.
-[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
-pattern = 'src="(?!https?://|#)([^"]+)"'
-replacement = 'src="https://raw.githubusercontent.com/andrewbartels1/SolidworksMCP-python/main/\g<1>"'
-
-[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
-pattern = '(!\[[^\]]*\])\((?!https?://|#)([^)\s]+)\)'
-replacement = '\g<1>(https://raw.githubusercontent.com/andrewbartels1/SolidworksMCP-python/main/\g<2>)'
-
-# Every other relative link opens the file on GitHub. Runs after the image
-# rules, so images are already absolute and are skipped.
+# Images need no rule: the README links them on the docs site already
+# (tests/integration/test_readme_images.py). Every relative link opens the
+# file on GitHub.
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '\]\((?!https?://|#|mailto:)([^)\s]+)\)'
 replacement = '](https://github.com/andrewbartels1/SolidworksMCP-python/blob/main/\g<1>)'

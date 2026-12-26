@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-RAW = "https://raw.githubusercontent.com/andrewbartels1/SolidworksMCP-python/main/"
+SITE = "https://andrewbartels1.com/SolidworksMCP-python/"
 BLOB = "https://github.com/andrewbartels1/SolidworksMCP-python/blob/main/"
 
 
@@ -50,12 +50,9 @@ def test_no_relative_image_or_link_is_left(description: str) -> None:
     assert relative == []
 
 
-def test_images_load_the_raw_file(description: str) -> None:
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    image = re.search(r'src="(docs/[^"]+\.gif)"', readme)
-
-    assert image, "the README shows at least one demo GIF from docs/"
-    assert f'src="{RAW}{image[1]}"' in description
+def test_images_load_from_the_docs_site(description: str) -> None:
+    assert re.search(rf'src="{re.escape(SITE)}assets/[^"]+\.gif"', description)
+    assert "raw.githubusercontent.com" not in description
 
 
 def test_file_links_open_on_github(description: str) -> None:

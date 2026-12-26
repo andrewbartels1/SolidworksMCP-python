@@ -19,6 +19,7 @@ from ..base import (
 )
 from ..entity_ids import Pick, id_kind, pick_name, pick_reply
 from ..sketch_rules import LINE
+from ..volume_rules import volume_changed
 from .com_utils import as_list, selection_count
 from .com_utils import attempt as _attempt
 from .com_utils import flag as _flag
@@ -106,7 +107,7 @@ class SolidWorksFeaturesMixin:
         volume_after = after.data.volume if after.is_success and after.data else None
         if volume_after is None:
             return result
-        if abs(volume_after - volume_before) <= 1e-7 * max(volume_before, 1.0):
+        if not volume_changed(volume_before, volume_after):
             return AdapterResult(
                 status=AdapterResultStatus.ERROR,
                 error=(
@@ -291,7 +292,7 @@ class SolidWorksFeaturesMixin:
                     "were created is unknown."
                 ),
             )
-        if abs(volume_after - volume_before) <= volume_before * 0.0001:
+        if not volume_changed(volume_before, volume_after):
             return AdapterResult(
                 status=AdapterResultStatus.ERROR,
                 error=(
@@ -371,7 +372,7 @@ class SolidWorksFeaturesMixin:
                     "produced is unknown."
                 ),
             )
-        if abs(volume_after - volume_before) <= volume_before * 0.001:
+        if not volume_changed(volume_before, volume_after):
             return AdapterResult(
                 status=AdapterResultStatus.ERROR,
                 error=(

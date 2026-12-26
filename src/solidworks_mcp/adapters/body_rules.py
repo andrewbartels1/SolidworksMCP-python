@@ -10,7 +10,9 @@ the same inputs with the same words and judge a result the same way:
   kind can produce (a subtract removes volume, a split adds bodies...).
 - :func:`measured_reply` gives the reply's before-and-after fields.
 
-Volumes are mm³; a volume counts as unchanged within :data:`SAME`.
+Volumes are mm³. A volume that should stay is judged within :data:`SAME`; one
+that should change, by :func:`~.volume_rules.volume_changed`, so a cut far
+smaller than the body still counts.
 """
 
 from __future__ import annotations
@@ -26,8 +28,9 @@ from .base import (
     MoveCopyBodyParameters,
     ScaleBodyParameters,
 )
+from .volume_rules import volume_changed
 
-#: Relative tolerance for "the volume is unchanged".
+#: Relative tolerance for "the volume was kept".
 SAME = 1e-3
 #: Relative tolerance for a scaled volume (SolidWorks's tessellation).
 SCALED = 5e-3
@@ -331,7 +334,9 @@ def combine_ok(
         return "join the bodies into one, with no more volume than they had", (
             len(after) < len(before) and result <= combined * (1 + SAME)
         )
-    return "leave the main body smaller", result < main_volume * (1 - SAME)
+    return "leave the main body smaller", (
+        result < main_volume and volume_changed(main_volume, result)
+    )
 
 
 def split_ok(
