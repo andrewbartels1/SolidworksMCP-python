@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Motion studies**: `create_motion_study`, `add_motion_motor` and `measure_motion` move
   an assembly with gravity and motors and return where its parts go over time. They use
   Basic Motion, so they need no extra licence. Adapted in part from Anoymoboy's SolidworksMCP-python
-  (MIT), with thanks. Beta.
+  (MIT), with thanks. Beta. The front page and the demos page show a crank driving a piston.
 - **Stress studies and Motion Analysis, experimental**: 22 tools for SolidWorks Simulation
   (static, frequency, buckling, thermal and fatigue, on parts, assemblies and frames) and
   four for SolidWorks Motion (springs, forces, torques and dampers, in a

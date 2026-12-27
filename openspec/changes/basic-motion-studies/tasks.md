@@ -12,4 +12,4 @@
 - [x] 2.1 Live samples against hand values: a wheel and a falling disc, a slide, a crank and piston
 - [x] 2.2 Pitfall entry: the solve that isn't finished, and the features Basic Motion ignores
 - [x] 2.3 CHANGELOG; suite, coverage, ruff, mypy, docs
-- [ ] 2.4 The user watches the samples
+- [x] 2.4 The three samples run live for the user (2026-12-26); the crank on the front page

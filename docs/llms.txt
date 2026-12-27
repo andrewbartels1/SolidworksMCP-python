@@ -5,7 +5,7 @@
 ## Overview
 
 - [SolidWorks MCP Server](https://andrewbartels1.com/SolidworksMCP-python/): An MCP server that lets AI agents drive SolidWorks: describe a part, and the agent builds it with the server's 228 tools and checks what SolidWorks reports back.
-- [Demos](https://andrewbartels1.com/SolidworksMCP-python/demos/): Every demo on this page drove a real SolidWorks 2026 session through the same MCP tools an MCP client calls, and checked what SolidWorks reported back. Each GIF was captured from that run, with the tool call and its result captioned beneath the SolidWorks window.
+- [Demos](https://andrewbartels1.com/SolidworksMCP-python/demos/): Every demo on this page drove a real SolidWorks 2026 or 2027 session through the same MCP tools an MCP client calls, and checked what SolidWorks reported back. Each GIF was captured from that run, with the tool call and its result captioned beneath the SolidWorks window.
 - [Progress](https://andrewbartels1.com/SolidworksMCP-python/progress/): How far to trust each tool, and how much of SolidWorks' COM API the project reaches. Everything on this page is generated from the code by `python -m solidworks_mcp.progress.generate`, and a test fails when it's out of date, so it moves with every tool added or fixed.
 - [Compatibility](https://andrewbartels1.com/SolidworksMCP-python/compatibility/): The SolidWorks releases the selftest has been run on, and how each area did. The server is developed against SolidWorks 2026; every other row comes from a user's report.
 

@@ -99,7 +99,7 @@ Each is a live test, `tests/live/test_live_sw_motion.py`, checked against the ha
 
 1. **A wheel and a falling disc.** "Make a 40 mm disc and put three in an assembly: one fixed, one hinged to it, one loose. Turn the hinged one at 60 rpm for a second with gravity on. How far does each go?" By hand: 360 degrees, and 4,903 mm.
 2. **A slide.** "Mate a block so it only slides along another. Move it 20 mm in half a second and hold it, then swing it 10 mm back and forth." By hand: a smooth ramp to 20 mm; back at the start after each second.
-3. **A crank and piston.** "Build a crank with a 20 mm throw, a 60 mm rod and a piston in line with the crank. Turn the crank at 60 rpm and plot the piston." By hand: 20 cos a + sqrt(60² − (20 sin a)²) mm from the crank's axis.
+3. **A crank and piston.** "Build a crank with a 20 mm throw, a 60 mm rod and a piston in line with the crank. Turn the crank at 60 rpm and plot the piston." By hand: 20 cos a + sqrt(60² − (20 sin a)²) mm from the crank's axis. [See it move](../../demos.md#crank-piston).
 
 ---
 
