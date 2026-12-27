@@ -1,6 +1,6 @@
 {
   "name": "solidworks-mcp",
-  "description": "The SolidWorks MCP server as a Claude plugin",
+  "description": "The Claude plugin for the SolidWorks MCP server",
   "owner": {
     "name": "Andrew Bartels"
   },
@@ -8,7 +8,7 @@
     {
       "name": "solidworks-mcp-python",
       "source": "./plugin",
-      "description": "Lets Claude build, check and export parts, assemblies and drawings in the SolidWorks on your own Windows PC."
+      "description": "Teaches Claude to build, change and check SolidWorks parts, assemblies and drawings with the SolidWorks MCP server, which you install separately."
     }
   ]
 }

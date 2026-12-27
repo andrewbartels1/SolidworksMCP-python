@@ -1,32 +1,33 @@
-"""Move the plugin to another release of the SolidWorks MCP server.
+"""Bring the plugin's skill up to a release of the SolidWorks MCP server.
 
-    uv run update_server.py 2.4.0
+    uv run update_skill.py 2.4.0
 
-Changes the pinned version, renews uv.lock, copies the skill that ships with
-that release and raises the plugin's own minor version.
+Copies the skill that ships with that release, changes the server version in
+the plugin's README and raises the plugin's own minor version.
 """
 
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 PACKAGE = "solidworks-mcp-python"
 PLUGIN = Path(__file__).resolve().parent / "plugin"
 SKILL = "solidworks-mcp"
-# Runs inside the new release's temporary environment, which uv deletes afterwards.
+# Runs inside the release's temporary environment, which uv deletes afterwards.
 COPY_SKILL = """
 import shutil, sys
 from importlib.util import find_spec
 from pathlib import Path
 
 package = Path(find_spec("solidworks_mcp").submodule_search_locations[0])
-source, target = package / "skills" / sys.argv[1], Path(sys.argv[2])
+source = package / "skills" / sys.argv[1]
 if not (source / "SKILL.md").is_file():
     sys.exit("This release doesn't ship the skill the plugin needs.")
-shutil.rmtree(target)
-shutil.copytree(source, target)
+shutil.copytree(source, sys.argv[2])
 """
 
 
@@ -39,29 +40,25 @@ def replace(file: Path, pattern: str, text: str) -> None:
     file.write_text(new, encoding="utf-8", newline="\n")
 
 
-def uv(*args: str) -> None:
-    """Run uv in the plugin folder, and stop if it fails."""
-    if subprocess.run(["uv", *args], cwd=PLUGIN, check=False).returncode:
-        sys.exit("Stopped. Undo the half-made change with: git checkout -- plugin")
-
-
 def main(server: str) -> None:
-    """Update every place that names the server version."""
+    """Copy the release's skill, then change both version numbers."""
+    with tempfile.TemporaryDirectory() as folder:
+        copy = Path(folder) / SKILL
+        command = ["uv", "run", "--no-project", "--isolated", "--python", "3.13"]
+        command += ["--with", f"{PACKAGE}=={server}"]
+        command += ["python", "-c", COPY_SKILL, SKILL, str(copy)]
+        if subprocess.run(command, check=False).returncode:
+            sys.exit("Stopped. Nothing was changed.")
+        shutil.rmtree(PLUGIN / "skills" / SKILL)
+        shutil.copytree(copy, PLUGIN / "skills" / SKILL)
+
     manifest = PLUGIN / ".claude-plugin" / "plugin.json"
     current = json.loads(manifest.read_text(encoding="utf-8"))["version"]
     major, minor, _ = current.split(".")
     version = f"{major}.{int(minor) + 1}.0"
-
-    project = PLUGIN / "pyproject.toml"
-    replace(project, rf'{PACKAGE}==[^"]+', f"{PACKAGE}=={server}")
-    replace(project, r'(?m)^version = "[^"]+"', f'version = "{version}"')
     replace(manifest, r'"version": "[^"]+"', f'"version": "{version}"')
-    replace(PLUGIN / "README.md", rf"`{PACKAGE}` \d[\w.]*", f"`{PACKAGE}` {server}")
-    uv("lock", "--upgrade")
-
-    target = PLUGIN / "skills" / SKILL
-    uv("run", "--frozen", "--isolated", "python", "-c", COPY_SKILL, SKILL, str(target))
-    print(f"Plugin {version} now runs {PACKAGE} {server}.")
+    replace(PLUGIN / "README.md", r"server version \d[\w.]*", f"server version {server}")
+    print(f"Plugin {version} now has the skill from {PACKAGE} {server}.")
     print("Check it, then commit and push.")
 
 
