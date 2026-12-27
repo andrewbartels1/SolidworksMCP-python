@@ -1,4 +1,4 @@
-# Claude plugin for the SolidWorks MCP server
+# Claude plugin for SolidworksMCP-python
 
 This branch holds the Claude plugin for [SolidworksMCP-python](https://github.com/andrewbartels1/SolidworksMCP-python): skills that teach Claude to work in SolidWorks with the server's tools. What it does, what it needs and how to set it up: [plugin/README.md](plugin/README.md).
 
@@ -22,7 +22,7 @@ The script copies the skill that ships with that release, changes the server ver
 | Where | What |
 | --- | --- |
 | `plugin/` | The plugin: everything a user gets |
-| `plugin/skills/solidworks-mcp/` | The skill from the server's release. Change it on `main`, not here |
+| `plugin/skills/solidworks-mcp/` | The skill from the server's release, unchanged. Change it on `main`, not here |
 | `plugin/skills/solidworks-setup/` | The plugin's own skill, for when the server isn't installed yet |
 | `.claude-plugin/marketplace.json` | Lets people install the plugin from this branch |
 | `update_skill.py` | Brings the skill up to a new server release |

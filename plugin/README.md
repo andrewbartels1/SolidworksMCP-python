@@ -1,18 +1,21 @@
-# SolidWorks MCP (community)
+# SolidworksMCP-python
 
-Teaches Claude to build, change and check parts, assemblies and drawings in SolidWorks, using the tools of the SolidWorks MCP server.
+> **Before you install this, you need:**
+>
+> - **Windows 10 or 11.** It doesn't work on a Mac or on Linux.
+> - **SolidWorks with a valid, up-to-date license,** installed on that PC. No license comes with this plugin or its server. For personal, non-commercial use there is [SOLIDWORKS for Makers](https://www.solidworks.com/solution/solidworks-makers), the edition the server is tested on.
+> - **The free server from [github.com/andrewbartels1/SolidworksMCP-python](https://github.com/andrewbartels1/SolidworksMCP-python),** installed separately. Other projects have similar names, so check the address.
 
-**You install the server separately.** It is a free, open-source program that runs on your own Windows PC. This plugin holds only instructions for Claude and runs nothing itself.
+Teaches Claude to build, change and check parts, assemblies and drawings in SolidWorks, using the server's tools. This plugin holds only instructions for Claude and runs nothing itself.
 
 This is an independent project, not affiliated with, endorsed or sponsored by Dassault Systèmes. SOLIDWORKS is a registered trademark of Dassault Systèmes SolidWorks Corporation.
 
 ## Set it up
 
-You need Windows 10 or 11 and SolidWorks, opened at least once.
-
-1. Install the server with its [installation guide](https://andrewbartels1.com/SolidworksMCP-python/getting-started/installation/). Its setup finds your SolidWorks and connects the Claude apps you pick.
-2. Install this plugin.
-3. Quit Claude completely, from the system tray too, and open it again.
+1. Open SolidWorks at least once, so that you know it is licensed and starts.
+2. Install the server with its [installation guide](https://andrewbartels1.com/SolidworksMCP-python/getting-started/installation/). Its setup finds your SolidWorks and connects the Claude apps you pick.
+3. Install this plugin.
+4. Quit Claude completely, from the system tray too, and open it again.
 
 To check it, open SolidWorks and ask "What model is open in SolidWorks?"
 

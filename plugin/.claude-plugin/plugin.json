@@ -1,8 +1,8 @@
 {
-  "name": "solidworks-mcp-python",
-  "displayName": "SolidWorks MCP (community)",
-  "version": "1.1.0",
-  "description": "Teaches Claude to build, change and check SolidWorks parts, assemblies and drawings with the SolidWorks MCP server, a free program you install separately on your Windows PC. Independent project, not affiliated with Dassault Systèmes.",
+  "name": "solidworksmcp-python",
+  "displayName": "SolidworksMCP-python",
+  "version": "1.2.0",
+  "description": "Teaches Claude to build, change and check parts, assemblies and drawings in SolidWorks. Needs Windows, a valid SolidWorks license and the free SolidworksMCP-python server, installed separately. Independent project, not affiliated with Dassault Systèmes.",
   "author": {
     "name": "Andrew Bartels",
     "url": "https://github.com/andrewbartels1"
@@ -11,5 +11,5 @@
   "repository": "https://github.com/andrewbartels1/SolidworksMCP-python",
   "license": "MIT",
   "keywords": ["solidworks", "cad", "3d-modeling", "drawings", "3d-printing", "mcp"],
-  "icon": "./icon.png"
+  "icon": "./.claude-plugin/icon.png"
 }
