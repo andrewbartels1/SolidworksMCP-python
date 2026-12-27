@@ -9,5 +9,7 @@
 ## 2. Check and document
 
 - [x] 2.1 Unit tests, 100% coverage, ruff and mypy clean
-- [ ] 2.2 Live test on SolidWorks: a subtract and a mirrored cut under 0.1% succeed; a subtract that misses and a mirror that adds nothing fail; a plate turned in its own box is kept
+- [x] 2.2 Live test on SolidWorks: a subtract and a mirrored cut under 0.1% succeed; a subtract that misses and a mirror that adds nothing fail; a plate turned in its own box is kept
 - [x] 2.3 CHANGELOG
+- [x] 2.4 `set_model_section`: redraw on, graphics-only cut, a plane beside the model refused; unit tests
+- [x] 2.5 Live: `test_a_block_cut_open` and `test_view_options` compare the pictures

@@ -188,7 +188,7 @@ SUPPORT_LEVELS: dict[str, Support] = {
     "check_interference": _STABLE,
     "get_mass_properties": _STABLE,
     "verify_model": _STABLE,
-    "check_design_rules": Support(SupportLevel.BETA, "new: waiting for its live demo."),
+    "check_design_rules": _STABLE,
     # automation
     "generate_vba_code": _STABLE,
     # docs_discovery
@@ -288,164 +288,47 @@ SUPPORT_LEVELS: dict[str, Support] = {
     "create_reference_point": _STABLE,
     "create_revolve": _STABLE,
     "create_sweep": _STABLE,
-    # Beta until queue item 34's live demo (task 6.3).
-    "create_cut_sweep": Support(
-        SupportLevel.BETA,
-        "new: checked live once (a thread cut on a rod), not yet in wide use.",
-    ),
-    "create_helix": Support(
-        SupportLevel.BETA,
-        "new: checked live once (a spring and a threaded rod), not yet in wide use.",
-    ),
-    # Queue item 35: passed the live demo 2026-11-27; beta for a release.
-    "combine_bodies": Support(
-        SupportLevel.BETA,
-        "new: passed its live demo (boolean logic on a cube and a sphere), "
-        "not yet in wide use.",
-    ),
-    "delete_bodies": Support(
-        SupportLevel.BETA,
-        "new: passed its live demo (boolean logic on a cube and a sphere), "
-        "not yet in wide use.",
-    ),
-    "list_bodies": Support(
-        SupportLevel.BETA,
-        "new: passed its live demo (boolean logic on a cube and a sphere), "
-        "not yet in wide use.",
-    ),
-    "move_copy_body": Support(
-        SupportLevel.BETA,
-        "new: passed its live demo (boolean logic on a cube and a sphere), "
-        "not yet in wide use.",
-    ),
-    "scale_body": Support(
-        SupportLevel.BETA,
-        "new: passed its live demo (boolean logic on a cube and a sphere), "
-        "not yet in wide use.",
-    ),
-    "split_body": Support(
-        SupportLevel.BETA,
-        "new: passed its live demo (boolean logic on a cube and a sphere), "
-        "not yet in wide use.",
-    ),
-    # Queue items 36 and 39: beta until their live demo.
-    "create_bounding_box": Support(
-        SupportLevel.BETA,
-        "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    ),
-    "create_center_of_mass_point": Support(
-        SupportLevel.BETA,
-        "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    ),
-    "create_coordinate_system": Support(
-        SupportLevel.BETA,
-        "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    ),
-    "get_appearance": Support(
-        SupportLevel.BETA,
-        "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    ),
-    "get_section_properties": Support(
-        SupportLevel.BETA,
-        "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    ),
-    "set_appearance": Support(
-        SupportLevel.BETA,
-        "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    ),
-    # Queue items 46, 47, 49 and 52: passed the live demos 2026-12-05; beta for a release.
-    "add_dome": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "add_equation_curve": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "add_parabola": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "create_cut_loft": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "create_cut_revolve": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "create_feature_folder": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "delete_faces": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "get_model_view": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "list_sketch_entities": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "move_feature": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    # Queue item 64: beta until the live demo.
-    "get_drawing_contents": Support(
-        SupportLevel.BETA, "new: waiting for its live demo."
-    ),
-    "set_display_state": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "set_model_section": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "set_model_view": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "set_rollback_bar": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "sketch_fully_define": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    # Queue item 45: passed the live demos 2026-12-03; beta for a release.
-    "list_edges": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "list_faces": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "list_ray_hits": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "set_point_marks": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    "set_selection": Support(
-        SupportLevel.BETA, "new: passed its live demo, not yet in wide use."
-    ),
-    # Queue item 43: beta until the threads live demo.
-    "create_thread": Support(
-        SupportLevel.BETA,
-        "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    ),
-    "list_thread_sizes": Support(
-        SupportLevel.BETA,
-        "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    ),
-    # Queue item 57 (#288): beta until its live demo.
-    "add_thread_size": Support(
-        SupportLevel.BETA,
-        "new: writes the server's own thread profiles; not yet in wide use.",
-    ),
-    # Queue item 37: beta until the drawing-sheets live demo.
-    "activate_sheet": Support(
-        SupportLevel.BETA,
-        "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    ),
-    "add_sheet": Support(
-        SupportLevel.BETA,
-        "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    ),
-    "list_sheets": Support(
-        SupportLevel.BETA,
-        "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
-    ),
+    "create_cut_sweep": _STABLE,
+    "create_helix": _STABLE,
+    "combine_bodies": _STABLE,
+    "delete_bodies": _STABLE,
+    "list_bodies": _STABLE,
+    "move_copy_body": _STABLE,
+    "scale_body": _STABLE,
+    "split_body": _STABLE,
+    "create_bounding_box": _STABLE,
+    "create_center_of_mass_point": _STABLE,
+    "create_coordinate_system": _STABLE,
+    "get_appearance": _STABLE,
+    "get_section_properties": _STABLE,
+    "set_appearance": _STABLE,
+    "add_dome": _STABLE,
+    "add_equation_curve": _STABLE,
+    "add_parabola": _STABLE,
+    "create_cut_loft": _STABLE,
+    "create_cut_revolve": _STABLE,
+    "create_feature_folder": _STABLE,
+    "delete_faces": _STABLE,
+    "get_model_view": _STABLE,
+    "list_sketch_entities": _STABLE,
+    "move_feature": _STABLE,
+    "get_drawing_contents": _STABLE,
+    "set_display_state": _STABLE,
+    "set_model_section": _STABLE,
+    "set_model_view": _STABLE,
+    "set_rollback_bar": _STABLE,
+    "sketch_fully_define": _STABLE,
+    "list_edges": _STABLE,
+    "list_faces": _STABLE,
+    "list_ray_hits": _STABLE,
+    "set_point_marks": _STABLE,
+    "set_selection": _STABLE,
+    "create_thread": _STABLE,
+    "list_thread_sizes": _STABLE,
+    "add_thread_size": _STABLE,
+    "activate_sheet": _STABLE,
+    "add_sheet": _STABLE,
+    "list_sheets": _STABLE,
     "delete_feature": _STABLE,
     "get_dimension": _STABLE,
     "insert_component": _STABLE,

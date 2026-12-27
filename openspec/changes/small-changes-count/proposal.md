@@ -24,6 +24,9 @@ in a 1 m plate was cut and then removed again.
   `add_fillet` and every must-change feature in `part_features.py` use it.
 - `move_copy_body` counts a body as moved when its box or its centre of mass shifts. It
   looked at the box alone, so a square plate turned 90 degrees in place was undone.
+- `set_model_section`, found while testing the beta tools' options: SolidWorks answered
+  yes to a cut it didn't make. A tangent plane now cuts the picture only and says so, and
+  a plane beside the model is refused.
 - "The volume was kept" checks (split, move, copy, delete, scale, a cosmetic thread)
   keep their own, looser tolerance: there a small drift is expected and harmless.
 
@@ -38,9 +41,10 @@ None.
 - `tools/body-operations`: what counts as a changed volume for a combine.
 - `tools/feature-patterns`: the smallest change a pattern or mirror is accepted on.
 - `tools/measured-feature-change`: the same limit for the solid feature tools.
+- `tools/model-views`: a section is reported only when it shows.
 
 ## Impact
 
 - COM adapter code, but no new COM calls: only the comparison after the measurement
   changes. The mock shares `body_rules`, so it follows.
-- No input or reply changes.
+- One reply change: `set_model_section` adds `graphics_only`. No input changes.

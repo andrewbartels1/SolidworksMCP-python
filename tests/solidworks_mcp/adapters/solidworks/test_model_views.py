@@ -40,8 +40,16 @@ class Plane:
     def GetTypeName2(self) -> str:
         return "RefPlane"
 
-    def GetSpecificFeature2(self) -> str:
-        return "IRefPlane"
+    def GetSpecificFeature2(self) -> Any:
+        return RefPlane()
+
+
+class RefPlane:
+    """IRefPlane of the Front plane: through the origin, facing +Z."""
+
+    Transform = SimpleNamespace(
+        ArrayData=[1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
+    )
 
 
 class Model:
@@ -56,6 +64,8 @@ class Model:
         self.applies = True
         self.ActiveView = SimpleNamespace(DisplayMode=5)
         self.takes: Any = Plane
+        self.solid_cut = True
+        self.box: Any = (-0.02, 0, -0.02, 0.02, 0.01, 0.02)
         self.section: Any = None
         self.ModelViewManager = SimpleNamespace(
             RemoveSectionView=lambda: self.log.append("whole"),
@@ -65,7 +75,16 @@ class Model:
 
     def _cut(self, data: Any) -> bool:
         self.section = data
-        return isinstance(data.FirstPlane, self.takes)
+        assert data.Redraw is True  # without it SolidWorks says True and cuts nothing
+        return isinstance(data.FirstPlane, self.takes) and (
+            self.solid_cut or data.GraphicsOnlySection
+        )
+
+    def GetPartBox(self, _: bool) -> Any:
+        return self.box
+
+    def GetBox(self, _: int) -> Any:
+        return self.box
 
     def GetType(self) -> int:
         return self.kind
@@ -220,7 +239,7 @@ async def test_a_display_state_solidworks_does_not_apply() -> None:
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("takes", [Plane, str])
+@pytest.mark.parametrize("takes", [Plane, RefPlane])
 async def test_a_section_by_feature_or_plane(takes: type) -> None:
     model = Model()
     model.takes = takes
@@ -234,8 +253,43 @@ async def test_a_section_by_feature_or_plane(takes: type) -> None:
         "plane": "Front",
         "offset_mm": 5,
         "reverse_direction": True,
+        "graphics_only": False,
     }
     assert (model.section.FirstOffset, model.section.ShowSectionCap) == (0.005, True)
+
+
+@pytest.mark.asyncio
+async def test_a_section_solidworks_can_only_draw() -> None:
+    """Tangent to a hole, SolidWorks refuses the solid cut and still cuts the picture."""
+    model = Model()
+    model.solid_cut = False
+
+    result = await Views(model).set_model_section(ModelSectionParameters(offset=5))
+
+    assert result.data is not None and result.data["graphics_only"] is True
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", [1, 2])
+@pytest.mark.parametrize("offset", [20, -50])
+async def test_a_plane_that_misses_the_model(kind: int, offset: float) -> None:
+    model = Model()
+    model.kind = kind
+
+    result = await Views(model).set_model_section(ModelSectionParameters(offset=offset))
+
+    assert "doesn't cross the model" in str(result.error)
+    assert (model.log, model.section) == ([], None)  # a section already on stays
+
+
+@pytest.mark.asyncio
+async def test_a_model_whose_box_is_not_read() -> None:
+    model = Model()
+    model.box = None
+
+    result = await Views(model).set_model_section(ModelSectionParameters(offset=50))
+
+    assert result.data is not None and result.data["section"] is True
 
 
 @pytest.mark.asyncio

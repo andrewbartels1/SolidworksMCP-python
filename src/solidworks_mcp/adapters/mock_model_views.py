@@ -105,6 +105,7 @@ class MockModelViewsMixin:
             "plane": params.plane,
             "offset_mm": params.offset,
             "reverse_direction": params.reverse_direction,
+            "graphics_only": False,
         }
         result: AdapterResult[dict[str, Any]] = adapter._topology_reply(
             lambda: {"section": False} if params.remove else cut

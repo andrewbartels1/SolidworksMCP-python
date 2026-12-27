@@ -594,12 +594,13 @@ async def test_view_options(scratch: Any, tmp_path: Path) -> None:
 
     _iso(adapter)
     pictures = []
-    for reverse in (False, True):
-        call: dict[str, Any] = {"plane": "Right", "offset": 5}
+    for reverse in (None, False, True):
+        call: dict[str, Any] = {"plane": "Right", "offset": 3}
         if reverse:
             call["reverse_direction"] = True
-        cut = await _ok(await tools["set_model_section"](call))
-        evidence("cut open", cut, call=f"set_model_section({call})")
+        if reverse is not None:
+            cut = await _ok(await tools["set_model_section"](call))
+            evidence("cut open", cut, call=f"set_model_section({call})")
         picture = tmp_path / f"section_{reverse}.png"
         await _ok(
             await tools["export_image"](
@@ -611,7 +612,7 @@ async def test_view_options(scratch: Any, tmp_path: Path) -> None:
             )
         )
         pictures.append(picture.read_bytes())
-    assert pictures[0] != pictures[1], "both sections show the same half"
+    assert len(set(pictures)) == 3, "not whole, one half and the other half"
     await _ok(await tools["set_model_section"]({"remove": True}))
 
     lacking = {"name": "Nope"}

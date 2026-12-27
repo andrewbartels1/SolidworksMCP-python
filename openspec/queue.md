@@ -83,7 +83,7 @@ Last updated 2026-12-26.
 | 70 | #158's leftovers: an `arrange_dimensions` demo on a part whose imported dimensions really overlap, and `insert_bom_table` checked live on the A3 ISO format's BOM anchor | #158 | `drawing-leftovers` (archived) | Done 2026-12-15: both live tests passed on SolidWorks 2027 SP0; the first exposed a fault in `arrange_dimensions`, now fixed; merged (#332), released in 2.3.0; archived |
 | 71 | Research and a harness spec for measuring skills: define "better", score sessions against the U-joint answer key, short prompts and mock replay first; no skills written yet | #207 | `skill-evaluation-harness` | Harness built 2026-12-18; a one-trial smoke run of the pin passed on the user's Claude Code sign-in |
 | 72 | A GD&T and drawing best-practice skill, guidance only, ISO 1101 by default with ASME Y14.5 differences noted, checked with `get_drawing_contents` | #182 | not yet written | Planned (the user's choice 2026-12-14) |
-| 73 | Small cuts refused as "no change": one volume rule, at rounding level, for `combine_bodies`, `mirror_feature`, the patterns, `create_hole` and the other measured features | #337 | `small-changes-count` | Built 2026-12-26; live test to run |
+| 73 | Small cuts refused as "no change": one volume rule, at rounding level, for `combine_bodies`, `mirror_feature`, the patterns, `create_hole` and the other measured features | #337 | `small-changes-count` | Built 2026-12-26; live tests passed on SolidWorks 2027 SP0 |
 | 74 | README demos blank at random: pictures served from the docs site, large GIFs re-encoded, a test on both | none | `readme-pictures-from-the-docs-site` | Built 2026-12-26; check the page on GitHub after the docs deploy |
 
 ## Removed tools (item 10, release 2.1.0)

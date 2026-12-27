@@ -10,7 +10,7 @@
 [![SolidWorks](https://img.shields.io/badge/tested%20on-SolidWorks%202026-red)](https://www.solidworks.com/)
 [![Coverage](https://codecov.io/gh/andrewbartels1/SolidworksMCP-python/branch/main/graph/badge.svg)](https://codecov.io/gh/andrewbartels1/SolidworksMCP-python)
 
-Servidor MCP de Python para la automatización de SolidWorks con 151 herramientas, más una capa opcional de agente/pruebas de prompts para flujos de trabajo asistidos por IA.
+Servidor MCP de Python para la automatización de SolidWorks con 199 herramientas, más una capa opcional de agente/pruebas de prompts para flujos de trabajo asistidos por IA.
 
 ## Descripción General
 

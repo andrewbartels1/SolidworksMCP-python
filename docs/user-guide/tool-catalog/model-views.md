@@ -70,6 +70,9 @@ Switch to a display state, which holds what is hidden. A colour from `set_appear
 
 Show the model cut open at a plane, or whole again with `remove`. The cut stays until you remove it.
 
+Where SolidWorks can't cut the solid, such as a plane tangent to a hole, only the picture is cut and the
+reply says `graphics_only: true`. A plane that misses the model is refused.
+
 **Prerequisite:** An open part or assembly the plane crosses
 
 **Parameters:**

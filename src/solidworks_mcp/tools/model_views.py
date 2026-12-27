@@ -196,7 +196,8 @@ async def register_model_view_tools(
         Use it to check a bore, a wall or a fit by eye. It cuts only the picture; for a
         section on a drawing use `create_section_view` (drawing toolset). Needs: an open
         part or assembly the plane crosses. Changes: the display only; it stays until removed. Returns:
-        `section` (true while cut open), `plane`, `offset_mm` and `reverse_direction`.
+        `section` (true while cut open), `plane`, `offset_mm`, `reverse_direction` and
+        `graphics_only` (true where only the picture could be cut, e.g. tangent to a hole).
 
         Args:
             input_data: Optional `plane` (default Front), `offset` in mm,
