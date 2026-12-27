@@ -12,9 +12,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .entity_ids import Pick
 
@@ -552,6 +552,66 @@ class ModelSectionParameters(BaseModel):
     offset: float = 0.0
     reverse_direction: bool = False
     remove: bool = False
+
+
+class MotionStudyParameters(BaseModel):
+    """A new Basic Motion study.
+
+    Attributes:
+        name (str): Its name.
+        duration_s (float): Its length, seconds.
+        gravity (str | None): The assembly axis things fall along, such as ``-y``.
+    """
+
+    name: str
+    duration_s: float = 1.0
+    gravity: str | None = None
+
+
+class MotionMotorParameters(BaseModel):
+    """A motor in a motion study.
+
+    Attributes:
+        study (str): The study.
+        component (str): The component it drives.
+        face_point (list[float]): A point on its face, mm in the component's coordinates.
+        motor_type (Literal): ``rotary`` or ``linear``.
+        motion (Literal): ``constant``, ``distance`` or ``oscillating``.
+        speed (float | None): rpm or mm/s, for ``constant``.
+        distance (float | None): Degrees or mm, for ``distance`` and ``oscillating``.
+        start_s (float | None): When a ``distance`` motion starts.
+        duration_s (float | None): How long a ``distance`` motion takes.
+        frequency_hz (float | None): Swings a second, for ``oscillating``.
+        relative_to (str | None): The component the motion is relative to.
+    """
+
+    study: str
+    component: str
+    face_point: list[float]
+    motor_type: Literal["rotary", "linear"] = "rotary"
+    motion: Literal["constant", "distance", "oscillating"] = "constant"
+    speed: float | None = None
+    distance: float | None = None
+    start_s: float | None = None
+    duration_s: float | None = None
+    frequency_hz: float | None = None
+    relative_to: str | None = None
+
+
+class MotionRunParameters(BaseModel):
+    """A motion study to solve, and what to follow.
+
+    Attributes:
+        study (str): The study.
+        components (list[str]): The components to follow.
+        point (list[float]): The point followed on each, mm in its own coordinates.
+        samples (int): The most frames to return for each.
+    """
+
+    study: str
+    components: list[str]
+    point: list[float] = Field(default_factory=lambda: [0.0, 0.0, 0.0])
+    samples: int = 20
 
 
 class MoveFeatureParameters(BaseModel):
@@ -1571,6 +1631,54 @@ class SolidWorksAdapter(ABC):
         return AdapterResult(
             status=AdapterResultStatus.ERROR,
             error="set_model_section is not implemented by this adapter",
+        )
+
+    async def create_motion_study(
+        self, params: MotionStudyParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Add a Basic Motion study.
+
+        Args:
+            params: The study.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="create_motion_study is not implemented by this adapter",
+        )
+
+    async def add_motion_motor(
+        self, params: MotionMotorParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Add a motor to a motion study.
+
+        Args:
+            params: The motor.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="add_motion_motor is not implemented by this adapter",
+        )
+
+    async def measure_motion(
+        self, params: MotionRunParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Solve a motion study and follow components.
+
+        Args:
+            params: The study and what to follow.
+
+        Returns:
+            AdapterResult[dict[str, Any]]: Error unless the adapter implements it.
+        """
+        return AdapterResult(
+            status=AdapterResultStatus.ERROR,
+            error="measure_motion is not implemented by this adapter",
         )
 
     async def move_feature(

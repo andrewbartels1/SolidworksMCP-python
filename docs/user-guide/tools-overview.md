@@ -1,6 +1,6 @@
 # Tools Overview
 
-The SolidWorks MCP Server provides 199 specialized tools for CAD automation. This page is a navigation map: each card links to the family's catalog page, which lists every tool with its inputs and a sample call.
+The SolidWorks MCP Server provides 202 specialized tools for CAD automation. This page is a navigation map: each card links to the family's catalog page, which lists every tool with its inputs and a sample call.
 
 ## Read this first
 
@@ -110,6 +110,14 @@ These read SolidWorks' installed files and never start it
     Exploded views, component patterns and mirrors, and replacing a component with another file.
 
     [**5 tools available** :octicons-arrow-right-24:](tool-catalog/assembly.md)
+
+- :material-rotate-3d:{ .lg .middle } **Motion Tools**
+
+    ---
+
+    Motion studies: gravity and motors on an assembly, and where each part goes.
+
+    [**3 tools available** :octicons-arrow-right-24:](tool-catalog/motion.md)
 
 - :material-pencil:{ .lg .middle } **Sketching Tools**
 

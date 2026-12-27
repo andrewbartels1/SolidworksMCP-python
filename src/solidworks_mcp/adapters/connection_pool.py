@@ -37,6 +37,9 @@ from .base import (
     MassProperties,
     ModelSectionParameters,
     ModelViewParameters,
+    MotionMotorParameters,
+    MotionRunParameters,
+    MotionStudyParameters,
     MoveCopyBodyParameters,
     MoveFeatureParameters,
     ParabolaParameters,
@@ -1305,6 +1308,30 @@ class ConnectionPoolAdapter(SolidWorksAdapter):
         """Show the model cut open at a plane. Using the pool."""
         return await self._execute_with_pool(
             "set_model_section", lambda adapter: adapter.set_model_section(params)
+        )
+
+    async def create_motion_study(
+        self, params: MotionStudyParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Add a Basic Motion study. Using the pool."""
+        return await self._execute_with_pool(
+            "create_motion_study", lambda adapter: adapter.create_motion_study(params)
+        )
+
+    async def add_motion_motor(
+        self, params: MotionMotorParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Add a motor to a motion study. Using the pool."""
+        return await self._execute_with_pool(
+            "add_motion_motor", lambda adapter: adapter.add_motion_motor(params)
+        )
+
+    async def measure_motion(
+        self, params: MotionRunParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Solve a motion study. Using the pool."""
+        return await self._execute_with_pool(
+            "measure_motion", lambda adapter: adapter.measure_motion(params)
         )
 
     async def move_feature(

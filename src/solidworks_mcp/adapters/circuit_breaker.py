@@ -38,6 +38,9 @@ from .base import (
     MassProperties,
     ModelSectionParameters,
     ModelViewParameters,
+    MotionMotorParameters,
+    MotionRunParameters,
+    MotionStudyParameters,
     MoveCopyBodyParameters,
     MoveFeatureParameters,
     ParabolaParameters,
@@ -1541,6 +1544,36 @@ class CircuitBreakerAdapter(SolidWorksAdapter):
         return await self._execute_with_circuit_breaker(
             "set_model_section",
             lambda: self.adapter.set_model_section(params),
+            input_dict=_to_input_dict(params),
+        )
+
+    async def create_motion_study(
+        self, params: MotionStudyParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Add a Basic Motion study. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "create_motion_study",
+            lambda: self.adapter.create_motion_study(params),
+            input_dict=_to_input_dict(params),
+        )
+
+    async def add_motion_motor(
+        self, params: MotionMotorParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Add a motor to a motion study. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "add_motion_motor",
+            lambda: self.adapter.add_motion_motor(params),
+            input_dict=_to_input_dict(params),
+        )
+
+    async def measure_motion(
+        self, params: MotionRunParameters
+    ) -> AdapterResult[dict[str, Any]]:
+        """Solve a motion study. Through the circuit breaker."""
+        return await self._execute_with_circuit_breaker(
+            "measure_motion",
+            lambda: self.adapter.measure_motion(params),
             input_dict=_to_input_dict(params),
         )
 

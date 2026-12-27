@@ -1,9 +1,9 @@
 {
  "tools": {
-  "total": 199,
+  "total": 202,
   "by_level": {
-   "stable": 191,
-   "beta": 0,
+   "stable": 187,
+   "beta": 7,
    "experimental": 0,
    "planned": 0,
    "deprecated": 8
@@ -211,6 +211,16 @@
     ]
    },
    {
+    "name": "add_motion_motor",
+    "family": "motion",
+    "level": "beta",
+    "reason": "new: checked on SolidWorks 2027 only.",
+    "summary": "Add a rotary or linear motor to a motion study, by a point on a component's face.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
+   },
+   {
     "name": "add_note",
     "family": "drawing",
     "level": "stable",
@@ -388,8 +398,8 @@
    {
     "name": "check_interference",
     "family": "analysis",
-    "level": "stable",
-    "reason": "",
+    "level": "beta",
+    "reason": "is clear for a component name that doesn't exist (#340); check names with `list_components`.",
     "summary": "Find where the components of the active assembly overlap (Tools > Interference Detection).",
     "checked_on": []
    },
@@ -520,8 +530,8 @@
    {
     "name": "create_cut_extrude",
     "family": "modeling",
-    "level": "stable",
-    "reason": "",
+    "level": "beta",
+    "reason": "ignores `draft_angle` (#340).",
     "summary": "Cut material from the active part with a closed sketch profile: holes, slots, windows.",
     "checked_on": [
      "2027 SP0.0",
@@ -598,8 +608,8 @@
    {
     "name": "create_extrusion",
     "family": "modeling",
-    "level": "stable",
-    "reason": "",
+    "level": "beta",
+    "reason": "ignores `draft_angle` (#340).",
     "summary": "Extrude the sketch you just closed into a solid boss, added to the active part.",
     "checked_on": [
      "2027 SP0.0",
@@ -642,6 +652,16 @@
     "level": "stable",
     "reason": "",
     "summary": "Loft a solid through two or more closed profile sketches, in order (Insert > Boss/Base > Loft).",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
+   },
+   {
+    "name": "create_motion_study",
+    "family": "motion",
+    "level": "beta",
+    "reason": "new: checked on SolidWorks 2027 only.",
+    "summary": "Add a motion study to the open assembly, to see a mechanism move.",
     "checked_on": [
      "2027 SP0.0"
     ]
@@ -1337,6 +1357,16 @@
     "checked_on": []
    },
    {
+    "name": "measure_motion",
+    "family": "motion",
+    "level": "beta",
+    "reason": "new: checked on SolidWorks 2027 only.",
+    "summary": "Solve a motion study and return where components went over time.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
+   },
+   {
     "name": "mirror_components",
     "family": "assembly",
     "level": "stable",
@@ -1580,8 +1610,8 @@
    {
     "name": "set_dimension",
     "family": "modeling",
-    "level": "stable",
-    "reason": "",
+    "level": "beta",
+    "reason": "can report a value SolidWorks rejected (#340); read it back with `get_dimension`.",
     "summary": "Change one length dimension of the active model, in mm, and rebuild.",
     "checked_on": [
      "2027 SP0.0"
@@ -1847,11 +1877,11 @@
  "com": {
   "type_library": "83A33D31-27C5-11CE-BFD4-00400513BB57x0x34x0",
   "core": {
-   "covered": 352,
+   "covered": 353,
    "total": 2838
   },
   "api": {
-   "covered": 413,
+   "covered": 419,
    "total": 5985
   },
   "interfaces": [
@@ -2005,6 +2035,7 @@
      "GetAnnotations",
      "GetCoordinateSystemTransformByName",
      "GetMassProperties",
+     "GetMotionStudyManager",
      "GetObjectByPersistReference3",
      "GetPersistReference3",
      "GetSectionProperties2",

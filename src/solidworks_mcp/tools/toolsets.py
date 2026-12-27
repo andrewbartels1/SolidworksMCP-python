@@ -23,6 +23,7 @@ TOOLSETS: dict[str, frozenset[str]] = {
             "solid_edits",
             "tree_edits",
             "model_views",
+            "motion",
             "threads",
             "appearance",
             "topology",

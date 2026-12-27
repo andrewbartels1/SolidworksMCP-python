@@ -1,0 +1,13 @@
+## 1. Build
+
+- [x] 1.1 Probe Basic Motion: gravity, motors, spring, force, damper, and when a solve ends
+- [x] 1.2 `motion_rules.py`, the adapter, the mock and the tools, with unit tests
+- [x] 1.3 Credit the adapted code; support levels, hints, toolset, skill, catalog page, counts
+- [x] 1.4 Four tools with known faults to beta (#340)
+
+## 2. Check and document
+
+- [x] 2.1 Live samples against hand values: a wheel and a falling disc, a slide, a crank and piston
+- [x] 2.2 Pitfall entry: the solve that isn't finished, and the features Basic Motion ignores
+- [x] 2.3 CHANGELOG; suite, coverage, ruff, mypy, docs
+- [ ] 2.4 The user watches the samples

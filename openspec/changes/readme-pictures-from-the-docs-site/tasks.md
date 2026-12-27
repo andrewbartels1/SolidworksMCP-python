@@ -7,4 +7,4 @@
 
 ## 2. Check
 
-- [ ] 2.1 After the merge and the docs deployment, load the README on GitHub and see every picture
+- [x] 2.1 After the merge and the docs deployment, load the README on GitHub and see every picture

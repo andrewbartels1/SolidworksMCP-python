@@ -35,6 +35,7 @@ _MODULES = [
     "macro_recording",
     "model_views",
     "modeling",
+    "motion",
     "reference_extras",
     "server_admin",
     "sketch_extras",

@@ -121,6 +121,8 @@ that the geometry is what you meant. After a feature:
 - For one size, `measure_entities` or `get_dimension`.
 - To look at one place, `set_model_view` with `zoom_to`, or `set_model_section` to
   see inside, then `export_image` with `current` and `keep_zoom`.
+- To see a mechanism move, `create_motion_study`, `add_motion_motor`, then
+  `measure_motion`, and check one frame by hand (6 degrees a second for each rpm).
 
 ## When something fails
 

@@ -185,7 +185,10 @@ def _deprecated(replacement: str | None) -> Support:
 SUPPORT_LEVELS: dict[str, Support] = {
     # analysis
     "calculate_mass_properties": _deprecated("get_mass_properties"),
-    "check_interference": _STABLE,
+    "check_interference": Support(
+        SupportLevel.BETA,
+        "is clear for a component name that doesn't exist (#340); check names with `list_components`.",
+    ),
     "get_mass_properties": _STABLE,
     "verify_model": _STABLE,
     "check_design_rules": _STABLE,
@@ -279,9 +282,15 @@ SUPPORT_LEVELS: dict[str, Support] = {
     "close_model": _STABLE,
     "create_assembly": _STABLE,
     "create_axis": _STABLE,
-    "create_cut_extrude": _STABLE,
+    "create_cut_extrude": Support(
+        SupportLevel.BETA,
+        "ignores `draft_angle` (#340).",
+    ),
     "create_drawing": _STABLE,
-    "create_extrusion": _STABLE,
+    "create_extrusion": Support(
+        SupportLevel.BETA,
+        "ignores `draft_angle` (#340).",
+    ),
     "create_loft": _STABLE,
     "create_part": _STABLE,
     "create_reference_plane": _STABLE,
@@ -329,6 +338,15 @@ SUPPORT_LEVELS: dict[str, Support] = {
     "activate_sheet": _STABLE,
     "add_sheet": _STABLE,
     "list_sheets": _STABLE,
+    "add_motion_motor": Support(
+        SupportLevel.BETA, "new: checked on SolidWorks 2027 only."
+    ),
+    "create_motion_study": Support(
+        SupportLevel.BETA, "new: checked on SolidWorks 2027 only."
+    ),
+    "measure_motion": Support(
+        SupportLevel.BETA, "new: checked on SolidWorks 2027 only."
+    ),
     "delete_feature": _STABLE,
     "get_dimension": _STABLE,
     "insert_component": _STABLE,
@@ -352,7 +370,10 @@ SUPPORT_LEVELS: dict[str, Support] = {
     "select_face_edges": _STABLE,
     "select_feature": _STABLE,
     "set_component_state": _STABLE,
-    "set_dimension": _STABLE,
+    "set_dimension": Support(
+        SupportLevel.BETA,
+        "can report a value SolidWorks rejected (#340); read it back with `get_dimension`.",
+    ),
     "set_units": _STABLE,
     "suppress_feature": _STABLE,
     "undo": _STABLE,

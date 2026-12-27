@@ -12,9 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Motion studies**: `create_motion_study`, `add_motion_motor` and `measure_motion` move
+  an assembly with gravity and motors and return where its parts go over time. They use
+  Basic Motion, so they need no extra licence. Springs, forces and dampers are left out:
+  Basic Motion gets them wrong. Adapted in part from Anoymoboy's SolidworksMCP-python
+  (MIT), with thanks. Beta.
+
 ### Changed
 
-- **Every beta tool is now stable**: all 42 were tested again on SolidWorks 2027 SP0 with
+- **`set_dimension`, `check_interference`, `create_extrusion` and `create_cut_extrude` are
+  beta again** (#340): each can report success when SolidWorks didn't do what was asked.
+- **All 42 tools that were beta in 2.3.0 are now stable**: they were tested again on SolidWorks 2027 SP0 with
   every input used, among them the body, helix, thread, dome, face and edge, model view,
   appearance, sheet and design-rule tools. The faults that turned up are fixed below.
 

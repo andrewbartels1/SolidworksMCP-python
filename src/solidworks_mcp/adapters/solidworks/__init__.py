@@ -15,6 +15,7 @@ from .equations import SolidWorksEquationsMixin
 from .features import SolidWorksFeaturesMixin
 from .io import SolidWorksIOMixin
 from .model_views import SolidWorksModelViewsMixin
+from .motion import SolidWorksMotionMixin
 from .part_features import SolidWorksPartFeaturesMixin
 from .point_marks import SolidWorksPointMarksMixin
 from .reference_extras import SolidWorksReferenceExtrasMixin
@@ -57,6 +58,7 @@ __all__ = [
     "SolidWorksTreeEditsMixin",
     "SolidWorksDrawingReviewMixin",
     "SolidWorksModelViewsMixin",
+    "SolidWorksMotionMixin",
     "SolidWorksSweptMixin",
     "SolidWorksTemplatesMixin",
     "SolidWorksThreadsMixin",
