@@ -281,6 +281,9 @@ NOT_CHECKED: dict[str, str] = {
     "https://help.solidworks.com/": (
         "answers 403 to any script; SolidWorks's own help, check it by hand"
     ),
+    "https://buymeacoffee.com/": (
+        "answers 403 to any script; the project's coffee page, check it by hand"
+    ),
     "https://www.solidworks.com/": (
         "never answers a script (times out); the vendor's home page"
     ),
