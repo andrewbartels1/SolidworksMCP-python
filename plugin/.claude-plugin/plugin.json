@@ -1,8 +1,8 @@
 {
   "name": "solidworksmcp-python",
-  "displayName": "SolidworksMCP-python",
-  "version": "1.2.0",
-  "description": "Teaches Claude to build, change and check parts, assemblies and drawings in SolidWorks. Needs Windows, a valid SolidWorks license and the free SolidworksMCP-python server, installed separately. Independent project, not affiliated with Dassault Systèmes.",
+  "displayName": "SolidworksMCP-python by Andrew Bartels (Unofficial)",
+  "version": "1.3.0",
+  "description": "Teaches Claude to build, change and check parts, assemblies and drawings in SolidWorks. Instructions only: for people whose Claude already has the SolidworksMCP-python tools, on Windows with a valid SolidWorks license. Unofficial, by Andrew Bartels. Independent project, not affiliated with Dassault Systèmes.",
   "author": {
     "name": "Andrew Bartels",
     "url": "https://github.com/andrewbartels1"
