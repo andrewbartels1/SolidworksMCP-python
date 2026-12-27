@@ -1,6 +1,6 @@
-# Tool Catalog — All 199 Tools
+# Tool Catalog — All 228 Tools
 
-This reference documents all **199 MCP tools** registered by the SolidWorks MCP server.
+This reference documents all **228 MCP tools** registered by the SolidWorks MCP server.
 Each section covers one functional category with parameter tables and copy-paste sample calls.
 
 ![Tool categories overview — 109 tools across 12 functional areas](../../assets/images/tool-categories-overview.svg)
@@ -17,6 +17,9 @@ Each section covers one functional category with parameter tables and copy-paste
 | [Reference and Analysis Extras](reference-extras.md) | 4 | A coordinate system at a point, the centre-of-mass point, the bounding box with the stock size, and a planar face's section properties. |
 | [Cut, Dome and Face Tools](solid-edits.md) | 4 | Cuts by revolving and lofting, domed faces, and faces deleted to remove a hole or fillet from an imported part. |
 | [Model View Tools](model-views.md) | 4 | How the model is shown: standard and saved views, wireframe or shaded, zoomed to a face, display states, and cut open at a plane. |
+| [Motion Tools](motion.md) | 3 | A mechanism moved by gravity and motors, and where its parts go over time. |
+| [Motion Analysis Tools](motion-analysis.md) | 4 | Experimental, needs SolidWorks Motion: springs, forces, torques and dampers on a mechanism. |
+| [Simulation Tools](simulation.md) | 22 | Experimental, needs SolidWorks Simulation: stress, frequency, buckling, thermal and fatigue studies, on parts, assemblies and frames. |
 | [Feature Tree Tools](tree-edits.md) | 3 | Features moved earlier or later, the rollback bar, and folders. |
 | [Face and Edge Tools](topology.md) | 5 | The part's faces and edges by type, size, side and convexity, each with an id other tools take instead of a point; a ray through the part; selecting by id; marks that show you a pick. |
 | [Assembly Tools](assembly.md) | 5 | Exploded views, component patterns and mirrors, and replacing a component with another file. |

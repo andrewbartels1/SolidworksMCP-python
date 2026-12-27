@@ -35,6 +35,9 @@ _MODULES = [
     "macro_recording",
     "model_views",
     "modeling",
+    "motion",
+    "motion_analysis",
+    "simulation",
     "reference_extras",
     "server_admin",
     "sketch_extras",
@@ -228,7 +231,7 @@ def test_the_field_check_follows_refs_and_nesting() -> None:
 _TOOL_VERBS = (
     "add|analyze|apply|batch|check|close|combine|compare|convert|create|delete|"
     "execute|export|extract|generate|get|insert|list|load|manage|measure|move|"
-    "open|optimize|pattern|rename|replace|save|scale|select|set|sketch|split|"
+    "open|optimize|pattern|rename|replace|run|save|scale|select|set|sketch|split|"
     "suppress|validate|verify"
 )
 _TOOL_LIKE = re.compile(rf"`((?:{_TOOL_VERBS})_[a-z0-9_]+)`")

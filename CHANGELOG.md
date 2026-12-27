@@ -12,9 +12,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Motion studies**: `create_motion_study`, `add_motion_motor` and `measure_motion` move
+  an assembly with gravity and motors and return where its parts go over time. They use
+  Basic Motion, so they need no extra licence. Adapted in part from Anoymoboy's SolidworksMCP-python
+  (MIT), with thanks. Beta. The front page and the demos page show a crank driving a piston.
+- **Stress studies and Motion Analysis, experimental**: 22 tools for SolidWorks Simulation
+  (static, frequency, buckling, thermal and fatigue, on parts, assemblies and frames) and
+  four for SolidWorks Motion (springs, forces, torques and dampers, in a
+  `create_motion_study` with `analysis` on). Their numbers are back-of-the-napkin, notional
+  at best: every one says so in its description and results, because the licence we test
+  with refuses both add-ins. Ported from Anoymoboy's SolidworksMCP-python (MIT), with the
+  author's agreement and thanks; the code credits each function to its commit. They are in
+  a toolset of their own, `simulation`, and answer `license_missing` without the licence,
+  never loading a refused add-in twice: that crashed SolidWorks. `create_solid_copy` works on
+  any licence and is beta.
+- **`license:` tags**: every tool says the least SolidWorks licence it works with, and the docs list which motion and simulation studies come with
+  which licence.
+
 ### Changed
 
-- **Every beta tool is now stable**: all 42 were tested again on SolidWorks 2027 SP0 with
+- **`set_dimension`, `check_interference`, `create_extrusion` and `create_cut_extrude` are
+  beta again** (#340): each can report success when SolidWorks didn't do what was asked.
+- **All 42 tools that were beta in 2.3.0 are now stable**: they were tested again on SolidWorks 2027 SP0 with
   every input used, among them the body, helix, thread, dome, face and edge, model view,
   appearance, sheet and design-rule tools. The faults that turned up are fixed below.
 

@@ -47,6 +47,9 @@
    "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "add_motion_motor": [
+   "2027 SP0.0"
+  ],
   "add_note": [
    "2027 SP0.0"
   ],
@@ -146,6 +149,9 @@
   "create_loft": [
    "2027 SP0.0"
   ],
+  "create_motion_study": [
+   "2027 SP0.0"
+  ],
   "create_part": [
    "2027 SP0.0",
    "2026 SP4.0"
@@ -162,6 +168,9 @@
   "create_sketch": [
    "2027 SP0.0",
    "2026 SP4.0"
+  ],
+  "create_solid_copy": [
+   "2027 SP0.0"
   ],
   "create_sweep": [
    "2027 SP0.0"
@@ -202,6 +211,9 @@
    "2027 SP0.0"
   ],
   "get_material": [
+   "2027 SP0.0"
+  ],
+  "get_model_info": [
    "2027 SP0.0"
   ],
   "get_model_view": [
@@ -263,6 +275,9 @@
    "2027 SP0.0"
   ],
   "lookup_api_method": [
+   "2027 SP0.0"
+  ],
+  "measure_motion": [
    "2027 SP0.0"
   ],
   "mirror_feature": [

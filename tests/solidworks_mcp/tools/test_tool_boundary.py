@@ -326,7 +326,12 @@ async def test_registrar_applies_the_title_hints_and_family_tag() -> None:
     assert tool.annotations.read_only_hint is True
     assert tool.annotations.destructive_hint is False
     assert tool.annotations.idempotent_hint is True
-    assert tool.tags == {"test_tool_boundary", "level:stable", "needs:running"}
+    assert tool.tags == {
+        "test_tool_boundary",
+        "level:stable",
+        "needs:running",
+        "license:any",
+    }
 
 
 @pytest.mark.asyncio
@@ -349,6 +354,7 @@ async def test_registrar_keeps_explicit_metadata_and_merges_tags() -> None:
         "test_tool_boundary",
         "level:stable",
         "needs:running",
+        "license:any",
     }
 
 
@@ -434,7 +440,12 @@ async def test_a_beta_tool_tags_its_level_and_warns_on_success_only() -> None:
     tags = {name: t.tags for name, t in listed.items()}
     ok = (await mcp.call_tool("body", {})).structured_content
     failed = (await mcp.call_tool("second", {})).structured_content
-    assert tags["body"] == {"test_tool_boundary", "level:beta", "needs:running"}
+    assert tags["body"] == {
+        "test_tool_boundary",
+        "level:beta",
+        "needs:running",
+        "license:any",
+    }
     assert ok == {
         "status": "success",
         "message": "done",

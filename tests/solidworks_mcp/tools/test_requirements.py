@@ -10,8 +10,11 @@ import pytest
 
 from solidworks_mcp.progress.tool_list_size import listed_tools
 from solidworks_mcp.tools.requirements import (
+    LICENSES,
     REQUIREMENTS,
+    License,
     Requirement,
+    license_of,
     requirement_of,
 )
 
@@ -55,6 +58,19 @@ def test_each_tool_has_one_needs_tag(tools: dict[str, Any]) -> None:
     for name, tool in tools.items():
         needs = [t for t in tool.meta["fastmcp"]["tags"] if t.startswith("needs:")]
         assert needs == [f"needs:{requirement_of(name).value}"], name
+
+
+def test_a_tools_licence_is_any_unless_listed() -> None:
+    assert license_of("create_extrusion") is License.ANY
+    assert license_of("x", {"x": License.MOTION}) is License.MOTION
+    assert License.ANY not in LICENSES.values()
+
+
+def test_each_tool_has_one_license_tag(tools: dict[str, Any]) -> None:
+    assert sorted(set(LICENSES) - set(tools)) == []
+    for name, tool in tools.items():
+        tags = [t for t in tool.meta["fastmcp"]["tags"] if t.startswith("license:")]
+        assert tags == [f"license:{license_of(name).value}"], name
 
 
 def test_an_installed_tool_says_solidworks_need_not_run(tools: dict[str, Any]) -> None:

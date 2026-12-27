@@ -1,6 +1,6 @@
 # Demos
 
-Every demo on this page drove a real SolidWorks 2026 session through the same
+Every demo on this page drove a real SolidWorks 2026 or 2027 session through the same
 MCP tools an MCP client calls, and checked what SolidWorks reported back.
 Each GIF was captured from that run, with the tool call and its result
 captioned beneath the SolidWorks window.
@@ -1139,6 +1139,45 @@ part by its centre, and the pattern runs along the axis's own direction
 6. `create_exploded_view({"steps": [{"components": [the four pins], "direction": "y", "distance": 40}]})`, `set_exploded_view({"exploded": false})`, then `true`
 7. `create_drawing`, `create_drawing_view({"view_type": "isometric", "exploded": true})`, `insert_bom_table`, `add_balloons({"view_name": "Drawing View1", "layout": "square"})`
 8. `verify_model` after each step
+
+## Motion studies {#motion}
+
+Source: [`tests/live/test_live_sw_motion.py`](https://github.com/andrewbartels1/SolidworksMCP-python/blob/main/tests/live/test_live_sw_motion.py).
+
+### A crank drives a piston {#crank-piston}
+
+![A crank turning at 60 rpm in a SolidWorks motion study, driving a piston back and forth through a rod](assets/demos/motion-studies/test_a_crank_drives_a_piston-motion.gif)
+
+> *Example prompt:* Build a crank with a 20 mm throw, a 60 mm rod and a piston
+> in line with the crank. Turn the crank at 60 rpm and tell me where the
+> piston is over time.
+
+**What it shows.** One motor moves four parts joined by seven mates. This is
+Basic Motion, so it runs on any SolidWorks licence, Makers included. The
+piston's distance from the crank's axis, against
+20 cos a + sqrt(60² − (20 sin a)²), on SolidWorks 2027:
+
+| Time, s | Measured, mm | By hand, mm |
+| --- | --- | --- |
+| 0 | 80.000 | 80.000 |
+| 0.25 | 56.568 | 56.569 |
+| 0.5 | 40.000 | 40.000 |
+| 0.75 | 56.576 | 56.569 |
+| 1 | 79.998 | 80.000 |
+
+The run checks 33 times over two turns, each to within 0.1 mm. The GIF is one
+turn at its real speed, made from pictures SolidWorks saved every 1/16 s
+rather than a screen recording. The parts were coloured and the background
+made plain for the picture.
+
+**Tool calls**
+
+1. `create_part`, `create_sketch`, `add_rectangle` and `add_circle`, `exit_sketch`, `create_extrusion`: the frame, crank, rod and piston, saved
+2. `create_assembly`, `insert_component` x 4
+3. `add_mate` x 7: three concentric pins, three distances that keep the parts in their planes, and the piston in line with the crank
+4. `create_motion_study({"name": "Engine", "duration_s": 2})`
+5. `add_motion_motor({"study": "Engine", "component": "crank-1", "face_point": [3, 0, 2], "speed": 60})`
+6. `measure_motion({"study": "Engine", "components": ["piston-1"], "samples": 33})`
 
 ## Helices and swept cuts {#helix}
 

@@ -1,10 +1,10 @@
 {
  "tools": {
-  "total": 199,
+  "total": 228,
   "by_level": {
-   "stable": 191,
-   "beta": 0,
-   "experimental": 0,
+   "stable": 187,
+   "beta": 8,
+   "experimental": 25,
    "planned": 0,
    "deprecated": 8
   },
@@ -59,6 +59,14 @@
     "checked_on": []
    },
    {
+    "name": "add_bolt_connector",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Join two components with a bolt and nut in a study, without modelling the bolt.",
+    "checked_on": []
+   },
+   {
     "name": "add_centerline",
     "family": "sketching",
     "level": "stable",
@@ -86,6 +94,14 @@
      "2027 SP0.0",
      "2026 SP4.0"
     ]
+   },
+   {
+    "name": "add_contact_set",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Say how two touching components meet in an assembly's study.",
+    "checked_on": []
    },
    {
     "name": "add_cosmetic_thread",
@@ -171,6 +187,14 @@
     ]
    },
    {
+    "name": "add_fatigue_event",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Repeat a solved static study's load many times in a fatigue study.",
+    "checked_on": []
+   },
+   {
     "name": "add_fillet",
     "family": "modeling",
     "level": "stable",
@@ -180,6 +204,22 @@
      "2027 SP0.0",
      "2026 SP4.0"
     ]
+   },
+   {
+    "name": "add_fixture",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Hold faces still in a study.",
+    "checked_on": []
+   },
+   {
+    "name": "add_gravity",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Add the model's own weight to a study, or change the gravity it has.",
+    "checked_on": []
    },
    {
     "name": "add_gtol",
@@ -200,6 +240,14 @@
     ]
    },
    {
+    "name": "add_load",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Add a force, pressure or torque to a study, on faces or along beams.",
+    "checked_on": []
+   },
+   {
     "name": "add_mate",
     "family": "modeling",
     "level": "stable",
@@ -209,6 +257,56 @@
      "2027 SP0.0",
      "2026 SP4.0"
     ]
+   },
+   {
+    "name": "add_mesh_control",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Ask for a finer mesh at faces or edges, where stress peaks.",
+    "checked_on": []
+   },
+   {
+    "name": "add_motion_damper",
+    "family": "motion_analysis",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Motion licence).",
+    "summary": "Slow two components' movement with a linear damper in a Motion Analysis study.",
+    "checked_on": []
+   },
+   {
+    "name": "add_motion_force",
+    "family": "motion_analysis",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Motion licence).",
+    "summary": "Push or pull a component with a steady force in a Motion Analysis study.",
+    "checked_on": []
+   },
+   {
+    "name": "add_motion_motor",
+    "family": "motion",
+    "level": "beta",
+    "reason": "new: checked on SolidWorks 2027 only.",
+    "summary": "Add a rotary or linear motor to a motion study, by a point on a component's face.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
+   },
+   {
+    "name": "add_motion_spring",
+    "family": "motion_analysis",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Motion licence).",
+    "summary": "Join two components with a linear spring in a Motion Analysis study.",
+    "checked_on": []
+   },
+   {
+    "name": "add_motion_torque",
+    "family": "motion_analysis",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Motion licence).",
+    "summary": "Turn a component with a steady torque in a Motion Analysis study.",
+    "checked_on": []
    },
    {
     "name": "add_note",
@@ -231,6 +329,14 @@
     ]
    },
    {
+    "name": "add_pin_connector",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Join two components with a pin in a study, without modelling the pin.",
+    "checked_on": []
+   },
+   {
     "name": "add_polygon",
     "family": "sketching",
     "level": "stable",
@@ -250,6 +356,14 @@
      "2027 SP0.0",
      "2026 SP4.0"
     ]
+   },
+   {
+    "name": "add_remote_load",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Add a force that acts at a point away from the part, carried through faces.",
+    "checked_on": []
    },
    {
     "name": "add_sheet",
@@ -324,6 +438,14 @@
     ]
    },
    {
+    "name": "add_thermal_load",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Hold faces at a temperature, heat them or cool them in a thermal study.",
+    "checked_on": []
+   },
+   {
     "name": "add_thread_size",
     "family": "threads",
     "level": "stable",
@@ -388,8 +510,8 @@
    {
     "name": "check_interference",
     "family": "analysis",
-    "level": "stable",
-    "reason": "",
+    "level": "beta",
+    "reason": "is clear for a component name that doesn't exist (#340); check names with `list_components`.",
     "summary": "Find where the components of the active assembly overlap (Tools > Interference Detection).",
     "checked_on": []
    },
@@ -520,8 +642,8 @@
    {
     "name": "create_cut_extrude",
     "family": "modeling",
-    "level": "stable",
-    "reason": "",
+    "level": "beta",
+    "reason": "ignores `draft_angle` (#340).",
     "summary": "Cut material from the active part with a closed sketch profile: holes, slots, windows.",
     "checked_on": [
      "2027 SP0.0",
@@ -598,8 +720,8 @@
    {
     "name": "create_extrusion",
     "family": "modeling",
-    "level": "stable",
-    "reason": "",
+    "level": "beta",
+    "reason": "ignores `draft_angle` (#340).",
     "summary": "Extrude the sketch you just closed into a solid boss, added to the active part.",
     "checked_on": [
      "2027 SP0.0",
@@ -642,6 +764,16 @@
     "level": "stable",
     "reason": "",
     "summary": "Loft a solid through two or more closed profile sketches, in order (Insert > Boss/Base > Loft).",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
+   },
+   {
+    "name": "create_motion_study",
+    "family": "motion",
+    "level": "beta",
+    "reason": "new: checked on SolidWorks 2027 only; `analysis` never run by us.",
+    "summary": "Add a motion study to the open assembly, to see a mechanism move.",
     "checked_on": [
      "2027 SP0.0"
     ]
@@ -731,6 +863,32 @@
     "checked_on": []
    },
    {
+    "name": "create_solid_copy",
+    "family": "simulation",
+    "level": "beta",
+    "reason": "new: checked on SolidWorks 2027 only.",
+    "summary": "Save the open part as a plain solid without its features, and open the copy.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
+   },
+   {
+    "name": "create_study",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Start a SolidWorks Simulation study on the open part or assembly.",
+    "checked_on": []
+   },
+   {
+    "name": "create_study_mesh",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Mesh a study at a size of your choice.",
+    "checked_on": []
+   },
+   {
     "name": "create_sweep",
     "family": "modeling",
     "level": "stable",
@@ -803,6 +961,14 @@
     "checked_on": [
      "2027 SP0.0"
     ]
+   },
+   {
+    "name": "delete_study_item",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Delete one fixture, load, contact set, connector or mesh control from a study.",
+    "checked_on": []
    },
    {
     "name": "discover_solidworks_docs",
@@ -1076,7 +1242,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Report the active document's title, path, type, configuration, unsaved changes, feature count, rebuild status and file details.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "get_model_view",
@@ -1104,6 +1272,14 @@
     "level": "stable",
     "reason": "",
     "summary": "Describe the faces, edges and vertices selected in the SolidWorks window right now.",
+    "checked_on": []
+   },
+   {
+    "name": "get_study_results",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Read a solved study's largest values.",
     "checked_on": []
    },
    {
@@ -1285,6 +1461,22 @@
     ]
    },
    {
+    "name": "list_studies",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "List the open document's Simulation studies and how far each is set up.",
+    "checked_on": []
+   },
+   {
+    "name": "list_study_setup",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "List a study's fixtures, loads, contact sets, connectors and mesh controls.",
+    "checked_on": []
+   },
+   {
     "name": "list_thread_sizes",
     "family": "threads",
     "level": "stable",
@@ -1334,6 +1526,24 @@
     "level": "stable",
     "reason": "",
     "summary": "Measure faces, edges or vertices of the active model with SolidWorks' Measure tool.",
+    "checked_on": []
+   },
+   {
+    "name": "measure_motion",
+    "family": "motion",
+    "level": "beta",
+    "reason": "new: checked on SolidWorks 2027 only; a Motion Analysis study's numbers are notional at best.",
+    "summary": "Solve a motion study and return where components went over time.",
+    "checked_on": [
+     "2027 SP0.0"
+    ]
+   },
+   {
+    "name": "measure_study_points",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Read the stress and movement at points of a solved static study.",
     "checked_on": []
    },
    {
@@ -1451,6 +1661,14 @@
     "checked_on": [
      "2027 SP0.0"
     ]
+   },
+   {
+    "name": "run_study",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Solve a study, meshing it first when it has no mesh or the model changed.",
+    "checked_on": []
    },
    {
     "name": "save_as",
@@ -1580,8 +1798,8 @@
    {
     "name": "set_dimension",
     "family": "modeling",
-    "level": "stable",
-    "reason": "",
+    "level": "beta",
+    "reason": "can report a value SolidWorks rejected (#340); read it back with `get_dimension`.",
     "summary": "Change one length dimension of the active model, in mm, and rebuild.",
     "checked_on": [
      "2027 SP0.0"
@@ -1702,6 +1920,30 @@
     "checked_on": [
      "2027 SP0.0"
     ]
+   },
+   {
+    "name": "set_study_beams",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Treat a frame's bodies as beams, trusses or solids in a static study.",
+    "checked_on": []
+   },
+   {
+    "name": "set_study_material",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Set the material of a study and of the part it studies.",
+    "checked_on": []
+   },
+   {
+    "name": "set_thermal_transient",
+    "family": "simulation",
+    "level": "experimental",
+    "reason": "back-of-the-napkin numbers, notional at best: take them with a grain of salt and check by hand. Never run by us (no Simulation licence).",
+    "summary": "Make a thermal study follow temperatures over time, not only where they settle.",
+    "checked_on": []
    },
    {
     "name": "set_units",
@@ -1847,11 +2089,11 @@
  "com": {
   "type_library": "83A33D31-27C5-11CE-BFD4-00400513BB57x0x34x0",
   "core": {
-   "covered": 352,
+   "covered": 358,
    "total": 2838
   },
   "api": {
-   "covered": 413,
+   "covered": 429,
    "total": 5985
   },
   "interfaces": [
@@ -1861,11 +2103,14 @@
      "ActivateDoc3",
      "CloseDoc",
      "Frame",
+     "GetAddInObject",
      "GetConfigurationNames",
      "GetCurrentLanguage",
+     "GetCurrentLicenseType",
      "GetDocuments",
      "GetExecutablePath",
      "GetExportFileData",
+     "GetImportFileData",
      "GetMassProperties",
      "GetMathUtility",
      "GetModeler",
@@ -1873,6 +2118,8 @@
      "GetProcessID",
      "GetUserPreferenceStringValue",
      "GetUserPreferenceToggle",
+     "LoadAddIn",
+     "LoadFile4",
      "NewAssembly",
      "NewDocument",
      "NewDrawing2",
@@ -2005,6 +2252,7 @@
      "GetAnnotations",
      "GetCoordinateSystemTransformByName",
      "GetMassProperties",
+     "GetMotionStudyManager",
      "GetObjectByPersistReference3",
      "GetPersistReference3",
      "GetSectionProperties2",

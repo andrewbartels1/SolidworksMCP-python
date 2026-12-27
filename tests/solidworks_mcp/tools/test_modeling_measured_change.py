@@ -90,13 +90,13 @@ async def test_cut_that_removes_nothing_warns(mcp_server, mock_adapter):
 @pytest.mark.asyncio
 async def test_adapter_without_the_read_leaves_reply_unchanged(mcp_server):
     class _BareAdapter:
-        create_extrusion = AsyncMock(return_value=_ok({"feature_name": "Boss1"}))
+        create_revolve = AsyncMock(return_value=_ok({"feature_name": "Revolve1"}))
 
-    result = await (await _tool(mcp_server, _BareAdapter(), "create_extrusion"))(
-        _CALLS["create_extrusion"]
+    result = await (await _tool(mcp_server, _BareAdapter(), "create_revolve"))(
+        _CALLS["create_revolve"]
     )
 
-    assert set(result) == {"status", "message", "extrusion", "execution_time"}
+    assert set(result) == {"status", "message", "revolve", "execution_time"}
 
 
 @pytest.mark.asyncio

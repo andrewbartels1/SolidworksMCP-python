@@ -23,6 +23,7 @@ TOOLSETS: dict[str, frozenset[str]] = {
             "solid_edits",
             "tree_edits",
             "model_views",
+            "motion",
             "threads",
             "appearance",
             "topology",
@@ -37,6 +38,7 @@ TOOLSETS: dict[str, frozenset[str]] = {
             "server_admin",
         }
     ),
+    "simulation": frozenset({"simulation", "motion_analysis"}),
     "drawing": frozenset(
         {"drawing", "drawing_automation", "drawing_analysis", "drawing_sheets"}
     ),

@@ -15,11 +15,25 @@ from .equations import SolidWorksEquationsMixin
 from .features import SolidWorksFeaturesMixin
 from .io import SolidWorksIOMixin
 from .model_views import SolidWorksModelViewsMixin
+from .motion import SolidWorksMotionMixin
+from .motion_analysis import SolidWorksMotionAnalysisMixin
 from .part_features import SolidWorksPartFeaturesMixin
 from .point_marks import SolidWorksPointMarksMixin
 from .reference_extras import SolidWorksReferenceExtrasMixin
 from .selection import SolidWorksSelectionMixin
 from .sheet_metal import SolidWorksSheetMetalMixin
+from .simulation import SolidWorksSimulationMixin
+from .simulation_assembly import SolidWorksSimulationAssemblyMixin
+from .simulation_beams import SolidWorksSimulationBeamMixin
+from .simulation_connectors import SolidWorksSimulationConnectorMixin
+from .simulation_fatigue import SolidWorksSimulationFatigueMixin
+from .simulation_probe import SolidWorksSimulationProbeMixin
+from .simulation_setup import (
+    SolidWorksSimulationMeshControlMixin,
+    SolidWorksSimulationSetupMixin,
+)
+from .simulation_thermal import SolidWorksSimulationThermalMixin
+from .simulation_transient import SolidWorksSimulationTransientMixin
 from .sketch import SolidWorksSketchMixin
 from .sketch_curves import SolidWorksSketchCurvesMixin
 from .sketch_inspection import SolidWorksSketchInspectionMixin
@@ -57,6 +71,18 @@ __all__ = [
     "SolidWorksTreeEditsMixin",
     "SolidWorksDrawingReviewMixin",
     "SolidWorksModelViewsMixin",
+    "SolidWorksMotionMixin",
+    "SolidWorksMotionAnalysisMixin",
+    "SolidWorksSimulationMixin",
+    "SolidWorksSimulationAssemblyMixin",
+    "SolidWorksSimulationBeamMixin",
+    "SolidWorksSimulationConnectorMixin",
+    "SolidWorksSimulationFatigueMixin",
+    "SolidWorksSimulationProbeMixin",
+    "SolidWorksSimulationSetupMixin",
+    "SolidWorksSimulationMeshControlMixin",
+    "SolidWorksSimulationThermalMixin",
+    "SolidWorksSimulationTransientMixin",
     "SolidWorksSweptMixin",
     "SolidWorksTemplatesMixin",
     "SolidWorksThreadsMixin",

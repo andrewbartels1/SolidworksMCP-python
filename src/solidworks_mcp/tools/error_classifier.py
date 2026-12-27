@@ -118,6 +118,15 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
         patterns=(r"type mismatch",),
     ),
     ErrorRule(
+        error_type="license_missing",
+        hint=(
+            "This SolidWorks licence doesn't include the add-in the tool needs; its "
+            "`license:` tag says which does. Makers and Standard have neither Simulation "
+            "nor Motion. Tell the user; don't retry."
+        ),
+        patterns=(r"solidworks (simulation|motion) is not available",),
+    ),
+    ErrorRule(
         error_type=NOT_SUPPORTED,
         hint=NOT_SUPPORTED_HINT,
         patterns=(

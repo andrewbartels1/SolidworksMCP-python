@@ -1,6 +1,6 @@
 # Tools Overview
 
-The SolidWorks MCP Server provides 199 specialized tools for CAD automation. This page is a navigation map: each card links to the family's catalog page, which lists every tool with its inputs and a sample call.
+The SolidWorks MCP Server provides 228 specialized tools for CAD automation. This page is a navigation map: each card links to the family's catalog page, which lists every tool with its inputs and a sample call.
 
 ## Read this first
 
@@ -11,20 +11,47 @@ The SolidWorks MCP Server provides 199 specialized tools for CAD automation. Thi
 - A tool's name starts with a verb that says what it does: `create_` makes a
   document or feature, `add_` adds to a sketch, drawing or body, `get_` and
   `list_` read, `set_` changes a value, `check_`, `verify_`, `measure_` and
-  `compare_` check. The full list is in the
+  `compare_` check, `run_` solves a study. The full list is in the
   [tool description standard](../agents/tool-description-standard.md#tool-names).
 - The mock adapter stands in for SolidWorks in tests. Its results show that a
   call is wired up, not that the CAD result is right; check that on SolidWorks.
 
 ## What each tool needs from SolidWorks
 
-Any licence that runs SolidWorks is enough, Makers included: no tool calls an
-add-in (Simulation, PDM, Routing, PhotoView) or a feature SolidWorks sells
-only with Professional or Premium. Every live check ran on SOLIDWORKS
-Professional for Makers 2026; Standard itself hasn't been run yet.
+Any licence that runs SolidWorks is enough for 203 of the 228 tools, Makers
+included (`license:any`). The other 25 call the Simulation or Motion add-in,
+which costs more: each tool's `license:` tag says the least licence it works
+with, and the table below which studies that covers. Without it a tool answers
+`license_missing`. No tool calls PDM, Routing or PhotoView. Every live check ran
+on SOLIDWORKS Professional for Makers, 2026 or 2027; Standard itself hasn't been
+run yet.
 
 Each tool's `needs:` tag says what it needs. All but the 21 below need
 SolidWorks running (`needs:running`).
+
+### Motion and simulation, by licence
+
+| Study | Least licence | Makers | Here |
+| --- | --- | --- | --- |
+| Animation | Any | Yes | - |
+| **Basic Motion**: gravity and motors | Any | **Yes**, run live | [Motion tools](tool-catalog/motion.md), `license:any` |
+| SimulationXpress: a first stress check of one solid part | Any | Not checked | - (its own wizard in SolidWorks) |
+| Motion Analysis: forces, springs, dampers, exact motion | SolidWorks Premium, or any Simulation package | **No**: "authorization failed" | [Motion Analysis tools](tool-catalog/motion-analysis.md), `license:motion`, experimental |
+| Linear static stress | SolidWorks Premium, or any Simulation package | **No**: "authorization failed" | [Simulation tools](tool-catalog/simulation.md), `license:simulation`, experimental |
+| Fatigue | Simulation Standard | **No**, same add-in | `add_fatigue_event`, `license:simulation-standard`, experimental |
+| Frequency, buckling, thermal | Simulation Professional | **No**, same add-in | `create_study` with that `study_type`; `add_thermal_load` and `set_thermal_transient`, `license:simulation-professional`, experimental |
+| Flow Simulation | Sold by itself | Not installed | - |
+
+The experimental tools' numbers are back-of-the-napkin, notional at best: take them
+with a grain of salt, because we have no licence to run them on.
+
+The Makers column is what SOLIDWORKS Professional for Makers 2027 did when each add-in
+was loaded. The licences come from SolidWorks's
+[motion study help](https://help.solidworks.com/2021/English/SolidWorks/motionstudies/c_Introduction_to_Motion_Studies.htm)
+and from resellers' comparisons
+([CAD packages](https://www.goengineer.com/en-us/blog/comparing-solidworks-packages),
+[Simulation packages](https://www.goengineer.com/en-us/blog/comparing-all-solidworks-simulation-packages-basic-to-advanced)),
+read in December 2026. Packages change, so ask your reseller before you buy.
 
 ### Needs nothing
 
@@ -110,6 +137,30 @@ These read SolidWorks' installed files and never start it
     Exploded views, component patterns and mirrors, and replacing a component with another file.
 
     [**5 tools available** :octicons-arrow-right-24:](tool-catalog/assembly.md)
+
+- :material-rotate-3d:{ .lg .middle } **Motion Tools**
+
+    ---
+
+    Motion studies: gravity and motors on an assembly, and where each part goes.
+
+    [**3 tools available** :octicons-arrow-right-24:](tool-catalog/motion.md)
+
+- :material-car-brake-low-pressure:{ .lg .middle } **Motion Analysis Tools**
+
+    ---
+
+    Springs, forces, torques and dampers on a mechanism. Experimental, and needs SolidWorks Motion.
+
+    [**4 tools available** :octicons-arrow-right-24:](tool-catalog/motion-analysis.md)
+
+- :material-chart-bell-curve:{ .lg .middle } **Simulation Tools**
+
+    ---
+
+    Stress, frequency, buckling, thermal and fatigue studies. Experimental, and needs SolidWorks Simulation.
+
+    [**22 tools available** :octicons-arrow-right-24:](tool-catalog/simulation.md)
 
 - :material-pencil:{ .lg .middle } **Sketching Tools**
 
@@ -241,7 +292,7 @@ These read SolidWorks' installed files and never start it
 
 </div>
 
-**Total: 197 Tools**
+**Total: 228 Tools**
 
 ## Deprecated tools
 
