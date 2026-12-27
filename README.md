@@ -10,9 +10,9 @@
 [![SolidWorks](https://img.shields.io/badge/tested%20on-SolidWorks%202026-red)](https://www.solidworks.com/)
 [![Coverage](https://codecov.io/gh/andrewbartels1/SolidworksMCP-python/branch/main/graph/badge.svg)](https://codecov.io/gh/andrewbartels1/SolidworksMCP-python)
 
-Python MCP server for SolidWorks automation with 197 tools, plus an optional agent/prompt-testing layer for AI-assisted workflows.
+Python MCP server for SolidWorks automation with 199 tools, plus an optional agent/prompt-testing layer for AI-assisted workflows.
 
-[![115 MCP tools by support level (the 8 deprecated ones not counted), and how much of the core SolidWorks COM API they reach](docs/assets/progress/progress.svg)](https://andrewbartels1.com/SolidworksMCP-python/progress/)
+[![191 MCP tools by support level (the 8 deprecated ones not counted), and how much of the core SolidWorks COM API they reach](https://andrewbartels1.com/SolidworksMCP-python/assets/progress/progress.svg)](https://andrewbartels1.com/SolidworksMCP-python/progress/)
 
 <sub>Generated from the code; click it for every tool, its level and why, filterable by level and family.</sub>
 
@@ -33,7 +33,7 @@ Python MCP server for SolidWorks automation with 197 tools, plus an optional age
   await adapter.create_extrusion(ExtrusionParameters(depth=10))
   ```
 
-- **An MCP tool server on top of it.** The same calls, exposed as 123 MCP tools, so an agent such as Claude Code can build parts, assemblies and drawings from a description. Each tool carries a support level (stable, beta, experimental, planned or deprecated), so the agent knows how far to trust it.
+- **An MCP tool server on top of it.** The same calls, exposed as 199 MCP tools, so an agent such as Claude Code can build parts, assemblies and drawings from a description. Each tool carries a support level (stable, beta, experimental, planned or deprecated), so the agent knows how far to trust it.
 
 ## See it work
 
@@ -104,9 +104,9 @@ I took SolidWorks' own U-Joint sample, read every part, sketch, feature and mate
 
 </details>
 
-![The original U-Joint sample beside the agent's build: the same bracket, yokes, spider, pins, crank and knob, in the same pose](docs/assets/demos/ujoint/ujoint_original_vs_agent.jpg)
+![The original U-Joint sample beside the agent's build: the same bracket, yokes, spider, pins, crank and knob, in the same pose](https://andrewbartels1.com/SolidworksMCP-python/assets/demos/ujoint/ujoint_original_vs_agent.jpg)
 
-![The agent's 294 tool calls replayed in SolidWorks: eight parts sketched and cut, then the crank sub-assembly and the U-joint mated together](docs/assets/demos/ujoint/test_ujoint_from_prompt_to_assembly-motion.gif)
+![The agent's 294 tool calls replayed in SolidWorks: eight parts sketched and cut, then the crank sub-assembly and the U-joint mated together](https://andrewbartels1.com/SolidworksMCP-python/assets/demos/ujoint/test_ujoint_from_prompt_to_assembly-motion.gif)
 
 Six of the eight parts match the sample's volume within 0.2 %, and all eight within 1 %. The mates leave the mechanism free to turn. The recording replays the session's 294 calls (sped up 80 times). The [walkthrough](https://andrewbartels1.com/SolidworksMCP-python/demos/#ujoint) has the prompt, the part-by-part comparison, and what the agent couldn't do. The same prompt run with and without the [agent skill](https://andrewbartels1.com/SolidworksMCP-python/agents/agent-skill/) made the same parts, which is why I want skills that improve results (#207).
 
@@ -114,7 +114,7 @@ Six of the eight parts match the sample's volume within 0.2 %, and all eight wit
 
 > Make a 100 x 50 x 10 mm AISI 1020 mounting plate with four M5 clearance holes, 10 mm in from each edge, and draw it fully dimensioned. Stack two of them 10 mm apart, check the result, and draw the assembly with a BOM.
 
-![A fully dimensioned plate, its drawing with GD&T, two plates mated 10 mm apart and the assembly drawing with a BOM, built in SolidWorks through the MCP tools](docs/assets/demos/readme/test_plate_stack_from_prompt_to_drawing-motion.gif)
+![A fully dimensioned plate, its drawing with GD&T, two plates mated 10 mm apart and the assembly drawing with a BOM, built in SolidWorks through the MCP tools](https://andrewbartels1.com/SolidworksMCP-python/assets/demos/readme/test_plate_stack_from_prompt_to_drawing-motion.gif)
 
 The 58 tool calls an agent made from that prompt, run against SolidWorks 2026 through the same MCP tools a client calls, and recorded (sped up five times). Each result is checked against a hand calculation: the plate's volume and mass, the 10 mm gap and the BOM quantity. This is a replay of the calls, not a recorded model session.
 
@@ -160,44 +160,44 @@ Each GIF is a live test driving SolidWorks 2026 through the MCP tools, with the 
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#monitor-stand"><img src="docs/assets/demos/monitor-stand/test_monitor_stand_from_prompt_to_part-motion.gif" alt="A 3D-printable monitor stand from a prompt" width="100%"></a><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#monitor-stand"><img src="docs/assets/demos/monitor-stand/monitor_stand_printing.gif" alt="The monitor stand being 3D printed" width="100%"></a><br><sub>A 3D-printable monitor stand from a prompt, then printed</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#verify-block"><img src="docs/assets/demos/verify-model/test_verify_model_passes_a_block_and_names_what_is_wrong.gif" alt="verify_model passes a block and names what is wrong" width="100%"></a><br><sub><code>verify_model</code> passes a block and names what is wrong</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#verify-assembly"><img src="docs/assets/demos/verify-model/test_assembly_counts_components_mates_and_interference.gif" alt="An assembly: parts, mates and interference" width="100%"></a><br><sub>An assembly: parts, mates and interference</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#monitor-stand"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/monitor-stand/test_monitor_stand_from_prompt_to_part-motion.gif" alt="A 3D-printable monitor stand from a prompt" width="100%"></a><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#monitor-stand"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/monitor-stand/monitor_stand_printing.gif" alt="The monitor stand being 3D printed" width="100%"></a><br><sub>A 3D-printable monitor stand from a prompt, then printed</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#verify-block"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/verify-model/test_verify_model_passes_a_block_and_names_what_is_wrong.gif" alt="verify_model passes a block and names what is wrong" width="100%"></a><br><sub><code>verify_model</code> passes a block and names what is wrong</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#verify-assembly"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/verify-model/test_assembly_counts_components_mates_and_interference.gif" alt="An assembly: parts, mates and interference" width="100%"></a><br><sub>An assembly: parts, mates and interference</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#verify-cut"><img src="docs/assets/demos/verify-model/test_cut_reports_the_volume_it_removed.gif" alt="A cut reports the volume it removed" width="100%"></a><br><sub>A cut reports the volume it removed</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#verify-revolve"><img src="docs/assets/demos/verify-model/test_revolve_reports_the_volume_it_added.gif" alt="A revolve reports the volume it added" width="100%"></a><br><sub>A revolve reports the volume it added</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#verify-round"><img src="docs/assets/demos/verify-model/test_round_part_size_is_exact.gif" alt="A round part's size is exact" width="100%"></a><br><sub>A round part's size is exact</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#verify-cut"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/verify-model/test_cut_reports_the_volume_it_removed.gif" alt="A cut reports the volume it removed" width="100%"></a><br><sub>A cut reports the volume it removed</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#verify-revolve"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/verify-model/test_revolve_reports_the_volume_it_added.gif" alt="A revolve reports the volume it added" width="100%"></a><br><sub>A revolve reports the volume it added</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#verify-round"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/verify-model/test_round_part_size_is_exact.gif" alt="A round part's size is exact" width="100%"></a><br><sub>A round part's size is exact</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#verify-selection"><img src="docs/assets/demos/verify-model/test_reading_the_model_keeps_the_selection.gif" alt="Reading the model keeps the selection" width="100%"></a><br><sub>Reading the model keeps the selection</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#package-block"><img src="docs/assets/demos/drawing-package/test_generate_drawing_package_on_a_block.gif" alt="A full drawing package from one call" width="100%"></a><br><sub>A full drawing package from one call</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#sheet-scale"><img src="docs/assets/demos/drawing-package/test_set_sheet_scale_halves_the_views.gif" alt="Setting the sheet scale" width="100%"></a><br><sub>Setting the sheet scale</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#verify-selection"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/verify-model/test_reading_the_model_keeps_the_selection.gif" alt="Reading the model keeps the selection" width="100%"></a><br><sub>Reading the model keeps the selection</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#package-block"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/drawing-package/test_generate_drawing_package_on_a_block.gif" alt="A full drawing package from one call" width="100%"></a><br><sub>A full drawing package from one call</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#sheet-scale"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/drawing-package/test_set_sheet_scale_halves_the_views.gif" alt="Setting the sheet scale" width="100%"></a><br><sub>Setting the sheet scale</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#bom"><img src="docs/assets/demos/drawing-package/test_insert_bom_table_lists_both_parts.gif" alt="A BOM on an assembly drawing" width="100%"></a><br><sub>A BOM on an assembly drawing</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#insert-model-dimensions"><img src="docs/assets/demos/drawing-dimensions/test_insert_model_dimensions_shows_each_dimension_once.gif" alt="Each model dimension shown once" width="100%"></a><br><sub>Each model dimension shown once</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#arrange-dimensions"><img src="docs/assets/demos/drawing-dimensions/test_arrange_dimensions_clears_every_overlap.gif" alt="Clearing every overlap" width="100%"></a><br><sub>Clearing every overlap</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#bom"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/drawing-package/test_insert_bom_table_lists_both_parts.gif" alt="A BOM on an assembly drawing" width="100%"></a><br><sub>A BOM on an assembly drawing</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#insert-model-dimensions"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/drawing-dimensions/test_insert_model_dimensions_shows_each_dimension_once.gif" alt="Each model dimension shown once" width="100%"></a><br><sub>Each model dimension shown once</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#arrange-dimensions"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/drawing-dimensions/test_arrange_dimensions_clears_every_overlap.gif" alt="Clearing every overlap" width="100%"></a><br><sub>Clearing every overlap</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#material"><img src="docs/assets/demos/engineering-data/test_material_applies_and_changes_mass.gif" alt="Material and mass" width="100%"></a><br><sub>Material and mass</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#dimensions-and-measure"><img src="docs/assets/demos/engineering-data/test_dimensions_list_and_measure.gif" alt="Listing dimensions and measuring a face" width="100%"></a><br><sub>Listing dimensions and measuring a face</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#flat-pattern"><img src="docs/assets/demos/engineering-data/test_export_flat_pattern_writes_a_dxf.gif" alt="Flat pattern of a sheet-metal part" width="100%"></a><br><sub>Flat pattern of a sheet-metal part</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#material"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/engineering-data/test_material_applies_and_changes_mass.gif" alt="Material and mass" width="100%"></a><br><sub>Material and mass</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#dimensions-and-measure"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/engineering-data/test_dimensions_list_and_measure.gif" alt="Listing dimensions and measuring a face" width="100%"></a><br><sub>Listing dimensions and measuring a face</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#flat-pattern"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/engineering-data/test_export_flat_pattern_writes_a_dxf.gif" alt="Flat pattern of a sheet-metal part" width="100%"></a><br><sub>Flat pattern of a sheet-metal part</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#custom-property"><img src="docs/assets/demos/engineering-data/test_custom_property_round_trip.gif" alt="Custom properties" width="100%"></a><br><sub>Custom properties</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#face-mate"><img src="docs/assets/demos/tool-gaps/test_a_pin_mates_concentric_in_its_hole_by_two_faces-motion.gif" alt="A pin seated in its hole by two face mates" width="100%"></a><br><sub>A pin seated in its hole by two face mates</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#thin-plate"><img src="docs/assets/demos/tool-gaps/test_a_thin_wall_from_an_open_sketch_makes_a_bent_plate-motion.gif" alt="A bent plate from an open outline" width="100%"></a><br><sub>A bent plate from an open outline</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#custom-property"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/engineering-data/test_custom_property_round_trip.gif" alt="Custom properties" width="100%"></a><br><sub>Custom properties</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#face-mate"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/tool-gaps/test_a_pin_mates_concentric_in_its_hole_by_two_faces-motion.gif" alt="A pin seated in its hole by two face mates" width="100%"></a><br><sub>A pin seated in its hole by two face mates</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#thin-plate"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/tool-gaps/test_a_thin_wall_from_an_open_sketch_makes_a_bent_plate-motion.gif" alt="A bent plate from an open outline" width="100%"></a><br><sub>A bent plate from an open outline</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#hole-positions"><img src="docs/assets/demos/part-features/test_holes_at_several_points-motion.gif" alt="A plate of Hole Wizard holes placed from points, a mirror and a ring" width="100%"></a><br><sub>A plate of Hole Wizard holes from points, a mirror and a ring</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#wrench"><img src="docs/assets/demos/equations/test_a_combination_wrench_sized_by_one_variable-motion.gif" alt="A steel combination wrench sized by one global variable and lettered with its size: 13 mm, then 19 mm, then 8 mm in its own configuration" width="100%"></a><br><sub>One variable sizes a combination wrench: equations and configurations</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#boolean-logic"><img src="docs/assets/demos/multi-body/test_boolean_logic_on_a_cube_and_a_sphere-motion.gif" alt="A cube and a sphere as separate bodies: joined, each cut by the other, their common quarter, and the exclusive or" width="100%"></a><br><sub>Boolean logic on a cube and a sphere: every combine of two bodies</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#hole-positions"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/part-features/test_holes_at_several_points-motion.gif" alt="A plate of Hole Wizard holes placed from points, a mirror and a ring" width="100%"></a><br><sub>A plate of Hole Wizard holes from points, a mirror and a ring</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#wrench"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/equations/test_a_combination_wrench_sized_by_one_variable-motion.gif" alt="A steel combination wrench sized by one global variable and lettered with its size: 13 mm, then 19 mm, then 8 mm in its own configuration" width="100%"></a><br><sub>One variable sizes a combination wrench: equations and configurations</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#boolean-logic"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/multi-body/test_boolean_logic_on_a_cube_and_a_sphere-motion.gif" alt="A cube and a sphere as separate bodies: joined, each cut by the other, their common quarter, and the exclusive or" width="100%"></a><br><sub>Boolean logic on a cube and a sphere: every combine of two bodies</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#thread-runouts"><img src="docs/assets/demos/modelled-threads/test_thread_runouts-motion.gif" alt="An M6 thread whose groove fades out along the helix's tangent, then an M6 bolt threaded to its collar with a DIN 76-1 undercut and a chamfered end" width="100%"></a><br><sub>A threaded M6 bolt: a faded runout, then a DIN 76-1 undercut at the collar</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#point-marks"><img src="docs/assets/demos/topology-queries/test_points_shown-motion.gif" alt="Coloured cubes on a block marking a face, an edge's ends, a hole's centre and a point" width="100%"></a><br><sub>The agent marks the face, edge and hole it means</sub></td>
-<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#ids-in-use"><img src="docs/assets/demos/topology-queries/test_ids_in_use-motion.gif" alt="A boss drawn on a face by its id, the face coloured, then a slot that splits it" width="100%"></a><br><sub>A face's id survives later features, and is refused once the face is split</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#thread-runouts"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/modelled-threads/test_thread_runouts-motion.gif" alt="An M6 thread whose groove fades out along the helix's tangent, then an M6 bolt threaded to its collar with a DIN 76-1 undercut and a chamfered end" width="100%"></a><br><sub>A threaded M6 bolt: a faded runout, then a DIN 76-1 undercut at the collar</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#point-marks"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/topology-queries/test_points_shown-motion.gif" alt="Coloured cubes on a block marking a face, an edge's ends, a hole's centre and a point" width="100%"></a><br><sub>The agent marks the face, edge and hole it means</sub></td>
+<td width="33%" valign="top"><a href="https://andrewbartels1.com/SolidworksMCP-python/demos/#ids-in-use"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/demos/topology-queries/test_ids_in_use-motion.gif" alt="A boss drawn on a face by its id, the face coloured, then a slot that splits it" width="100%"></a><br><sub>A face's id survives later features, and is refused once the face is split</sub></td>
 </tr>
 </table>
 
@@ -313,7 +313,7 @@ Add this to `%APPDATA%\Code\User\mcp.json`:
 }
 ```
 
-Run **MCP: List Servers** from the Command Palette and start `solidworks`. Its output should end with `Discovered 123 tools` (the count grows as tools are added).
+Run **MCP: List Servers** from the Command Palette and start `solidworks`. Its output should end with `Discovered 199 tools` (the count grows as tools are added).
 
 </details>
 
@@ -373,7 +373,7 @@ It works only with the circuit-breaker adapter wrapper (the default for real Sol
 
 ### A shorter tool list
 
-All 180 tools cost about 76,000 tokens a turn. `SOLIDWORKS_MCP_TOOL_MODE=search` lists four instead (about 900 tokens); `SOLIDWORKS_MCP_TOOLSETS=core,drawing` lists only those groups. See [Choose which tools a client sees](https://andrewbartels1.com/SolidworksMCP-python/getting-started/installation/#4-choose-which-tools-a-client-sees).
+All 199 tools cost about 89,000 tokens a turn. `SOLIDWORKS_MCP_TOOL_MODE=search` lists four instead (about 900 tokens); `SOLIDWORKS_MCP_TOOLSETS=core,drawing` lists only those groups. See [Choose which tools a client sees](https://andrewbartels1.com/SolidworksMCP-python/getting-started/installation/#4-choose-which-tools-a-client-sees).
 
 ## Teach your agent the workflow
 

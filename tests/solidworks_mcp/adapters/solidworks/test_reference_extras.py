@@ -18,7 +18,7 @@ from solidworks_mcp.adapters.base import (
 )
 from solidworks_mcp.adapters.solidworks import reference_extras
 
-from .appearance_fakes import Harness, Model, TreeFeature
+from .appearance_fakes import Body, Harness, Model, TreeFeature
 
 
 @pytest.fixture(autouse=True)
@@ -133,6 +133,32 @@ async def test_the_bounding_box() -> None:
     assert result.data["min_mm"] == [-20.0, 0.0, -20.0]
     box_call = next(args for what, args in model.inserted if what == "box")
     assert box_call[:3] == (0, True, False)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("include_hidden", "width"), [(False, 40.0), (True, 120.0)])
+async def test_the_box_counts_hidden_bodies_only_when_asked(
+    include_hidden: bool, width: float
+) -> None:
+    far = Body("Hidden")
+    far.hidden, far.high = True, (0.1, 0.01, 0.02)
+    model = Model([Body(), far])
+
+    result = await Harness(model).create_bounding_box(
+        BoundingBoxParameters(include_hidden=include_hidden)
+    )
+
+    assert result.data["size_mm"] == [width, 10.0, 40.0]
+
+
+@pytest.mark.asyncio
+async def test_a_box_round_hidden_bodies_only_says_how() -> None:
+    body = Body()
+    body.hidden = True
+
+    result = await Harness(Model([body])).create_bounding_box(BoundingBoxParameters())
+
+    assert "pass include_hidden" in str(result.error)
 
 
 @pytest.mark.asyncio

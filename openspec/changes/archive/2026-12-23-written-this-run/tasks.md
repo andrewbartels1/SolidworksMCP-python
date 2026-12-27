@@ -7,5 +7,5 @@
 ## 2. Check and document
 
 - [x] 2.1 Unit tests, 100% coverage, ruff and mypy clean
-- [ ] 2.2 Live test `tests/live/test_live_sw_file_writes.py::test_an_export_says_it_wrote_the_file`: a STEP export to a new path is written; a second export over it is written; a save in place is written. Given to the user to run
+- [x] 2.2 Live test `tests/live/test_live_sw_file_writes.py::test_an_export_says_it_wrote_the_file`: a STEP export to a new path is written; a second export over it is written; a save in place is written. Given to the user to run (passed live 2026-12-13 (SolidWorks 2027))
 - [x] 2.3 Catalogue pages, skill, CHANGELOG, queue row 63, progress files

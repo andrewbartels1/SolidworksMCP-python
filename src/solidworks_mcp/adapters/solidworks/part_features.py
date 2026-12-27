@@ -25,6 +25,7 @@ from typing import Any, cast
 from .. import sw_type_info
 from ..base import AdapterResult, AdapterResultStatus
 from ..entity_ids import Pick
+from ..volume_rules import volume_changed
 from .com_utils import as_list, double_array
 from .face_picks import find_flat_face, select_face
 from .features import (
@@ -133,8 +134,9 @@ _MARK_FEATURES = 4
 _MARK_NEUTRAL = 1
 _MARK_DRAFT_FACES = 2
 
-#: A volume change smaller than this share of the volume counts as none.
-_NO_CHANGE = 1e-4
+#: How much of the volume may move when a cosmetic thread, which cuts nothing,
+#: is added. Whether a solid feature did anything is ``volume_changed``'s rule.
+_COSMETIC_DRIFT = 1e-4
 
 #: The deepest a blind tapped hole's thread may go, as a share of the hole
 #: depth. A thread ending exactly at the bottom leaves a zero-length line in
@@ -506,8 +508,7 @@ class SolidWorksPartFeaturesMixin:
                     "read before and after, so whether it did anything is unknown."
                 ),
             )
-        unchanged = abs(after - before) <= before * _NO_CHANGE
-        if must_change and unchanged:
+        if must_change and not volume_changed(before, after):
             name = (result.data or {}).get("name")
             if name:
                 await adapter.delete_feature(name)
@@ -537,7 +538,7 @@ class SolidWorksPartFeaturesMixin:
                     "removed again."
                 ),
             )
-        if not must_change and not unchanged:
+        if not must_change and abs(after - before) > before * _COSMETIC_DRIFT:
             return AdapterResult(
                 status=AdapterResultStatus.ERROR,
                 error=(

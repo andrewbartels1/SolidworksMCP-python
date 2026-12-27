@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from ..exceptions import InputRefused
 from .base import ModelViewParameters
 
@@ -25,6 +27,8 @@ DISPLAY_MODES: dict[str, int] = {
     "shaded": 4,
     "shaded_with_edges": 5,
 }
+#: A plane within this of a box's side only touches it, in metres.
+_TOUCHING_M = 1e-7
 
 
 def check_view(params: ModelViewParameters, saved: list[str]) -> None:
@@ -63,3 +67,31 @@ def check_display_state(name: str, states: list[str], create: bool) -> None:
             f"No display state named '{name}'. There are: {', '.join(states)}. "
             "Set create to add it."
         )
+
+
+def plane_crosses(
+    origin: Sequence[float],
+    normal: Sequence[float],
+    offset: float,
+    box: Sequence[float],
+) -> bool:
+    """Whether a plane moved by ``offset`` along its normal passes through a box.
+
+    A plane that only touches a side of the box doesn't cross it. All in metres.
+
+    Args:
+        origin: A point on the plane.
+        normal: The plane's unit normal.
+        offset: How far the plane is moved along the normal.
+        box: Two opposite corners, ``[x1, y1, z1, x2, y2, z2]``.
+
+    Returns:
+        bool: True when there is something on both sides of the plane.
+    """
+    distance = -offset
+    reach = 0.0
+    for axis in range(3):
+        low, high = box[axis], box[axis + 3]
+        distance += normal[axis] * ((low + high) / 2 - origin[axis])
+        reach += abs(normal[axis] * (high - low)) / 2
+    return abs(distance) < reach - _TOUCHING_M

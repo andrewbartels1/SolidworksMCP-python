@@ -24,6 +24,12 @@ first frame, so the README cell looked empty. ``--poster`` adds that opening
 frame to motion GIFs already built::
 
     python tests/scripts/make_demo_gif.py docs/assets/demos/tool-gaps --poster
+
+``--shrink`` re-encodes the motion GIFs already built that are over
+``SHRINK_OVER`` bytes, for the README: GitHub's image proxy shows nothing
+above 5 MB, and a page of large GIFs loads slowly::
+
+    python tests/scripts/make_demo_gif.py docs/assets/demos/readme --shrink
 """
 
 from __future__ import annotations
@@ -34,12 +40,15 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from PIL import Image, ImageChops
 
 from solidworks_mcp.adapters.point_mark_rules import COLOURS
 
 #: How long a motion GIF shows its finished result before the build plays.
 POSTER_SECONDS = 2.0
+#: ``--shrink`` leaves a GIF of this many bytes or fewer alone.
+SHRINK_OVER = 1_000_000
 
 _FRAME = re.compile(r"^(?P<test>.+)-(?P<index>\d{2})\.png$")
 #: The caption panel's background in ``tests/live/evidence.py``.
@@ -225,11 +234,15 @@ def _shared_palette(paths: list[Path], scaled: Any) -> Image.Image:
     return _palette(strip)
 
 
-def _palette(image: Image.Image) -> Image.Image:
+def _palette(image: Image.Image, colours: int = 256) -> Image.Image:
     """The picture's palette, with room kept for the point marks' colours.
 
     A mark covers so few pixels that a gradient background took every entry
     near its colour: red marks came out brown.
+
+    Args:
+        image: The picture.
+        colours: How many entries the palette has, the marks' included.
     """
     shades = [
         round(channel * shade)
@@ -237,7 +250,7 @@ def _palette(image: Image.Image) -> Image.Image:
         for shade in (1.0, 0.8, 0.6)
         for channel in colour
     ]
-    room = 256 - len(shades) // 3
+    room = colours - len(shades) // 3
     common = image.quantize(colors=room, method=Image.MEDIANCUT).getpalette() or []
     palette = Image.new("P", (1, 1))
     palette.putpalette([*common[: room * 3], *shades])
@@ -265,6 +278,64 @@ def add_poster(path: Path, seconds: float = POSTER_SECONDS) -> bool:
     at = _first_frame_offset(data)
     path.write_bytes(data[:at] + _poster_block(last, size, seconds) + data[at:])
     return True
+
+
+def shrink(path: Path, width: int = 900, colours: int = 128, min_ms: int = 150) -> None:
+    """Re-encode a GIF smaller, in place.
+
+    One palette serves the whole clip and a pixel that didn't change is
+    stored as transparent, so a still background costs almost nothing.
+
+    Args:
+        path: The GIF.
+        width: The widest it may be, in pixels.
+        colours: How many colours it keeps.
+        min_ms: A frame shown for less gives way to the next one, which takes
+            over its time. The first frame, the finished result, always stays.
+    """
+    frames: list[Image.Image] = []
+    times: list[int] = []
+    with Image.open(path) as gif:
+        for index in range(getattr(gif, "n_frames", 1)):
+            gif.seek(index)
+            shown = int(gif.info.get("duration", 100))
+            frame = gif.convert("RGB")
+            if frame.width > width:
+                height = round(frame.height * width / frame.width)
+                frame = frame.resize((width, height), Image.Resampling.LANCZOS)
+            if len(frames) > 1 and times[-1] < min_ms:
+                frames[-1] = frame
+                times[-1] += shown
+            else:
+                frames.append(frame)
+                times.append(shown)
+    sample = frames[:: max(1, len(frames) // 16)]
+    strip = Image.new("RGB", (frames[0].width, frames[0].height * len(sample)))
+    for row, frame in enumerate(sample):
+        strip.paste(frame, (0, row * frame.height))
+    palette = _palette(strip, colours)
+    entries = (palette.getpalette() or [])[: colours * 3]
+    entries += [0] * (768 - len(entries))
+    clear = 255
+    out: list[Image.Image] = []
+    last: Any = None
+    for frame in frames:
+        pixels = np.array(frame.quantize(palette=palette, dither=Image.Dither.NONE))
+        changed = pixels if last is None else np.where(pixels == last, clear, pixels)
+        last = pixels
+        image = Image.fromarray(changed.astype(np.uint8))
+        image.putpalette(entries)
+        out.append(image)
+    out[0].save(
+        path,
+        save_all=True,
+        append_images=out[1:],
+        duration=times,
+        loop=0,
+        disposal=1,
+        transparency=clear,
+        optimize=False,
+    )
 
 
 def _looks_alike(a: Image.Image, b: Image.Image) -> bool:
@@ -363,6 +434,17 @@ def main() -> None:
         help="only open the motion GIFs already built on their last frame",
     )
     parser.add_argument(
+        "--shrink",
+        action="store_true",
+        help="only re-encode the large motion GIFs already built",
+    )
+    parser.add_argument(
+        "--min-ms",
+        type=int,
+        default=150,
+        help="with --shrink, the shortest a frame is shown (ms)",
+    )
+    parser.add_argument(
         "--speed", type=float, default=2.5, help="motion GIF playback speed-up"
     )
     parser.add_argument(
@@ -390,6 +472,13 @@ def main() -> None:
     if args.poster:
         for gif in sorted(args.directory.glob("*-motion.gif")):
             print(f"{gif}: {'poster added' if add_poster(gif) else 'already has one'}")
+        return
+    if args.shrink:
+        for gif in sorted(args.directory.glob("*-motion.gif")):
+            before = gif.stat().st_size
+            if before > SHRINK_OVER:
+                shrink(gif, min(args.width, 900), min_ms=args.min_ms)
+                print(f"{gif}: {before / 1e6:.1f} -> {gif.stat().st_size / 1e6:.1f} MB")
         return
     paths = build_gifs(args.directory, args.width, args.seconds, args.prompt_seconds)
     if args.recording:

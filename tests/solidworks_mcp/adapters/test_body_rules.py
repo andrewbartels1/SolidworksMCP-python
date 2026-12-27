@@ -5,6 +5,7 @@ Spec: tools/body-listing and tools/body-operations.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -209,6 +210,25 @@ def test_combine_rules() -> None:
     assert rules.combine_ok("common", "Block", ["Pin"], PART, PART)[1] is False
 
 
+@pytest.mark.parametrize("operation", ["subtract", "common"])
+@pytest.mark.parametrize(
+    ("result", "ok"),
+    [
+        (16000.0 - 1.0, True),  # 0.006 %: a shallow tooth
+        (16000.0 - 16.0, True),  # 0.1 %, refused before
+        (16000.0, False),
+        (16000.0 - 1e-6, False),  # rounding
+        (16000.0 + 1.0, False),  # grew
+    ],
+)
+def test_a_small_cut_counts_and_a_no_op_does_not(
+    operation: str, result: float, ok: bool
+) -> None:
+    after = [BodyState("Combine1", result, BLOCK.box_min, BLOCK.box_max)]
+
+    assert rules.combine_ok(operation, "Block", ["Pin"], PART, after)[1] is ok
+
+
 def test_split_rule() -> None:
     halves = [
         BodyState("Split1[1]", 8000.0, BLOCK.box_min, BLOCK.box_max),
@@ -233,6 +253,16 @@ def test_move_and_copy_rules() -> None:
         True,
     )
     assert rules.move_ok(copy, ["Block"], PART, PART)[1] is False
+
+
+def test_a_turn_that_keeps_the_box_is_a_move() -> None:
+    """A square plate with an off-centre hole, turned 90 degrees about its middle."""
+    turn = MoveCopyBodyParameters(bodies=["Plate"], rotate=[0, 90, 0])
+    plate = replace(BLOCK, name="Plate", centre=(-0.4, 5.0, 0.0))
+    turned = replace(plate, centre=(0.0, 5.0, -0.4))
+
+    assert rules.move_ok(turn, ["Plate"], [plate], [turned])[1] is True
+    assert rules.move_ok(turn, ["Plate"], [plate], [plate])[1] is False
 
 
 def test_delete_and_scale_rules() -> None:

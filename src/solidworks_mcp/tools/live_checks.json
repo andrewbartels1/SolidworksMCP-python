@@ -7,6 +7,15 @@
    "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "activate_sheet": [
+   "2027 SP0.0"
+  ],
+  "add_arc": [
+   "2027 SP0.0"
+  ],
+  "add_centerline": [
+   "2027 SP0.0"
+  ],
   "add_circle": [
    "2027 SP0.0",
    "2026 SP4.0"
@@ -14,11 +23,17 @@
   "add_cosmetic_thread": [
    "2027 SP0.0"
   ],
+  "add_dome": [
+   "2027 SP0.0"
+  ],
   "add_drawing_view": [
    "2027 SP0.0",
    "2026 SP4.0"
   ],
   "add_ellipse": [
+   "2027 SP0.0"
+  ],
+  "add_equation_curve": [
    "2027 SP0.0"
   ],
   "add_fillet": [
@@ -32,6 +47,12 @@
    "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "add_note": [
+   "2027 SP0.0"
+  ],
+  "add_parabola": [
+   "2027 SP0.0"
+  ],
   "add_polygon": [
    "2027 SP0.0"
   ],
@@ -39,16 +60,25 @@
    "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "add_sheet": [
+   "2027 SP0.0"
+  ],
   "add_sketch_dimension": [
    "2027 SP0.0"
   ],
   "add_sketch_text": [
    "2027 SP0.0"
   ],
+  "add_spline": [
+   "2027 SP0.0"
+  ],
   "add_thread_size": [
    "2027 SP0.0"
   ],
   "arrange_dimensions": [
+   "2027 SP0.0"
+  ],
+  "check_design_rules": [
    "2027 SP0.0"
   ],
   "check_sketch_fully_defined": [
@@ -58,6 +88,9 @@
    "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "combine_bodies": [
+   "2027 SP0.0"
+  ],
   "create_assembly": [
    "2027 SP0.0",
    "2026 SP4.0"
@@ -65,12 +98,30 @@
   "create_axis": [
    "2027 SP0.0"
   ],
+  "create_bounding_box": [
+   "2027 SP0.0"
+  ],
+  "create_center_of_mass_point": [
+   "2027 SP0.0"
+  ],
   "create_configuration": [
+   "2027 SP0.0"
+  ],
+  "create_coordinate_system": [
    "2027 SP0.0"
   ],
   "create_cut_extrude": [
    "2027 SP0.0",
    "2026 SP4.0"
+  ],
+  "create_cut_loft": [
+   "2027 SP0.0"
+  ],
+  "create_cut_revolve": [
+   "2027 SP0.0"
+  ],
+  "create_cut_sweep": [
+   "2027 SP0.0"
   ],
   "create_drawing": [
    "2027 SP0.0",
@@ -83,7 +134,16 @@
    "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "create_feature_folder": [
+   "2027 SP0.0"
+  ],
+  "create_helix": [
+   "2027 SP0.0"
+  ],
   "create_hole": [
+   "2027 SP0.0"
+  ],
+  "create_loft": [
    "2027 SP0.0"
   ],
   "create_part": [
@@ -93,25 +153,61 @@
   "create_reference_plane": [
    "2027 SP0.0"
   ],
+  "create_revolve": [
+   "2027 SP0.0"
+  ],
+  "create_shell": [
+   "2027 SP0.0"
+  ],
   "create_sketch": [
    "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "create_sweep": [
+   "2027 SP0.0"
+  ],
   "create_thread": [
+   "2027 SP0.0"
+  ],
+  "delete_bodies": [
+   "2027 SP0.0"
+  ],
+  "delete_faces": [
+   "2027 SP0.0"
+  ],
+  "delete_feature": [
    "2027 SP0.0"
   ],
   "exit_sketch": [
    "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "export_image": [
+   "2027 SP0.0"
+  ],
   "export_step": [
    "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "get_appearance": [
+   "2027 SP0.0"
+  ],
   "get_custom_properties": [
    "2027 SP0.0"
   ],
+  "get_drawing_contents": [
+   "2027 SP0.0"
+  ],
+  "get_mass_properties": [
+   "2027 SP0.0"
+  ],
   "get_material": [
+   "2027 SP0.0"
+  ],
+  "get_model_view": [
+   "2027 SP0.0"
+  ],
+  "get_section_properties": [
    "2027 SP0.0"
   ],
   "insert_bom_table": [
@@ -135,7 +231,16 @@
    "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "list_edges": [
+   "2027 SP0.0"
+  ],
   "list_equations": [
+   "2027 SP0.0"
+  ],
+  "list_faces": [
+   "2027 SP0.0"
+  ],
+  "list_features": [
    "2027 SP0.0"
   ],
   "list_model_dimensions": [
@@ -145,13 +250,34 @@
    "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "list_ray_hits": [
+   "2027 SP0.0"
+  ],
+  "list_sheets": [
+   "2027 SP0.0"
+  ],
+  "list_sketch_entities": [
+   "2027 SP0.0"
+  ],
   "list_thread_sizes": [
    "2027 SP0.0"
   ],
   "lookup_api_method": [
    "2027 SP0.0"
   ],
+  "mirror_feature": [
+   "2027 SP0.0"
+  ],
+  "move_copy_body": [
+   "2027 SP0.0"
+  ],
+  "move_feature": [
+   "2027 SP0.0"
+  ],
   "pattern_linear": [
+   "2027 SP0.0"
+  ],
+  "rebuild_model": [
    "2027 SP0.0"
   ],
   "reset_circuit_breaker": [
@@ -167,7 +293,19 @@
   "save_file": [
    "2027 SP0.0"
   ],
+  "scale_body": [
+   "2027 SP0.0"
+  ],
+  "set_appearance": [
+   "2027 SP0.0"
+  ],
   "set_custom_property": [
+   "2027 SP0.0"
+  ],
+  "set_dimension": [
+   "2027 SP0.0"
+  ],
+  "set_display_state": [
    "2027 SP0.0"
   ],
   "set_equation": [
@@ -176,10 +314,37 @@
   "set_material": [
    "2027 SP0.0"
   ],
+  "set_model_section": [
+   "2027 SP0.0"
+  ],
+  "set_model_view": [
+   "2027 SP0.0"
+  ],
+  "set_point_marks": [
+   "2027 SP0.0"
+  ],
+  "set_rollback_bar": [
+   "2027 SP0.0"
+  ],
+  "set_selection": [
+   "2027 SP0.0"
+  ],
+  "set_sheet_scale": [
+   "2027 SP0.0"
+  ],
   "set_sketch_text": [
    "2027 SP0.0"
   ],
+  "sketch_fully_define": [
+   "2027 SP0.0"
+  ],
+  "split_body": [
+   "2027 SP0.0"
+  ],
   "undo": [
+   "2027 SP0.0"
+  ],
+  "update_sheet_format": [
    "2027 SP0.0"
   ],
   "verify_model": [

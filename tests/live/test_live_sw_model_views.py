@@ -101,15 +101,36 @@ async def test_a_view_to_come_back_to(scratch: Any, tmp_path: Path) -> None:
     assert refused["error_type"] == "invalid_input", refused
 
 
-async def test_a_block_cut_open(scratch: Any) -> None:
+async def test_a_block_cut_open(scratch: Any, tmp_path: Path) -> None:
     """Cut at the middle, 10 mm further, then whole: the volume stays the same."""
     tools = await _block_with_a_hole(scratch, "cut_open")
     before = (await _ok(await tools["get_mass_properties"]()))["mass_properties"]
 
-    for call in ({"plane": "Front"}, {"plane": "Front", "offset": 10}):
+    async def picture(name: str) -> bytes:
+        call = {"view_orientation": "current", "keep_zoom": True}
+        path = tmp_path / f"{name}.png"
+        await _ok(await tools["export_image"]({"file_path": str(path), **call}))
+        return path.read_bytes()
+
+    # 6 mm is tangent to the hole: SolidWorks can't cut the solid there.
+    seen = [await picture("whole")]
+    for offset, graphics_only in ((0, False), (10, False), (6, True)):
+        call = {"plane": "Front", "offset": offset}
         cut = await _ok(await tools["set_model_section"](call))
         evidence("cut open", cut, call=f"set_model_section({call})")
-        assert cut["section"] is True
+        assert (cut["section"], cut["graphics_only"]) == (True, graphics_only)
+        seen.append(await picture(f"cut_{offset}"))
+    assert len(set(seen)) == 4, "a cut that doesn't show"
+
+    # The block is 40 x 40 mm, from y 0 to 10.
+    for call in ({"plane": "Front", "offset": 25}, {"plane": "Top", "offset": -5}):
+        missed = await tools["set_model_section"](call)
+        evidence("a plane beside the block is refused", missed, call=f"{call}")
+        assert missed["error_type"] == "invalid_input", missed
+    inside = {"plane": "Top", "offset": 5}
+    cut = await _ok(await tools["set_model_section"](inside))
+    evidence("cut level, 5 mm up", cut, call=f"set_model_section({inside})")
+    assert await picture("level") not in seen
 
     refused = await tools["set_model_section"]({"plane": "Nope"})
     evidence("a plane that doesn't exist is refused; the cut stays", refused)

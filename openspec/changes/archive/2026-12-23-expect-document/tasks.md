@@ -9,5 +9,5 @@
 ## 2. Check and document
 
 - [x] 2.1 Unit tests, 100% coverage, ruff and mypy clean
-- [ ] 2.2 Live test `tests/live/test_live_sw_documents.py::test_a_change_meant_for_another_document`: two parts open; a call naming the inactive one is refused with nothing changed; a window switched outside the server is refused; after `activate_document` the call runs. Given to the user to run
+- [x] 2.2 Live test `tests/live/test_live_sw_documents.py::test_a_change_meant_for_another_document`: two parts open; a call naming the inactive one is refused with nothing changed; a window switched outside the server is refused; after `activate_document` the call runs. Given to the user to run (passed live 2026-12-13 (SolidWorks 2027))
 - [x] 2.3 Skill, SERVER_INSTRUCTIONS, catalogue page, CHANGELOG, queue row 62, progress files

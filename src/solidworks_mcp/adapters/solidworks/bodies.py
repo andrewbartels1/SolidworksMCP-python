@@ -60,8 +60,11 @@ Measured = tuple[BodyState, Any]
 class SolidWorksBodiesMixin:
     """``list_bodies`` and the five body operations on SolidWorks."""
 
-    def _measure_bodies(self) -> list[Measured]:
+    def _measure_bodies(self, visible_only: bool = False) -> list[Measured]:
         """The active part's solid bodies, measured.
+
+        Args:
+            visible_only: Leave hidden bodies out.
 
         Returns:
             list[Measured]: Each body's state and dispatch, as SolidWorks lists
@@ -85,7 +88,7 @@ class SolidWorksBodiesMixin:
             )
         part = sw_type_info.flagged(model, "IPartDoc")
         raw = adapter._attempt(
-            lambda: part.GetBodies2(_SOLID_BODY, False), default=None
+            lambda: part.GetBodies2(_SOLID_BODY, visible_only), default=None
         )
         measured: list[Measured] = []
         for item in as_list(raw):
@@ -98,6 +101,7 @@ class SolidWorksBodiesMixin:
                     f"Could not read the volume and size of body '{name}'."
                 )
             mm = [float(v) * 1000 for v in box]
+            centre = [float(v) * 1000 for v in props[:3]]
             measured.append(
                 (
                     BodyState(
@@ -105,6 +109,7 @@ class SolidWorksBodiesMixin:
                         float(props[3]) * 1e9,
                         (mm[0], mm[1], mm[2]),
                         (mm[3], mm[4], mm[5]),
+                        (centre[0], centre[1], centre[2]),
                     ),
                     body,
                 )

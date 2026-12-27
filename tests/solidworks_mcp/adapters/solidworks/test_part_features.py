@@ -162,6 +162,18 @@ async def test_an_unchanged_volume_deletes_the_feature(picks: list[Any]) -> None
 
 
 @pytest.mark.asyncio
+async def test_a_small_hole_in_a_big_plate_is_kept(picks: list[Any]) -> None:
+    # A 6.6 mm hole 10 mm deep in a 1000 x 1000 x 10 mm plate: 0.003 % of it.
+    adapter = FakeAdapter([1e7, 1e7 - 342.1])
+
+    result = await adapter.create_hole([0, 0, 20], "simple", "iso", "M6")
+
+    assert result.error is None
+    assert adapter.deleted == []
+    assert result.data["volume_change"] == pytest.approx(-342.1)
+
+
+@pytest.mark.asyncio
 async def test_an_unchanged_volume_without_a_name(picks: list[Any]) -> None:
     adapter = FakeAdapter([1000.0, 1000.0])
     adapter.currentModel.FeatureByPositionReverse.return_value = None

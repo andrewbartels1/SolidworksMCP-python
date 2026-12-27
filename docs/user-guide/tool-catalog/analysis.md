@@ -163,8 +163,6 @@ features.
 
 ### `check_design_rules`
 
-> **Beta:** new, waiting for its live demo.
-
 Check the active part against design rules for making it: thin walls, holes near
 edges, tight inside corners and draft. Read-only: it selects and changes nothing.
 

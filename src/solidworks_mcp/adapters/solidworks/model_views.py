@@ -12,13 +12,22 @@ from typing import Any, cast
 from ...exceptions import InputRefused
 from .. import sw_type_info
 from ..base import AdapterResult, ModelSectionParameters, ModelViewParameters
-from ..view_rules import DISPLAY_MODES, STANDARD_VIEWS, check_display_state, check_view
+from ..view_rules import (
+    DISPLAY_MODES,
+    STANDARD_VIEWS,
+    check_display_state,
+    check_view,
+    plane_crosses,
+)
 from .com_utils import as_list, flag
 from .default_entities import entity_name
 from .entity_refs import select_entity
+from .face_selection import plane_from_transform
 
 #: ``swDocumentTypes_e.swDocDRAWING``.
 _DRAWING = 3
+#: ``swDocumentTypes_e.swDocASSEMBLY``.
+_ASSEMBLY = 2
 #: ``ShowNamedView2``'s ``ViewId`` for a view given by name.
 _BY_NAME = -1
 
@@ -71,6 +80,27 @@ def _plane(adapter: Any, name: str) -> Any:
     if feature is None or feature.GetTypeName2() != "RefPlane":
         raise InputRefused(f"No plane named '{name}' to cut the view at.")
     return feature
+
+
+def _misses_model(adapter: Any, feature: Any, offset: float) -> bool:
+    """Whether the plane, moved by ``offset`` metres, passes the model by.
+
+    ``CreateSectionView`` returns True for such a plane and shows the model whole. A
+    plane or box that can't be read is left for SolidWorks to judge.
+    """
+    model = adapter.currentModel
+    if adapter._get_attr_or_call(model, "GetType") == _ASSEMBLY:
+        assembly = sw_type_info.flagged(model, "IAssemblyDoc")
+        box = as_list(adapter._attempt(lambda: assembly.GetBox(0)))
+    else:
+        part = sw_type_info.flagged(model, "IPartDoc")
+        box = as_list(adapter._attempt(lambda: part.GetPartBox(True)))
+    placed = as_list(
+        adapter._attempt(lambda: feature.GetSpecificFeature2().Transform.ArrayData)
+    )
+    if len(box) < 6 or len(placed) < 12:
+        return False
+    return not plane_crosses(*plane_from_transform(placed), offset, box)
 
 
 class SolidWorksModelViewsMixin:
@@ -181,8 +211,8 @@ class SolidWorksModelViewsMixin:
             params: The plane, or ``remove``.
 
         Returns:
-            AdapterResult[dict[str, Any]]: ``section`` (whether it is cut open), and the
-            plane and offset.
+            AdapterResult[dict[str, Any]]: ``section`` (whether it is cut open), the
+            plane and offset, and ``graphics_only``.
         """
         adapter: Any = self
 
@@ -194,28 +224,39 @@ class SolidWorksModelViewsMixin:
                 manager.RemoveSectionView()
                 return {"section": False}
             feature = _plane(adapter, params.plane)
+            offset = params.offset / 1000.0
+            if _misses_model(adapter, feature, offset):
+                raise InputRefused(
+                    f"'{params.plane}' moved by {params.offset:g} mm doesn't cross the "
+                    "model, so there is nothing to cut. Give an offset inside it."
+                )
             adapter._attempt(lambda: manager.RemoveSectionView())
 
-            def cut(plane: Any) -> bool:
+            def cut(plane: Any, graphics_only: bool) -> bool:
                 data = manager.CreateSectionViewData()
                 data.FirstPlane = plane
-                data.FirstOffset = params.offset / 1000.0
+                data.FirstOffset = offset
                 data.FirstReverseDirection = params.reverse_direction
                 data.ShowSectionCap = True
+                data.GraphicsOnlySection = graphics_only
+                # Without it CreateSectionView returns True for a cut it couldn't make.
+                data.Redraw = True
                 return bool(manager.CreateSectionView(data))
 
-            # SolidWorks may take the plane as a feature or as a reference plane.
-            for plane in (lambda: feature, lambda: feature.GetSpecificFeature2()):
-                if adapter._attempt(lambda p=plane: cut(p()), default=False):
-                    return {
-                        "section": True,
-                        "plane": feature.Name,
-                        "offset_mm": params.offset,
-                        "reverse_direction": params.reverse_direction,
-                    }
-            raise RuntimeError(
-                f"SolidWorks showed no section at '{params.plane}'. The plane, moved by "
-                "the offset, must cross the model."
-            )
+            # SolidWorks may take the plane as a feature or as a reference plane. Where
+            # it can't cut the solid (a plane tangent to a hole), it still cuts the picture.
+            for graphics_only in (False, True):
+                for plane in (lambda: feature, lambda: feature.GetSpecificFeature2()):
+                    if adapter._attempt(
+                        lambda p=plane, g=graphics_only: cut(p(), g), default=False
+                    ):
+                        return {
+                            "section": True,
+                            "plane": feature.Name,
+                            "offset_mm": params.offset,
+                            "reverse_direction": params.reverse_direction,
+                            "graphics_only": graphics_only,
+                        }
+            raise RuntimeError(f"SolidWorks showed no section at '{params.plane}'.")
 
         return self._view_call("set_model_section", build)

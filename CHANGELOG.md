@@ -12,6 +12,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Every beta tool is now stable**: all 42 were tested again on SolidWorks 2027 SP0 with
+  every input used, among them the body, helix, thread, dome, face and edge, model view,
+  appearance, sheet and design-rule tools. The faults that turned up are fixed below.
+
+### Fixed
+
+- **Small cuts are no longer refused as "no change"** (#337): `combine_bodies` and
+  `mirror_feature` needed the volume to move by 0.1% of the part, and
+  `pattern_circular`, `pattern_linear`, `create_hole`, `create_shell`, `create_rib`,
+  the swept, lofted and revolved cuts and the other measured features by 0.01%, so a
+  ring of shallow teeth, a mirrored slot or a small hole in a large plate was reported
+  as failed, and most of them deleted the feature. All of them now share one rule: any
+  change beyond rounding (one part in ten million) counts, and a feature that built
+  nothing still fails.
+- **A body turned in its own box counts as moved** (#337): `move_copy_body` compared
+  bounding boxes only, so turning a square plate by 90° about its middle was undone as
+  "no change". It now compares the centre of mass too.
+- **`create_bounding_box` gives the size of the box it makes**: with a hidden body in
+  the part, SolidWorks left it out of the box but the reply's size counted it. The size
+  now follows `include_hidden`, and a part whose bodies are all hidden says so.
+- **`set_model_section` no longer reports a cut it didn't make**: at a plane tangent to a
+  hole, or one beside the model, SolidWorks answered yes and showed the model whole. A
+  tangent plane now cuts the picture only and says so (`graphics_only`), and a plane that
+  misses the model is refused.
+- **README demos that stayed blank**: GitHub's raw file server drops requests when a page
+  asks for many files at once. The README's pictures now come from the docs site, and
+  the large GIFs were re-encoded, from 51 MB on the page to under 20 MB.
+
 ## [2.3.0] - 2026-12-23
 
 ### Added

@@ -8,5 +8,5 @@
 ## 2. Check and document
 
 - [x] 2.1 Unit tests, 100% coverage, ruff and mypy clean
-- [ ] 2.2 Live test `tests/live/test_live_sw_drawing_review.py::test_a_drawing_read_back (through `get_drawing_contents`)`: a drawing of a part with a toleranced dimension and a note is read back with the value, tolerance and text; a part is refused. Given to the user to run
+- [x] 2.2 Live test `tests/live/test_live_sw_drawing_review.py::test_a_drawing_read_back (through `get_drawing_contents`)`: a drawing of a part with a toleranced dimension and a note is read back with the value, tolerance and text; a part is refused. Given to the user to run (passed live 2026-12-13 (SolidWorks 2027))
 - [x] 2.3 Catalogue page, tool counts, skill, CHANGELOG, queue row 64, progress files

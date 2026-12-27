@@ -2,8 +2,8 @@
  "tools": {
   "total": 199,
   "by_level": {
-   "stable": 149,
-   "beta": 42,
+   "stable": 191,
+   "beta": 0,
    "experimental": 0,
    "planned": 0,
    "deprecated": 8
@@ -33,10 +33,12 @@
    {
     "name": "activate_sheet",
     "family": "drawing_sheets",
-    "level": "beta",
-    "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
+    "level": "stable",
+    "reason": "",
     "summary": "Make a sheet of the active drawing the active one, so new views and notes go on it.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_arc",
@@ -44,7 +46,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Draw a circular arc in the open sketch: from its centre, through three points, or tangent.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_balloons",
@@ -60,7 +64,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Draw a centreline (construction line) in the open sketch, in mm.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_chamfer",
@@ -110,10 +116,12 @@
    {
     "name": "add_dome",
     "family": "solid_edits",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Dome a face of the active part: raise it into a smooth cap, or sink it with `concave`.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_draft",
@@ -155,10 +163,12 @@
    {
     "name": "add_equation_curve",
     "family": "sketch_extras",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Draw a curve in the open sketch from an equation: x and y in mm as t runs over a range.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_fillet",
@@ -206,15 +216,19 @@
     "level": "stable",
     "reason": "",
     "summary": "Place a text note on the active drawing sheet at a position in millimetres.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_parabola",
     "family": "sketch_extras",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Draw a parabola in the open sketch from its focus, vertex and two ends, in mm.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_polygon",
@@ -240,10 +254,12 @@
    {
     "name": "add_sheet",
     "family": "drawing_sheets",
-    "level": "beta",
-    "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
+    "level": "stable",
+    "reason": "",
     "summary": "Add a sheet to the active drawing, with a format, paper size and scale, and make it the active sheet.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_sketch_chamfer",
@@ -303,13 +319,15 @@
     "level": "stable",
     "reason": "",
     "summary": "Draw a smooth spline through a list of points in the open sketch, in mm.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "add_thread_size",
     "family": "threads",
-    "level": "beta",
-    "reason": "new: writes the server's own thread profiles; not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Add a thread size SolidWorks's profiles don't hold (M1x0.25, a custom pitch), so create_thread can cut it.",
     "checked_on": [
      "2027 SP0.0"
@@ -352,10 +370,12 @@
    {
     "name": "check_design_rules",
     "family": "analysis",
-    "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "level": "stable",
+    "reason": "",
     "summary": "Check the active part against design rules for making it: thin walls, holes near edges, tight inside corners and draft.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "check_drawing",
@@ -405,10 +425,12 @@
    {
     "name": "combine_bodies",
     "family": "bodies",
-    "level": "beta",
-    "reason": "new: passed its live demo (boolean logic on a cube and a sphere), not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Combine bodies of the active part: add them, subtract tool bodies from a main body, or keep their common volume.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "compare_drawing_versions",
@@ -458,18 +480,22 @@
    {
     "name": "create_bounding_box",
     "family": "reference_extras",
-    "level": "beta",
-    "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
+    "level": "stable",
+    "reason": "",
     "summary": "Add SolidWorks's Bounding Box feature around the active part's bodies and give the stock size.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_center_of_mass_point",
     "family": "reference_extras",
-    "level": "beta",
-    "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
+    "level": "stable",
+    "reason": "",
     "summary": "Add SolidWorks's Center of Mass point to the active part, at its centre of mass.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_configuration",
@@ -484,10 +510,12 @@
    {
     "name": "create_coordinate_system",
     "family": "reference_extras",
-    "level": "beta",
-    "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
+    "level": "stable",
+    "reason": "",
     "summary": "Add a coordinate system with its origin at a point, axes along the model's.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_cut_extrude",
@@ -503,26 +531,32 @@
    {
     "name": "create_cut_loft",
     "family": "solid_edits",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Loft through two or more closed sketches to remove material (Insert > Cut > Loft).",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_cut_revolve",
     "family": "solid_edits",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Turn a closed sketch about an axis to remove material (Insert > Cut > Revolve).",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_cut_sweep",
     "family": "modeling",
-    "level": "beta",
-    "reason": "new: checked live once (a thread cut on a rod), not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Sweep a closed profile along a path to remove material (Insert > Cut > Sweep).",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_detail_view",
@@ -575,18 +609,22 @@
    {
     "name": "create_feature_folder",
     "family": "tree_edits",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Group features into a named folder in the feature tree, to keep a long tree readable.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_helix",
     "family": "modeling",
-    "level": "beta",
-    "reason": "new: checked live once (a spring and a threaded rod), not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Make a helix or a flat spiral from a sketch holding one circle (Insert > Curve > Helix/Spiral).",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_hole",
@@ -604,7 +642,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Loft a solid through two or more closed profile sketches, in order (Insert > Boss/Base > Loft).",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_part",
@@ -641,7 +681,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Revolve a closed sketch around an axis, adding a solid to the active part.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_rib",
@@ -665,7 +707,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Hollow the active part to a wall thickness, opening the faces picked.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_sketch",
@@ -692,7 +736,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Sweep a closed profile along a path to add material (Insert > Boss/Base > Sweep).",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "create_technical_drawing",
@@ -705,8 +751,8 @@
    {
     "name": "create_thread",
     "family": "threads",
-    "level": "beta",
-    "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
+    "level": "stable",
+    "reason": "",
     "summary": "Cut a modelled thread, external (a bolt) or internal (a tapped hole), at a standard size.",
     "checked_on": [
      "2027 SP0.0"
@@ -715,10 +761,12 @@
    {
     "name": "delete_bodies",
     "family": "bodies",
-    "level": "beta",
-    "reason": "new: passed its live demo (boolean logic on a cube and a sphere), not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Delete bodies from the active part, or with keep=true keep only the named ones.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "delete_configuration",
@@ -739,10 +787,12 @@
    {
     "name": "delete_faces",
     "family": "solid_edits",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Delete faces of the active part and close the gap, such as to remove a hole or a fillet.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "delete_feature",
@@ -750,7 +800,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Delete a feature or sketch from the active model, along with the features that depend on it.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "discover_solidworks_docs",
@@ -809,7 +861,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Save a picture of the active model in a standard view, as PNG or JPG, at a chosen size.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "export_pdf",
@@ -953,10 +1007,12 @@
    {
     "name": "get_appearance",
     "family": "appearance",
-    "level": "beta",
-    "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
+    "level": "stable",
+    "reason": "",
     "summary": "Read the colour the active part, a feature, a body or the face at a point shows, and where it comes from.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "get_custom_properties",
@@ -979,10 +1035,12 @@
    {
     "name": "get_drawing_contents",
     "family": "drawing",
-    "level": "beta",
-    "reason": "new: waiting for its live demo.",
+    "level": "stable",
+    "reason": "",
     "summary": "Read back what the active drawing sheet says: each view's dimensions with tolerances, notes and tables.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "get_file_properties",
@@ -998,7 +1056,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Measure the active part or assembly's mass properties: volume, surface area, mass, centre of mass and moments of inertia.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "get_material",
@@ -1021,18 +1081,22 @@
    {
     "name": "get_model_view",
     "family": "model_views",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Read how the active part or assembly is shown.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "get_section_properties",
     "family": "reference_extras",
-    "level": "beta",
-    "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
+    "level": "stable",
+    "reason": "",
     "summary": "Read the area, centroid and second moments of area of a planar face, picked by a point on it or its id.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "get_selected_entities",
@@ -1084,8 +1148,8 @@
    {
     "name": "list_bodies",
     "family": "bodies",
-    "level": "beta",
-    "reason": "new: passed its live demo (boolean logic on a cube and a sphere), not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "List the active part's solid bodies by name, with each one's volume and bounding box.",
     "checked_on": [
      "2027 SP0.0"
@@ -1124,10 +1188,12 @@
    {
     "name": "list_edges",
     "family": "topology",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "List the active part's edges, or one face's, each with an id for `add_fillet`, `add_chamfer` and other tools.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "list_equations",
@@ -1142,10 +1208,12 @@
    {
     "name": "list_faces",
     "family": "topology",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "List the active part's faces, each with an id that other tools take instead of a point.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "list_features",
@@ -1153,7 +1221,9 @@
     "level": "stable",
     "reason": "",
     "summary": "List the feature tree of the active part or assembly, in order.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "list_hole_sizes",
@@ -1187,32 +1257,38 @@
    {
     "name": "list_ray_hits",
     "family": "topology",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "List where a straight line through the active part goes in and out, nearest first.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "list_sheets",
     "family": "drawing_sheets",
-    "level": "beta",
-    "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
+    "level": "stable",
+    "reason": "",
     "summary": "List the active drawing's sheets with each one's paper size, scale and projection, and which is active.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "list_sketch_entities",
     "family": "sketch_extras",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "List a sketch's lines, curves and points, and the relations and dimensions between them.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "list_thread_sizes",
     "family": "threads",
-    "level": "beta",
-    "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
+    "level": "stable",
+    "reason": "",
     "summary": "List the standard thread sizes SolidWorks holds, metric or inch, with coarse or fine pitch, depth and runout.",
     "checked_on": [
      "2027 SP0.0"
@@ -1274,23 +1350,29 @@
     "level": "stable",
     "reason": "",
     "summary": "Mirror solid bodies or features of the active part about a plane.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "move_copy_body",
     "family": "bodies",
-    "level": "beta",
-    "reason": "new: passed its live demo (boolean logic on a cube and a sphere), not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Move bodies of the active part by a translation and a rotation, or copy them up to 50 times.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "move_feature",
     "family": "tree_edits",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Move a feature earlier or later in the feature tree, as by dragging it.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "open_model",
@@ -1340,7 +1422,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Rebuild the active model and report each feature that fails, with the reason and a fix.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "rename_feature",
@@ -1426,10 +1510,12 @@
    {
     "name": "scale_body",
     "family": "bodies",
-    "level": "beta",
-    "reason": "new: passed its live demo (boolean logic on a cube and a sphere), not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Scale bodies of the active part, uniformly or per axis, about their centroid or the origin.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "search_solidworks_api_help",
@@ -1458,10 +1544,12 @@
    {
     "name": "set_appearance",
     "family": "appearance",
-    "level": "beta",
-    "reason": "new: checked on SolidWorks by a scratch run, not yet by a live demo.",
+    "level": "stable",
+    "reason": "",
     "summary": "Colour the active part, one feature, one body or the face at a point, or remove a colour.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "set_component_state",
@@ -1495,15 +1583,19 @@
     "level": "stable",
     "reason": "",
     "summary": "Change one length dimension of the active model, in mm, and rebuild.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "set_display_state",
     "family": "model_views",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Switch the model to a display state, which holds what is hidden; a part colour shows in every state.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "set_equation",
@@ -1544,42 +1636,52 @@
    {
     "name": "set_model_section",
     "family": "model_views",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Show the model cut open at a plane, to see inside it, or whole again with `remove`.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "set_model_view",
     "family": "model_views",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Turn the model to a view, choose how it is drawn, zoom to faces, or save the view.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "set_point_marks",
     "family": "topology",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Show coloured marks on the active part, so the user can confirm which face, edge or point you mean.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "set_rollback_bar",
     "family": "tree_edits",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Roll the part back to an earlier feature, or forward to the end with no input.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "set_selection",
     "family": "topology",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Select faces and edges of the active part by id, or clear the selection.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "set_sheet_scale",
@@ -1587,7 +1689,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Set the active drawing sheet's scale, e.g. 1:2; views that use the sheet scale follow it.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "set_sketch_text",
@@ -1634,10 +1738,12 @@
    {
     "name": "sketch_fully_define",
     "family": "sketch_extras",
-    "level": "beta",
-    "reason": "new: passed its live demo, not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Add the relations and dimensions the open sketch lacks, so nothing in it can move.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "sketch_linear_pattern",
@@ -1682,10 +1788,12 @@
    {
     "name": "split_body",
     "family": "bodies",
-    "level": "beta",
-    "reason": "new: passed its live demo (boolean logic on a cube and a sphere), not yet in wide use.",
+    "level": "stable",
+    "reason": "",
     "summary": "Split the active part's bodies with a plane or a sketch, keeping every piece in the part.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "suppress_feature",
@@ -1711,7 +1819,9 @@
     "level": "stable",
     "reason": "",
     "summary": "Change the active drawing sheet's format and paper size, keeping every view.",
-    "checked_on": []
+    "checked_on": [
+     "2027 SP0.0"
+    ]
    },
    {
     "name": "update_title_block",
@@ -1741,7 +1851,7 @@
    "total": 2838
   },
   "api": {
-   "covered": 412,
+   "covered": 413,
    "total": 5985
   },
   "interfaces": [

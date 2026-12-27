@@ -1283,6 +1283,53 @@ class TestMirrorAndPatternVolumeBracketing:
         assert result.is_error
         assert "produced no geometry" in (result.error or "")
 
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("implementation", "call"),
+        [
+            ("_mirror_feature_impl", ("mirror_feature", ["Cut1"], "Right Plane")),
+            ("_pattern_circular_impl", ("pattern_circular", ["Cut1"], "Axis1", 4)),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("after", "works"),
+        [
+            (54047.7, True),  # the mirrored cut a user reported: 0.065 %
+            (54082.3, True),  # 0.001 %
+            (54082.8 + 1e-6, False),  # rounding
+        ],
+    )
+    async def test_a_small_change_counts_and_rounding_does_not(
+        self,
+        monkeypatch,
+        implementation: str,
+        call: tuple[Any, ...],
+        after: float,
+        works: bool,
+    ) -> None:
+        adapter = _build_adapter(monkeypatch)
+        adapter.currentModel = MagicMock()
+        adapter.get_mass_properties = AsyncMock(
+            side_effect=[
+                AdapterResult(
+                    status=AdapterResultStatus.SUCCESS,
+                    data=SimpleNamespace(volume=volume),
+                )
+                for volume in (54082.8, after)
+            ]
+        )
+        with patch(
+            f"solidworks_mcp.adapters.solidworks.features.{implementation}",
+            return_value=AdapterResult(
+                status=AdapterResultStatus.SUCCESS, data={"name": "Feature1"}
+            ),
+        ):
+            result = await getattr(adapter, call[0])(*call[1:])
+
+        assert result.is_success is works
+        if works:
+            assert result.data["volume_change"] == pytest.approx(after - 54082.8)
+
 
 class TestSelectReferenceEntityFallback:
     """Cover ``_select_reference_entity``'s SelectByID2 PLANE/FACE fallback."""

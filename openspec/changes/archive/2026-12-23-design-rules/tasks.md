@@ -10,5 +10,5 @@
 ## 2. Check and document
 
 - [x] 2.1 Unit tests, 100% coverage, ruff and mypy clean
-- [ ] 2.2 Live test `tests/live/test_live_sw_design_rules.py::test_a_part_checked_against_design_rules`. A block with a thin wall, a hole near an edge and a sharp-cornered pocket fails each rule with the ids named; a drawing is refused. Given to the user to run
+- [x] 2.2 Live test `tests/live/test_live_sw_design_rules.py::test_a_part_checked_against_design_rules`. A block with a thin wall, a hole near an edge and a sharp-cornered pocket fails each rule with the ids named; a drawing is refused. Given to the user to run (passed live 2026-12-13 (SolidWorks 2027))
 - [x] 2.3 Catalogue page, tool counts, skill, CHANGELOG, queue row 65, progress files
