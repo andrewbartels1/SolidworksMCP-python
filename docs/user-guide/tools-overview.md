@@ -47,7 +47,7 @@ with a grain of salt, because we have no licence to run them on.
 
 The Makers column is what SOLIDWORKS Professional for Makers 2027 did when each add-in
 was loaded. The licences come from SolidWorks's
-[motion study help](https://help.solidworks.com/2021/English/SolidWorks/motionstudies/c_Introduction_to_Motion_Studies.htm)
+[motion study help](https://help.solidworks.com/2026/English/SolidWorks/motionstudies/c_Introduction_to_Motion_Studies.htm)
 and from resellers' comparisons
 ([CAD packages](https://www.goengineer.com/en-us/blog/comparing-solidworks-packages),
 [Simulation packages](https://www.goengineer.com/en-us/blog/comparing-all-solidworks-simulation-packages-basic-to-advanced)),
