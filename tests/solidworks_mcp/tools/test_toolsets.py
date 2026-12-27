@@ -77,7 +77,7 @@ def test_a_typo_or_nothing_is_refused(text: str, error: str) -> None:
     with pytest.raises(ValueError, match=re.escape(error)) as raised:
         parse_toolsets(text)
 
-    assert "core, drawing, automation, vba, docs, all" in str(raised.value)
+    assert "core, simulation, drawing, automation, vba, docs, all" in str(raised.value)
 
 
 def test_families_for() -> None:

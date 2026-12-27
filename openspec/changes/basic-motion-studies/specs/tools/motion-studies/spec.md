@@ -2,7 +2,8 @@
 
 ### Requirement: A motion study made
 `create_motion_study` SHALL add a Basic Motion study to the open assembly, with a duration
-and gravity along an assembly axis or none. It SHALL need no add-in.
+and gravity along an assembly axis or none. Unless `analysis` is on, it SHALL need no
+add-in.
 
 #### Scenario: A name already used
 - **WHEN** the assembly has a study of that name
@@ -30,6 +31,6 @@ time in assembly millimetres.
 - **WHEN** a hinged disc has a 60 rpm motor and a free one falls for 1 s
 - **THEN** the first turns 360 degrees in place, and the second falls 4,903 mm within 0.5%
 
-#### Scenario: Not a Basic Motion study
-- **WHEN** the study named is an animation or Motion Analysis
+#### Scenario: Not a study it can solve
+- **WHEN** the study named is an animation
 - **THEN** it fails with `invalid_input` and isn't run

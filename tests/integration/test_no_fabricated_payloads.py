@@ -82,7 +82,8 @@ def _tools_without_adapter() -> set[str]:
             if not decorated:
                 continue
             segment = ast.get_source_segment(source, node) or ""
-            if "adapter." not in segment:
+            # The study tools share one helper that calls the adapter by name.
+            if "adapter." not in segment and "call_study_operation(" not in segment:
                 offenders.add(node.name)
     return offenders
 

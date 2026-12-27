@@ -10,9 +10,9 @@
 [![SolidWorks](https://img.shields.io/badge/tested%20on-SolidWorks%202026-red)](https://www.solidworks.com/)
 [![Coverage](https://codecov.io/gh/andrewbartels1/SolidworksMCP-python/branch/main/graph/badge.svg)](https://codecov.io/gh/andrewbartels1/SolidworksMCP-python)
 
-Python MCP server for SolidWorks automation with 202 tools, plus an optional agent/prompt-testing layer for AI-assisted workflows.
+Python MCP server for SolidWorks automation with 228 tools, plus an optional agent/prompt-testing layer for AI-assisted workflows.
 
-[![194 MCP tools by support level (the 8 deprecated ones not counted), and how much of the core SolidWorks COM API they reach](https://andrewbartels1.com/SolidworksMCP-python/assets/progress/progress.svg)](https://andrewbartels1.com/SolidworksMCP-python/progress/)
+[![220 MCP tools by support level (the 8 deprecated ones not counted), and how much of the core SolidWorks COM API they reach](https://andrewbartels1.com/SolidworksMCP-python/assets/progress/progress.svg)](https://andrewbartels1.com/SolidworksMCP-python/progress/)
 
 <sub>Generated from the code; click it for every tool, its level and why, filterable by level and family.</sub>
 
@@ -33,7 +33,7 @@ Python MCP server for SolidWorks automation with 202 tools, plus an optional age
   await adapter.create_extrusion(ExtrusionParameters(depth=10))
   ```
 
-- **An MCP tool server on top of it.** The same calls, exposed as 202 MCP tools, so an agent such as Claude Code can build parts, assemblies and drawings from a description. Each tool carries a support level (stable, beta, experimental, planned or deprecated), so the agent knows how far to trust it.
+- **An MCP tool server on top of it.** The same calls, exposed as 228 MCP tools, so an agent such as Claude Code can build parts, assemblies and drawings from a description. Each tool carries a support level (stable, beta, experimental, planned or deprecated), so the agent knows how far to trust it.
 
 ## See it work
 
@@ -209,14 +209,15 @@ Each GIF is a live test driving SolidWorks 2026 through the MCP tools, with the 
 - Tested on SolidWorks 2026. Earlier versions may work but are untested. To check yours, run `uvx solidworks-mcp-python selftest` with SolidWorks open, then send the result with the [compatibility report form](https://github.com/andrewbartels1/SolidworksMCP-python/issues/new?template=compatibility.yml). The [compatibility page](https://andrewbartels1.com/SolidworksMCP-python/compatibility/) lists the releases checked so far.
 - Modeling, sketching, drawing, analysis, export, file and engineering-data tools, plus VBA generation and running macros.
 - Every tool's support level, and the reason a tool isn't stable yet, is on the [progress page](https://andrewbartels1.com/SolidworksMCP-python/progress/).
-- Any SolidWorks licence works, Makers included: no tool needs Professional, Premium or an add-in, and each is tagged `license:any`. [Which motion and simulation studies each licence has](https://andrewbartels1.com/SolidworksMCP-python/user-guide/tools-overview/#motion-and-simulation-by-licence). 21 tools work without SolidWorks running ([which ones](https://andrewbartels1.com/SolidworksMCP-python/user-guide/tools-overview/#what-each-tool-needs-from-solidworks)).
+- Any SolidWorks licence works for 203 tools, Makers included (tagged `license:any`). The other 25 need SolidWorks Simulation or Motion and are experimental: their numbers are notional at best. [Which motion and simulation studies each licence has](https://andrewbartels1.com/SolidworksMCP-python/user-guide/tools-overview/#motion-and-simulation-by-licence). 21 tools work without SolidWorks running ([which ones](https://andrewbartels1.com/SolidworksMCP-python/user-guide/tools-overview/#what-each-tool-needs-from-solidworks)).
 
 ## Not Yet / Simulated
 
 - Mock adapter output is simulated and should not be treated as engineering truth.
 - Live 3D viewport streaming in a UI.
 - Checkpoint-level interference validation.
-- Simple simulation and fluid workflows
+- Stress studies and Motion Analysis you can rely on: the tools exist, but nobody here has a licence to check their numbers
+- Fluid workflows
 - Simple Topology Optimization via SimulationXpress etc.
 
 ## Install
@@ -313,7 +314,7 @@ Add this to `%APPDATA%\Code\User\mcp.json`:
 }
 ```
 
-Run **MCP: List Servers** from the Command Palette and start `solidworks`. Its output should end with `Discovered 202 tools` (the count grows as tools are added).
+Run **MCP: List Servers** from the Command Palette and start `solidworks`. Its output should end with `Discovered 228 tools` (the count grows as tools are added).
 
 </details>
 
@@ -373,7 +374,7 @@ It works only with the circuit-breaker adapter wrapper (the default for real Sol
 
 ### A shorter tool list
 
-All 202 tools cost about 90,000 tokens a turn. `SOLIDWORKS_MCP_TOOL_MODE=search` lists four instead (about 900 tokens); `SOLIDWORKS_MCP_TOOLSETS=core,drawing` lists only those groups. See [Choose which tools a client sees](https://andrewbartels1.com/SolidworksMCP-python/getting-started/installation/#4-choose-which-tools-a-client-sees).
+All 228 tools cost about 104,000 tokens a turn. `SOLIDWORKS_MCP_TOOL_MODE=search` lists four instead (about 900 tokens); `SOLIDWORKS_MCP_TOOLSETS=core,drawing` lists only those groups. See [Choose which tools a client sees](https://andrewbartels1.com/SolidworksMCP-python/getting-started/installation/#4-choose-which-tools-a-client-sees).
 
 ## Teach your agent the workflow
 

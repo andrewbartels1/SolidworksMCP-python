@@ -400,8 +400,8 @@ class SolidWorksMCPConfig(BaseModel):
     # === Which tools a client sees (queue item 14) ===
     toolsets: str = Field(
         default="all",
-        description="Comma-separated toolsets to list: core, drawing, "
-        "automation, vba, docs, or all (SOLIDWORKS_MCP_TOOLSETS).",
+        description="Comma-separated toolsets to list: core, simulation, "
+        "drawing, automation, vba, docs, or all (SOLIDWORKS_MCP_TOOLSETS).",
     )
     tool_mode: str = Field(
         default="list",

@@ -86,6 +86,7 @@ Last updated 2026-12-26.
 | 73 | Small cuts refused as "no change": one volume rule, at rounding level, for `combine_bodies`, `mirror_feature`, the patterns, `create_hole` and the other measured features | #337 | `small-changes-count` | Done 2026-12-26: live tests passed on SolidWorks 2027 SP0; merged (#338) |
 | 74 | README demos blank at random: pictures served from the docs site, large GIFs re-encoded, a test on both | none | `readme-pictures-from-the-docs-site` | Done 2026-12-26: merged (#338); every picture seen on the GitHub page |
 | 75 | Move a mechanism: Basic Motion studies with gravity and motors, positions over time, three samples; springs, forces and dampers left out because Basic Motion gets them wrong | none | `basic-motion-studies` | In progress 2026-12-26 |
+| 76 | Stress studies (SolidWorks Simulation) and forces in Motion Analysis, ported from Anoymoboy's SolidworksMCP-python with credit; experimental, because our licence refuses both add-ins and their numbers can't be checked here | none | `experimental-simulation-tools` | In progress 2026-12-26 |
 
 ## Removed tools (item 10, release 2.1.0)
 

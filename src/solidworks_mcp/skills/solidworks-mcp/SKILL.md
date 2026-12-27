@@ -123,6 +123,9 @@ that the geometry is what you meant. After a feature:
   see inside, then `export_image` with `current` and `keep_zoom`.
 - To see a mechanism move, `create_motion_study`, `add_motion_motor`, then
   `measure_motion`, and check one frame by hand (6 degrees a second for each rpm).
+- Stress studies (`create_study` onwards) and Motion Analysis (`analysis` on) need a
+  licence Makers and Standard don't have, and nobody has checked their numbers: call them
+  notional, check them by hand, and never call a part safe on them.
 
 ## When something fails
 

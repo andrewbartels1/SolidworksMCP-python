@@ -16,11 +16,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Motion studies**: `create_motion_study`, `add_motion_motor` and `measure_motion` move
   an assembly with gravity and motors and return where its parts go over time. They use
-  Basic Motion, so they need no extra licence. Springs, forces and dampers are left out:
-  Basic Motion gets them wrong. Adapted in part from Anoymoboy's SolidworksMCP-python
+  Basic Motion, so they need no extra licence. Adapted in part from Anoymoboy's SolidworksMCP-python
   (MIT), with thanks. Beta.
-- **`license:` tags**: every tool says the least SolidWorks licence it works with (all are
-  `license:any` so far), and the docs list which motion and simulation studies come with
+- **Stress studies and Motion Analysis, experimental**: 22 tools for SolidWorks Simulation
+  (static, frequency, buckling, thermal and fatigue, on parts, assemblies and frames) and
+  four for SolidWorks Motion (springs, forces, torques and dampers, in a
+  `create_motion_study` with `analysis` on). Their numbers are back-of-the-napkin, notional
+  at best: every one says so in its description and results, because the licence we test
+  with refuses both add-ins. Ported from Anoymoboy's SolidworksMCP-python (MIT), with the
+  author's agreement and thanks; the code credits each function to its commit. They are in
+  a toolset of their own, `simulation`, and answer `license_missing` without the licence,
+  never loading a refused add-in twice: that crashed SolidWorks. `create_solid_copy` works on
+  any licence and is beta.
+- **`license:` tags**: every tool says the least SolidWorks licence it works with, and the docs list which motion and simulation studies come with
   which licence.
 
 ### Changed

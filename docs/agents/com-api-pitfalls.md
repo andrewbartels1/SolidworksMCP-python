@@ -1404,7 +1404,8 @@ too slowly. No error is given (measured on SolidWorks 2027).
 
 **Fix:** use only gravity (74) and motors (77, 78) in Basic Motion. The others need Motion
 Analysis (`StudyType` 4), which stays at 1 without its licence; loading `cmotionsw.dll`
-then raises "SOLIDWORKS Motion authorization failed".
+then raises "SOLIDWORKS Motion authorization failed". The `add_motion_*` tools for them
+refuse a Basic Motion study.
 
 A motor with `RelativeComponent` set to a part that also moves loses part of its first step
 (0.5 mm at 20 mm/s), then runs at the right speed: the loss is the same after 1 s and 3 s.
@@ -1419,3 +1420,18 @@ returns True either way (seen live on SolidWorks 2027).
 
 **Fix:** set `Redraw = True`, and on False try `GraphicsOnlySection = True`. Check for
 yourself that the plane crosses the model's box (`view_rules.plane_crosses`).
+
+---
+
+## 52. Loading an add-in the licence refuses, twice, can crash SolidWorks
+
+**Symptom:** `ISldWorks.LoadAddIn` on `cosworks.dll` or `cmotionsw.dll` without the licence
+opens an "authorization failed" box and doesn't return until it is answered. Simulation
+then returns 0, as if loaded, and Motion -1. A second load in the same session, of either,
+hung for five minutes once and crashed SolidWorks once (heap corruption, 0xc0000374;
+Makers 2027 SP0).
+
+**Fix:** ask first: `ISldWorks.GetCurrentLicenseType()` is 8 (`swLicenseType_Maker`) on
+SOLIDWORKS for Makers, which has neither. On any other licence, load once with the dialog
+watch on, and after a refusal don't load again until SolidWorks is restarted
+(`simulation_support.addin_refusal`, `load_addin`).

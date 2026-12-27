@@ -41,6 +41,7 @@ from .mock_model_views import MockModelViewsMixin
 from .mock_motion import MockMotionMixin
 from .mock_reference_extras import MockReferenceExtrasMixin
 from .mock_sheet_metal import MockSheetMetalMixin
+from .mock_simulation import MockSimulationMixin
 from .mock_sketch_extras import MockSketchExtrasMixin
 from .mock_solid_edits import MockSolidEditsMixin
 from .mock_swept import MockSweptMixin
@@ -168,6 +169,7 @@ class MockSolidWorksAdapter(
     MockTreeEditsMixin,
     MockModelViewsMixin,
     MockMotionMixin,
+    MockSimulationMixin,
     MockSketchExtrasMixin,
     MockBodiesMixin,
     MockSheetMetalMixin,

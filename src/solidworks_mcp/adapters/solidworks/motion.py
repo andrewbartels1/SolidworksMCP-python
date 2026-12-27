@@ -32,6 +32,9 @@ from .io import _find_components
 _ASSEMBLY = 2
 #: ``swMotionStudyType_e.swMotionStudyTypePhysicalSimulation``: Basic Motion.
 _BASIC_MOTION = 2
+#: Motion Analysis, which needs SolidWorks Motion. The value is Anoymoboy's
+#: (``motion_study.py`` ``MOTION_ANALYSIS``, commit 515fa381).
+_MOTION_ANALYSIS = 4
 #: ``CreateDefinition``'s ids for gravity and each motor.
 _GRAVITY = 74
 _MOTORS = {"linear": 77, "rotary": 78}
@@ -88,10 +91,10 @@ class SolidWorksMotionMixin:
         return manager
 
     def _motion_study(self, name: str) -> Any:
-        """The Basic Motion study named, made active.
+        """The motion study named, made active.
 
         Raises:
-            InputRefused: There is none, or it is of another type.
+            InputRefused: There is none, or it is an animation.
         """
         adapter: Any = self
         manager = self._motion_manager()
@@ -103,9 +106,10 @@ class SolidWorksMotionMixin:
         study = manager.GetMotionStudy(name)
         flag(adapter, study, *_STUDY_METHODS)
         study.Activate()
-        if int(study.StudyType) != _BASIC_MOTION:
+        if int(study.StudyType) not in (_BASIC_MOTION, _MOTION_ANALYSIS):
             raise InputRefused(
-                f"'{name}' isn't a Basic Motion study. Make one with create_motion_study."
+                f"'{name}' is an animation, not Basic Motion or Motion Analysis. Make "
+                "one with create_motion_study."
             )
         return study
 
@@ -118,13 +122,14 @@ class SolidWorksMotionMixin:
     async def create_motion_study(
         self, params: MotionStudyParameters
     ) -> AdapterResult[dict[str, Any]]:
-        """Add a Basic Motion study, with gravity or without.
+        """Add a motion study, with gravity or without.
 
         Args:
-            params: Its name, length and gravity.
+            params: Its name, length, gravity and solver.
 
         Returns:
-            AdapterResult[dict[str, Any]]: ``study``, ``duration_s`` and ``gravity``.
+            AdapterResult[dict[str, Any]]: ``study``, ``duration_s``, ``gravity`` and
+            ``analysis``.
         """
         adapter: Any = self
 
@@ -132,14 +137,17 @@ class SolidWorksMotionMixin:
             manager = self._motion_manager()
             names = [str(each) for each in as_list(manager.GetMotionStudyNames())]
             motion_rules.check_new_study(params.name, names)
+            if params.analysis:
+                adapter._load_motion_addin()
+            solver = _MOTION_ANALYSIS if params.analysis else _BASIC_MOTION
             study = manager.CreateMotionStudy()
             flag(adapter, study, *_STUDY_METHODS)
             study.Name = params.name
             study.Activate()
-            study.StudyType = _BASIC_MOTION
+            study.StudyType = solver
             study.SetDuration(params.duration_s)
             made = (int(study.StudyType), float(study.GetDuration()))
-            if made[0] != _BASIC_MOTION or not math.isclose(
+            if made[0] != solver or not math.isclose(
                 made[1], params.duration_s, abs_tol=1e-6
             ):
                 raise RuntimeError(
@@ -155,6 +163,7 @@ class SolidWorksMotionMixin:
                 "study": params.name,
                 "duration_s": made[1],
                 "gravity": params.gravity,
+                "analysis": params.analysis,
             }
 
         return self._motion_call("create_motion_study", build)
@@ -283,7 +292,8 @@ class SolidWorksMotionMixin:
             if not study.Calculate():
                 raise RuntimeError(f"SolidWorks could not solve '{params.study}'.")
             self._wait_until_solved(study, duration)
-            times = motion_rules.frame_times(duration)
+            analysis = int(study.StudyType) == _MOTION_ANALYSIS
+            times = motion_rules.frame_times(duration, analysis)
             placed: dict[str, list[list[float]]] = {name: [] for name in components}
             for time_s in times:
                 study.SetTime(min(time_s + _PAST_FRAME_S, duration))
@@ -295,6 +305,7 @@ class SolidWorksMotionMixin:
             return {
                 "study": params.study,
                 "duration_s": duration,
+                "analysis": analysis,
                 "components": {
                     name: motion_rules.follow(
                         transforms, times, params.point, params.samples

@@ -17,8 +17,8 @@ Motion comes with every SolidWorks.
 - Four tools with known faults go back to beta until they are fixed (#340).
 
 Not included, because Basic Motion gives wrong answers for them (measured on SolidWorks
-2027 SP0, see design.md): springs, forces, torques and dampers. Studies of stress and
-Motion Analysis need licences this project can't test with.
+2027 SP0, see design.md): springs, forces, torques and dampers. They and stress studies
+are a change of their own, `experimental-simulation-tools`.
 
 ## Capabilities
 

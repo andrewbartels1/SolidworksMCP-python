@@ -33,6 +33,7 @@ class CreateMotionStudyInput(CompatInput, DocumentInput):
         name (str): The study's name.
         duration_s (float): Its length.
         gravity (str | None): The axis things fall along.
+        analysis (bool): Motion Analysis instead of Basic Motion.
     """
 
     name: str = Field(min_length=1, description="The new study's name")
@@ -45,6 +46,11 @@ class CreateMotionStudyInput(CompatInput, DocumentInput):
     gravity: Literal["-x", "+x", "-y", "+y", "-z", "+z"] | None = Field(
         default=None,
         description="Assembly axis things fall along, usually -y; omit for none",
+    )
+    analysis: bool = Field(
+        default=False,
+        description="Motion Analysis, for forces and springs: needs SolidWorks Motion "
+        "(license:motion), and its numbers are notional at best. Off: Basic Motion",
     )
 
 
@@ -147,13 +153,13 @@ async def register_motion_tools(
         """Add a motion study to the open assembly, to see a mechanism move.
 
         Parts move as their mates allow; fixed ones stay. Then `add_motion_motor` and
-        `measure_motion`. It is SolidWorks's Basic Motion, which needs no extra licence:
-        gravity and motors are right, but springs, forces and dampers are not, so none
-        are offered. Needs: an open assembly. Changes: adds a study. Returns: `study`,
-        `duration_s` and `gravity`.
+        `measure_motion`. It is SolidWorks's Basic Motion, which needs no extra licence
+        and gets gravity and motors right. Springs, forces, torques and dampers need
+        `analysis`: SolidWorks Motion. Needs: an open assembly. Changes: adds a study.
+        Returns: `study`, `duration_s`, `gravity` and `analysis`.
 
         Args:
-            input_data: `name`; optional `duration_s` and `gravity`.
+            input_data: `name`; optional `duration_s`, `gravity` and `analysis`.
 
         Returns:
             dict[str, Any]: The study.
@@ -211,7 +217,7 @@ async def register_motion_tools(
         """Solve a motion study and return where components went over time.
 
         It solves in real time: a 5 s study takes about 5 s. There are 16 frames a
-        second; check one against a hand value, such as 6 degrees a second for each rpm.
+        second (25 in Motion Analysis); check one against a hand value, such as 6 degrees a second for each rpm.
         Needs: a study from `create_motion_study`. Changes: the study's results only; the
         model returns to its start. Returns: `components`, each with `displacement_mm`,
         `path_length_mm`, `rotation_deg` about `rotation_axis`, and `frames` (`time_s`,

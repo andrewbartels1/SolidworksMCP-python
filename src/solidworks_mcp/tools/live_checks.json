@@ -169,6 +169,9 @@
    "2027 SP0.0",
    "2026 SP4.0"
   ],
+  "create_solid_copy": [
+   "2027 SP0.0"
+  ],
   "create_sweep": [
    "2027 SP0.0"
   ],
@@ -208,6 +211,9 @@
    "2027 SP0.0"
   ],
   "get_material": [
+   "2027 SP0.0"
+  ],
+  "get_model_info": [
    "2027 SP0.0"
   ],
   "get_model_view": [

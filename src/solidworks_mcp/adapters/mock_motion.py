@@ -68,6 +68,7 @@ class MockMotionMixin:
                 "study": params.name,
                 "duration_s": params.duration_s,
                 "gravity": params.gravity,
+                "analysis": params.analysis,
             }
 
         result: AdapterResult[dict[str, Any]] = adapter._topology_reply(build)
@@ -112,10 +113,11 @@ class MockMotionMixin:
         def build() -> dict[str, Any]:
             study = self._mock_study(params.study, params.components)
             made: MotionStudyParameters = study["params"]
-            times = motion_rules.frame_times(made.duration_s)
+            times = motion_rules.frame_times(made.duration_s, made.analysis)
             return {
                 "study": params.study,
                 "duration_s": made.duration_s,
+                "analysis": made.analysis,
                 "components": {
                     name: motion_rules.follow(
                         [

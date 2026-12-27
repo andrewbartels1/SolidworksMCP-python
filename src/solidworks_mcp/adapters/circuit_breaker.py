@@ -59,6 +59,7 @@ from .base import (
     ThreadParameters,
 )
 from .entity_ids import Pick
+from .study_layers import CircuitBreakerStudiesMixin
 
 T = TypeVar("T")
 
@@ -103,7 +104,7 @@ class _BreakerBucket:
         self.half_open_calls = 0
 
 
-class CircuitBreakerAdapter(SolidWorksAdapter):
+class CircuitBreakerAdapter(CircuitBreakerStudiesMixin, SolidWorksAdapter):
     """Circuit breaker wrapper for SolidWorks adapters.
 
     Each named operation (``create_cut_extrude``, ``list_features``, ...) gets

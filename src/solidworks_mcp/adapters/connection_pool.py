@@ -58,11 +58,12 @@ from .base import (
     ThreadParameters,
 )
 from .entity_ids import Pick
+from .study_layers import PoolStudiesMixin
 
 T = TypeVar("T")
 
 
-class ConnectionPoolAdapter(SolidWorksAdapter):
+class ConnectionPoolAdapter(PoolStudiesMixin, SolidWorksAdapter):
     """Connection pool wrapper for SolidWorks adapters.
 
     Args:

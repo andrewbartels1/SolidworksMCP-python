@@ -555,17 +555,20 @@ class ModelSectionParameters(BaseModel):
 
 
 class MotionStudyParameters(BaseModel):
-    """A new Basic Motion study.
+    """A new motion study.
 
     Attributes:
         name (str): Its name.
         duration_s (float): Its length, seconds.
         gravity (str | None): The assembly axis things fall along, such as ``-y``.
+        analysis (bool): Motion Analysis, which needs SolidWorks Motion, rather
+            than Basic Motion.
     """
 
     name: str
     duration_s: float = 1.0
     gravity: str | None = None
+    analysis: bool = False
 
 
 class MotionMotorParameters(BaseModel):

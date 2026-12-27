@@ -16,7 +16,8 @@ add-in raises "SOLIDWORKS Motion authorization failed".
 ## Decisions
 
 - **Only what solves correctly.** A force that is accepted and ignored is worse than no
-  tool. Springs, forces, torques and dampers wait for someone with Motion Analysis.
+  tool. Springs, forces, torques and dampers refuse a Basic Motion study
+  (`experimental-simulation-tools`).
 - **Three tools, results from the run.** `measure_motion` returns the positions, so
   nothing can be read from a study that was never solved or is out of date.
 - **Wait for the solve.** `Calculate` returns True at once and SolidWorks then solves in
@@ -33,5 +34,4 @@ add-in raises "SOLIDWORKS Motion authorization failed".
 ## Risks
 
 - A study made by hand can hold springs or forces that Basic Motion gets wrong.
-  `measure_motion` therefore only runs Basic Motion studies, and the docs say what
-  is left out.
+  The docs say so.

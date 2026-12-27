@@ -59,7 +59,7 @@ Open SolidWorks, restart your client as setup told you, and ask *"What model is 
 
 - `SolidWorks COM interface is available`
 - `Registered 135 SolidWorks tools` (the count grows as tools are added)
-- `Listing 202 tools: toolsets all, list mode` (fewer with the settings below)
+- `Listing 228 tools: toolsets all, list mode` (fewer with the settings below)
 - `Connected to SolidWorks`
 
 VS Code labels every line the server writes to stderr as `[warning]`. That is where its normal log goes, since stdout carries the MCP messages, so those labels aren't problems.
@@ -81,6 +81,7 @@ Every tool's name, description and inputs are sent to the model on every turn, s
 | Toolset | Tools |
 | --- | --- |
 | `core` | Parts and assemblies: modelling, equations, multi-body tools, threads, colours, reference geometry, sketching, files, measuring and checking, materials and properties, export, the circuit-breaker reset |
+| `simulation` | Experimental: stress and heat studies, and forces on mechanisms. They need a SolidWorks Simulation or Motion licence, so leave them out without one |
 | `drawing` | Drawings: views, dimensions, the title block and sheet, the drawing package and check |
 | `automation` | Macros, recording and batch automation |
 | `vba` | The VBA code generators |

@@ -290,7 +290,7 @@ async def test_motors_in_si_units(
         ({"component": "block-1", "speed": 6}, "needs a cylindrical face"),
         ({"motor_type": "linear", "speed": 6}, "needs a flat face"),
         ({"study": "Nope", "speed": 6}, "There are: Motion Study 1, Spin"),
-        ({"study": "Motion Study 1", "speed": 6}, "isn't a Basic Motion study"),
+        ({"study": "Motion Study 1", "speed": 6}, "is an animation"),
         ({}, "needs speed"),
     ],
 )

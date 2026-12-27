@@ -182,6 +182,25 @@ def _deprecated(replacement: str | None) -> Support:
     return Support(SupportLevel.DEPRECATED, reason, since=_DEPRECATED_IN)
 
 
+def _notional(licence: str) -> Support:
+    """A stress or Motion Analysis tool: ported, and never run by us.
+
+    Args:
+        licence: The add-in our test licence refuses.
+
+    Returns:
+        Support: The experimental entry, with the warning about its numbers.
+    """
+    return Support(
+        SupportLevel.EXPERIMENTAL,
+        "back-of-the-napkin numbers, notional at best: take them with a grain of salt "
+        f"and check by hand. Never run by us (no {licence} licence).",
+    )
+
+
+_SIMULATION = _notional("Simulation")
+_MOTION = _notional("Motion")
+
 SUPPORT_LEVELS: dict[str, Support] = {
     # analysis
     "calculate_mass_properties": _deprecated("get_mass_properties"),
@@ -342,11 +361,43 @@ SUPPORT_LEVELS: dict[str, Support] = {
         SupportLevel.BETA, "new: checked on SolidWorks 2027 only."
     ),
     "create_motion_study": Support(
-        SupportLevel.BETA, "new: checked on SolidWorks 2027 only."
+        SupportLevel.BETA,
+        "new: checked on SolidWorks 2027 only; `analysis` never run by us.",
     ),
     "measure_motion": Support(
+        SupportLevel.BETA,
+        "new: checked on SolidWorks 2027 only; a Motion Analysis study's numbers are "
+        "notional at best.",
+    ),
+    # simulation, motion_analysis
+    "create_study": _SIMULATION,
+    "list_studies": _SIMULATION,
+    "list_study_setup": _SIMULATION,
+    "delete_study_item": _SIMULATION,
+    "set_study_material": _SIMULATION,
+    "set_study_beams": _SIMULATION,
+    "add_fixture": _SIMULATION,
+    "add_load": _SIMULATION,
+    "add_remote_load": _SIMULATION,
+    "add_gravity": _SIMULATION,
+    "add_contact_set": _SIMULATION,
+    "add_bolt_connector": _SIMULATION,
+    "add_pin_connector": _SIMULATION,
+    "add_mesh_control": _SIMULATION,
+    "create_study_mesh": _SIMULATION,
+    "run_study": _SIMULATION,
+    "get_study_results": _SIMULATION,
+    "measure_study_points": _SIMULATION,
+    "add_thermal_load": _SIMULATION,
+    "set_thermal_transient": _SIMULATION,
+    "add_fatigue_event": _SIMULATION,
+    "create_solid_copy": Support(
         SupportLevel.BETA, "new: checked on SolidWorks 2027 only."
     ),
+    "add_motion_spring": _MOTION,
+    "add_motion_force": _MOTION,
+    "add_motion_torque": _MOTION,
+    "add_motion_damper": _MOTION,
     "delete_feature": _STABLE,
     "get_dimension": _STABLE,
     "insert_component": _STABLE,

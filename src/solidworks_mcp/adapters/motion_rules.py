@@ -20,6 +20,9 @@ from .base import MotionMotorParameters
 
 #: Frames Basic Motion keeps for each second.
 STEPS_PER_SECOND = 16
+#: Frames Motion Analysis keeps, as Anoymoboy measured on SolidWorks 2025
+#: (``motion_study.py`` ``FPS``, commit 515fa381).
+ANALYSIS_STEPS_PER_SECOND = 25
 #: A solve runs in real time, so a longer study would hold the server up.
 MAX_DURATION_S = 30.0
 #: 150 degrees a step; past 180 the turn can't be told from one the other way.
@@ -125,15 +128,21 @@ def motor_travel(params: MotionMotorParameters, time_s: float) -> float:
     return distance * swing / 2
 
 
-def frame_times(duration_s: float) -> list[float]:
-    """The times of the frames Basic Motion keeps, first and last included.
+def frame_times(duration_s: float, analysis: bool = False) -> list[float]:
+    """The times of the frames a study keeps, first and last included.
 
     Args:
         duration_s: The study's length.
+        analysis: It is Motion Analysis, not Basic Motion.
 
     Returns:
         list[float]: Seconds from 0.
     """
+    if analysis:
+        # From Anoymoboy's SolidworksMCP-python: motion_study.py:frame_times @
+        # 515fa381. Motion Analysis fits ceil(25 t) equal frames into the study.
+        frames = max(1, math.ceil(duration_s * ANALYSIS_STEPS_PER_SECOND - 1e-9))
+        return [duration_s * frame / frames for frame in range(frames + 1)]
     frames = math.floor(duration_s * STEPS_PER_SECOND + 1e-6)
     return [frame / STEPS_PER_SECOND for frame in range(frames + 1)]
 

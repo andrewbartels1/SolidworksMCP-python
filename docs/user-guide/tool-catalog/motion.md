@@ -11,9 +11,9 @@ Move a mechanism and see where its parts go: a wheel on a motor, a slide, a part
 | Gravity, rotary and linear motors | Right, within 0.5% |
 | Swinging motors | A constant offset of about 2% of the swing at 1 Hz, more when faster |
 | A motor relative to a moving part | The right speed, but it starts up to a step (1/16 s) late |
-| Springs, forces, torques, dampers | Wrong or ignored, so there are no tools for them |
+| Springs, forces, torques, dampers | Wrong or ignored: they need [Motion Analysis](motion-analysis.md) |
 
-Stress studies (SolidWorks Simulation) and Motion Analysis need licences these tools don't ask for: [which licence has what](../tools-overview.md#motion-and-simulation-by-licence).
+[Motion Analysis](motion-analysis.md) and [stress studies](simulation.md) need licences above Makers and Standard, and their tools are experimental: [which licence has what](../tools-overview.md#motion-and-simulation-by-licence).
 
 ---
 
@@ -30,6 +30,7 @@ Add a motion study to the open assembly. Fixed components stay where they are; t
 | `name` | `str` | ✓ |  | The new study's name |
 | `duration_s` | `float` | — | `1` | Length in seconds, 0.1 to 30; it solves in real time |
 | `gravity` | `str` | — |  | Assembly axis things fall along: -x, +x, -y, +y, -z or +z; none when omitted |
+| `analysis` | `bool` | — | `False` | Motion Analysis, for springs, forces, torques and dampers; needs SolidWorks Motion, and its numbers are notional at best |
 
 **Sample call:**
 
@@ -71,7 +72,7 @@ Drive a component by a point on its face. A rotary motor needs a cylindrical fac
 
 ### `measure_motion`
 
-Solve the study and return where each component went: displacement, path length, rotation about its axis, and up to `samples` frames of position and rotation. SolidWorks keeps 16 frames a second.
+Solve the study and return where each component went: displacement, path length, rotation about its axis, and up to `samples` frames of position and rotation. SolidWorks keeps 16 frames a second (25 in Motion Analysis).
 
 **Prerequisite:** A study from `create_motion_study`
 
@@ -102,4 +103,4 @@ Each is a live test, `tests/live/test_live_sw_motion.py`, checked against the ha
 
 ---
 
-The motor options and the way frames are read are adapted from [Anoymoboy's SolidworksMCP-python](https://github.com/Anoymoboy/SolidworksMCP-python) (MIT), with thanks. That project also has Motion Analysis and Simulation tools, for those with the licences.
+The motor options and the way frames are read are adapted from [Anoymoboy's SolidworksMCP-python](https://github.com/Anoymoboy/SolidworksMCP-python) (MIT), with thanks.

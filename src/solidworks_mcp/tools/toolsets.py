@@ -38,6 +38,7 @@ TOOLSETS: dict[str, frozenset[str]] = {
             "server_admin",
         }
     ),
+    "simulation": frozenset({"simulation", "motion_analysis"}),
     "drawing": frozenset(
         {"drawing", "drawing_automation", "drawing_analysis", "drawing_sheets"}
     ),

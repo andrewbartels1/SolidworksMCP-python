@@ -45,8 +45,41 @@ class License(StrEnum):
     SIMULATION_PROFESSIONAL = "simulation-professional"
 
 
+_STRESS = (
+    "create_study",
+    "list_studies",
+    "list_study_setup",
+    "delete_study_item",
+    "set_study_material",
+    "set_study_beams",
+    "add_fixture",
+    "add_load",
+    "add_remote_load",
+    "add_gravity",
+    "add_contact_set",
+    "add_bolt_connector",
+    "add_pin_connector",
+    "add_mesh_control",
+    "create_study_mesh",
+    "run_study",
+    "get_study_results",
+    "measure_study_points",
+)
+_FORCES_IN_MOTION = (
+    "add_motion_spring",
+    "add_motion_force",
+    "add_motion_torque",
+    "add_motion_damper",
+)
+
 #: The tools that need more than the licence that runs SolidWorks.
-LICENSES: Mapping[str, License] = {}
+LICENSES: Mapping[str, License] = {
+    **dict.fromkeys(_STRESS, License.SIMULATION),
+    **dict.fromkeys(_FORCES_IN_MOTION, License.MOTION),
+    "add_fatigue_event": License.SIMULATION_STANDARD,
+    "add_thermal_load": License.SIMULATION_PROFESSIONAL,
+    "set_thermal_transient": License.SIMULATION_PROFESSIONAL,
+}
 
 _VBA_WRITERS = (
     "generate_vba_code",
