@@ -1,4 +1,6 @@
-# SolidworksMCP-python by Andrew Bartels (Unofficial)
+# SolidworksMCP-python (Unofficial)
+
+By Andrew Bartels. Project page: [github.com/andrewbartels1/SolidworksMCP-python](https://github.com/andrewbartels1/SolidworksMCP-python)
 
 > **Before you install this, you need:**
 >
@@ -8,7 +10,7 @@
 
 Teaches Claude to build, change and check parts, assemblies and drawings in SolidWorks with the SolidworksMCP-python tools. This plugin holds only instructions for Claude and runs nothing itself.
 
-Made by Andrew Bartels. This is an unofficial, independent project, not affiliated with, endorsed or sponsored by Dassault Systèmes. SOLIDWORKS is a registered trademark of Dassault Systèmes SolidWorks Corporation.
+This is an unofficial, independent project, not affiliated with, endorsed or sponsored by Dassault Systèmes. SOLIDWORKS is a registered trademark of Dassault Systèmes SolidWorks Corporation.
 
 ## Where it works
 
