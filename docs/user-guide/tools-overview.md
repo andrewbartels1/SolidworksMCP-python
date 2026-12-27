@@ -19,12 +19,34 @@ The SolidWorks MCP Server provides 202 specialized tools for CAD automation. Thi
 ## What each tool needs from SolidWorks
 
 Any licence that runs SolidWorks is enough, Makers included: no tool calls an
-add-in (Simulation, PDM, Routing, PhotoView) or a feature SolidWorks sells
-only with Professional or Premium. Every live check ran on SOLIDWORKS
-Professional for Makers 2026; Standard itself hasn't been run yet.
+add-in (Simulation, Motion, PDM, Routing, PhotoView) or a feature SolidWorks
+sells only with Professional or Premium. Each tool's `license:` tag says so
+(`license:any`). Every live check ran on SOLIDWORKS Professional for Makers,
+2026 or 2027; Standard itself hasn't been run yet.
 
 Each tool's `needs:` tag says what it needs. All but the 21 below need
 SolidWorks running (`needs:running`).
+
+### Motion and simulation, by licence
+
+| Study | Least licence | Makers | Here |
+| --- | --- | --- | --- |
+| Animation | Any | Yes | - |
+| **Basic Motion**: gravity and motors | Any | **Yes**, run live | [Motion tools](tool-catalog/motion.md), `license:any` |
+| SimulationXpress: a first stress check of one solid part | Any | Not checked | - (its own wizard in SolidWorks) |
+| Motion Analysis: forces, springs, dampers, exact motion | SolidWorks Premium, or any Simulation package | **No**: "authorization failed" | - |
+| Linear static stress | SolidWorks Premium, or any Simulation package | **No**: "authorization failed" | - |
+| Fatigue | Simulation Standard | **No**, same add-in | - |
+| Frequency, buckling, thermal | Simulation Professional | **No**, same add-in | - |
+| Flow Simulation | Sold by itself | Not installed | - |
+
+The Makers column is what SOLIDWORKS Professional for Makers 2027 did when each add-in
+was loaded. The licences come from SolidWorks's
+[motion study help](https://help.solidworks.com/2021/English/SolidWorks/motionstudies/c_Introduction_to_Motion_Studies.htm)
+and from resellers' comparisons
+([CAD packages](https://www.goengineer.com/en-us/blog/comparing-solidworks-packages),
+[Simulation packages](https://www.goengineer.com/en-us/blog/comparing-all-solidworks-simulation-packages-basic-to-advanced)),
+read in December 2026. Packages change, so ask your reseller before you buy.
 
 ### Needs nothing
 

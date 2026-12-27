@@ -9,11 +9,11 @@ Every tool has exactly one requirement:
 - **running**: calls the running SolidWorks. This is the default, so only
   the other two are listed.
 
-No tool needs a licence above the one that runs SolidWorks: none calls an
-add-in (Simulation, PDM, Routing, PhotoView) or a feature sold only with
-Professional or Premium. ``ToolRegistrar`` adds ``needs:<requirement>`` to
-each tool's tags, and ``docs/user-guide/tools-overview.md`` lists the tools
-this table names (a test keeps the two the same).
+It also has exactly one licence, ``any`` unless ``LICENSES`` lists it: the
+least SolidWorks licence it works with. ``ToolRegistrar`` adds
+``needs:<requirement>`` and ``license:<licence>`` to each tool's tags, and
+``docs/user-guide/tools-overview.md`` lists the tools these tables name (a
+test keeps them the same).
 """
 
 from __future__ import annotations
@@ -29,6 +29,24 @@ class Requirement(StrEnum):
     INSTALLED = "installed"
     RUNNING = "running"
 
+
+class License(StrEnum):
+    """The least SolidWorks licence a tool works with."""
+
+    #: Whatever runs SolidWorks: Standard and Makers included.
+    ANY = "any"
+    #: SolidWorks Motion: comes with SolidWorks Premium and with Simulation.
+    MOTION = "motion"
+    #: Linear static studies: SolidWorks Premium, or any Simulation package.
+    SIMULATION = "simulation"
+    #: Fatigue: Simulation Standard or above.
+    SIMULATION_STANDARD = "simulation-standard"
+    #: Frequency, buckling and thermal: Simulation Professional or above.
+    SIMULATION_PROFESSIONAL = "simulation-professional"
+
+
+#: The tools that need more than the licence that runs SolidWorks.
+LICENSES: Mapping[str, License] = {}
 
 _VBA_WRITERS = (
     "generate_vba_code",
@@ -74,3 +92,16 @@ def requirement_of(
         isn't listed.
     """
     return table.get(name, Requirement.RUNNING)
+
+
+def license_of(name: str, table: Mapping[str, License] = LICENSES) -> License:
+    """The licence of the tool called ``name``.
+
+    Args:
+        name: The tool's registered name.
+        table: The licence table; the module's own by default.
+
+    Returns:
+        License: The listed licence, or ``any`` when the tool isn't listed.
+    """
+    return table.get(name, License.ANY)

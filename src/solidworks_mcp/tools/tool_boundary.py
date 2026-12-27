@@ -43,7 +43,7 @@ from .error_classifier import (
     ErrorClassifier,
 )
 from .input_compat import removed_inputs
-from .requirements import REQUIREMENTS, Requirement, requirement_of
+from .requirements import REQUIREMENTS, Requirement, license_of, requirement_of
 from .support_levels import SUPPORT_LEVELS, Support
 from .tool_hints import TOOL_HINTS, ToolHints
 
@@ -380,7 +380,8 @@ class ToolRegistrar:
     table, its family tag (see :func:`tool_family`), and its support level
     from the levels table: a ``level:<level>`` tag and, below stable, a
     ``warning`` on success. A ``needs:<requirement>`` tag says what it needs
-    from SolidWorks (``tools/requirements.py``). Everything else is
+    from SolidWorks, and a ``license:<licence>`` tag the least licence it
+    works with (``tools/requirements.py``). Everything else is
     forwarded to the wrapped server unchanged.
     """
 
@@ -449,6 +450,7 @@ class ToolRegistrar:
             tool_family(fn),
             f"level:{support.level.value}",
             f"needs:{requirement_of(name, self._requirements).value}",
+            f"license:{license_of(name).value}",
             *(kwargs.get("tags") or ()),
         }
         warning = support.warning()

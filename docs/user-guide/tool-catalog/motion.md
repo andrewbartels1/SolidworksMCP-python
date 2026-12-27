@@ -4,7 +4,7 @@ Move a mechanism and see where its parts go: a wheel on a motor, a slide, a part
 
 **Total tools in this category: 3**
 
-These use SolidWorks's Basic Motion, which every licence has. Checked against hand values on SolidWorks 2027:
+**Licence: any, Makers included** (`license:any`). These use SolidWorks's Basic Motion, which every licence has. Checked against hand values on SolidWorks 2027:
 
 | Feature | In Basic Motion |
 |---------|-----------------|
@@ -13,7 +13,7 @@ These use SolidWorks's Basic Motion, which every licence has. Checked against ha
 | A motor relative to a moving part | The right speed, but it starts up to a step (1/16 s) late |
 | Springs, forces, torques, dampers | Wrong or ignored, so there are no tools for them |
 
-Stress studies (SolidWorks Simulation) and Motion Analysis need licences these tools don't ask for.
+Stress studies (SolidWorks Simulation) and Motion Analysis need licences these tools don't ask for: [which licence has what](../tools-overview.md#motion-and-simulation-by-licence).
 
 ---
 

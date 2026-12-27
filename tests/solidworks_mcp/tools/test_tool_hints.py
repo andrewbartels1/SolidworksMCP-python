@@ -45,6 +45,7 @@ async def test_spot_checks(mock_adapter) -> None:
         "modeling",
         "level:stable",
         "needs:running",
+        "license:any",
     }
     assert tools["save_file"].annotations.destructiveHint is True
 

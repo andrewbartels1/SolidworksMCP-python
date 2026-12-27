@@ -5,6 +5,8 @@
 - [x] 1.3 Credit the adapted code; support levels, hints, toolset, skill, catalog page, counts
 - [x] 1.4 Four tools with known faults to beta (#340)
 
+- [x] 1.5 A `license:` tag on every tool, and a docs table of which licence has which study
+
 ## 2. Check and document
 
 - [x] 2.1 Live samples against hand values: a wheel and a falling disc, a slide, a crank and piston

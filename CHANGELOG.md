@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Basic Motion, so they need no extra licence. Springs, forces and dampers are left out:
   Basic Motion gets them wrong. Adapted in part from Anoymoboy's SolidworksMCP-python
   (MIT), with thanks. Beta.
+- **`license:` tags**: every tool says the least SolidWorks licence it works with (all are
+  `license:any` so far), and the docs list which motion and simulation studies come with
+  which licence.
 
 ### Changed
 
