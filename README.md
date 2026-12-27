@@ -435,3 +435,11 @@ Direct links:
 ## License
 
 MIT License. See [LICENSE](LICENSE).
+
+## Support the project
+
+<a href="https://buymeacoffee.com/andrewbartc"><img src="https://andrewbartels1.com/SolidworksMCP-python/assets/images/buy-me-a-coffee.png" alt="Buy me a coffee" height="45"></a>
+
+If this project saves you time or effort, or improves your workflow, you can buy me a coffee, but please, under no circumstances feel obligated. It is completely optional and buys no additional support, features or licence, as I am always working on development!
+
+SOLIDWORKS is a registered trademark of Dassault Systèmes SolidWorks Corporation. This is an independent project, not affiliated with, endorsed or sponsored by Dassault Systèmes.

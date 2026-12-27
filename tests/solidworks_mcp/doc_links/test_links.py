@@ -341,6 +341,7 @@ def test_check_external_visits_each_url_once(monkeypatch: pytest.MonkeyPatch) ->
         Link("a.md", 4, "https://towardsdatascience.com/article/"),
         Link("a.md", 5, f"{REPO}/issues/7"),
         Link("a.md", 6, "https://help.solidworks.com/2026/page.htm"),
+        Link("a.md", 7, "https://buymeacoffee.com/someone"),
     ]
 
     results = asyncio.run(
@@ -359,6 +360,7 @@ def test_check_external_visits_each_url_once(monkeypatch: pytest.MonkeyPatch) ->
     assert by_url["https://help.solidworks.com/2026/page.htm"].detail.startswith(
         "not checked: "
     )
+    assert by_url["https://buymeacoffee.com/someone"].detail.startswith("not checked: ")
     assert by_url[f"{REPO}/issues/7"].detail == "HTTP 200 (GitHub API)"
 
 

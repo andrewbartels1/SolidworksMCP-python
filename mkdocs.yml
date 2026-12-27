@@ -228,7 +228,7 @@ extra:
     - icon: fontawesome/brands/github
       link: https://github.com/andrewbartels1/SolidworksMCP-python
     - icon: fontawesome/brands/python
-      link: https://pypi.org/project/solidworks-mcp/
+      link: https://pypi.org/project/solidworks-mcp-python/
   generator: false
   version:
     provider: mike
@@ -243,4 +243,6 @@ extra_javascript:
 
 # Copyright
 copyright: |
-  &copy; 2024 SolidWorks MCP Server Contributors
+  &copy; 2024 SolidWorks MCP Server Contributors<br>
+  <a href="https://buymeacoffee.com/andrewbartc" target="_blank" rel="noopener">Buy me a coffee</a> (optional: it buys no support, features or licence)<br>
+  SOLIDWORKS is a registered trademark of Dassault Systèmes SolidWorks Corporation. This is an independent project, not affiliated with, endorsed or sponsored by Dassault Systèmes.
