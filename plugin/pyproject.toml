@@ -1,0 +1,6 @@
+[project]
+name = "solidworks-mcp-plugin"
+version = "1.0.0"
+description = "Starts the SolidWorks MCP server for the Claude plugin"
+requires-python = "==3.13.*"
+dependencies = ["solidworks-mcp-python==2.3.0"]

@@ -1,0 +1,20 @@
+{
+  "name": "solidworks-mcp-python",
+  "displayName": "SolidWorks MCP (community)",
+  "version": "1.0.0",
+  "description": "Lets Claude build, check and export parts, assemblies and drawings in the SolidWorks on your own Windows PC. Independent project, not affiliated with Dassault Systèmes.",
+  "author": {
+    "name": "Andrew Bartels",
+    "url": "https://github.com/andrewbartels1"
+  },
+  "homepage": "https://andrewbartels1.com/SolidworksMCP-python/",
+  "repository": "https://github.com/andrewbartels1/SolidworksMCP-python",
+  "license": "MIT",
+  "keywords": ["solidworks", "cad", "3d-modeling", "drawings", "3d-printing", "mcp"],
+  "icon": "./icon.png",
+  "documentationUrl": "https://andrewbartels1.com/SolidworksMCP-python/",
+  "supportUrl": "https://github.com/andrewbartels1/SolidworksMCP-python/issues",
+  "network": {
+    "hosts": ["pypi.org", "files.pythonhosted.org"]
+  }
+}
