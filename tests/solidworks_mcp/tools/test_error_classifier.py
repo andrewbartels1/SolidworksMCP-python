@@ -187,6 +187,10 @@ def classifier() -> ErrorClassifier:
             "macro_waited_for_user",
         ),
         (
+            "A SolidWorks dialog is open and was left for the user: 'Save?'.",
+            "dialog_waiting",
+        ),
+        (
             "list_model_dimensions needs an active part or assembly document",
             "wrong_document_type",
         ),

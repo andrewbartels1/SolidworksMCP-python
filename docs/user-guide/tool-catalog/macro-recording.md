@@ -29,6 +29,8 @@ VBA source runs only when the server was started with `SOLIDWORKS_MCP_ALLOW_VBA_
 | `pause_between_runs` | `float` | — | `0.0` | Seconds to wait between runs |
 | `dialog_timeout` | `float` | — | `30.0` | Seconds a dialog the macro opens (MsgBox, form, prompt) may wait before it is answered with Cancel (or its only button) and the run fails as `macro_waited_for_user` |
 
+Every other tool call is watched too (#339). A dialog already open is handled before the call. Cancel, or a dialog with one button, is answered. What's Wrong is closed and listed. A Yes/No box, and the rebuild-before-save prompt unless `SOLIDWORKS_MCP_ALLOW_REBUILD_ON_SAVE` is set, is left for the user and the call fails as `dialog_waiting` with a `dialogs` list. `execute_macro` keeps its own `dialog_timeout`.
+
 **Sample call:**
 
 ```json
