@@ -199,7 +199,7 @@ class DialogWatch:
         with _ACTIVE_LOCK:
             if _ACTIVE is not None:
                 self._nested = True
-                self.seen = _ACTIVE.seen
+                self._outer = _ACTIVE
                 return self
             self._nested = False
             _ACTIVE = self
@@ -240,6 +240,12 @@ class DialogWatch:
     def check(self, force: bool = False) -> None:
         """Answer any new dialog that has been open longer than the timeout."""
         if getattr(self, "_nested", False):
+            outer = getattr(self, "_outer", None)
+            if outer is None:
+                return
+            before = len(outer.seen)
+            outer.check(force=force)
+            self.seen.extend(outer.seen[before:])
             return
         now = self.clock()
         for hwnd in self.windows.dialogs(self.pid):
@@ -285,13 +291,13 @@ class DialogWatch:
         elif not buttons:
             answer = "closed"
             self.windows.post(hwnd, _WM_CLOSE, 0, 0)
-        elif self.close_left:
-            answer = "closed"
-            self.windows.post(hwnd, _WM_CLOSE, 0, 0)
         else:
             answer = None
         seen = DialogSeen(title, text, labels, answer)
         self.seen.append(seen)
+        outer = getattr(self, "_outer", None)
+        if outer is not None and outer.seen is not self.seen:
+            outer.seen.append(seen)
         if answer is None:
             logger.warning("[macro] a dialog needs the user: {}", seen.describe())
         else:
@@ -371,7 +377,7 @@ def watch_call(adapter: Any, tool_name: str) -> Iterator[DialogWatch | None]:
         include_existing=True,
         allow_rebuild=allow,
         close_whats_wrong=True,
-        close_left=True,
+        close_left=False,
         poll=0.05,
     )
     with watch:

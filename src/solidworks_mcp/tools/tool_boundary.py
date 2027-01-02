@@ -320,11 +320,11 @@ def tool_boundary(
         seen: list[Any] = []
         try:
             bound = with_models(args, kwargs)
-            await preflight.run(tool_name)
-            expected = expected_document(bound.arguments)
-            if expected is not None:
-                await check_document(adapter, expected)
             with watch_call(adapter, tool_name) as watch:
+                await preflight.run(tool_name)
+                expected = expected_document(bound.arguments)
+                if expected is not None:
+                    await check_document(adapter, expected)
                 if watch is not None:
                     seen = watch.seen
                     blocked = left_for_user(watch.seen)
@@ -335,6 +335,7 @@ def tool_boundary(
                         )
                 result = await fn(*bound.args, **bound.kwargs)
                 if watch is not None:
+                    watch.check(force=True)
                     seen = watch.seen
                     blocked = left_for_user(watch.seen)
                     if blocked is not None and result.get("status") == "success":

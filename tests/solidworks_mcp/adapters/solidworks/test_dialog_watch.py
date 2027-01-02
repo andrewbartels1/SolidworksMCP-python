@@ -301,7 +301,9 @@ def test_a_nested_watch_does_not_answer_twice() -> None:
         inner = DialogWatch(42, timeout=0, windows=windows, clock=clock)
         with inner:
             inner.check()
-        assert inner.seen is outer.seen
+        assert inner.seen is not outer.seen
+        assert inner.seen == []
+        assert len(outer.seen) == 1
     assert len(windows.posted) == 1
 
 

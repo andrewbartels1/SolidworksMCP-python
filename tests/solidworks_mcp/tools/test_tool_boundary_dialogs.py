@@ -58,3 +58,4 @@ async def test_a_yes_no_dialog_fails_the_call_and_names_it() -> None:
     assert reply["error_type"] == "dialog_waiting"
     assert "Save?" in reply["message"]
     assert reply["dialogs"][0]["title"] == "Save?"
+    assert windows.posted == []
