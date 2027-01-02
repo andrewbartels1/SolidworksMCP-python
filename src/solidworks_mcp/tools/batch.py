@@ -12,17 +12,23 @@ from typing import Any
 
 from fastmcp import FastMCP
 from mcp.types import ImageContent
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from ..adapters.base import SolidWorksAdapter
 from .document_target import DocumentInput
+from .error_classifier import INVALID_INPUT, ErrorClassifier
 from .input_compat import CompatInput
 from .tool_boundary import (
     InvalidInputError,
+    error_payload,
     normalize_input,
-    require_success,
     with_tool_boundary,
 )
+
+#: Names a batch must not call: itself, and the search-mode dispatch tools
+#: that would hide a nested or unknown call.
+_REFUSED = frozenset({"run_batch", "call_tool", "search_tools"})
+_CLASSIFIER = ErrorClassifier()
 
 
 class BatchCall(CompatInput):
@@ -33,6 +39,8 @@ class BatchCall(CompatInput):
         arguments: The same object a normal call to that tool takes,
             including ``input_data`` when the tool uses it.
     """
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     tool: str = Field(description="Registered tool name to call.")
     arguments: dict[str, Any] = Field(
@@ -51,6 +59,8 @@ class RunBatchInput(DocumentInput):
         calls: Ordered tool calls.
         stop_on_error: Stop at the first error when true.
     """
+
+    model_config = ConfigDict(extra="forbid")
 
     calls: list[BatchCall] = Field(
         description="Ordered list of {tool, arguments} calls to run in this session."
@@ -126,22 +136,16 @@ async def register_batch_tools(
             dict[str, Any]: Each call's result, in order.
         """
         input_data = normalize_input(input_data, RunBatchInput)
-        registered = {tool.name for tool in await server.list_tools()}
-        unknown = [
-            call.tool
-            for call in input_data.calls
-            if call.tool not in registered or call.tool == "run_batch"
-        ]
+        unknown: list[str] = []
+        for call in input_data.calls:
+            if call.tool in _REFUSED or await server.get_tool(call.tool) is None:
+                unknown.append(call.tool)
         if unknown:
             names = ", ".join(dict.fromkeys(unknown))
             raise InvalidInputError(
                 f"run_batch refused these calls before anything ran: {names}. "
                 "Use a registered tool name, and do not nest run_batch."
             )
-        require_success(
-            await adapter.list_open_documents(),
-            context="Failed to read the open documents before the batch",
-        )
 
         results: list[dict[str, Any]] = []
         images: list[dict[str, Any]] = []
@@ -160,11 +164,11 @@ async def register_batch_tools(
             try:
                 outcome = await server.call_tool(call.tool, call.arguments)
             except Exception as exc:
-                payload = {
-                    "status": "error",
-                    "message": f"{call.tool} failed: {type(exc).__name__}: {exc}",
-                    "error_type": "invalid_input",
-                }
+                message = f"{call.tool} failed: {type(exc).__name__}: {exc}"
+                payload = error_payload(
+                    message,
+                    _CLASSIFIER.classify(message, exc, fallback=INVALID_INPUT),
+                )
                 results.append(
                     {
                         "index": index,

@@ -25,7 +25,7 @@ async def _server() -> tuple[FastMCP, MockSolidWorksAdapter, Any]:
 
 @pytest.mark.asyncio
 async def test_a_batch_opens_changes_and_reads_on_one_adapter() -> None:
-    _mcp, adapter, tool = await _server()
+    mcp, _adapter, tool = await _server()
 
     reply = await tool(
         {
@@ -49,10 +49,15 @@ async def test_a_batch_opens_changes_and_reads_on_one_adapter() -> None:
     assert [row["index"] for row in reply["results"]] == [0, 1, 2]
     info = reply["results"][2]["result"]
     assert info["status"] == "success"
+    assert "Plate" in str(info)
     assert reply["results"][0]["result"]["status"] == "success"
     assert reply["images"] == []
-    docs = await adapter.list_open_documents()
-    assert docs.data
+    features = await mcp.call_tool("list_features", {"input_data": {}})
+    names = [
+        item.get("name")
+        for item in (features.structured_content or {}).get("features", [])
+    ]
+    assert any(str(name).startswith("Sketch") for name in names)
 
 
 @pytest.mark.asyncio
@@ -110,7 +115,10 @@ async def test_expect_document_refuses_the_batch_before_any_change() -> None:
     await adapter.create_part(name="Plate")
     await adapter.create_part(name="Bracket")
     before = await mcp.call_tool("list_features", {"input_data": {}})
-    before_count = (before.structured_content or {}).get("count")
+    before_names = [
+        item.get("name")
+        for item in (before.structured_content or {}).get("features", [])
+    ]
 
     reply = await tool(
         {
@@ -127,7 +135,11 @@ async def test_expect_document_refuses_the_batch_before_any_change() -> None:
     assert reply["status"] == "error"
     assert reply["error_type"] == "unexpected_document"
     after = await mcp.call_tool("list_features", {"input_data": {}})
-    assert (after.structured_content or {}).get("count") == before_count
+    after_names = [
+        item.get("name")
+        for item in (after.structured_content or {}).get("features", [])
+    ]
+    assert after_names == before_names
 
 
 @pytest.mark.asyncio
@@ -193,3 +205,91 @@ def test_run_batch_input_defaults_stop_on_error() -> None:
 @pytest.mark.asyncio
 async def test_register_batch_tools_counts_one(mcp_server, mock_adapter) -> None:
     assert await register_batch_tools(mcp_server, mock_adapter, {}) == 1
+
+
+@pytest.mark.asyncio
+async def test_a_misplaced_expect_document_is_refused() -> None:
+    _mcp, adapter, tool = await _server()
+    await adapter.create_part(name="Plate")
+
+    reply = await tool(
+        {
+            "calls": [
+                {
+                    "tool": "create_sketch",
+                    "arguments": {"input_data": {"plane": "Top"}},
+                    "expect_document": "Wrong",
+                }
+            ]
+        }
+    )
+
+    assert reply["status"] == "error"
+    assert reply["error_type"] == "invalid_input"
+
+
+@pytest.mark.asyncio
+async def test_a_call_with_bad_arguments_is_an_error_entry() -> None:
+    _mcp, _adapter, tool = await _server()
+
+    reply = await tool(
+        {
+            "calls": [
+                {"tool": "create_part", "arguments": {"input_data": {"name": "A"}}},
+                {"tool": "create_sketch", "arguments": {"input_data": {}}},
+            ]
+        }
+    )
+
+    assert reply["results"][1]["status"] == "error"
+    assert reply["results"][1]["result"]["status"] == "error"
+    assert "hint" in reply["results"][1]["result"]
+
+
+@pytest.mark.asyncio
+async def test_search_mode_still_runs_a_hidden_tool() -> None:
+    from solidworks_mcp.tools.toolsets import apply_tool_visibility, parse_toolsets
+
+    mcp, _adapter, tool = await _server()
+    apply_tool_visibility(mcp, parse_toolsets("all"), "search")
+
+    reply = await tool(
+        {"calls": [{"tool": "create_part", "arguments": {"input_data": {"name": "S"}}}]}
+    )
+    nested = await tool(
+        {
+            "calls": [
+                {
+                    "tool": "call_tool",
+                    "arguments": {"name": "run_batch", "arguments": {"calls": []}},
+                }
+            ]
+        }
+    )
+
+    assert reply["status"] == "success"
+    assert nested["status"] == "error"
+    assert "call_tool" in nested["message"]
+
+
+@pytest.mark.asyncio
+async def test_a_per_call_expect_document_is_honoured() -> None:
+    _mcp, adapter, tool = await _server()
+    await adapter.create_part(name="Plate")
+    await adapter.create_part(name="Bracket")
+
+    reply = await tool(
+        {
+            "calls": [
+                {
+                    "tool": "create_sketch",
+                    "arguments": {
+                        "input_data": {"plane": "Top", "expect_document": "Plate"}
+                    },
+                }
+            ]
+        }
+    )
+
+    assert reply["results"][0]["status"] == "error"
+    assert reply["results"][0]["result"]["error_type"] == "unexpected_document"

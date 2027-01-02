@@ -26,7 +26,7 @@ with, and the table below which studies that covers. Without it a tool answers
 on SOLIDWORKS Professional for Makers, 2026 or 2027; Standard itself hasn't been
 run yet.
 
-Each tool's `needs:` tag says what it needs. All but the 21 below need
+Each tool's `needs:` tag says what it needs. All but the 22 below need
 SolidWorks running (`needs:running`).
 
 ### Motion and simulation, by licence
@@ -61,7 +61,8 @@ These work with no SolidWorks on the machine (`needs:nothing`):
 `generate_vba_batch_export`, `generate_vba_part_modeling`,
 `generate_vba_assembly_mates`, `generate_vba_drawing_dimensions`,
 `generate_vba_file_operations`, `generate_vba_macro_recorder`,
-`compare_templates`, `compare_drawing_versions`, `reset_circuit_breaker`.
+`compare_templates`, `compare_drawing_versions`, `reset_circuit_breaker`,
+`run_batch`.
 
 ### Needs SolidWorks installed, not running
 

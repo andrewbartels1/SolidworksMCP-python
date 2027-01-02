@@ -18,7 +18,9 @@ from solidworks_mcp.tools import register_tools
 pytestmark = pytest.mark.asyncio
 
 
-async def test_run_batch_keeps_the_document_across_calls(live_adapter: Any) -> None:
+async def test_run_batch_keeps_the_document_across_calls(
+    live_adapter: Any, scratch: Any
+) -> None:
     mcp = FastMCP("run-batch-live")
     await register_tools(mcp, live_adapter, {})
     tool = next(t.fn for t in await mcp.list_tools() if t.name == "run_batch")
@@ -44,3 +46,5 @@ async def test_run_batch_keeps_the_document_across_calls(live_adapter: Any) -> N
     assert [row["status"] for row in reply["results"]] == ["success"] * 4
     info = reply["results"][3]["result"]
     assert info["status"] == "success"
+    assert info.get("model_info")
+    assert scratch is not None
