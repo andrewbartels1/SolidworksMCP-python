@@ -1,0 +1,60 @@
+"""Every tool call watches SolidWorks dialogs (#339)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from solidworks_mcp.tools.tool_boundary import tool_boundary
+from tests.solidworks_mcp.adapters.solidworks.test_dialog_watch import FakeWindows
+
+
+class _Adapter:
+    def __init__(self, windows: FakeWindows) -> None:
+        self.dialog_pid = 42
+        self.dialog_windows = windows
+
+
+@pytest.mark.asyncio
+async def test_a_cancel_dialog_is_answered_and_listed() -> None:
+    windows = FakeWindows(
+        {
+            1: (
+                "SOLIDWORKS",
+                [
+                    (201, "Static", "Overwrite?"),
+                    (101, "Button", "OK"),
+                    (102, "Button", "Cancel"),
+                ],
+            )
+        }
+    )
+
+    async def save_file() -> dict[str, Any]:
+        return {"status": "success", "message": "saved"}
+
+    wrapped = tool_boundary(save_file, adapter=_Adapter(windows))
+    reply = await wrapped()
+
+    assert reply["status"] == "success"
+    assert reply["dialogs"][0]["answer"] == "Cancel"
+    assert windows.posted
+
+
+@pytest.mark.asyncio
+async def test_a_yes_no_dialog_fails_the_call_and_names_it() -> None:
+    windows = FakeWindows(
+        {1: ("Save?", [(101, "Button", "&Yes"), (102, "Button", "&No")])}
+    )
+
+    async def save_file() -> dict[str, Any]:
+        return {"status": "success", "message": "saved"}
+
+    wrapped = tool_boundary(save_file, adapter=_Adapter(windows))
+    reply = await wrapped()
+
+    assert reply["status"] == "error"
+    assert reply["error_type"] == "dialog_waiting"
+    assert "Save?" in reply["message"]
+    assert reply["dialogs"][0]["title"] == "Save?"

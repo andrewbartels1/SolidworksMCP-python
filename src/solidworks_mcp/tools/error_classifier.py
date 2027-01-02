@@ -162,6 +162,15 @@ DEFAULT_RULES: tuple[ErrorRule, ...] = (
         patterns=(r"the macro waited for the user",),
     ),
     ErrorRule(
+        error_type="dialog_waiting",
+        hint=(
+            "A SolidWorks dialog is waiting. Close it, or set "
+            "SOLIDWORKS_MCP_ALLOW_REBUILD_ON_SAVE if the prompt is the "
+            "rebuild-before-save question, then call again."
+        ),
+        patterns=(r"solidworks dialog",),
+    ),
+    ErrorRule(
         error_type="unexpected_document",
         hint=(
             "Make the expected document active with activate_document (the "

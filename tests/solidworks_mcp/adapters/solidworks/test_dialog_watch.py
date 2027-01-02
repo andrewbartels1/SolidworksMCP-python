@@ -16,7 +16,9 @@ from solidworks_mcp.adapters.solidworks.dialog_watch import (
     DialogSeen,
     DialogWatch,
     Win32Windows,
+    left_for_user,
     waited_message,
+    watch_call,
 )
 
 WM_CLOSE, WM_COMMAND = 0x0010, 0x0111
@@ -247,6 +249,80 @@ def test_win32_windows_reads_and_posts_through_win32gui() -> None:
     assert windows.control_id(12) == 2
     windows.post(1, WM_COMMAND, 2, 12)
     assert gui.posted == [(1, WM_COMMAND, 2, 12)]
+
+
+def test_whats_wrong_is_closed() -> None:
+    dialog = (
+        "What's Wrong",
+        [(201, "Static", "Mate is broken"), (102, "Button", "OK")],
+    )
+    windows, clock = FakeWindows({1: dialog}), Clock()
+    watch = DialogWatch(
+        42, timeout=0, windows=windows, clock=clock, close_whats_wrong=True
+    )
+
+    watch.check()
+
+    assert windows.posted == [(1, WM_CLOSE, 0, 0)]
+    assert watch.seen[0].answer == "closed"
+    assert "Mate is broken" in watch.seen[0].text
+
+
+def test_rebuild_prompt_is_left_unless_allowed() -> None:
+    dialog = (
+        "SOLIDWORKS",
+        [
+            (201, "Static", "Would you like to rebuild the document before saving?"),
+            (101, "Button", "&Yes"),
+            (102, "Button", "&No"),
+        ],
+    )
+    windows, clock = FakeWindows({1: dialog}), Clock()
+    left = DialogWatch(42, timeout=0, windows=windows, clock=clock)
+    left.check()
+    assert windows.posted == []
+    assert left.seen[0].answer is None
+
+    windows.posted.clear()
+    allowed = DialogWatch(
+        42, timeout=0, windows=windows, clock=clock, allow_rebuild=True
+    )
+    allowed.check()
+    assert windows.posted
+    assert allowed.seen[0].answer == "Yes"
+
+
+def test_a_nested_watch_does_not_answer_twice() -> None:
+    windows, clock = FakeWindows({}), Clock()
+    outer = DialogWatch(42, timeout=0, windows=windows, clock=clock)
+    with outer:
+        windows.open[1] = _MSGBOX
+        outer.check()
+        inner = DialogWatch(42, timeout=0, windows=windows, clock=clock)
+        with inner:
+            inner.check()
+        assert inner.seen is outer.seen
+    assert len(windows.posted) == 1
+
+
+def test_an_already_open_dialog_is_seen_when_asked() -> None:
+    windows, clock = FakeWindows({1: _MSGBOX}), Clock()
+    watch = DialogWatch(
+        42, timeout=5, windows=windows, clock=clock, include_existing=True
+    )
+    watch._before = set()
+    watch.check(force=True)
+    assert watch.seen[0].answer == "OK"
+
+
+def test_watch_call_is_skipped_without_a_process() -> None:
+    with watch_call(object(), "save_file") as watch:
+        assert watch is None
+
+
+def test_left_for_user_names_a_yes_no_box() -> None:
+    seen = [DialogSeen("Save?", "", ("Yes", "No"), None)]
+    assert left_for_user(seen) is seen[0]
 
 
 def test_win32_windows_imports_pywin32_by_default(monkeypatch) -> None:

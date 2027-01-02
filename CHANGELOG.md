@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Dialog watch on every call**: a SolidWorks dialog that blocks a call is answered with Cancel or its only button, What's Wrong is closed, and a Yes/No box fails the call as `dialog_waiting` instead of hanging (#339). `execute_macro` keeps its own watch.
+
 - **Motion studies**: `create_motion_study`, `add_motion_motor` and `measure_motion` move
   an assembly with gravity and motors and return where its parts go over time. They use
   Basic Motion, so they need no extra licence. Adapted in part from Anoymoboy's SolidworksMCP-python

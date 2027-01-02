@@ -31,6 +31,11 @@ from loguru import logger
 from pydantic import BaseModel, ValidationError
 
 from ..adapters.base import AdapterResult
+from ..adapters.solidworks.dialog_watch import (
+    dialog_record,
+    left_for_user,
+    watch_call,
+)
 from . import call_log, preflight
 from .document_target import expected_document, refusal
 from .error_classifier import (
@@ -247,6 +252,13 @@ async def check_document(adapter: Any, expected: str) -> None:
         raise ToolOperationError(message, refused=True)
 
 
+def _with_dialogs(payload: dict[str, Any], seen: list[Any]) -> dict[str, Any]:
+    """Add the dialogs this call saw, when there were any."""
+    if not seen:
+        return payload
+    return {**payload, "dialogs": [dialog_record(item) for item in seen]}
+
+
 def tool_boundary(
     fn: Callable[..., Awaitable[dict[str, Any]]],
     classifier: ErrorClassifier = _CLASSIFIER,
@@ -305,30 +317,57 @@ def tool_boundary(
         def elapsed() -> float:
             return time.perf_counter() - started
 
+        seen: list[Any] = []
         try:
             bound = with_models(args, kwargs)
             await preflight.run(tool_name)
             expected = expected_document(bound.arguments)
             if expected is not None:
                 await check_document(adapter, expected)
-            result = await fn(*bound.args, **bound.kwargs)
+            with watch_call(adapter, tool_name) as watch:
+                if watch is not None:
+                    seen = watch.seen
+                    blocked = left_for_user(watch.seen)
+                    if blocked is not None:
+                        raise ToolOperationError(
+                            "A SolidWorks dialog is open and was left for the "
+                            f"user: {blocked.describe()}. Close it, then call again."
+                        )
+                result = await fn(*bound.args, **bound.kwargs)
+                if watch is not None:
+                    seen = watch.seen
+                    blocked = left_for_user(watch.seen)
+                    if blocked is not None and result.get("status") == "success":
+                        raise ToolOperationError(
+                            "A SolidWorks dialog needed the user: "
+                            f"{blocked.describe()}."
+                        )
         except InvalidInputError as exc:
-            return error_payload(
-                f"Invalid input: {exc}",
-                Classification(INVALID_INPUT, _INVALID_INPUT_HINT),
-                elapsed(),
+            return _with_dialogs(
+                error_payload(
+                    f"Invalid input: {exc}",
+                    Classification(INVALID_INPUT, _INVALID_INPUT_HINT),
+                    elapsed(),
+                ),
+                seen,
             )
         except ValidationError as exc:
-            return error_payload(
-                f"Invalid input: {describe_validation_error(exc)}",
-                Classification(INVALID_INPUT, _INVALID_INPUT_HINT),
-                elapsed(),
+            return _with_dialogs(
+                error_payload(
+                    f"Invalid input: {describe_validation_error(exc)}",
+                    Classification(INVALID_INPUT, _INVALID_INPUT_HINT),
+                    elapsed(),
+                ),
+                seen,
             )
         except UnsupportedOperationError as exc:
-            return error_payload(
-                str(exc),
-                Classification(NOT_SUPPORTED, NOT_SUPPORTED_HINT),
-                elapsed(),
+            return _with_dialogs(
+                error_payload(
+                    str(exc),
+                    Classification(NOT_SUPPORTED, NOT_SUPPORTED_HINT),
+                    elapsed(),
+                ),
+                seen,
             )
         except ToolOperationError as exc:
             message = str(exc)
@@ -337,15 +376,20 @@ def tool_boundary(
             timing = exc.execution_time if exc.execution_time is not None else elapsed()
             fallback = INVALID_INPUT if exc.refused else OPERATION_FAILED
             kind = classifier.classify(message, fallback=fallback)
-            return error_payload(message, kind, timing, exc.data)
+            return _with_dialogs(error_payload(message, kind, timing, exc.data), seen)
         except Exception as exc:
             logger.exception("Tool {} raised", tool_name)
             message = f"{tool_name} failed: {type(exc).__name__}: {exc}"
-            return error_payload(
-                message,
-                classifier.classify(str(exc), exc, fallback=INTERNAL),
-                elapsed(),
+            return _with_dialogs(
+                error_payload(
+                    message,
+                    classifier.classify(str(exc), exc, fallback=INTERNAL),
+                    elapsed(),
+                ),
+                seen,
             )
+        if seen:
+            result = {**result, "dialogs": [dialog_record(d) for d in seen]}
         if warning is not None and result.get("status") == "success":
             # A tool's own warning (e.g. a cut that removed nothing) comes first.
             own = result.get("warning")

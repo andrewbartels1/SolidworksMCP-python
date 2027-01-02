@@ -13,13 +13,20 @@ dialog and answers it with the non-committal choice:
 
 A dialog with several buttons and no Cancel (Yes/No) is left for the user
 and logged: pressing Yes or No could change the model.
+
+The same watch can cover every tool call (#339). One outer watch runs per
+call. A nested ``DialogWatch`` (``execute_macro``, Simulation) shares that
+watch and does not answer the same dialog twice. ``execute_macro`` keeps
+its own watch when no outer watch is running.
 """
 
 from __future__ import annotations
 
+import os
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from types import TracebackType
 from typing import Any, Protocol
@@ -30,6 +37,9 @@ from loguru import logger
 DIALOG_CLASSES = frozenset({"#32770", "ThunderDFrame"})
 _WM_CLOSE = 0x0010
 _WM_COMMAND = 0x0111
+#: The outer watch for the tool call now running, if any.
+_ACTIVE: DialogWatch | None = None
+_ACTIVE_LOCK = threading.Lock()
 
 
 @dataclass(frozen=True)
@@ -154,6 +164,11 @@ class DialogWatch:
         poll: Seconds between looks.
         clock: The time source, in seconds.
         seen: Every dialog answered or left, in the order found.
+        include_existing: Also watch dialogs that were already open.
+        allow_rebuild: Answer the rebuild-before-save prompt with Yes.
+        close_whats_wrong: Close a What's Wrong dialog; closing changes nothing.
+        close_left: After the timeout, close a dialog left for the user so
+            the COM call can return.
     """
 
     pid: int
@@ -162,6 +177,10 @@ class DialogWatch:
     poll: float = 0.5
     clock: Callable[[], float] = time.monotonic
     seen: list[DialogSeen] = field(default_factory=list)
+    include_existing: bool = False
+    allow_rebuild: bool = False
+    close_whats_wrong: bool = False
+    close_left: bool = False
 
     def __post_init__(self) -> None:
         """Set up the thread state."""
@@ -172,8 +191,21 @@ class DialogWatch:
         self._handled: set[int] = set()
 
     def __enter__(self) -> DialogWatch:
-        """Note the dialogs already open and start watching."""
-        self._before = set(self.windows.dialogs(self.pid))
+        """Note the dialogs already open and start watching.
+
+        A nested watch shares the outer one and does not start a second thread.
+        """
+        global _ACTIVE
+        with _ACTIVE_LOCK:
+            if _ACTIVE is not None:
+                self._nested = True
+                self.seen = _ACTIVE.seen
+                return self
+            self._nested = False
+            _ACTIVE = self
+        self._before = (
+            set() if self.include_existing else set(self.windows.dialogs(self.pid))
+        )
         self._thread = threading.Thread(
             target=self._run, name="macro-dialog-watch", daemon=True
         )
@@ -187,9 +219,15 @@ class DialogWatch:
         tb: TracebackType | None,
     ) -> None:
         """Stop watching."""
+        if getattr(self, "_nested", False):
+            return
         self._stop.set()
         if self._thread is not None:
             self._thread.join(timeout=5)
+        global _ACTIVE
+        with _ACTIVE_LOCK:
+            if _ACTIVE is self:
+                _ACTIVE = None
 
     def _run(self) -> None:
         """Look every ``poll`` seconds until stopped; a failure ends the watch."""
@@ -199,14 +237,16 @@ class DialogWatch:
         except Exception as exc:  # noqa: BLE001 - a watch never fails the macro
             logger.warning("[macro] the dialog watch stopped: {}", exc)
 
-    def check(self) -> None:
+    def check(self, force: bool = False) -> None:
         """Answer any new dialog that has been open longer than the timeout."""
+        if getattr(self, "_nested", False):
+            return
         now = self.clock()
         for hwnd in self.windows.dialogs(self.pid):
             if hwnd in self._before or hwnd in self._handled:
                 continue
             opened = self._first.setdefault(hwnd, now)
-            if now - opened >= self.timeout:
+            if force or now - opened >= self.timeout:
                 self._handled.add(hwnd)
                 self._answer(hwnd)
 
@@ -221,8 +261,21 @@ class DialogWatch:
         ]
         labels = tuple(label for _h, label in buttons)
         cancel = [h for h, label in buttons if label.lower() == "cancel"]
+        title = self.windows.title(hwnd)
         answer: str | None
-        if cancel or len(buttons) == 1:
+        if self.close_whats_wrong and _is_whats_wrong(title, text):
+            answer = "closed"
+            self.windows.post(hwnd, _WM_CLOSE, 0, 0)
+        elif self.allow_rebuild and _is_rebuild_prompt(title, text):
+            yes = [h for h, label in buttons if label.lower() in {"yes", "ok"}]
+            if yes:
+                answer = "Yes"
+                self.windows.post(
+                    hwnd, _WM_COMMAND, self.windows.control_id(yes[0]), yes[0]
+                )
+            else:
+                answer = None
+        elif cancel or len(buttons) == 1:
             button = cancel[0] if cancel else buttons[0][0]
             answer = "Cancel" if cancel else buttons[0][1]
             # The button's own click: WM_COMMAND with its ID (BN_CLICKED is 0).
@@ -232,14 +285,99 @@ class DialogWatch:
         elif not buttons:
             answer = "closed"
             self.windows.post(hwnd, _WM_CLOSE, 0, 0)
+        elif self.close_left:
+            answer = "closed"
+            self.windows.post(hwnd, _WM_CLOSE, 0, 0)
         else:
             answer = None
-        seen = DialogSeen(self.windows.title(hwnd), text, labels, answer)
+        seen = DialogSeen(title, text, labels, answer)
         self.seen.append(seen)
         if answer is None:
             logger.warning("[macro] a dialog needs the user: {}", seen.describe())
         else:
             logger.warning("[macro] a dialog was waiting: {}", seen.describe())
+
+
+def _is_whats_wrong(title: str, text: str) -> bool:
+    """Whether this is SolidWorks' What's Wrong dialog."""
+    blob = f"{title} {text}".casefold().replace("'", "")
+    return "whats wrong" in blob
+
+
+def _is_rebuild_prompt(title: str, text: str) -> bool:
+    """Whether this asks to rebuild the document before saving."""
+    blob = f"{title} {text}".casefold()
+    return "rebuild" in blob and "sav" in blob
+
+
+def dialog_record(seen: DialogSeen) -> dict[str, Any]:
+    """One dialog as a tool result lists it."""
+    return {
+        "title": seen.title,
+        "text": seen.text,
+        "buttons": list(seen.buttons),
+        "answer": seen.answer,
+    }
+
+
+def left_for_user(seen: list[DialogSeen]) -> DialogSeen | None:
+    """The first dialog that was left open or closed without a choice."""
+    for item in seen:
+        if item.answer is None or (item.answer == "closed" and len(item.buttons) > 1):
+            return item
+    return None
+
+
+def solidworks_pid(adapter: Any) -> int | None:
+    """The SolidWorks process id, or None when this adapter has none."""
+    given = getattr(adapter, "dialog_pid", None)
+    if isinstance(given, int):
+        return given
+    app = getattr(adapter, "swApp", None)
+    if app is None:
+        return None
+    try:
+        return int(app.GetProcessID())
+    except Exception:
+        return None
+
+
+@contextmanager
+def watch_call(adapter: Any, tool_name: str) -> Iterator[DialogWatch | None]:
+    """Watch SolidWorks dialogs for one tool call.
+
+    ``execute_macro`` keeps its own watch when nothing else is watching.
+    On a machine with no Win32 windows the watch is skipped.
+    """
+    if tool_name == "execute_macro" and _ACTIVE is None:
+        yield None
+        return
+    pid = solidworks_pid(adapter)
+    windows = getattr(adapter, "dialog_windows", None)
+    if pid is None or (windows is None and os.name != "nt"):
+        yield None
+        return
+    timeout = float(os.getenv("SOLIDWORKS_MCP_DIALOG_TIMEOUT", "2"))
+    allow = os.getenv("SOLIDWORKS_MCP_ALLOW_REBUILD_ON_SAVE", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+    watch = DialogWatch(
+        pid,
+        timeout,
+        windows=windows or Win32Windows(),
+        include_existing=True,
+        allow_rebuild=allow,
+        close_whats_wrong=True,
+        close_left=True,
+        poll=0.05,
+    )
+    with watch:
+        # Dialogs already open block the next COM call; answer them now.
+        watch.check(force=True)
+        yield watch
 
 
 def waited_message(seen: list[DialogSeen], timeout: float) -> str:
