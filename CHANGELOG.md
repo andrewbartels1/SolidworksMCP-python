@@ -12,10 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-
-- **`check_drawing`**: warns on a repeated dimension, overlapping annotations, repeated title or note text, and a BOM part number that does not match the component property (#350).
-
 ### Added
 
 - **Motion studies**: `create_motion_study`, `add_motion_motor` and `measure_motion` move
@@ -37,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`check_drawing`**: warns on a repeated dimension, overlapping annotations, repeated title or note text, and a BOM part number that does not match the component property (#350).
 - **`set_dimension`, `check_interference`, `create_extrusion` and `create_cut_extrude` are
   beta again** (#340): each can report success when SolidWorks didn't do what was asked.
 - **All 42 tools that were beta in 2.3.0 are now stable**: they were tested again on SolidWorks 2027 SP0 with
