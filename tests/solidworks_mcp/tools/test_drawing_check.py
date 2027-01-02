@@ -174,7 +174,7 @@ def test_repeated_title_text_ignores_case_and_space() -> None:
     verdict = check(
         _complete(
             texts=[
-                {"where": "title", "text": "Steel  Plate"},
+                {"where": "note", "text": "Steel  Plate"},
                 {"where": "note", "text": "steel plate"},
             ]
         )

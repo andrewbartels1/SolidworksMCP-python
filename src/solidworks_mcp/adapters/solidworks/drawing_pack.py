@@ -885,9 +885,12 @@ class SolidWorksDrawingPackMixin:
         title = self._pack_title_values(
             adapter._attempt(lambda: self._pack_model(drawing), default=None)
         )
-        for key, value in title.items():
-            if value:
-                texts.append({"where": key, "text": value})
+        # Title-block properties are checked among themselves. Sheet notes
+        # that display the same property are not a second copy of the field.
+        title_texts = [
+            {"where": key, "text": value} for key, value in title.items() if value
+        ]
+        texts.extend(title_texts)
         return {
             "sheet": (
                 name

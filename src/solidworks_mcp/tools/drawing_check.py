@@ -180,10 +180,15 @@ def repeated_text(report: dict[str, Any]) -> list[Finding]:
     groups: dict[str, list[dict[str, Any]]] = {}
     for item in texts:
         key = _norm(str(item.get("text") or ""))
+        kind = (
+            "title"
+            if item.get("where") in {"title", "drawn_by", "revision"}
+            else "note"
+        )
         if key:
-            groups.setdefault(key, []).append(item)
+            groups.setdefault(f"{kind}:{key}", []).append(item)
     found = []
-    for key, items in groups.items():
+    for _key, items in groups.items():
         if len(items) < 2:
             continue
         found.append(
@@ -195,7 +200,6 @@ def repeated_text(report: dict[str, Any]) -> list[Finding]:
                 "message": f"The text {items[0].get('text')!r} is repeated.",
             }
         )
-        del key
     return found
 
 
@@ -210,8 +214,15 @@ def bom_part_numbers(report: dict[str, Any]) -> list[Finding]:
     for row in rows:
         component = str(row.get("component") or "")
         actual = str(row.get("part_number") or "")
-        expected = parts.get(component)
-        if expected is None or str(expected) == actual:
+        expected = parts.get(component) or parts.get(actual)
+        if expected is None:
+            # A BOM that shows a file name matches no PartNo key; compare
+            # against the only part number when the drawing has one model.
+            if len(set(parts.values())) == 1:
+                expected = next(iter(parts.values()))
+            else:
+                continue
+        if str(expected) == actual:
             continue
         found.append(
             {
