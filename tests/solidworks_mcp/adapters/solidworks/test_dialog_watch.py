@@ -342,3 +342,21 @@ def test_win32_windows_imports_pywin32_by_default(monkeypatch) -> None:
     windows = Win32Windows()
 
     assert (windows._gui, windows._process) == (gui, process)
+
+
+def test_an_allowed_rebuild_prompt_without_yes_is_left() -> None:
+    dialog = (
+        "SOLIDWORKS",
+        [
+            (201, "Static", "Would you like to rebuild the document before saving?"),
+            (101, "Button", "&Retry"),
+            (102, "Button", "&Ignore"),
+        ],
+    )
+    windows, clock = FakeWindows({1: dialog}), Clock()
+    watch = DialogWatch(42, timeout=0, windows=windows, clock=clock, allow_rebuild=True)
+
+    watch.check()
+
+    assert windows.posted == []
+    assert watch.seen[0].answer is None
