@@ -209,3 +209,92 @@ def test_strict_mode_makes_the_new_rules_errors_and_a_rule_can_be_skipped() -> N
 
     assert strict["passed"] is False
     assert skipped["findings"] == []
+
+
+def test_reference_and_unnamed_dimensions_are_not_duplicates() -> None:
+    verdict = check(
+        _complete(
+            dimension_rows=[
+                {"name": "D1@Sketch1", "value": 27.0, "view": "Front"},
+                {
+                    "name": "D1@Sketch1",
+                    "value": 27.0,
+                    "view": "Top",
+                    "reference": True,
+                },
+                {"name": "", "value": 12.0, "view": "Front"},
+                {"value": 12.0, "view": "Top"},
+            ]
+        )
+    )
+
+    assert verdict["findings"] == []
+
+
+def test_boxes_too_short_to_compare_are_left_out() -> None:
+    verdict = check(
+        _complete(
+            annotations=[
+                {"kind": "note", "view": "Sheet1", "box_mm": [10, 10, 40]},
+                {"kind": "note", "view": "Sheet1", "box_mm": [10, 10, 40, 20]},
+                {"kind": "bom", "view": "Sheet1"},
+            ]
+        )
+    )
+
+    assert verdict["findings"] == []
+
+
+def test_a_bom_row_matching_no_component_uses_the_only_part_number() -> None:
+    one = check(
+        _complete(
+            bom_rows=[
+                {"item": "1", "component": "Plate.SLDPRT", "part_number": "Plate"}
+            ],
+            component_part_numbers={"Bracket": "GB-004"},
+        )
+    )
+    several = check(
+        _complete(
+            bom_rows=[
+                {"item": "1", "component": "Plate.SLDPRT", "part_number": "Plate"}
+            ],
+            component_part_numbers={"Bracket": "GB-004", "Cover": "GB-005"},
+        )
+    )
+    same = check(
+        _complete(
+            bom_rows=[{"item": "1", "component": "Housing-1", "part_number": "GB-001"}],
+            component_part_numbers={"Housing-1": "GB-001"},
+        )
+    )
+
+    assert [f["rule"] for f in one["findings"]] == ["bom_part_number_mismatch"]
+    assert one["findings"][0]["expected"] == "GB-004"
+    assert several["findings"] == []
+    assert same["findings"] == []
+
+
+def test_a_bom_without_component_part_numbers_is_incomplete() -> None:
+    report = _complete(bom_rows=[{"item": "1", "component": "A", "part_number": "A"}])
+    del report["component_part_numbers"]
+
+    verdict = check(report)
+    skipped = check(report, skip_rules=["bom_part_number_mismatch"])
+
+    assert verdict["incomplete"] == ["bom_part_number_mismatch"]
+    assert skipped["incomplete"] == []
+
+
+def test_blank_text_is_not_a_repeat() -> None:
+    verdict = check(
+        _complete(
+            texts=[
+                {"where": "note", "text": "   "},
+                {"where": "note", "text": ""},
+                {"where": "note", "text": "Only once"},
+            ]
+        )
+    )
+
+    assert verdict["findings"] == []
