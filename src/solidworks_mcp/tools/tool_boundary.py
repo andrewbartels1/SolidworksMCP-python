@@ -317,26 +317,35 @@ def tool_boundary(
         def elapsed() -> float:
             return time.perf_counter() - started
 
-        seen: list[Any] = []
+        current: Any = None
+
+        def dialogs() -> list[Any]:
+            # A nested watch replaces its list when it checks and when it ends.
+            return list(current.seen) if current is not None else []
+
         try:
             bound = with_models(args, kwargs)
             with watch_call(adapter, tool_name) as watch:
+                current = watch
                 await preflight.run(tool_name)
                 expected = expected_document(bound.arguments)
                 if expected is not None:
                     await check_document(adapter, expected)
                 if watch is not None:
-                    seen = watch.seen
                     blocked = left_for_user(watch.seen)
                     if blocked is not None:
                         raise ToolOperationError(
                             "A SolidWorks dialog is open and was left for the "
                             f"user: {blocked.describe()}. Close it, then call again."
                         )
-                result = await fn(*bound.args, **bound.kwargs)
+                try:
+                    result = await fn(*bound.args, **bound.kwargs)
+                except Exception:
+                    if watch is not None:
+                        watch.check(force=True)
+                    raise
                 if watch is not None:
                     watch.check(force=True)
-                    seen = watch.seen
                     blocked = left_for_user(watch.seen)
                     if blocked is not None and result.get("status") == "success":
                         raise ToolOperationError(
@@ -350,7 +359,7 @@ def tool_boundary(
                     Classification(INVALID_INPUT, _INVALID_INPUT_HINT),
                     elapsed(),
                 ),
-                seen,
+                dialogs(),
             )
         except ValidationError as exc:
             return _with_dialogs(
@@ -359,7 +368,7 @@ def tool_boundary(
                     Classification(INVALID_INPUT, _INVALID_INPUT_HINT),
                     elapsed(),
                 ),
-                seen,
+                dialogs(),
             )
         except UnsupportedOperationError as exc:
             return _with_dialogs(
@@ -368,7 +377,7 @@ def tool_boundary(
                     Classification(NOT_SUPPORTED, NOT_SUPPORTED_HINT),
                     elapsed(),
                 ),
-                seen,
+                dialogs(),
             )
         except ToolOperationError as exc:
             message = str(exc)
@@ -377,7 +386,9 @@ def tool_boundary(
             timing = exc.execution_time if exc.execution_time is not None else elapsed()
             fallback = INVALID_INPUT if exc.refused else OPERATION_FAILED
             kind = classifier.classify(message, fallback=fallback)
-            return _with_dialogs(error_payload(message, kind, timing, exc.data), seen)
+            return _with_dialogs(
+                error_payload(message, kind, timing, exc.data), dialogs()
+            )
         except Exception as exc:
             logger.exception("Tool {} raised", tool_name)
             message = f"{tool_name} failed: {type(exc).__name__}: {exc}"
@@ -387,8 +398,9 @@ def tool_boundary(
                     classifier.classify(str(exc), exc, fallback=INTERNAL),
                     elapsed(),
                 ),
-                seen,
+                dialogs(),
             )
+        seen = dialogs()
         if seen:
             result = {**result, "dialogs": [dialog_record(d) for d in seen]}
         if warning is not None and result.get("status") == "success":

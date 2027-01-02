@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from solidworks_mcp.tools.tool_boundary import tool_boundary
+from solidworks_mcp.tools.tool_boundary import ToolOperationError, tool_boundary
 from tests.solidworks_mcp.adapters.solidworks.test_dialog_watch import FakeWindows
 
 
@@ -106,3 +106,28 @@ async def test_a_failed_call_keeps_its_own_error_and_lists_the_dialog() -> None:
     assert reply["status"] == "error"
     assert reply["message"] == "Save failed"
     assert reply["dialogs"][0]["answer"] is None
+
+
+@pytest.mark.asyncio
+async def test_a_nested_call_that_raises_lists_its_dialog() -> None:
+    windows = FakeWindows({})
+
+    async def inner() -> dict[str, Any]:
+        windows.open[1] = (
+            "SOLIDWORKS",
+            [(201, "Static", "Done"), (102, "Button", "OK")],
+        )
+        raise ToolOperationError("inner failed")
+
+    adapter = _Adapter(windows)
+    wrapped_inner = tool_boundary(inner, adapter=adapter)
+
+    async def outer() -> dict[str, Any]:
+        reply = await wrapped_inner()
+        assert reply["status"] == "error"
+        assert reply["message"] == "inner failed"
+        assert [d["answer"] for d in reply["dialogs"]] == ["OK"]
+        return {"status": "success", "message": "done"}
+
+    reply = await tool_boundary(outer, adapter=adapter)()
+    assert [d["answer"] for d in reply["dialogs"]] == ["OK"]
