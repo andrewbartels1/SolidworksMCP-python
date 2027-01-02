@@ -295,15 +295,150 @@ async def test_a_per_call_expect_document_is_honoured() -> None:
     assert reply["results"][0]["result"]["error_type"] == "unexpected_document"
 
 
-def test_a_result_without_structured_content_is_an_error() -> None:
-    from types import SimpleNamespace
+def _assert_full_error(result: dict[str, Any], error_type: str) -> None:
+    assert result["status"] == "error"
+    assert result["error_type"] == error_type
+    assert result["message"]
+    assert result["hint"]
+    assert isinstance(result["execution_time"], float)
 
-    from solidworks_mcp.tools.batch import _payload
 
-    assert _payload(SimpleNamespace(structured_content=None)) == {
-        "status": "error",
-        "message": "The tool returned no structured result.",
-    }
-    assert _payload(SimpleNamespace(structured_content={"status": "success"})) == {
-        "status": "success"
-    }
+@pytest.mark.asyncio
+async def test_mcp_call_keeps_the_inner_tools_structured_result() -> None:
+    mcp, _adapter, _tool = await _server()
+
+    reply = await mcp.call_tool(
+        "run_batch",
+        {
+            "input_data": {
+                "calls": [
+                    {
+                        "tool": "create_part",
+                        "arguments": {"input_data": {"name": "MCP"}},
+                    },
+                    {
+                        "tool": "save_file",
+                        "arguments": {
+                            "input_data": {"file_path": "/nonexistent dir/x.sldprt"}
+                        },
+                    },
+                    {"tool": "get_model_info", "arguments": {}},
+                ]
+            }
+        },
+    )
+
+    assert isinstance(reply, ToolResult)
+    data = reply.structured_content
+    assert data is not None
+    assert data["status"] == "error"
+    assert [row["status"] for row in data["results"]] == ["success", "error", "skipped"]
+    assert data["results"][0]["result"]["part"]["name"] == "MCP"
+    _assert_full_error(data["results"][1]["result"], "invalid_input")
+    assert "Target directory does not exist" in data["results"][1]["result"]["message"]
+
+
+@pytest.mark.asyncio
+async def test_mcp_call_reports_arguments_fastmcp_refuses() -> None:
+    mcp, _adapter, _tool = await _server()
+
+    reply = await mcp.call_tool(
+        "run_batch",
+        {
+            "input_data": {
+                "calls": [
+                    {"tool": "create_sketch", "arguments": {"nonsense": 1}},
+                    {
+                        "tool": "create_part",
+                        "arguments": {"input_data": {"name": "After"}},
+                    },
+                ],
+                "stop_on_error": False,
+            }
+        },
+    )
+
+    data = reply.structured_content
+    assert data is not None
+    assert [row["status"] for row in data["results"]] == ["error", "success"]
+    _assert_full_error(data["results"][0]["result"], "invalid_input")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("case", "error_type"),
+    [
+        ("no_structured", "operation_failed"),
+        ("unexpected_raise", "internal"),
+        ("removed", "invalid_input"),
+    ],
+)
+async def test_mcp_call_turns_dispatch_failures_into_boundary_errors(
+    monkeypatch: pytest.MonkeyPatch, case: str, error_type: str
+) -> None:
+    from fastmcp.exceptions import NotFoundError
+
+    mcp, _adapter, _tool = await _server()
+    original = mcp.call_tool
+
+    async def broken(
+        name: str, arguments: dict[str, Any] | None = None, **kwargs: Any
+    ) -> ToolResult:
+        if name != "get_model_info":
+            return await original(name, arguments, **kwargs)
+        if case == "no_structured":
+            return ToolResult(content="plain text", is_error=False)
+        if case == "removed":
+            raise NotFoundError("Unknown tool: 'get_model_info'")
+        raise RuntimeError("dispatch broke")
+
+    monkeypatch.setattr(mcp, "call_tool", broken)
+
+    reply = await mcp.call_tool(
+        "run_batch",
+        {
+            "input_data": {
+                "calls": [
+                    {"tool": "get_model_info", "arguments": {}},
+                    {
+                        "tool": "create_part",
+                        "arguments": {"input_data": {"name": "Skipped"}},
+                    },
+                ]
+            }
+        },
+    )
+
+    data = reply.structured_content
+    assert data is not None
+    assert [row["status"] for row in data["results"]] == ["error", "skipped"]
+    _assert_full_error(data["results"][0]["result"], error_type)
+
+
+@pytest.mark.asyncio
+async def test_mcp_call_honours_an_error_flag_on_the_tool_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mcp, _adapter, _tool = await _server()
+    original = mcp.call_tool
+
+    async def flagged(
+        name: str, arguments: dict[str, Any] | None = None, **kwargs: Any
+    ) -> ToolResult:
+        if name == "get_model_info":
+            return ToolResult(
+                content="failed",
+                structured_content={"status": "success", "message": "flagged"},
+                is_error=True,
+            )
+        return await original(name, arguments, **kwargs)
+
+    monkeypatch.setattr(mcp, "call_tool", flagged)
+    reply = await mcp.call_tool(
+        "run_batch",
+        {"input_data": {"calls": [{"tool": "get_model_info", "arguments": {}}]}},
+    )
+
+    data = reply.structured_content
+    assert data is not None
+    assert data["results"][0]["status"] == "error"

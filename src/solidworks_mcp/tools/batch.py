@@ -8,6 +8,7 @@ registered tool so validation, preflight and ``expect_document`` still apply.
 
 from __future__ import annotations
 
+import functools
 from typing import Any
 
 from fastmcp import FastMCP
@@ -16,11 +17,10 @@ from pydantic import ConfigDict, Field
 
 from ..adapters.base import SolidWorksAdapter
 from .document_target import DocumentInput
-from .error_classifier import INVALID_INPUT, ErrorClassifier
 from .input_compat import CompatInput
 from .tool_boundary import (
     InvalidInputError,
-    error_payload,
+    dispatch_nested_call,
     normalize_input,
     with_tool_boundary,
 )
@@ -28,7 +28,6 @@ from .tool_boundary import (
 #: Names a batch must not call: itself, and the search-mode dispatch tools
 #: that would hide a nested or unknown call.
 _REFUSED = frozenset({"run_batch", "call_tool", "search_tools"})
-_CLASSIFIER = ErrorClassifier()
 
 
 class BatchCall(CompatInput):
@@ -72,14 +71,6 @@ class RunBatchInput(DocumentInput):
             "calls skipped. When false, keep going."
         ),
     )
-
-
-def _payload(result: Any) -> dict[str, Any]:
-    """The tool's own reply dict from a FastMCP ``ToolResult``."""
-    structured = getattr(result, "structured_content", None)
-    if isinstance(structured, dict):
-        return structured
-    return {"status": "error", "message": "The tool returned no structured result."}
 
 
 def _images(result: Any, index: int) -> list[dict[str, Any]]:
@@ -161,26 +152,10 @@ async def register_batch_tools(
                     }
                 )
                 continue
-            try:
-                outcome = await server.call_tool(call.tool, call.arguments)
-            except Exception as exc:
-                message = f"{call.tool} failed: {type(exc).__name__}: {exc}"
-                payload = error_payload(
-                    message,
-                    _CLASSIFIER.classify(message, exc, fallback=INVALID_INPUT),
-                )
-                results.append(
-                    {
-                        "index": index,
-                        "tool": call.tool,
-                        "status": "error",
-                        "result": payload,
-                    }
-                )
-                if input_data.stop_on_error:
-                    stopped = True
-                continue
-            payload = _payload(outcome)
+            outcome, payload = await dispatch_nested_call(
+                call.tool,
+                functools.partial(server.call_tool, call.tool, call.arguments),
+            )
             images.extend(_images(outcome, index))
             failed = (
                 getattr(outcome, "is_error", False) or payload.get("status") == "error"
