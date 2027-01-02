@@ -360,3 +360,27 @@ def test_an_allowed_rebuild_prompt_without_yes_is_left() -> None:
 
     assert windows.posted == []
     assert watch.seen[0].answer is None
+
+
+def test_a_nested_watch_without_an_outer_one_does_nothing() -> None:
+    windows, clock = FakeWindows({1: _MSGBOX}), Clock()
+    watch = _watch(windows, clock)
+    watch._nested = True
+
+    watch.check(force=True)
+
+    assert windows.posted == []
+    assert watch.seen == []
+
+
+def test_a_dialog_answered_inside_another_watch_is_reported_to_both() -> None:
+    windows, clock = FakeWindows({1: _MSGBOX}), Clock()
+    outer = _watch(windows, clock)
+    inner = _watch(windows, clock)
+    inner._outer = outer
+
+    inner.check(force=True)
+
+    assert len(windows.posted) == 1
+    assert inner.seen == outer.seen
+    assert [item.answer for item in outer.seen] == ["OK"]

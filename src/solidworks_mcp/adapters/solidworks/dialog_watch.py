@@ -167,8 +167,6 @@ class DialogWatch:
         include_existing: Also watch dialogs that were already open.
         allow_rebuild: Answer the rebuild-before-save prompt with Yes.
         close_whats_wrong: Close a What's Wrong dialog; closing changes nothing.
-        close_left: After the timeout, close a dialog left for the user so
-            the COM call can return.
     """
 
     pid: int
@@ -180,7 +178,6 @@ class DialogWatch:
     include_existing: bool = False
     allow_rebuild: bool = False
     close_whats_wrong: bool = False
-    close_left: bool = False
 
     def __post_init__(self) -> None:
         """Set up the thread state."""
@@ -380,7 +377,6 @@ def watch_call(adapter: Any, tool_name: str) -> Iterator[DialogWatch | None]:
         include_existing=True,
         allow_rebuild=allow,
         close_whats_wrong=True,
-        close_left=False,
         poll=0.05,
     )
     with watch:
