@@ -17,7 +17,18 @@ reply with `passed` and `findings`, each finding having `rule`, `severity`
   fills (title, drawn by, revision) is empty;
 - `dangling_annotation` (error): an annotation has lost its reference;
 - `bom_missing` (warning): the drawing's model is an assembly and the
-  sheet has no BOM table.
+  sheet has no BOM table;
+- `duplicate_dimension` (warning): the same model dimension is shown more
+  than once. Reference dimensions are ignored;
+- `overlapping_annotations` (warning): two annotation boxes intersect;
+- `title_block_duplicate_text` (warning): the same note or title-block
+  value is repeated, ignoring case and whitespace;
+- `bom_part_number_mismatch` (warning): a BOM row's part number differs
+  from the component's `PartNo` property, or another property named by
+  `part_property`.
+
+`strict` makes the four new rules errors. `skip_rules` leaves a named rule
+out. When a fact could not be read, `incomplete` names that check.
 
 `passed` SHALL be true when there are no `error` findings.
 

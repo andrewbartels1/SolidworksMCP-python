@@ -3415,7 +3415,9 @@ class SolidWorksAdapter(ABC):
             error="update_title_block is not implemented by this adapter",
         )
 
-    async def drawing_report(self) -> AdapterResult[dict[str, Any]]:
+    async def drawing_report(
+        self, part_property: str = "PartNo"
+    ) -> AdapterResult[dict[str, Any]]:
         """Read what check_drawing judges on the active drawing.
 
         Returns:

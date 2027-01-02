@@ -14,6 +14,7 @@ import pytest
 
 from solidworks_mcp.adapters.base import AdapterResult, AdapterResultStatus
 from solidworks_mcp.adapters.solidworks import drawing_pack as dp
+from solidworks_mcp.adapters.solidworks import io
 from solidworks_mcp.adapters.solidworks.drawing_pack import SolidWorksDrawingPackMixin
 
 # ---- pure helpers ------------------------------------------------------------
@@ -668,6 +669,16 @@ async def test_the_report(
         "model_type": "assembly",
         "bom": True,
         "dangling": 1,
+        "sheet": "",
+        "dimension_rows": [],
+        "annotations": [],
+        "texts": [
+            {"where": "title", "text": "Plate"},
+            {"where": "drawn_by", "text": "AB"},
+        ],
+        "bom_rows": [],
+        "component_part_numbers": {},
+        "part_property": "PartNo",
     }
 
 
@@ -686,3 +697,150 @@ async def test_a_report_with_no_model_or_manager(
         "revision": None,
     }
     assert (result.data["model_type"], result.data["bom"]) == (None, False)
+
+
+# ---- the facts the new check_drawing rules read (#350) ------------------------
+
+
+def _dim_annotation(name: str, value: Any, driven: int = 2) -> Any:
+    dimension = SimpleNamespace(FullName=name, SystemValue=value, DrivenState=driven)
+    display = SimpleNamespace(GetDimension2=lambda i: dimension)
+    return SimpleNamespace(
+        GetType=lambda: 4,
+        GetExtent=lambda: (0.010, 0.020, 0.0, 0.030, 0.025, 0.0),
+        GetSpecificAnnotation=lambda: display,
+        next=None,
+    )
+
+
+def _note_annotation(text: str) -> Any:
+    note = SimpleNamespace(
+        GetText=lambda: text,
+        GetExtent=lambda: (0.100, 0.200, 0.0, 0.150, 0.210, 0.0),
+    )
+    return SimpleNamespace(
+        GetType=lambda: 6,
+        GetExtent=lambda: None,
+        GetSpecificAnnotation=lambda: note,
+        next=None,
+    )
+
+
+def _bom_annotation(cells: dict[tuple[int, int], str], rows: int, columns: int) -> Any:
+    table = SimpleNamespace(
+        Type=2,
+        RowCount=rows,
+        ColumnCount=columns,
+        DisplayedText2=lambda r, c, hidden: cells.get((r, c), ""),
+    )
+    return SimpleNamespace(
+        GetType=lambda: 14,
+        GetExtent=lambda: (0.300, 0.250, 0.0, 0.400, 0.280, 0.0),
+        GetSpecificAnnotation=lambda: table,
+        next=None,
+    )
+
+
+def _chain(*annotations: Any) -> Any:
+    for a, b in zip(annotations, annotations[1:], strict=False):
+        a.GetNext3 = lambda b=b: b
+    annotations[-1].GetNext3 = lambda: None
+    return annotations[0]
+
+
+def _doc(props: dict[str, str], **extra: Any) -> Any:
+    manager = SimpleNamespace(Get6=lambda name, resolved: None, Get=props.get)
+    return SimpleNamespace(
+        Extension=SimpleNamespace(CustomPropertyManager=lambda config: manager),
+        **extra,
+    )
+
+
+@pytest.mark.asyncio
+async def test_the_report_reads_dimensions_notes_and_bom_rows(
+    adapter: FakeAdapter, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(io, "_dynamic", SimpleNamespace(Dispatch=lambda obj: obj))
+    housing = _doc(
+        {"PartNo": "GB-001"},
+        GetModelDoc2=lambda: None,
+        GetPathName=lambda: r"C:\cad\Housing.SLDPRT",
+        Name2="Housing-1",
+    )
+    housing.GetModelDoc2 = lambda: _doc({"PartNo": "GB-001"})
+    cover = _doc(
+        {"PartNo": "GB-002"}, GetModelDoc2=lambda: None, GetPathName=lambda: ""
+    )
+    loose = SimpleNamespace(
+        GetModelDoc2=lambda: SimpleNamespace(
+            Extension=SimpleNamespace(CustomPropertyManager=lambda config: None)
+        ),
+        GetPathName=lambda: "",
+        Name2="Loose-1",
+    )
+    assembly = _doc(
+        {},
+        GetType=lambda: 2,
+        GetTitle=lambda: "Gearbox.SLDASM",
+        GetPathName=lambda: r"C:\cad\Gearbox.SLDASM",
+        GetComponents=lambda top: [housing, cover, loose, None],
+    )
+    adapter.views["Front"].ReferencedDocument = assembly
+    dim = _dim_annotation("D1@Sketch1@Housing", 0.027, driven=1)
+    plain = _dim_annotation("D2@Sketch1@Housing", "n/a")
+    note = _note_annotation("  Steel plate ")
+    bom = _bom_annotation(
+        {
+            (0, 0): "ITEM NO.",
+            (0, 1): "PART NUMBER",
+            (1, 0): "1",
+            (1, 1): "Housing.SLDPRT",
+            (2, 0): "2",
+            (2, 1): "GB-002",
+        },
+        rows=3,
+        columns=2,
+    )
+    first = _chain(dim, plain, note, bom)
+    adapter.currentModel.GetFirstView.return_value = SimpleNamespace(
+        GetName2=lambda: "Sheet1",
+        GetFirstAnnotation3=lambda: first,
+        GetNextView=lambda: None,
+    )
+    adapter.currentModel.GetCurrentSheet.return_value = SimpleNamespace(
+        GetName=lambda: "Sheet1"
+    )
+    monkeypatch.setattr(
+        dp,
+        "_read_custom_property",
+        lambda a, manager, prop: (manager.Get(prop) or "", ""),
+    )
+
+    data = (await adapter.drawing_report()).data
+
+    assert data["sheet"] == "Sheet1"
+    assert [
+        (r["name"], r["value"], r["reference"]) for r in data["dimension_rows"]
+    ] == [
+        ("D1@Sketch1@Housing", 27.0, True),
+        ("D2@Sketch1@Housing", 0.0, False),
+    ]
+    assert data["dimension_rows"][0]["box_mm"] == [10.0, 20.0, 30.0, 25.0]
+    assert {"where": "note", "text": "  Steel plate ", "view": "Sheet1"} in data[
+        "texts"
+    ]
+    assert [row["part_number"] for row in data["bom_rows"]] == [
+        "Housing.SLDPRT",
+        "GB-002",
+    ]
+    assert data["component_part_numbers"]["Housing"] == "GB-001"
+    assert data["component_part_numbers"]["Housing-1"] == "GB-001"
+
+
+@pytest.mark.asyncio
+async def test_a_table_that_is_not_a_bom_and_a_drawing_without_a_model(
+    adapter: FakeAdapter,
+) -> None:
+    other = SimpleNamespace(Type=1)
+    assert adapter._pack_bom_rows(other) == []
+    assert adapter._pack_part_numbers(adapter.currentModel) == {}

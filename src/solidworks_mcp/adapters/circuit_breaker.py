@@ -2655,12 +2655,14 @@ class CircuitBreakerAdapter(CircuitBreakerStudiesMixin, SolidWorksAdapter):
             input_dict={"fields": fields},
         )
 
-    async def drawing_report(self) -> AdapterResult[dict[str, Any]]:
+    async def drawing_report(
+        self, part_property: str = "PartNo"
+    ) -> AdapterResult[dict[str, Any]]:
         """Read what check_drawing judges on the active drawing through circuit breaker."""
         return await self._execute_with_circuit_breaker(
             "drawing_report",
-            lambda: self.adapter.drawing_report(),
-            input_dict={},
+            lambda: self.adapter.drawing_report(part_property),
+            input_dict={"part_property": part_property},
         )
 
     async def read_drawing(self) -> AdapterResult[dict[str, Any]]:

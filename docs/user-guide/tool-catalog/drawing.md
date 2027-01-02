@@ -215,13 +215,19 @@ It adds reference dimensions measured from the view's edges. Prefer `insert_mode
 
 Check the active drawing is complete before exporting it: views, dimensions, title block, BOM.
 
-Read-only. Errors fail the drawing: `view_off_sheet` and `dangling_annotation`. Warnings don't: `view_not_dimensioned` (isometric and detail views excepted), `title_block_field_empty` (title, drawn by, revision) and `bom_missing` (an assembly with no BOM). Each finding names the tool that fixes it. It checks completeness, not a drafting standard. This tool was `check_drawing_standards`, which never worked.
+Read-only. Errors fail the drawing: `view_off_sheet` and `dangling_annotation`. Warnings don't: `view_not_dimensioned` (isometric and detail views excepted), `title_block_field_empty` (title, drawn by, revision) and `bom_missing` (an assembly with no BOM). It also warns on `duplicate_dimension`, `overlapping_annotations`, `title_block_duplicate_text` and `bom_part_number_mismatch`. `strict` makes those four errors. `skip_rules` turns a rule off. If a fact could not be read, `incomplete` names that check.
 
 **Prerequisite:** An active drawing.
 
-**Parameters:** none.
+**Parameters:**
 
-**Returns:** `passed`, `errors`, `warnings`, `findings` (each `rule`, `severity`, `message` and maybe `view`), `views` and `report` (the facts read: sheet size, view outlines and dimension counts, title block, BOM, dangling count).
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `strict` | bool | no | false | Make the new rules errors. |
+| `skip_rules` | list | no | [] | Rule names to leave out. |
+| `part_property` | str | no | PartNo | Custom property compared with the BOM. |
+
+**Returns:** `passed`, `errors`, `warnings`, `findings`, `incomplete`, `views` and `report`.
 
 **Sample call:**
 
