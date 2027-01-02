@@ -1,10 +1,10 @@
 {
  "tools": {
-  "total": 228,
+  "total": 229,
   "by_level": {
    "stable": 187,
    "beta": 8,
-   "experimental": 25,
+   "experimental": 26,
    "planned": 0,
    "deprecated": 8
   },
@@ -1661,6 +1661,14 @@
     "checked_on": [
      "2027 SP0.0"
     ]
+   },
+   {
+    "name": "run_batch",
+    "family": "batch",
+    "level": "experimental",
+    "reason": "runs other tools in one session; not yet checked on real SolidWorks.",
+    "summary": "Run an ordered list of tool calls in this server session and COM connection.",
+    "checked_on": []
    },
    {
     "name": "run_study",

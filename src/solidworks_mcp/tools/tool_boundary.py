@@ -26,6 +26,8 @@ import typing
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any, cast
 
+from fastmcp.exceptions import NotFoundError
+from fastmcp.exceptions import ValidationError as FastMCPValidationError
 from fastmcp.utilities.docstring_parsing import parse_docstring
 from loguru import logger
 from pydantic import BaseModel, ValidationError
@@ -247,6 +249,81 @@ async def check_document(adapter: Any, expected: str) -> None:
         raise ToolOperationError(message, refused=True)
 
 
+def exception_payload(
+    exc: Exception,
+    tool_name: str,
+    classifier: ErrorClassifier,
+    execution_time: float,
+) -> dict[str, Any]:
+    """The uniform error payload for an exception a tool call raised."""
+    if isinstance(exc, InvalidInputError):
+        return error_payload(
+            f"Invalid input: {exc}",
+            Classification(INVALID_INPUT, _INVALID_INPUT_HINT),
+            execution_time,
+        )
+    if isinstance(exc, ValidationError):
+        return error_payload(
+            f"Invalid input: {describe_validation_error(exc)}",
+            Classification(INVALID_INPUT, _INVALID_INPUT_HINT),
+            execution_time,
+        )
+    if isinstance(exc, UnsupportedOperationError):
+        return error_payload(
+            str(exc),
+            Classification(NOT_SUPPORTED, NOT_SUPPORTED_HINT),
+            execution_time,
+        )
+    if isinstance(exc, ToolOperationError):
+        message = str(exc)
+        # Adapter guards (wrong document type, no active model) reject a
+        # call before timing it; fall back to the tool's own wall time.
+        timing = (
+            exc.execution_time if exc.execution_time is not None else execution_time
+        )
+        fallback = INVALID_INPUT if exc.refused else OPERATION_FAILED
+        kind = classifier.classify(message, fallback=fallback)
+        return error_payload(message, kind, timing, exc.data)
+    logger.opt(exception=exc).error("Tool {} raised", tool_name)
+    message = f"{tool_name} failed: {type(exc).__name__}: {exc}"
+    return error_payload(
+        message,
+        classifier.classify(str(exc), exc, fallback=INTERNAL),
+        execution_time,
+    )
+
+
+async def dispatch_nested_call(
+    tool_name: str, call: Callable[[], Awaitable[Any]]
+) -> tuple[Any, dict[str, Any]]:
+    """Run a registered tool from another tool and return its result and payload.
+
+    The registered tool already runs inside :func:``tool_boundary``, so this does
+    not repeat preflight, document checks or the call log. It turns what
+    dispatching itself raises (FastMCP rejecting the arguments, a tool removed
+    since the batch started) and a result with no structured content into the
+    same error payload.
+    """
+    started = time.perf_counter()
+
+    def elapsed() -> float:
+        return time.perf_counter() - started
+
+    try:
+        outcome = await call()
+    except (FastMCPValidationError, NotFoundError) as exc:
+        # FastMCP refused the arguments or the tool before running it.
+        error = InvalidInputError(f"{tool_name}: {exc}")
+        return None, exception_payload(error, tool_name, _CLASSIFIER, elapsed())
+    except Exception as exc:
+        return None, exception_payload(exc, tool_name, _CLASSIFIER, elapsed())
+    structured = getattr(outcome, "structured_content", None)
+    if not isinstance(structured, dict):
+        missing = ToolOperationError(f"{tool_name} returned no structured result.")
+        return outcome, exception_payload(missing, tool_name, _CLASSIFIER, elapsed())
+    return outcome, structured
+
+
 def tool_boundary(
     fn: Callable[..., Awaitable[dict[str, Any]]],
     classifier: ErrorClassifier = _CLASSIFIER,
@@ -312,40 +389,8 @@ def tool_boundary(
             if expected is not None:
                 await check_document(adapter, expected)
             result = await fn(*bound.args, **bound.kwargs)
-        except InvalidInputError as exc:
-            return error_payload(
-                f"Invalid input: {exc}",
-                Classification(INVALID_INPUT, _INVALID_INPUT_HINT),
-                elapsed(),
-            )
-        except ValidationError as exc:
-            return error_payload(
-                f"Invalid input: {describe_validation_error(exc)}",
-                Classification(INVALID_INPUT, _INVALID_INPUT_HINT),
-                elapsed(),
-            )
-        except UnsupportedOperationError as exc:
-            return error_payload(
-                str(exc),
-                Classification(NOT_SUPPORTED, NOT_SUPPORTED_HINT),
-                elapsed(),
-            )
-        except ToolOperationError as exc:
-            message = str(exc)
-            # Adapter guards (wrong document type, no active model) reject a
-            # call before timing it; fall back to the tool's own wall time.
-            timing = exc.execution_time if exc.execution_time is not None else elapsed()
-            fallback = INVALID_INPUT if exc.refused else OPERATION_FAILED
-            kind = classifier.classify(message, fallback=fallback)
-            return error_payload(message, kind, timing, exc.data)
         except Exception as exc:
-            logger.exception("Tool {} raised", tool_name)
-            message = f"{tool_name} failed: {type(exc).__name__}: {exc}"
-            return error_payload(
-                message,
-                classifier.classify(str(exc), exc, fallback=INTERNAL),
-                elapsed(),
-            )
+            return exception_payload(exc, tool_name, classifier, elapsed())
         if warning is not None and result.get("status") == "success":
             # A tool's own warning (e.g. a cut that removed nothing) comes first.
             own = result.get("warning")

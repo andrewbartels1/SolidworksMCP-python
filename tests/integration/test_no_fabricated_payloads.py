@@ -59,6 +59,8 @@ ADAPTER_FREE_TOOLS = {
     # files, and the template tools copy a model to a template file.
     "compare_drawing_versions",
     "compare_templates",
+    # Dispatches registered tools; those tools reach the adapter.
+    "run_batch",
     # The template library is a JSON file on disk: these read and write it, and
     # stat the referenced template files. No SolidWorks session involved.
 }

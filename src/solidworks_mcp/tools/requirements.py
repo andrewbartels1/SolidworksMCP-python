@@ -101,6 +101,7 @@ REQUIREMENTS: Mapping[str, Requirement] = {
     "compare_templates": Requirement.NOTHING,
     "compare_drawing_versions": Requirement.NOTHING,
     "reset_circuit_breaker": Requirement.NOTHING,
+    "run_batch": Requirement.NOTHING,
     "discover_solidworks_docs": Requirement.INSTALLED,
     "search_solidworks_api_help": Requirement.INSTALLED,
     "lookup_api_method": Requirement.INSTALLED,

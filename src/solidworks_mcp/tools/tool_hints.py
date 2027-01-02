@@ -107,6 +107,8 @@ TOOL_HINTS: dict[str, ToolHints] = {
     # docs_discovery
     "discover_solidworks_docs": _sets("Rebuild SolidWorks API Index"),
     "search_solidworks_api_help": _reads("Search SolidWorks API"),
+    # batch
+    "run_batch": _discards("Run Batch"),
     # server_admin
     "reset_circuit_breaker": _sets("Reset Circuit Breaker"),
     "lookup_api_method": _reads("Look Up API Method"),

@@ -428,6 +428,11 @@ SUPPORT_LEVELS: dict[str, Support] = {
     "set_units": _STABLE,
     "suppress_feature": _STABLE,
     "undo": _STABLE,
+    # batch
+    "run_batch": Support(
+        SupportLevel.EXPERIMENTAL,
+        "runs other tools in one session; not yet checked on real SolidWorks.",
+    ),
     # server_admin
     "reset_circuit_breaker": _STABLE,
     # sketching

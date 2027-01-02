@@ -22,6 +22,7 @@ _MODULES = [
     "appearance",
     "assembly",
     "automation",
+    "batch",
     "bodies",
     "docs_discovery",
     "drawing",

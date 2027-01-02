@@ -1,6 +1,6 @@
 # Tools Overview
 
-The SolidWorks MCP Server provides 228 specialized tools for CAD automation. This page is a navigation map: each card links to the family's catalog page, which lists every tool with its inputs and a sample call.
+The SolidWorks MCP Server provides 229 specialized tools for CAD automation. This page is a navigation map: each card links to the family's catalog page, which lists every tool with its inputs and a sample call.
 
 ## Read this first
 
@@ -18,7 +18,7 @@ The SolidWorks MCP Server provides 228 specialized tools for CAD automation. Thi
 
 ## What each tool needs from SolidWorks
 
-Any licence that runs SolidWorks is enough for 203 of the 228 tools, Makers
+Any licence that runs SolidWorks is enough for 204 of the 229 tools, Makers
 included (`license:any`). The other 25 call the Simulation or Motion add-in,
 which costs more: each tool's `license:` tag says the least licence it works
 with, and the table below which studies that covers. Without it a tool answers
@@ -26,7 +26,7 @@ with, and the table below which studies that covers. Without it a tool answers
 on SOLIDWORKS Professional for Makers, 2026 or 2027; Standard itself hasn't been
 run yet.
 
-Each tool's `needs:` tag says what it needs. All but the 21 below need
+Each tool's `needs:` tag says what it needs. All but the 22 below need
 SolidWorks running (`needs:running`).
 
 ### Motion and simulation, by licence
@@ -61,7 +61,8 @@ These work with no SolidWorks on the machine (`needs:nothing`):
 `generate_vba_batch_export`, `generate_vba_part_modeling`,
 `generate_vba_assembly_mates`, `generate_vba_drawing_dimensions`,
 `generate_vba_file_operations`, `generate_vba_macro_recorder`,
-`compare_templates`, `compare_drawing_versions`, `reset_circuit_breaker`.
+`compare_templates`, `compare_drawing_versions`, `reset_circuit_breaker`,
+`run_batch`.
 
 ### Needs SolidWorks installed, not running
 
@@ -290,9 +291,17 @@ These read SolidWorks' installed files and never start it
 
     [**1 tool available** :octicons-arrow-right-24:](../progress.md)
 
+- :material-server:{ .lg .middle } **Batch**
+
+    ---
+
+    Run several tool calls in one server session, keeping the active document.
+
+    [**1 tool available** :octicons-arrow-right-24:](tool-catalog/batch.md)
+
 </div>
 
-**Total: 228 Tools**
+**Total: 229 Tools**
 
 ## Deprecated tools
 

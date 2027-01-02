@@ -21,13 +21,13 @@
   <clipPath id="track-com"><rect x="28" y="156" width="784" height="24" rx="12.0"/></clipPath>
 </defs>
 <rect x=".5" y=".5" width="839" height="235" rx="14" fill="url(#panel)" stroke="#30363d"/>
-<text x="28" y="40" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#e6edf3" font-weight="600" text-anchor="start">MCP tools: 220</text>
-<text x="812" y="40" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e" font-weight="400" text-anchor="end">89% work on SolidWorks today</text>
+<text x="28" y="40" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#e6edf3" font-weight="600" text-anchor="start">MCP tools: 221</text>
+<text x="812" y="40" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e" font-weight="400" text-anchor="end">88% work on SolidWorks today</text>
 <rect x="28" y="54" width="784" height="24" rx="12.0" fill="#21262d" stroke="#30363d"/>
 <g clip-path="url(#track-tools)">
-<rect x="28.0" y="54" width="666.4" height="24" fill="#2ea043"/>
-<rect x="694.4" y="54" width="28.5" height="24" fill="#d29922"/>
-<rect x="722.9" y="54" width="89.1" height="24" fill="#db6d28"/>
+<rect x="28.0" y="54" width="663.4" height="24" fill="#2ea043"/>
+<rect x="691.4" y="54" width="28.4" height="24" fill="#d29922"/>
+<rect x="719.8" y="54" width="92.2" height="24" fill="#db6d28"/>
 <rect x="28" y="54" width="784.0" height="24" fill="url(#stripes)"/>
 <rect x="28" y="54" width="784.0" height="24" fill="url(#gloss)"/>
 </g>
@@ -37,7 +37,7 @@
 <rect x="124" y="92" width="10" height="10" rx="2" fill="#d29922"/>
 <text x="140" y="101" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#c9d1d9" font-weight="400" text-anchor="start">beta 8</text>
 <rect x="191.2" y="92" width="10" height="10" rx="2" fill="#db6d28"/>
-<text x="207.2" y="101" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#c9d1d9" font-weight="400" text-anchor="start">experimental 25</text>
+<text x="207.2" y="101" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#c9d1d9" font-weight="400" text-anchor="start">experimental 26</text>
 <rect x="323.2" y="92" width="10" height="10" rx="2" fill="#484f58"/>
 <text x="339.2" y="101" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#c9d1d9" font-weight="400" text-anchor="start">planned 0</text>
 <rect x="412" y="92" width="10" height="10" rx="2" fill="#8957e5"/>

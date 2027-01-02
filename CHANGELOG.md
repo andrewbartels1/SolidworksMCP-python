@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`run_batch`**: runs an ordered list of tool calls in one server session, returns each result and any image, and can stop on the first error (#349). Experimental until checked on SolidWorks.
+
 - **Motion studies**: `create_motion_study`, `add_motion_motor` and `measure_motion` move
   an assembly with gravity and motors and return where its parts go over time. They use
   Basic Motion, so they need no extra licence. Adapted in part from Anoymoboy's SolidworksMCP-python
