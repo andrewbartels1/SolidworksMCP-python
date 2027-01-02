@@ -317,6 +317,11 @@ def test_an_already_open_dialog_is_seen_when_asked() -> None:
     assert watch.seen[0].answer == "OK"
 
 
+def test_execute_macro_keeps_its_own_watch() -> None:
+    with watch_call(object(), "execute_macro") as watch:
+        assert watch is None
+
+
 def test_watch_call_is_skipped_without_a_process() -> None:
     with watch_call(object(), "save_file") as watch:
         assert watch is None

@@ -43,6 +43,20 @@ async def test_a_cancel_dialog_is_answered_and_listed() -> None:
 
 
 @pytest.mark.asyncio
+async def test_a_single_button_dialog_is_answered() -> None:
+    windows = FakeWindows({1: ("SOLIDWORKS", [(102, "Button", "OK")])})
+
+    async def save_file() -> dict[str, Any]:
+        return {"status": "success", "message": "saved"}
+
+    wrapped = tool_boundary(save_file, adapter=_Adapter(windows))
+    reply = await wrapped()
+
+    assert reply["status"] == "success"
+    assert reply["dialogs"][0]["answer"] == "OK"
+
+
+@pytest.mark.asyncio
 async def test_a_yes_no_dialog_fails_the_call_and_names_it() -> None:
     windows = FakeWindows(
         {1: ("Save?", [(101, "Button", "&Yes"), (102, "Button", "&No")])}

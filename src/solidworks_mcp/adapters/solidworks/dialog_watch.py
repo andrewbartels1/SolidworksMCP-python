@@ -200,6 +200,7 @@ class DialogWatch:
             if _ACTIVE is not None:
                 self._nested = True
                 self._outer = _ACTIVE
+                self._seen_from = len(_ACTIVE.seen)
                 return self
             self._nested = False
             _ACTIVE = self
@@ -220,6 +221,9 @@ class DialogWatch:
     ) -> None:
         """Stop watching."""
         if getattr(self, "_nested", False):
+            outer = getattr(self, "_outer", None)
+            if outer is not None:
+                self.seen = list(outer.seen[getattr(self, "_seen_from", 0) :])
             return
         self._stop.set()
         if self._thread is not None:
@@ -243,9 +247,8 @@ class DialogWatch:
             outer = getattr(self, "_outer", None)
             if outer is None:
                 return
-            before = len(outer.seen)
             outer.check(force=force)
-            self.seen.extend(outer.seen[before:])
+            self.seen = list(outer.seen[getattr(self, "_seen_from", 0) :])
             return
         now = self.clock()
         for hwnd in self.windows.dialogs(self.pid):
@@ -313,7 +316,7 @@ def _is_whats_wrong(title: str, text: str) -> bool:
 def _is_rebuild_prompt(title: str, text: str) -> bool:
     """Whether this asks to rebuild the document before saving."""
     blob = f"{title} {text}".casefold()
-    return "rebuild" in blob and "sav" in blob
+    return "rebuild" in blob and ("saving" in blob or "save" in blob)
 
 
 def dialog_record(seen: DialogSeen) -> dict[str, Any]:
@@ -329,7 +332,7 @@ def dialog_record(seen: DialogSeen) -> dict[str, Any]:
 def left_for_user(seen: list[DialogSeen]) -> DialogSeen | None:
     """The first dialog that was left open or closed without a choice."""
     for item in seen:
-        if item.answer is None or (item.answer == "closed" and len(item.buttons) > 1):
+        if item.answer is None:
             return item
     return None
 
