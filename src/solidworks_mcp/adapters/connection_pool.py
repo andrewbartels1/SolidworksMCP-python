@@ -2395,10 +2395,13 @@ class ConnectionPoolAdapter(PoolStudiesMixin, SolidWorksAdapter):
             "update_title_block", lambda adapter: adapter.update_title_block(fields)
         )
 
-    async def drawing_report(self) -> AdapterResult[dict[str, Any]]:
+    async def drawing_report(
+        self, part_property: str = "PartNo"
+    ) -> AdapterResult[dict[str, Any]]:
         """Read what check_drawing judges on the active drawing using pool."""
         return await self._execute_with_pool(
-            "drawing_report", lambda adapter: adapter.drawing_report()
+            "drawing_report",
+            lambda adapter: adapter.drawing_report(part_property),
         )
 
     async def read_drawing(self) -> AdapterResult[dict[str, Any]]:

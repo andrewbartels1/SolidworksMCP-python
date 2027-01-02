@@ -35,11 +35,12 @@ from typing import Any, cast
 from ...exceptions import InputRefused
 from .. import sw_type_info
 from ..base import AdapterResult
+from . import compat
 from .com_utils import as_list, double_array
 from .documentation import _read_custom_property
 from .drawing_standard import find_sheet_format
 from .features import _null_callout
-from .io import _as_com, _resolve_drawing_view, _view_names
+from .io import _as_com, _component_pairs, _resolve_drawing_view, _view_names
 from .part_features import _to_sketch
 
 #: How close (mm) a new view's centre must come to its ``position``.
@@ -718,7 +719,9 @@ class SolidWorksDrawingPackMixin:
                 return doc
         raise LookupError("The drawing has no view of a model to take the title from.")
 
-    async def drawing_report(self) -> AdapterResult[dict[str, Any]]:
+    async def drawing_report(
+        self, part_property: str = "PartNo"
+    ) -> AdapterResult[dict[str, Any]]:
         """What ``check_drawing`` judges: views, sheet, title block, BOM, dangling.
 
         Returns:
@@ -747,7 +750,7 @@ class SolidWorksDrawingPackMixin:
             model = adapter._attempt(lambda: self._pack_model(drawing), default=None)
             model_type = adapter._attempt(lambda: model.GetType(), default=None)
             extra = adapter._attempt(
-                lambda: self._pack_check_facts(drawing), default=None
+                lambda: self._pack_check_facts(drawing, part_property), default=None
             )
             report = {
                 "sheet_mm": self._pack_sheet_mm(drawing),
@@ -806,7 +809,9 @@ class SolidWorksDrawingPackMixin:
             "revision": read(drawing, "Revision"),
         }
 
-    def _pack_check_facts(self, drawing: Any) -> dict[str, Any]:
+    def _pack_check_facts(
+        self, drawing: Any, part_property: str = "PartNo"
+    ) -> dict[str, Any]:
         """Dimensions, annotation boxes, texts and BOM part numbers for the check."""
         adapter: Any = self
         rows: list[dict[str, Any]] = []
@@ -825,11 +830,21 @@ class SolidWorksDrawingPackMixin:
                 guard += 1
                 an = sw_type_info.flagged(ann, "IAnnotation")
                 kind = adapter._attempt(lambda a=an: a.GetType(), default=None)
-                pos = adapter._attempt(lambda a=an: list(a.GetPosition()), default=None)
+                extent = adapter._attempt(
+                    lambda a=an: list(a.GetExtent()), default=None
+                )
                 box = None
-                if pos and len(pos) >= 2:
-                    x, y = float(pos[0]) * 1000.0, float(pos[1]) * 1000.0
-                    box = [x, y, x + 20.0, y + 8.0]
+                if (
+                    extent
+                    and len(extent) >= 6
+                    and all(isinstance(n, (int, float)) for n in extent[:6])
+                ):
+                    box = [
+                        float(extent[0]) * 1000.0,
+                        float(extent[1]) * 1000.0,
+                        float(extent[3]) * 1000.0,
+                        float(extent[4]) * 1000.0,
+                    ]
                 specific = adapter._attempt(
                     lambda a=an: a.GetSpecificAnnotation(), default=None
                 )
@@ -870,9 +885,7 @@ class SolidWorksDrawingPackMixin:
                             float(extent[4]) * 1000.0,
                         ]
                     if text.strip():
-                        texts.append(
-                            {"where": "note", "text": text, "view": view_name}
-                        )
+                        texts.append({"where": "note", "text": text, "view": view_name})
                 elif kind == 14 and specific is not None:
                     table = sw_type_info.flagged(specific, "ITableAnnotation")
                     bom_rows.extend(self._pack_bom_rows(table))
@@ -906,8 +919,8 @@ class SolidWorksDrawingPackMixin:
             "annotations": annotations,
             "texts": texts,
             "bom_rows": bom_rows,
-            "component_part_numbers": self._pack_part_numbers(drawing),
-            "part_property": "PartNo",
+            "component_part_numbers": self._pack_part_numbers(drawing, part_property),
+            "part_property": part_property,
         }
 
     def _pack_bom_rows(self, table: Any) -> list[dict[str, Any]]:
@@ -918,40 +931,96 @@ class SolidWorksDrawingPackMixin:
             return []
         rows = adapter._attempt(lambda: table.RowCount, default=0) or 0
         columns = adapter._attempt(lambda: table.ColumnCount, default=0) or 0
+        width = min(int(columns), 8)
+        headers = [
+            str(
+                adapter._attempt(
+                    lambda c=col: compat.invoke(
+                        table,
+                        "DisplayedText2",
+                        0,
+                        c,
+                        False,
+                        interface="ITableAnnotation",
+                    ),
+                    "",
+                )
+                or ""
+            ).casefold()
+            for col in range(width)
+        ]
+        part_col = next(
+            (i for i, header in enumerate(headers) if "part" in header),
+            1 if width > 1 else 0,
+        )
         found = []
         for row in range(1, min(int(rows), 100)):
             cells = [
                 str(
                     adapter._attempt(
-                        lambda r=row, c=col: table.DisplayedText2(r, c, False), ""
+                        lambda r=row, c=col: compat.invoke(
+                            table,
+                            "DisplayedText2",
+                            r,
+                            c,
+                            False,
+                            interface="ITableAnnotation",
+                        ),
+                        "",
                     )
                     or ""
                 )
-                for col in range(min(int(columns), 8))
+                for col in range(width)
             ]
-            if len(cells) >= 2:
+            if len(cells) > part_col:
                 found.append(
                     {
                         "item": cells[0],
-                        "part_number": cells[1],
-                        "component": cells[1],
+                        "part_number": cells[part_col],
+                        "component": cells[part_col],
                     }
                 )
         return found
 
-    def _pack_part_numbers(self, drawing: Any) -> dict[str, str]:
-        """Each referenced component's PartNo, keyed by the name a BOM may show."""
+    def _pack_part_numbers(
+        self, drawing: Any, part_property: str = "PartNo"
+    ) -> dict[str, str]:
+        """Each referenced model's part-number property, keyed by names a BOM shows."""
         adapter: Any = self
         found: dict[str, str] = {}
         model = adapter._attempt(lambda: self._pack_model(drawing), default=None)
         if model is None:
             return found
-        manager = adapter._attempt(
-            lambda: model.Extension.CustomPropertyManager(""), default=None
-        )
-        if manager is not None:
-            value = _read_custom_property(adapter, manager, "PartNo")[0]
-            title = str(adapter._attempt(lambda: model.GetTitle(), "") or "")
-            if value and title:
-                found[title] = value
+
+        def remember(doc: Any, *names: str) -> None:
+            manager = adapter._attempt(
+                lambda: doc.Extension.CustomPropertyManager(""), default=None
+            )
+            if manager is None:
+                return
+            value = _read_custom_property(adapter, manager, part_property)[0]
+            if not value:
+                return
+            for name in names:
+                if name:
+                    found[name] = value
+                    found[ntpath.basename(name)] = value
+                    found[ntpath.splitext(ntpath.basename(name))[0]] = value
+
+        title = str(adapter._attempt(lambda: model.GetTitle(), "") or "")
+        path = str(adapter._attempt(lambda: model.GetPathName(), "") or "")
+        remember(model, title, path)
+        if adapter._attempt(lambda: model.GetType(), default=None) == 2:
+            assembly = sw_type_info.flagged(model, "IAssemblyDoc")
+            for name, component in _component_pairs(adapter, assembly):
+                if component is None:
+                    continue
+                doc = adapter._attempt(
+                    lambda c=component: c.GetModelDoc2(), default=None
+                )
+                comp_path = str(
+                    adapter._attempt(lambda c=component: c.GetPathName(), "") or ""
+                )
+                if doc is not None:
+                    remember(doc, name, comp_path)
         return found

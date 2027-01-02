@@ -12,9 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+### Changed
 
 - **`check_drawing`**: warns on a repeated dimension, overlapping annotations, repeated title or note text, and a BOM part number that does not match the component property (#350).
+
+### Added
 
 - **Motion studies**: `create_motion_study`, `add_motion_motor` and `measure_motion` move
   an assembly with gravity and motors and return where its parts go over time. They use

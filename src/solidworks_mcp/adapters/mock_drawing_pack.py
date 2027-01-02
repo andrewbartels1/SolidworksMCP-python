@@ -296,7 +296,9 @@ class MockDrawingPackMixin:
             }
         )
 
-    async def drawing_report(self) -> AdapterResult[dict[str, Any]]:
+    async def drawing_report(
+        self, part_property: str = "PartNo"
+    ) -> AdapterResult[dict[str, Any]]:
         """Mock report from the drawing's state."""
         refused = self._pack_guard("drawing_report")
         if refused:
@@ -332,6 +334,6 @@ class MockDrawingPackMixin:
                 ],
                 "bom_rows": [],
                 "component_part_numbers": {},
-                "part_property": "PartNo",
+                "part_property": part_property,
             }
         )

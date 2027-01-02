@@ -773,7 +773,7 @@ async def register_drawing_tools(
             "drawing_report",
             "Active adapter can't read a drawing; nothing was checked.",
         )
-        result = await adapter.drawing_report()
+        result = await adapter.drawing_report(input_data.part_property)
         require_success(result, "Failed to read the drawing")
         report = dict(result.data or {})
         report["part_property"] = input_data.part_property
