@@ -166,7 +166,9 @@ async def test_unknown_and_nested_batch_are_rejected_before_anything_runs() -> N
 
 
 @pytest.mark.asyncio
-async def test_images_from_an_inner_call_keep_their_call_index() -> None:
+async def test_images_from_an_inner_call_keep_their_call_index(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     mcp, _adapter, tool = await _server()
     image = ImageContent(type="image", data="abc", mime_type="image/png")
     original = mcp.call_tool
@@ -182,7 +184,7 @@ async def test_images_from_an_inner_call_keep_their_call_index() -> None:
             structured_content=result.structured_content,
         )
 
-    mcp.call_tool = with_image  # type: ignore[method-assign]
+    monkeypatch.setattr(mcp, "call_tool", with_image)
 
     reply = await tool(
         {

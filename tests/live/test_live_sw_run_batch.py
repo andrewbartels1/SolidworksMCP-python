@@ -23,24 +23,27 @@ async def test_run_batch_keeps_the_document_across_calls(
 ) -> None:
     mcp = FastMCP("run-batch-live")
     await register_tools(mcp, live_adapter, {})
-    tool = next(t.fn for t in await mcp.list_tools() if t.name == "run_batch")
-
-    reply = await tool(
+    result = await mcp.call_tool(
+        "run_batch",
         {
-            "calls": [
-                {
-                    "tool": "create_part",
-                    "arguments": {"input_data": {"name": "BatchPlate"}},
-                },
-                {
-                    "tool": "create_sketch",
-                    "arguments": {"input_data": {"plane": "Top"}},
-                },
-                {"tool": "exit_sketch", "arguments": {}},
-                {"tool": "get_model_info", "arguments": {}},
-            ]
-        }
+            "input_data": {
+                "calls": [
+                    {
+                        "tool": "create_part",
+                        "arguments": {"input_data": {"name": "BatchPlate"}},
+                    },
+                    {
+                        "tool": "create_sketch",
+                        "arguments": {"input_data": {"plane": "Top"}},
+                    },
+                    {"tool": "exit_sketch", "arguments": {}},
+                    {"tool": "get_model_info", "arguments": {}},
+                ]
+            }
+        },
     )
+    reply = result.structured_content
+    assert reply is not None
 
     assert reply["status"] == "success"
     assert [row["status"] for row in reply["results"]] == ["success"] * 4
