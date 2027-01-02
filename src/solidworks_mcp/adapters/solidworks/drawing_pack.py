@@ -876,13 +876,16 @@ class SolidWorksDrawingPackMixin:
                 elif kind == 6 and specific is not None:
                     note = sw_type_info.flagged(specific, "INote")
                     text = str(adapter._attempt(lambda n=note: n.GetText(), "") or "")
-                    extent = adapter._attempt(lambda n=note: list(n.GetExtent()), None)
-                    if extent and len(extent) >= 5:
+                    # Prefer the note's own extent; keep the annotation's if it has none.
+                    note_extent = adapter._attempt(
+                        lambda n=note: list(n.GetExtent()), None
+                    )
+                    if note_extent and len(note_extent) >= 5:
                         box = [
-                            float(extent[0]) * 1000.0,
-                            float(extent[1]) * 1000.0,
-                            float(extent[3]) * 1000.0,
-                            float(extent[4]) * 1000.0,
+                            float(note_extent[0]) * 1000.0,
+                            float(note_extent[1]) * 1000.0,
+                            float(note_extent[3]) * 1000.0,
+                            float(note_extent[4]) * 1000.0,
                         ]
                     if text.strip():
                         texts.append({"where": "note", "text": text, "view": view_name})
