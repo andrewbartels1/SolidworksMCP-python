@@ -1,6 +1,6 @@
-# Tool Catalog — All 228 Tools
+# Tool Catalog — All 229 Tools
 
-This reference documents all **228 MCP tools** registered by the SolidWorks MCP server.
+This reference documents all **229 MCP tools** registered by the SolidWorks MCP server.
 Each section covers one functional category with parameter tables and copy-paste sample calls.
 
 ![Tool categories overview — 109 tools across 12 functional areas](../../assets/images/tool-categories-overview.svg)
@@ -39,6 +39,7 @@ Each section covers one functional category with parameter tables and copy-paste
 | [Macro Recording Tools](macro-recording.md) | 1 | Run a SolidWorks macro file, or VBA source when the server allows it. |
 | [Docs Discovery Tools](docs-discovery.md) | 6 | Look up SolidWorks API interfaces, member signatures and enum values, read from the installed SolidWorks type libraries. |
 | [Server Admin Tools](server-admin.md) | 1 | Reset the circuit breaker the server uses to pause a failing operation. |
+| [Batch Tools](batch.md) | 1 | Run several tool calls in one server session, keeping the active document. |
 
 Every tool's support level is on the [progress page](../../progress.md).
 Eight tools are deprecated: each one's

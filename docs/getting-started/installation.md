@@ -59,7 +59,7 @@ Open SolidWorks, restart your client as setup told you, and ask *"What model is 
 
 - `SolidWorks COM interface is available`
 - `Registered 135 SolidWorks tools` (the count grows as tools are added)
-- `Listing 228 tools: toolsets all, list mode` (fewer with the settings below)
+- `Listing 229 tools: toolsets all, list mode` (fewer with the settings below)
 - `Connected to SolidWorks`
 
 VS Code labels every line the server writes to stderr as `[warning]`. That is where its normal log goes, since stdout carries the MCP messages, so those labels aren't problems.

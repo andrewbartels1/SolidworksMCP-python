@@ -12,6 +12,7 @@ from .analysis import register_analysis_tools
 from .appearance import register_appearance_tools
 from .assembly import register_assembly_tools
 from .automation import register_automation_tools
+from .batch import register_batch_tools
 from .bodies import register_body_tools
 from .docs_discovery import register_docs_discovery_tools
 from .drawing import register_drawing_tools
@@ -84,6 +85,7 @@ async def register_tools(mcp: FastMCP, adapter: Any, config: Any) -> int:
     await register_macro_recording_tools(mcp, adapter, config)
     await register_docs_discovery_tools(mcp, adapter, config)
     await register_server_admin_tools(mcp, adapter, config)
+    await register_batch_tools(mcp, adapter, config)
 
     tool_count = len(await mcp.list_tools())
 

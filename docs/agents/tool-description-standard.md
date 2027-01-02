@@ -117,7 +117,7 @@ name and tell two tools apart by name alone. Pick the verb by meaning:
 | `combine_`, `split_`, `move_`, `scale_` | changes a part's solid bodies (`list_bodies` names them) |
 | `open_`, `save_`, `close_`, `export_` | file operations |
 | `activate_`, `delete_` | makes a document or configuration the active one; removes a feature, configuration, equation or body |
-| `run_` | solves a study set up with other tools |
+| `run_` | solves a study set up with other tools, or runs a list of tool calls |
 | `check_`, `verify_`, `measure_`, `compare_` | read-only checks |
 
 `tests/integration/test_tool_descriptions.py` fails on any other name, except

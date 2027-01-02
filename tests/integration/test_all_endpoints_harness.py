@@ -423,6 +423,9 @@ _SMOKE_PAYLOADS: dict[str, dict[str, Any]] = {
     },
     "list_template_library": {},
     # Macro recording
+    "run_batch": {
+        "calls": [{"tool": "get_model_info", "arguments": {}}],
+    },
     "execute_macro": {"macro_path": "C:\\Temp\\macro.swp"},
     "analyze_macro": {"macro_path": "C:\\Temp\\macro.swp"},
     "batch_execute_macros": {"macro_paths": ["C:\\Temp\\macro.swp"]},

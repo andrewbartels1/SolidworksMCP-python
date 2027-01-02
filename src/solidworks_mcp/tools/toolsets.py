@@ -36,6 +36,7 @@ TOOLSETS: dict[str, frozenset[str]] = {
             "engineering_data",
             "export",
             "server_admin",
+            "batch",
         }
     ),
     "simulation": frozenset({"simulation", "motion_analysis"}),
