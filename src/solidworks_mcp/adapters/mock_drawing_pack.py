@@ -322,5 +322,16 @@ class MockDrawingPackMixin:
                 "model_type": "part",
                 "bom": False,
                 "dangling": 0,
+                "sheet": "Sheet1",
+                "dimension_rows": [],
+                "annotations": [],
+                "texts": [
+                    {"where": "title_block", "text": title.get(key)}
+                    for key in ("title", "drawn_by", "revision")
+                    if title.get(key)
+                ],
+                "bom_rows": [],
+                "component_part_numbers": {},
+                "part_property": "PartNo",
             }
         )

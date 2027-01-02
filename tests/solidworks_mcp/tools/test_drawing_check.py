@@ -51,6 +51,12 @@ def test_a_finished_drawing_passes_with_no_findings() -> None:
         "warnings": 0,
         "findings": [],
         "views": ["Front", "Iso", "Detail View A (2 : 1)"],
+        "incomplete": [
+            "duplicate_dimension",
+            "overlapping_annotations",
+            "title_block_duplicate_text",
+            "bom_part_number_mismatch",
+        ],
     }
 
 
@@ -92,3 +98,114 @@ def test_an_assembly_with_a_bom_and_no_sheet_size() -> None:
     verdict = check(_report(model_type="assembly", bom=True, sheet_mm=None))
 
     assert verdict["findings"] == []
+
+
+def _complete(**changes: object) -> dict:
+    report = _report(
+        dimension_rows=[],
+        annotations=[],
+        texts=[],
+        bom_rows=[],
+        component_part_numbers={},
+        sheet="Sheet1",
+    )
+    report.update(changes)
+    return report
+
+
+def test_a_clean_drawing_has_none_of_the_new_findings() -> None:
+    verdict = check(_complete())
+
+    assert verdict["findings"] == []
+    assert verdict["incomplete"] == []
+
+
+def test_the_same_dimension_twice_is_flagged_and_equal_values_are_not() -> None:
+    same = check(
+        _complete(
+            dimension_rows=[
+                {"name": "D1@Sketch1", "value": 27.0, "view": "Front"},
+                {"name": "D1@Sketch1", "value": 27.0, "view": "Top"},
+            ]
+        )
+    )
+    other = check(
+        _complete(
+            dimension_rows=[
+                {"name": "D1@Sketch1", "value": 27.0, "view": "Front"},
+                {"name": "D2@Sketch2", "value": 27.0, "view": "Front"},
+            ]
+        )
+    )
+    reference = check(
+        _complete(
+            dimension_rows=[
+                {
+                    "name": "D1@Sketch1",
+                    "value": 27.0,
+                    "view": "Front",
+                    "reference": True,
+                },
+                {"name": "D1@Sketch1", "value": 27.0, "view": "Top", "reference": True},
+            ]
+        )
+    )
+
+    assert same["findings"][0]["rule"] == "duplicate_dimension"
+    assert other["findings"] == []
+    assert reference["findings"] == []
+
+
+def test_overlapping_boxes_are_reported_with_positions() -> None:
+    verdict = check(
+        _complete(
+            annotations=[
+                {"kind": "note", "view": "Sheet1", "box_mm": [10, 10, 40, 20]},
+                {"kind": "bom", "view": "Sheet1", "box_mm": [30, 15, 80, 40]},
+            ]
+        )
+    )
+
+    assert verdict["findings"][0]["rule"] == "overlapping_annotations"
+    assert verdict["findings"][0]["positions_mm"]
+
+
+def test_repeated_title_text_ignores_case_and_space() -> None:
+    verdict = check(
+        _complete(
+            texts=[
+                {"where": "title", "text": "Steel  Plate"},
+                {"where": "note", "text": "steel plate"},
+            ]
+        )
+    )
+
+    assert verdict["findings"][0]["rule"] == "title_block_duplicate_text"
+
+
+def test_a_bom_file_name_does_not_match_partno() -> None:
+    verdict = check(
+        _complete(
+            bom_rows=[
+                {"item": "1", "component": "Housing-1", "part_number": "Housing.SLDPRT"}
+            ],
+            component_part_numbers={"Housing-1": "GB-100"},
+        )
+    )
+
+    finding = verdict["findings"][0]
+    assert finding["rule"] == "bom_part_number_mismatch"
+    assert finding["expected"] == "GB-100"
+    assert finding["actual"] == "Housing.SLDPRT"
+
+
+def test_strict_mode_makes_the_new_rules_errors_and_a_rule_can_be_skipped() -> None:
+    report = _complete(
+        texts=[{"text": "A"}, {"text": "A"}],
+    )
+
+    strict = check(report, strict=True)
+    skipped = check(report, skip_rules=["title_block_duplicate_text"])
+
+    assert strict["passed"] is False
+    assert skipped["findings"] == []

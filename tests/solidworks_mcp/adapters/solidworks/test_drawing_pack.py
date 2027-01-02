@@ -668,6 +668,16 @@ async def test_the_report(
         "model_type": "assembly",
         "bom": True,
         "dangling": 1,
+        "sheet": "",
+        "dimension_rows": [],
+        "annotations": [],
+        "texts": [
+            {"where": "title", "text": "Plate"},
+            {"where": "drawn_by", "text": "AB"},
+        ],
+        "bom_rows": [],
+        "component_part_numbers": {},
+        "part_property": "PartNo",
     }
 
 

@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`check_drawing`**: warns on a repeated dimension, overlapping annotations, repeated title or note text, and a BOM part number that does not match the component property (#350).
+
 - **Motion studies**: `create_motion_study`, `add_motion_motor` and `measure_motion` move
   an assembly with gravity and motors and return where its parts go over time. They use
   Basic Motion, so they need no extra licence. Adapted in part from Anoymoboy's SolidworksMCP-python

@@ -746,7 +746,10 @@ class SolidWorksDrawingPackMixin:
             bom, dangling = self._pack_annotations(drawing)
             model = adapter._attempt(lambda: self._pack_model(drawing), default=None)
             model_type = adapter._attempt(lambda: model.GetType(), default=None)
-            return {
+            extra = adapter._attempt(
+                lambda: self._pack_check_facts(drawing), default=None
+            )
+            report = {
                 "sheet_mm": self._pack_sheet_mm(drawing),
                 "views": views,
                 "title_block": self._pack_title_values(model),
@@ -754,6 +757,9 @@ class SolidWorksDrawingPackMixin:
                 "bom": bom,
                 "dangling": dangling,
             }
+            if extra:
+                report.update(extra)
+            return report
 
         return self._pack_run("drawing_report", build)
 
@@ -799,3 +805,150 @@ class SolidWorksDrawingPackMixin:
             "drawn_by": read(drawing, "DrawnBy"),
             "revision": read(drawing, "Revision"),
         }
+
+    def _pack_check_facts(self, drawing: Any) -> dict[str, Any]:
+        """Dimensions, annotation boxes, texts and BOM part numbers for the check."""
+        adapter: Any = self
+        rows: list[dict[str, Any]] = []
+        annotations: list[dict[str, Any]] = []
+        texts: list[dict[str, Any]] = []
+        bom_rows: list[dict[str, Any]] = []
+        view = adapter._attempt(lambda: drawing.GetFirstView(), default=None)
+        while view is not None:
+            flagged = sw_type_info.flagged(view, "IView")
+            view_name = str(adapter._attempt(lambda v=flagged: v.GetName2(), "") or "")
+            ann = adapter._attempt(
+                lambda v=flagged: v.GetFirstAnnotation3(), default=None
+            )
+            guard = 0
+            while ann is not None and guard < 5000:
+                guard += 1
+                an = sw_type_info.flagged(ann, "IAnnotation")
+                kind = adapter._attempt(lambda a=an: a.GetType(), default=None)
+                pos = adapter._attempt(lambda a=an: list(a.GetPosition()), default=None)
+                box = None
+                if pos and len(pos) >= 2:
+                    x, y = float(pos[0]) * 1000.0, float(pos[1]) * 1000.0
+                    box = [x, y, x + 20.0, y + 8.0]
+                specific = adapter._attempt(
+                    lambda a=an: a.GetSpecificAnnotation(), default=None
+                )
+                if kind == 4 and specific is not None:
+                    display = sw_type_info.flagged(specific, "IDisplayDimension")
+                    dim = adapter._attempt(lambda d=display: d.GetDimension2(0), None)
+                    if dim is not None:
+                        dimension = sw_type_info.flagged(dim, "IDimension")
+                        name = str(
+                            adapter._attempt(lambda d=dimension: d.FullName, "") or ""
+                        )
+                        value = adapter._attempt(
+                            lambda d=dimension: d.SystemValue, default=None
+                        )
+                        driven = adapter._attempt(
+                            lambda d=dimension: d.DrivenState, default=None
+                        )
+                        rows.append(
+                            {
+                                "name": name,
+                                "value": float(value) * 1000.0
+                                if isinstance(value, (int, float))
+                                else 0.0,
+                                "view": view_name,
+                                "reference": driven == 1,
+                                "box_mm": box,
+                            }
+                        )
+                elif kind == 6 and specific is not None:
+                    note = sw_type_info.flagged(specific, "INote")
+                    text = str(adapter._attempt(lambda n=note: n.GetText(), "") or "")
+                    extent = adapter._attempt(lambda n=note: list(n.GetExtent()), None)
+                    if extent and len(extent) >= 5:
+                        box = [
+                            float(extent[0]) * 1000.0,
+                            float(extent[1]) * 1000.0,
+                            float(extent[3]) * 1000.0,
+                            float(extent[4]) * 1000.0,
+                        ]
+                    if text.strip():
+                        texts.append(
+                            {"where": "note", "text": text, "view": view_name}
+                        )
+                elif kind == 14 and specific is not None:
+                    table = sw_type_info.flagged(specific, "ITableAnnotation")
+                    bom_rows.extend(self._pack_bom_rows(table))
+                if box is not None:
+                    annotations.append(
+                        {"kind": str(kind), "view": view_name, "box_mm": box}
+                    )
+                ann = adapter._attempt(lambda a=an: a.GetNext3(), default=None)
+            view = adapter._attempt(lambda v=flagged: v.GetNextView(), default=None)
+        title = self._pack_title_values(
+            adapter._attempt(lambda: self._pack_model(drawing), default=None)
+        )
+        for key, value in title.items():
+            if value:
+                texts.append({"where": key, "text": value})
+        return {
+            "sheet": (
+                name
+                if isinstance(
+                    name := adapter._attempt(
+                        lambda: drawing.GetCurrentSheet().GetName(), ""
+                    ),
+                    str,
+                )
+                else ""
+            ),
+            "dimension_rows": rows,
+            "annotations": annotations,
+            "texts": texts,
+            "bom_rows": bom_rows,
+            "component_part_numbers": self._pack_part_numbers(drawing),
+            "part_property": "PartNo",
+        }
+
+    def _pack_bom_rows(self, table: Any) -> list[dict[str, Any]]:
+        """BOM rows as displayed, when the table is a bill of materials."""
+        adapter: Any = self
+        kind = adapter._attempt(lambda: table.Type, default=None)
+        if kind != 2:
+            return []
+        rows = adapter._attempt(lambda: table.RowCount, default=0) or 0
+        columns = adapter._attempt(lambda: table.ColumnCount, default=0) or 0
+        found = []
+        for row in range(1, min(int(rows), 100)):
+            cells = [
+                str(
+                    adapter._attempt(
+                        lambda r=row, c=col: table.DisplayedText2(r, c, False), ""
+                    )
+                    or ""
+                )
+                for col in range(min(int(columns), 8))
+            ]
+            if len(cells) >= 2:
+                found.append(
+                    {
+                        "item": cells[0],
+                        "part_number": cells[1],
+                        "component": cells[1],
+                    }
+                )
+        return found
+
+    def _pack_part_numbers(self, drawing: Any) -> dict[str, str]:
+        """Each referenced component's PartNo, keyed by the name a BOM may show."""
+        adapter: Any = self
+        found: dict[str, str] = {}
+        model = adapter._attempt(lambda: self._pack_model(drawing), default=None)
+        if model is None:
+            return found
+        manager = adapter._attempt(
+            lambda: model.Extension.CustomPropertyManager(""), default=None
+        )
+        if manager is not None:
+            value = _read_custom_property(adapter, manager, "PartNo")[0]
+            title = str(adapter._attempt(lambda: model.GetTitle(), "") or "")
+            if value and title:
+                found[title] = value
+        return found

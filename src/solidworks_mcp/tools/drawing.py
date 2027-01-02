@@ -370,6 +370,23 @@ class DrawingViewInput(CompatInput, DocumentInput):
     parameters: dict[str, Any] = Field(default={}, description="View parameters")
 
 
+class CheckDrawingInput(CompatInput):
+    """Optional controls for ``check_drawing``."""
+
+    strict: bool = Field(
+        default=False,
+        description="When true, the new drawing rules are errors instead of warnings.",
+    )
+    skip_rules: list[str] = Field(
+        default_factory=list,
+        description="Rule names to leave out, such as duplicate_dimension.",
+    )
+    part_property: str = Field(
+        default="PartNo",
+        description="Custom property compared with each BOM part number.",
+    )
+
+
 class DimensionInput(CompatInput):
     """Input schema for dimension operations.
 
@@ -732,18 +749,25 @@ async def register_drawing_tools(
         }
 
     @mcp.tool()
-    async def check_drawing() -> dict[str, Any]:
-        """Check the active drawing is complete before exporting it: views, dimensions, title block, BOM.
+    async def check_drawing(
+        input_data: CheckDrawingInput | None = None,
+    ) -> dict[str, Any]:
+        """Check the active drawing before export: completeness, repeated dimensions, overlaps, repeated text and BOM part numbers.
 
-        Read-only. Findings: `view_off_sheet` (error), `view_not_dimensioned`
-        (warning; isometric and detail views excepted), `title_block_field_empty`
-        (warning: title, drawn by, revision), `dangling_annotation` (error) and
-        `bom_missing` (warning, an assembly with no BOM). Each names the tool that
-        fixes it. It checks completeness, not a drafting standard. Needs: an open,
-        active drawing. Returns: `passed` (no errors), `errors`, `warnings`,
-        `findings` (each `rule`, `severity`, `message`, maybe `view`), `views` and
-        `report` (the facts read).
+        Use it before exporting a drawing. Read-only. Findings include
+        `view_off_sheet`, `dangling_annotation`, `duplicate_dimension`,
+        `overlapping_annotations`, `title_block_duplicate_text` and
+        `bom_part_number_mismatch`. The new rules are warnings unless `strict`
+        is true. `skip_rules` turns a rule off. Needs: an open, active drawing.
+        Returns: `passed`, `errors`, `warnings`, `findings`, `incomplete`,
+        `views` and `report`.
+
+        Args:
+            input_data: Optional. `strict` makes the new rules errors.
+                `skip_rules` names rules to leave out. `part_property` is the
+                custom property compared with the BOM (`PartNo`).
         """
+        input_data = normalize_input(input_data, CheckDrawingInput)
         require_capability(
             adapter,
             "drawing_report",
@@ -751,8 +775,11 @@ async def register_drawing_tools(
         )
         result = await adapter.drawing_report()
         require_success(result, "Failed to read the drawing")
-        report = result.data or {}
-        verdict = check(report)
+        report = dict(result.data or {})
+        report["part_property"] = input_data.part_property
+        verdict = check(
+            report, strict=input_data.strict, skip_rules=input_data.skip_rules
+        )
         return {
             "status": "success",
             "message": (

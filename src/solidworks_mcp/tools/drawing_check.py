@@ -10,8 +10,11 @@ A drawing passes when no finding is an error.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import re
+from collections.abc import Callable, Iterable
 from typing import Any
+
+from ..adapters.solidworks.dimension_layout import box_overlap
 
 Finding = dict[str, Any]
 
@@ -99,6 +102,134 @@ def no_dangling(report: dict[str, Any]) -> list[Finding]:
     ]
 
 
+def _norm(text: str) -> str:
+    """Text compared without case or repeated whitespace."""
+    return re.sub(r"\s+", " ", text).strip().casefold()
+
+
+def duplicate_dimensions(report: dict[str, Any]) -> list[Finding]:
+    """The same model dimension shown twice, in one view or across views."""
+    rows = report.get("dimension_rows")
+    if rows is None:
+        return []
+    groups: dict[tuple[str, float], list[dict[str, Any]]] = {}
+    for row in rows:
+        if row.get("reference"):
+            continue
+        name = str(row.get("name") or "")
+        if not name:
+            continue
+        key = (name, round(float(row.get("value") or 0.0), 4))
+        groups.setdefault(key, []).append(row)
+    found = []
+    for (name, value), items in groups.items():
+        if len(items) < 2:
+            continue
+        views = ", ".join(str(item.get("view")) for item in items)
+        found.append(
+            {
+                "rule": "duplicate_dimension",
+                "severity": "warning",
+                "view": items[0].get("view"),
+                "sheet": report.get("sheet"),
+                "items": items,
+                "message": (
+                    f"Dimension {name} ({value:g}) is shown {len(items)} times "
+                    f"({views}); keep one and delete the repeats."
+                ),
+            }
+        )
+    return found
+
+
+def overlapping_annotations(report: dict[str, Any]) -> list[Finding]:
+    """Notes, dimensions, balloons and tables whose boxes intersect."""
+    items = report.get("annotations")
+    if items is None:
+        return []
+    found = []
+    boxed = [item for item in items if item.get("box_mm")]
+    for i, left in enumerate(boxed):
+        for right in boxed[i + 1 :]:
+            a = tuple(left["box_mm"])
+            b = tuple(right["box_mm"])
+            if len(a) < 4 or len(b) < 4 or not box_overlap(a, b):
+                continue
+            found.append(
+                {
+                    "rule": "overlapping_annotations",
+                    "severity": "warning",
+                    "view": left.get("view"),
+                    "sheet": report.get("sheet"),
+                    "items": [left, right],
+                    "positions_mm": [list(a), list(b)],
+                    "message": (
+                        f"{left.get('kind', 'annotation')} and "
+                        f"{right.get('kind', 'annotation')} overlap on the sheet."
+                    ),
+                }
+            )
+    return found
+
+
+def repeated_text(report: dict[str, Any]) -> list[Finding]:
+    """The same title-block value or note shown more than once."""
+    texts = report.get("texts")
+    if texts is None:
+        return []
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for item in texts:
+        key = _norm(str(item.get("text") or ""))
+        if key:
+            groups.setdefault(key, []).append(item)
+    found = []
+    for key, items in groups.items():
+        if len(items) < 2:
+            continue
+        found.append(
+            {
+                "rule": "title_block_duplicate_text",
+                "severity": "warning",
+                "sheet": report.get("sheet"),
+                "items": items,
+                "message": f"The text {items[0].get('text')!r} is repeated.",
+            }
+        )
+        del key
+    return found
+
+
+def bom_part_numbers(report: dict[str, Any]) -> list[Finding]:
+    """BOM part numbers that do not match the component property."""
+    rows = report.get("bom_rows")
+    parts = report.get("component_part_numbers")
+    if rows is None or parts is None:
+        return []
+    prop = str(report.get("part_property") or "PartNo")
+    found = []
+    for row in rows:
+        component = str(row.get("component") or "")
+        actual = str(row.get("part_number") or "")
+        expected = parts.get(component)
+        if expected is None or str(expected) == actual:
+            continue
+        found.append(
+            {
+                "rule": "bom_part_number_mismatch",
+                "severity": "warning",
+                "sheet": report.get("sheet"),
+                "items": [row],
+                "expected": expected,
+                "actual": actual,
+                "message": (
+                    f"BOM row {row.get('item', '?')} shows {actual!r}; "
+                    f"{component} has {prop} {expected!r}."
+                ),
+            }
+        )
+    return found
+
+
 def bom_present(report: dict[str, Any]) -> list[Finding]:
     """An assembly's drawing has a BOM table."""
     if report.get("model_type") != "assembly" or report.get("bom"):
@@ -119,12 +250,55 @@ RULES: tuple[Callable[[dict[str, Any]], list[Finding]], ...] = (
     title_block_filled,
     no_dangling,
     bom_present,
+    duplicate_dimensions,
+    overlapping_annotations,
+    repeated_text,
+    bom_part_numbers,
 )
 
+#: New rules start as warnings so an existing drawing does not suddenly fail.
+_NEW = {
+    "duplicate_dimension",
+    "overlapping_annotations",
+    "title_block_duplicate_text",
+    "bom_part_number_mismatch",
+}
 
-def check(report: dict[str, Any]) -> dict[str, Any]:
+#: Report keys each new rule needs. A missing key means that check was incomplete.
+_NEEDS = {
+    "duplicate_dimension": "dimension_rows",
+    "overlapping_annotations": "annotations",
+    "title_block_duplicate_text": "texts",
+    "bom_part_number_mismatch": "bom_rows",
+}
+
+
+def check(
+    report: dict[str, Any],
+    *,
+    strict: bool = False,
+    skip_rules: Iterable[str] | None = None,
+) -> dict[str, Any]:
     """Apply every rule: ``passed`` (no errors), ``findings`` and counts."""
-    findings = [finding for rule in RULES for finding in rule(report)]
+    skipped = set(skip_rules or ())
+    findings = [
+        finding
+        for rule in RULES
+        for finding in rule(report)
+        if finding["rule"] not in skipped
+    ]
+    if strict:
+        for finding in findings:
+            if finding["rule"] in _NEW:
+                finding["severity"] = "error"
+    incomplete = [
+        rule
+        for rule, key in _NEEDS.items()
+        if rule not in skipped and report.get(key) is None
+    ]
+    if "bom_part_number_mismatch" not in skipped and report.get("bom_rows") is not None:
+        if report.get("component_part_numbers") is None:
+            incomplete.append("bom_part_number_mismatch")
     errors = sum(1 for f in findings if f["severity"] == "error")
     return {
         "passed": errors == 0,
@@ -132,4 +306,5 @@ def check(report: dict[str, Any]) -> dict[str, Any]:
         "warnings": len(findings) - errors,
         "findings": findings,
         "views": [v["name"] for v in report.get("views", [])],
+        "incomplete": incomplete,
     }

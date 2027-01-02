@@ -504,7 +504,7 @@
     "family": "drawing",
     "level": "stable",
     "reason": "",
-    "summary": "Check the active drawing is complete before exporting it: views, dimensions, title block, BOM.",
+    "summary": "Check the active drawing before export: completeness, repeated dimensions, overlaps, repeated text and BOM part numbers.",
     "checked_on": []
    },
    {
