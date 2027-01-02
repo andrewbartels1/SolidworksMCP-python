@@ -293,3 +293,17 @@ async def test_a_per_call_expect_document_is_honoured() -> None:
 
     assert reply["results"][0]["status"] == "error"
     assert reply["results"][0]["result"]["error_type"] == "unexpected_document"
+
+
+def test_a_result_without_structured_content_is_an_error() -> None:
+    from types import SimpleNamespace
+
+    from solidworks_mcp.tools.batch import _payload
+
+    assert _payload(SimpleNamespace(structured_content=None)) == {
+        "status": "error",
+        "message": "The tool returned no structured result.",
+    }
+    assert _payload(SimpleNamespace(structured_content={"status": "success"})) == {
+        "status": "success"
+    }
